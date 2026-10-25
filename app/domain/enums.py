@@ -50,6 +50,10 @@ class PsuAdequacy(StrEnum):
     socket or memory type says nothing about whether the PSU can power the
     build. Missing model data keeps the state ``unknown`` instead of turning it
     into either a confirmation or an incompatibility.
+
+    ``adequate_by_model`` is the positive state produced by the documented
+    estimate model. ``confirmed`` is reserved for direct evidence and is not
+    emitted by ``psu-v1``; it must not be used to mask estimated sufficiency.
     """
 
     ADEQUATE_BY_MODEL = "adequate_by_model"

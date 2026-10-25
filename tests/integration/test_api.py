@@ -552,6 +552,13 @@ def test_recommend_empty_catalog_returns_422_with_catalog_explanation() -> None:
     assert_error_shape(body, "NO_CONFIG_MATCH")
     assert "catálogo=empty" in body["details"]
     assert "Nenhum componente foi carregado" in body["details"]
+    for psu_state in (
+        "fonte adequada pelo modelo=0",
+        "fonte confirmada=0",
+        "fonte desconhecida=0",
+        "fonte insuficiente=0",
+    ):
+        assert psu_state in body["details"]
 
 
 def test_catalog_endpoint_reports_unavailable_state_without_crashing() -> None:

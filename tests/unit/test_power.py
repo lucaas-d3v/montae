@@ -7,7 +7,7 @@ from app.domain.enums import ComponentType, PowerValueBasis, PsuAdequacy
 from tests.helpers import make_component
 
 
-def test_published_cpu_and_gpu_plus_allowances_confirm_the_psu() -> None:
+def test_published_cpu_and_gpu_plus_allowances_are_adequate_by_model() -> None:
     psu = make_component("psu1", ComponentType.PSU, specs={"wattage": "500"})
     components = (
         make_component("cpu1", ComponentType.CPU, specs={"tdp_watts": "105"}),
@@ -110,6 +110,24 @@ def test_explicit_component_power_overrides_the_category_allowance() -> None:
     assert assessment.allowance_watts == 0
     assert assessment.subtotal_watts == 119
     assert all(estimate.basis is PowerValueBasis.PUBLISHED for estimate in assessment.estimates)
+    assert assessment.adequacy is PsuAdequacy.ADEQUATE_BY_MODEL
+
+
+def test_published_values_without_allowances_are_not_confirmed() -> None:
+    psu = make_component("psu1", ComponentType.PSU, specs={"wattage": "500"})
+    components = (
+        make_component("cpu1", ComponentType.CPU, specs={"tdp_watts": "100"}),
+        make_component("mb1", ComponentType.MOTHERBOARD, specs={"power_draw_watts": "0"}),
+        make_component("ram1", ComponentType.RAM, specs={"power_draw_watts": "0"}),
+        make_component("st1", ComponentType.STORAGE, specs={"power_draw_watts": "0"}),
+    )
+
+    assessment = evaluate_psu_adequacy(psu, components)
+
+    assert assessment.allowance_watts == 0
+    assert assessment.power_data_complete is True
+    assert assessment.adequacy is PsuAdequacy.ADEQUATE_BY_MODEL
+    assert assessment.adequacy is not PsuAdequacy.CONFIRMED
 
 
 @pytest.mark.parametrize(

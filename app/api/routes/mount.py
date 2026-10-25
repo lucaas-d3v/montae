@@ -51,12 +51,7 @@ def _no_config_details(result: GenerationResult, catalog: Catalog) -> str:
         1 for c in result.configs if c.compatibility == CompatStatus.CONFIRMED
     )
     compatibility_unknown = len(result.configs) - compatibility_confirmed
-    psu_confirmed = sum(
-        1
-        for c in result.configs
-        if c.psu_adequacy in (PsuAdequacy.CONFIRMED, PsuAdequacy.ADEQUATE_BY_MODEL)
-    )
-    psu_unknown = len(result.configs) - psu_confirmed
+    psu_counts = Counter(config.psu_adequacy for config in result.configs)
     within_budget = sum(
         1 for c in result.configs if c.financial_status == FinancialStatus.WITHIN_BUDGET
     )
@@ -85,8 +80,10 @@ def _no_config_details(result: GenerationResult, catalog: Catalog) -> str:
         f"em revisão={review}; "
         f"compatibilidade confirmada={compatibility_confirmed}; "
         f"compatibilidade desconhecida={compatibility_unknown}; "
-        f"fonte confirmada={psu_confirmed}; "
-        f"fonte desconhecida={psu_unknown}; "
+        f"fonte adequada pelo modelo={psu_counts[PsuAdequacy.ADEQUATE_BY_MODEL]}; "
+        f"fonte confirmada={psu_counts[PsuAdequacy.CONFIRMED]}; "
+        f"fonte desconhecida={psu_counts[PsuAdequacy.UNKNOWN]}; "
+        f"fonte insuficiente={psu_counts[PsuAdequacy.INSUFFICIENT]}; "
         f"dentro do orçamento={within_budget}; "
         f"acima do orçamento={over_budget}; "
         f"custo indeterminado={indeterminate}; "
@@ -231,7 +228,8 @@ def _explanation(result: GenerationResult, reviewed: list[BuildConfig]) -> str |
     cheapest_reasons = "; ".join(reason.message for reason in _review_reasons(cheapest))
     return (
         "Nenhuma configuração atende simultaneamente a compatibilidade confirmada, "
-        "adequação da fonte confirmada, preço atual e orçamento. "
+        "adequação da fonte suficiente (adequate_by_model ou confirmed), "
+        "preço atual e orçamento. "
         f"Foram geradas {len(result.configs)} configurações e "
         f"{len(reviewed)} estão em review_candidates. "
         f"Motivos: {reason_text}. "

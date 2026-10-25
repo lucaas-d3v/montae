@@ -244,7 +244,8 @@ verdadeiros: compatibilidade confirmada, adequação da fonte classificada como
 `adequate_by_model` ou `confirmed`, preço conhecido e atual na moeda solicitada,
 total dentro do orçamento, nenhum preço incomparável e nenhum conflito de
 especificação. Caso contrário, ela aparece em `review_candidates` com motivos
-específicos.
+específicos. Uma fonte `unknown` ou `insufficient` nunca é promovida a
+recomendada por omissão de dados.
 
 Ausência de consumo publicado para placa-mãe, RAM ou SSD **não apaga** uma
 compatibilidade de socket/memória já confirmada. Ela apenas torna a adequação da
@@ -279,6 +280,9 @@ A adequação da fonte usa uma regra documentada, não uma medição:
 5. A resposta separa `published_watts`, `allowance_watts`, `subtotal_watts`,
    `safety_margin_watts` e `required_watts`, e cada componente traz `basis` e
    `source` em `psu_assessment.estimates`.
+6. Um resultado positivo do modelo é `adequate_by_model`, nunca `confirmed`.
+   `confirmed` fica reservado para evidência direta do consumo ou do
+   comportamento elétrico da fonte, que a versão atual do `psu-v1` não coleta.
 
 ## Resultado com o catálogo real
 

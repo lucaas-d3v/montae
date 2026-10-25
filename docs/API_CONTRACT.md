@@ -138,7 +138,7 @@ Uma configuração entra em `configs` somente quando **todos** os critérios
 abaixo são verdadeiros:
 
 - `compatibility == "confirmed"`;
-- `psu_adequacy == "confirmed"`;
+- `psu_adequacy` é `adequate_by_model` ou `confirmed`;
 - `financial_status == "within_budget"`;
 - `total_price_cents` conhecido;
 - nenhum preço ausente na moeda solicitada;
@@ -204,11 +204,11 @@ Exemplo de configuração recomendada:
           "code": "case_form_match"
         }
       ],
-      "psu_adequacy": "confirmed",
+      "psu_adequacy": "adequate_by_model",
       "psu_assessment": {
         "psu_component_id": "psu1",
         "psu_watts": 500,
-        "adequacy": "confirmed",
+        "adequacy": "adequate_by_model",
         "reason": "psu wattage 500 W meets the required 241 W (185 W estimate + 30% headroom)",
         "code": "psu_wattage_sufficient",
         "method": "psu-v1",
@@ -323,7 +323,7 @@ Exemplo de resposta `200` sem recomendação (pode ocorrer com o catálogo real)
           "code": "socket_match"
         }
       ],
-      "psu_adequacy": "confirmed",
+      "psu_adequacy": "adequate_by_model",
       "psu_assessment": { "...": "mesmo formato do exemplo recomendado" },
       "recommendation_status": "review",
       "financial_status": "over_budget",
@@ -359,7 +359,7 @@ Exemplo de resposta `200` sem recomendação (pode ocorrer com o catálogo real)
     "has_next": true,
     "next_page": 2
   },
-  "explanation": "Nenhuma configuração atende simultaneamente a compatibilidade confirmada, adequação da fonte confirmada, preço atual e orçamento. ..."
+  "explanation": "Nenhuma configuração atende simultaneamente a compatibilidade confirmada, adequação da fonte suficiente (adequate_by_model ou confirmed), preço atual e orçamento. ..."
 }
 ```
 
@@ -393,9 +393,23 @@ O orçamento é inclusivo.
 
 ### Campos de potência
 
-`psu_adequacy` é `adequate_by_model`, `confirmed`, `unknown` ou `insufficient`. Ele é independente de
-`compatibility`: faltar consumo de placa-mãe, RAM ou SSD não apaga uma
-compatibilidade de socket/memória confirmada. `adequate_by_model` significa que a suficiência foi estabelecida pelo modelo de estimativa (valores publicados e allowances com margem de 30%), sem confirmação do consumo real ou do comportamento elétrico da fonte. `confirmed` também pode aparecer em respostas, mas fontes cuja suficiência depende apenas de allowances estimadas não devem ser representadas como `confirmed`.
+`psu_adequacy` é `adequate_by_model`, `confirmed`, `unknown` ou `insufficient`.
+Ele é independente de `compatibility`: faltar consumo de placa-mãe, RAM ou SSD
+não apaga uma compatibilidade de socket/memória confirmada.
+
+- `adequate_by_model`: a estimativa documentada — valores publicados, allowances
+  de modelo e margem de 30% — indica potência suficiente. Este é o estado
+  positivo produzido pela metodologia `psu-v1` atual.
+- `confirmed`: reservado a evidência direta do consumo real ou do comportamento
+  elétrico da fonte. `psu-v1` não coleta esse tipo de evidência e, portanto, não
+  emite `confirmed`; ele nunca deve ser usado para mascarar uma estimativa.
+- `unknown`: faltam dados essenciais (por exemplo, consumo de CPU/GPU ou potência
+  nominal da fonte) para concluir.
+- `insufficient`: os dados disponíveis já indicam que a fonte não satisfaz a
+  potência requerida.
+
+As contagens de diagnóstico do motor separam esses quatro estados; um resultado
+estimado não é contabilizado como `confirmed` nem como `unknown`.
 
 `psu_assessment` expõe a metodologia `psu-v1`:
 
@@ -419,7 +433,7 @@ nominal, sem inventar eficiência ou picos transitórios.
 
 - `compatibility_unknown`: uma verificação de componente está `unknown`; `rule`
   identifica `cpu_motherboard`, `ram`, `cooler`, `case` ou `gpu`.
-- `psu_unknown`: a adequação da fonte não pôde ser confirmada; `rule` é `psu` e
+- `psu_unknown`: a adequação da fonte permaneceu `unknown`; `rule` é `psu` e
   `component_ids` lista exatamente os componentes sem consumo publicado, quando
   for o caso.
 - `psu_insufficient`: a fonte é comprovadamente insuficiente para o limite
@@ -501,9 +515,16 @@ status.
 {
   "error_code": "NO_CONFIG_MATCH",
   "message": "Não foi possível gerar nenhuma configuração com o catálogo atual.",
-  "details": "catálogo=empty; componentes=0; explicação do catálogo: ...; configurações geradas=0; recomendadas=0; em revisão=0; compatibilidade confirmada=0; compatibilidade desconhecida=0; fonte confirmada=0; fonte desconhecida=0; dentro do orçamento=0; acima do orçamento=0; custo indeterminado=0; limite_atingido=false; rejeições: missing_required:cpu=1"
+  "details": "catálogo=empty; componentes=0; explicação do catálogo: ...; configurações geradas=0; recomendadas=0; em revisão=0; compatibilidade confirmada=0; compatibilidade desconhecida=0; fonte adequada pelo modelo=0; fonte confirmada=0; fonte desconhecida=0; fonte insuficiente=0; dentro do orçamento=0; acima do orçamento=0; custo indeterminado=0; limite_atingido=false; rejeições: missing_required:cpu=1"
 }
 ```
+
+As contagens `fonte ...` refletem as configurações geradas. Fontes
+`insufficient` são rejeitadas antes de virar configuração e aparecem em
+`rejeições` como `psu_insufficient`; por isso `fonte insuficiente` pode
+permanecer `0` mesmo quando há rejeições desse tipo. Estados estimados são
+contados somente em `fonte adequada pelo modelo`, nunca em `fonte confirmada` ou
+`fonte desconhecida`.
 
 `422 VALIDATION_ERROR` para JSON inválido, campos ausentes, orçamento negativo,
 moeda desconhecida, campos extras ou tipos incorretos.

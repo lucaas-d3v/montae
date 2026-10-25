@@ -81,6 +81,11 @@ def evaluate_psu_adequacy(
     A missing PSU wattage is always ``unknown``. An explicit lower bound above
     the PSU is ``insufficient`` even when other data is missing, because missing
     components can only add non-negative load.
+
+    ``confirmed`` is deliberately never emitted by ``psu-v1``: every positive
+    result is an estimate built from published values, category allowances and
+    the planning margin. ``confirmed`` is reserved for direct evidence of power
+    consumption or PSU behavior, which this model does not collect.
     """
 
     estimates: list[PowerComponentEstimate] = []

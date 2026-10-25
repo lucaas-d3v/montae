@@ -113,7 +113,7 @@ def _financial_status(total: Money | None, budget_cents: int) -> FinancialStatus
 def _recommendation_status(
     *,
     compatibility: CompatStatus,
-    psu_adequacy_confirmed: bool,
+    psu_adequacy_sufficient: bool,
     total: Money | None,
     financial_status: FinancialStatus,
     missing_prices: tuple[str, ...],
@@ -123,7 +123,7 @@ def _recommendation_status(
 ) -> RecommendationStatus:
     if (
         compatibility == CompatStatus.CONFIRMED
-        and psu_adequacy_confirmed
+        and psu_adequacy_sufficient
         and total is not None
         and financial_status == FinancialStatus.WITHIN_BUDGET
         and not missing_prices
@@ -308,7 +308,7 @@ def generate(
                                 )
                                 recommendation_status = _recommendation_status(
                                     compatibility=compatibility,
-                                    psu_adequacy_confirmed=(
+                                    psu_adequacy_sufficient=(
                                         psu_assessment.adequacy
                                         in (PsuAdequacy.CONFIRMED, PsuAdequacy.ADEQUATE_BY_MODEL)
                                     ),

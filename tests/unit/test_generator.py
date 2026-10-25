@@ -208,7 +208,7 @@ def test_psu_insufficiency_rejects_build_when_power_data_exists() -> None:
     assert "below the required" in (result.rejected[0].detail or "")
 
 
-def test_psu_meeting_estimate_plus_safety_margin_is_confirmed() -> None:
+def test_psu_meeting_estimate_plus_safety_margin_is_adequate_by_model() -> None:
     catalog = make_standard_catalog(
         cpu_specs={"power_draw_watts": "500", "integrated_graphics": "yes"},
         mb_specs={
@@ -229,6 +229,7 @@ def test_psu_meeting_estimate_plus_safety_margin_is_confirmed() -> None:
     config = result.configs[0]
     assert config.compatibility is CompatStatus.CONFIRMED
     assert config.psu_adequacy is PsuAdequacy.ADEQUATE_BY_MODEL
+    assert config.psu_adequacy is not PsuAdequacy.CONFIRMED
     assert config.psu_assessment.subtotal_watts == 610  # +10 for cooler/case
     assert config.psu_assessment.required_watts == 793
     assert config.recommendation_status is RecommendationStatus.RECOMMENDED

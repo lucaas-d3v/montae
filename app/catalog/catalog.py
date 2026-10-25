@@ -113,6 +113,20 @@ class Catalog:
                 return record
         return None
 
+    def has_price_in_other_currency(self, component_id: str, currency: Currency) -> bool:
+        """Whether a component has a price only outside the requested currency.
+
+        Such a price is not converted and does not count towards the total, but
+        it is surfaced separately from a completely missing price.
+        """
+
+        if self.price_for(component_id, currency) is not None:
+            return False
+        return any(
+            record.component_id == component_id and record.currency != currency
+            for record in self.prices
+        )
+
     def is_price_stale(
         self,
         price: PriceRecord,

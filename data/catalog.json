@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "updated_at": "2026-10-25T16:48:13Z",
+  "updated_at": "2026-10-25T17:52:00Z",
   "components": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",
@@ -16,7 +16,7 @@
         "memory_types": "DDR4",
         "tdp_watts": "105"
       },
-      "notes": "TDP de 105 W, socket FCLGA2011-3 e suporte a DDR4 informados na descrição do anúncio. Não acompanha cooler."
+      "notes": "TDP de 105 W, 12 núcleos, 30 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 91767). Não acompanha cooler. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/91767/specifications.html"
     },
     {
       "id": "mb-machinist-mr9a-pro",
@@ -48,7 +48,10 @@
         "ram_slots": "8",
         "max_ram_gb": "128"
       },
-      "notes": "Descrição informa 8 slots DDR4, até 128 GB, chipset X99 e suporte a Xeon E5-2600 v3/v4. O título diz Micro ATX, mas a especificação diz ATX; o formato não foi registrado por conflito."
+      "notes": "Descrição informa 8 slots DDR4, até 128 GB, chipset X99 e suporte a Xeon E5-2600 v3/v4. O título diz Micro ATX, mas a especificação diz ATX; o formato não foi registrado por conflito.",
+      "spec_conflicts": [
+        "Título diz Micro ATX, mas a especificação diz ATX; form_factor não foi registrado."
+      ]
     },
     {
       "id": "mb-oracyn-vortex-plus-x99",
@@ -85,7 +88,10 @@
         "form_factor": "Micro-ATX",
         "m2_slots": "1"
       },
-      "notes": "Descrição informa até 64 GB DDR4, Micro-ATX, chipset H81 e suporte a Xeon E5 v3/v4. As especificações dizem 2 slots de memória, mas o FAQ diz 4; os slots não foram registrados por conflito."
+      "notes": "Descrição informa até 64 GB DDR4, Micro-ATX, chipset H81 e suporte a Xeon E5 v3/v4. As especificações dizem 2 slots de memória, mas o FAQ diz 4; os slots não foram registrados por conflito.",
+      "spec_conflicts": [
+        "Especificações dizem 2 slots de memória, mas o FAQ diz 4; ram_slots não foi registrado."
+      ]
     },
     {
       "id": "ram-kingston-kvr32n22s8-16",
@@ -295,6 +301,228 @@
         "pfc": "active"
       },
       "notes": "Potência nominal de 650 W informada no anúncio; 80 Plus Gold, PFC ativo e conector 12VHPWR."
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2620-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2620 v3 2,4 GHz 15 MB Cache LGA 2011-3 - SR207",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "6",
+        "threads": "12",
+        "base_clock_ghz": "2.4",
+        "cache_mb": "15",
+        "memory_types": "DDR4",
+        "tdp_watts": "85"
+      },
+      "notes": "TDP de 85 W, 6 núcleos, 15 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 83352). Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/83352/specifications.html"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2637-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2637 v4 3,5 GHz 15 MB Cache LGA 2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.5",
+        "cache_mb": "15",
+        "memory_types": "DDR4",
+        "tdp_watts": "135"
+      },
+      "notes": "TDP de 135 W, 4 núcleos, 15 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 92983). Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/92983/specifications.html"
+    },
+    {
+      "id": "mb-shangzhaoyuan-x99-pr9",
+      "component_type": "motherboard",
+      "name": "SHANGZHAOYUAN X99 PR9 LGA 2011-3 placa-mãe para Intel Xeon E5 V3 V4, DDR4 até 128 GB, PCIe 3.0, M.2, SATA 3.0, USB 3.0, Gigabit LAN",
+      "brand": "SHANGZHAOYUAN",
+      "platform": "intel_x99",
+      "socket": "LGA2011-3",
+      "specs": {
+        "ram_type": "DDR4",
+        "max_ram_gb": "128",
+        "pcie_version": "3.0",
+        "sata_version": "3.0",
+        "usb_version": "3.0",
+        "m2_slots": "1"
+      },
+      "notes": "Descrição informa LGA2011-3, DDR4 até 128 GB, PCIe 3.0, M.2, SATA 3.0 e USB 3.0. Quantidade de slots de memória e suporte a ECC não foram documentados no anúncio."
+    },
+    {
+      "id": "mb-machinist-x99-pr9-amazon",
+      "component_type": "motherboard",
+      "name": "MACHINIST X99 PR9 placa-mãe LGA 2011-3 para Intel Xeon E5 V3 V4, DDR4, SATA, NVMe, M.2",
+      "brand": "MACHINIST",
+      "platform": "intel_x99",
+      "socket": "LGA2011-3",
+      "specs": {
+        "ram_type": "DDR4",
+        "m2_slots": "1"
+      },
+      "notes": "Anúncio informa LGA2011-3, DDR4, SATA, NVMe e slot M.2. Quantidade de slots de memória, capacidade máxima e suporte a ECC não foram documentados."
+    },
+    {
+      "id": "mb-x99h-b85-4x-ddr4-reg-ecc",
+      "component_type": "motherboard",
+      "name": "Placa-mãe X99H B85 LGA 2011-3 com 4 slots DDR4 REG ECC, M.2, PCIe e SATA 3.0",
+      "brand": "X99H",
+      "platform": "intel_x99",
+      "socket": "LGA2011-3",
+      "specs": {
+        "chipset": "B85",
+        "ram_type": "DDR4",
+        "ram_slots": "4",
+        "ecc_support": "registered",
+        "m2_slots": "1",
+        "pcie_version": "3.0",
+        "sata_version": "3.0"
+      },
+      "notes": "Título informa LGA2011-3, 4 slots DDR4 REG ECC, M.2, PCIe e SATA 3.0. Capacidade máxima de memória não foi documentada no anúncio."
+    },
+    {
+      "id": "mb-revenger-g-x99c-50v4",
+      "component_type": "motherboard",
+      "name": "Placa-mãe Revenger G-X99C-50V4 Micro-ATX X99 LGA 2011-V3 DDR4 2666 MHz com M.2 NVMe",
+      "brand": "Revenger",
+      "platform": "intel_x99",
+      "socket": "LGA2011-3",
+      "specs": {
+        "chipset": "Intel (não especificado)",
+        "ram_type": "DDR4",
+        "ram_slots": "2",
+        "max_ram_gb": "128",
+        "memory_channels": "2",
+        "form_factor": "Micro-ATX",
+        "m2_slots": "2",
+        "sata_ports": "3"
+      },
+      "notes": "Descrição informa 2 slots DDR4 (2133/2400/2666 MHz), até 128 GB, Dual Channel, 1 slot M.2 NVMe, 1 slot M.2 NGFF, 3 conectores SATA e formato Micro-ATX. Suporte a ECC não foi documentado."
+    },
+    {
+      "id": "ram-kingston-fury-beast-kf432c16bb-8",
+      "component_type": "ram",
+      "name": "Memória Kingston Fury Beast DIMM DDR4 8 GB 3200 MHz CL16 1,35 V 288 pinos - KF432C16BB/8",
+      "brand": "Kingston",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR4",
+        "capacity_gb": "8",
+        "speed_mhz": "3200",
+        "cas_latency": "16",
+        "voltage": "1.35",
+        "form_factor": "DIMM",
+        "ecc_type": "non_ecc"
+      },
+      "notes": "Módulo UDIMM desktop não-ECC, 8 GB, 3200 MHz, CL16, 1,35 V, 288 pinos."
+    },
+    {
+      "id": "ram-ecc-reg-16gb-ddr4-2133",
+      "component_type": "ram",
+      "name": "Memória ECC REG 16 GB DDR4 PC4-2133P para servidor e X99",
+      "brand": null,
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR4",
+        "capacity_gb": "16",
+        "speed_mhz": "2133",
+        "form_factor": "RDIMM",
+        "ecc_type": "registered"
+      },
+      "notes": "RDIMM DDR4 REG-ECC PC4-2133P de 16 GB. Exige placa-mãe com suporte explícito a ECC registrada; marca, latência e tensão não foram documentadas no anúncio."
+    },
+    {
+      "id": "ssd-wd-green-sn3000-500",
+      "component_type": "storage",
+      "name": "SSD Western Digital WD Green SN3000 500 GB NVMe PCIe Gen4 M.2 2280 até 5.000 MB/s - WDS500G4G0E",
+      "brand": "Western Digital",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "500",
+        "interface": "NVMe PCIe Gen4",
+        "form_factor": "M.2 2280",
+        "read_mb_s": "5000"
+      },
+      "notes": "SSD NVMe PCIe Gen4, M.2 2280, 500 GB, leitura de até 5.000 MB/s."
+    },
+    {
+      "id": "ssd-kingston-nv3-500",
+      "component_type": "storage",
+      "name": "SSD Kingston NV3 500 GB M.2 2280 NVMe PCIe Gen4 - SNV3S/500G",
+      "brand": "Kingston",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "500",
+        "interface": "NVMe PCIe Gen4",
+        "form_factor": "M.2 2280"
+      },
+      "notes": "SSD NVMe PCIe Gen4, M.2 2280, 500 GB. O anúncio não informa velocidades."
+    },
+    {
+      "id": "ssd-s3-plus-s3ssdc120",
+      "component_type": "storage",
+      "name": "SSD S3+ S3SSDC120 120 GB SATA III 2,5 polegadas",
+      "brand": "S3+",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "120",
+        "interface": "SATA III",
+        "form_factor": "2.5\"",
+        "read_mb_s": "550",
+        "write_mb_s": "500"
+      },
+      "notes": "SSD SATA III de 2,5 polegadas, 120 GB, leitura 550 MB/s e gravação 500 MB/s."
+    },
+    {
+      "id": "ssd-prodrive-prosata301-240g",
+      "component_type": "storage",
+      "name": "SSD Prodrive 240 GB SATA III 6 Gb/s 2,5 polegadas - PROSATA301/240G",
+      "brand": "Prodrive",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "240",
+        "interface": "SATA III",
+        "form_factor": "2.5\""
+      },
+      "notes": "SSD SATA III de 2,5 polegadas, 240 GB. O anúncio não informa velocidades."
+    },
+    {
+      "id": "psu-msi-mag-a650bn",
+      "component_type": "psu",
+      "name": "Fonte MSI MAG A650BN 650 W 80 Plus Bronze PFC Ativo com cabo preto - MAGA650BNL",
+      "brand": "MSI",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "wattage": "650",
+        "efficiency": "80 Plus Bronze",
+        "pfc": "active",
+        "standard": "ATX"
+      },
+      "notes": "Potência nominal de 650 W informada no anúncio; 80 Plus Bronze e PFC ativo."
+    },
+    {
+      "id": "psu-gamemax-gs600",
+      "component_type": "psu",
+      "name": "Fonte Gamemax GS600 600 W 80 Plus White",
+      "brand": "Gamemax",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "wattage": "600",
+        "efficiency": "80 Plus White"
+      },
+      "notes": "Potência nominal de 600 W informada no anúncio; 80 Plus White."
     }
   ],
   "prices": [
@@ -495,6 +723,160 @@
       "observed_at": "2026-10-25T16:48:13Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 279,99; vendedor no marketplace: KaBuM!."
+    },
+    {
+      "component_id": "cpu-intel-xeon-e5-2620-v3",
+      "store": "Amazon Brasil",
+      "price_cents": 56172,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B00TPG6DCO",
+      "in_stock": true,
+      "observed_at": "2026-10-25T17:52:00Z",
+      "source": "Amazon Brasil - página do produto (preço principal exibido)",
+      "note": "Preço principal do buybox; disponibilidade observada: Em estoque; estimativa de envio de 4 a 5 dias; tributos de importação incluídos."
+    },
+    {
+      "component_id": "cpu-intel-xeon-e5-2637-v4",
+      "store": "Amazon Brasil",
+      "price_cents": 65415,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B01DTYQ78C",
+      "in_stock": true,
+      "observed_at": "2026-10-25T17:52:00Z",
+      "source": "Amazon Brasil - página do produto (preço principal exibido)",
+      "note": "Preço principal do buybox; disponibilidade observada: Em estoque; estimativa de envio de 4 a 5 dias; tributos de importação incluídos."
+    },
+    {
+      "component_id": "mb-shangzhaoyuan-x99-pr9",
+      "store": "Amazon Brasil",
+      "price_cents": 46605,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B0C33R9T8P",
+      "in_stock": true,
+      "observed_at": "2026-10-25T17:52:00Z",
+      "source": "Amazon Brasil - página do produto (preço principal exibido)",
+      "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
+    },
+    {
+      "component_id": "mb-machinist-x99-pr9-amazon",
+      "store": "Amazon Brasil",
+      "price_cents": 36005,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B0CRDYJTSQ",
+      "in_stock": true,
+      "observed_at": "2026-10-25T17:52:00Z",
+      "source": "Amazon Brasil - página do produto (preço principal exibido)",
+      "note": "Preço principal do buybox; disponibilidade observada: Somente 10 em estoque."
+    },
+    {
+      "component_id": "mb-x99h-b85-4x-ddr4-reg-ecc",
+      "store": "Amazon Brasil",
+      "price_cents": 44918,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B0H4HR4SH4",
+      "in_stock": true,
+      "observed_at": "2026-10-25T17:52:00Z",
+      "source": "Amazon Brasil - página do produto (preço principal exibido)",
+      "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
+    },
+    {
+      "component_id": "ram-kingston-fury-beast-kf432c16bb-8",
+      "store": "Amazon Brasil",
+      "price_cents": 45124,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B097K5J1SB",
+      "in_stock": true,
+      "observed_at": "2026-10-25T17:52:00Z",
+      "source": "Amazon Brasil - página do produto (preço principal exibido)",
+      "note": "Preço principal do buybox; disponibilidade observada: Somente 4 em estoque."
+    },
+    {
+      "component_id": "ram-ecc-reg-16gb-ddr4-2133",
+      "store": "Amazon Brasil",
+      "price_cents": 50685,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B0GTVRY5GZ",
+      "in_stock": true,
+      "observed_at": "2026-10-25T17:52:00Z",
+      "source": "Amazon Brasil - página do produto (preço principal exibido)",
+      "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
+    },
+    {
+      "component_id": "ssd-wd-green-sn3000-500",
+      "store": "Amazon Brasil",
+      "price_cents": 54530,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B0DMHS9HQ4",
+      "in_stock": true,
+      "observed_at": "2026-10-25T17:52:00Z",
+      "source": "Amazon Brasil - página do produto (preço principal exibido)",
+      "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
+    },
+    {
+      "component_id": "ssd-kingston-nv3-500",
+      "store": "Amazon Brasil",
+      "price_cents": 66900,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B0DBR9RZLV",
+      "in_stock": true,
+      "observed_at": "2026-10-25T17:52:00Z",
+      "source": "Amazon Brasil - página do produto (preço principal exibido)",
+      "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
+    },
+    {
+      "component_id": "psu-msi-mag-a650bn",
+      "store": "Amazon Brasil",
+      "price_cents": 32990,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B0CXQDHYZL",
+      "in_stock": true,
+      "observed_at": "2026-10-25T17:52:00Z",
+      "source": "Amazon Brasil - página do produto (preço principal exibido)",
+      "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
+    },
+    {
+      "component_id": "psu-gamemax-gs600",
+      "store": "Amazon Brasil",
+      "price_cents": 24130,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B07V3S6CTN",
+      "in_stock": true,
+      "observed_at": "2026-10-25T17:52:00Z",
+      "source": "Amazon Brasil - página do produto (preço principal exibido)",
+      "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
+    },
+    {
+      "component_id": "mb-revenger-g-x99c-50v4",
+      "store": "KaBuM!",
+      "price_cents": 31200,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/1003839/placa-mae-micro-atx-x99-lga-2011-v3-processador-intel-xeon-e5-ddr4-2666mhz-nvme-m-2-desempenho",
+      "in_stock": true,
+      "observed_at": "2026-10-25T17:52:00Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; vendedor no marketplace: CELLFY."
+    },
+    {
+      "component_id": "ssd-s3-plus-s3ssdc120",
+      "store": "KaBuM!",
+      "price_cents": 16900,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/310833/ssd-s3-s3ssdc120-120gb-sata-leitura-550mb-s-gravacao-500mb-s-preto",
+      "in_stock": true,
+      "observed_at": "2026-10-25T17:52:00Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; vendedor no marketplace: 3 R."
+    },
+    {
+      "component_id": "ssd-prodrive-prosata301-240g",
+      "store": "KaBuM!",
+      "price_cents": 26087,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/575478/ssd-240gb-prodrive-sata-iii-6gb-s-2-5-prosata301-240g",
+      "in_stock": true,
+      "observed_at": "2026-10-25T17:52:00Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; vendedor no marketplace: Cavuca."
     }
   ]
 }

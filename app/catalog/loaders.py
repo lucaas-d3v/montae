@@ -23,6 +23,7 @@ _COMPONENT_KEYS = {
     "socket",
     "specs",
     "notes",
+    "spec_conflicts",
 }
 _PRICE_KEYS = {
     "component_id",
@@ -156,6 +157,17 @@ def _parse_components(raw_components: object, path: Path) -> tuple[Component, ..
                 raise CatalogLoadError(f"{item_context}.specs[{key!r}] must be a string")
             specs[key] = value
 
+        raw_conflicts = data.get("spec_conflicts", [])
+        if not isinstance(raw_conflicts, list):
+            raise CatalogLoadError(f"{item_context}.spec_conflicts must be an array")
+        spec_conflicts: list[str] = []
+        for conflict_index, conflict in enumerate(raw_conflicts):
+            if not isinstance(conflict, str) or not conflict.strip():
+                raise CatalogLoadError(
+                    f"{item_context}.spec_conflicts[{conflict_index}] must be a non-empty string"
+                )
+            spec_conflicts.append(conflict)
+
         try:
             components.append(
                 Component(
@@ -167,6 +179,7 @@ def _parse_components(raw_components: object, path: Path) -> tuple[Component, ..
                     socket=socket,
                     specs=specs,
                     notes=notes,
+                    spec_conflicts=tuple(spec_conflicts),
                 )
             )
         except (TypeError, ValueError) as exc:

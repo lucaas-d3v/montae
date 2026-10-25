@@ -16,6 +16,7 @@ class ComponentOut(BaseModel):
     socket: str | None
     specs: dict[str, str]
     notes: str | None
+    spec_conflicts: list[str]
 
     @classmethod
     def from_domain(cls, component: Component) -> ComponentOut:
@@ -28,6 +29,7 @@ class ComponentOut(BaseModel):
             socket=component.socket,
             specs=dict(component.specs),
             notes=component.notes,
+            spec_conflicts=list(component.spec_conflicts),
         )
 
 

@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 from collections import Counter
+from typing import Annotated
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Query, Request
 
 from app.api.errors import AppError
 from app.api.schemas.common import ErrorResponse
@@ -10,11 +11,18 @@ from app.api.schemas.mount import (
     BuildConfigOut,
     MountRecommendRequest,
     MountRecommendResponse,
+    PageInfoOut,
     ReviewCandidateOut,
     ReviewReasonOut,
 )
 from app.catalog.catalog import Catalog
-from app.domain.enums import CompatStatus, Currency, FinancialStatus
+from app.domain.enums import (
+    CompatStatus,
+    Currency,
+    FinancialStatus,
+    PsuAdequacy,
+    RecommendationStatus,
+)
 from app.domain.mount import MountRequest
 from app.domain.price import Money
 from app.mounting.build import BuildConfig, GenerationResult
@@ -22,6 +30,9 @@ from app.mounting.errors import UnsupportedMountOptionError
 from app.mounting.generator import generate
 
 router = APIRouter(tags=["mount"])
+
+DEFAULT_PAGE_SIZE = 20
+MAX_PAGE_SIZE = 100
 
 
 def _format_money(money: Money) -> str:
@@ -32,8 +43,16 @@ def _format_money(money: Money) -> str:
 
 
 def _no_config_details(result: GenerationResult, catalog: Catalog) -> str:
-    confirmed = sum(1 for c in result.configs if c.compatibility == CompatStatus.CONFIRMED)
-    unknown_compatibility = len(result.configs) - confirmed
+    recommended = sum(
+        1 for c in result.configs if c.recommendation_status == RecommendationStatus.RECOMMENDED
+    )
+    review = len(result.configs) - recommended
+    compatibility_confirmed = sum(
+        1 for c in result.configs if c.compatibility == CompatStatus.CONFIRMED
+    )
+    compatibility_unknown = len(result.configs) - compatibility_confirmed
+    psu_confirmed = sum(1 for c in result.configs if c.psu_adequacy == PsuAdequacy.CONFIRMED)
+    psu_unknown = len(result.configs) - psu_confirmed
     within_budget = sum(
         1 for c in result.configs if c.financial_status == FinancialStatus.WITHIN_BUDGET
     )
@@ -58,8 +77,12 @@ def _no_config_details(result: GenerationResult, catalog: Catalog) -> str:
     return (
         f"{catalog_text}; "
         f"configurações geradas={len(result.configs)}; "
-        f"compatibilidade confirmada={confirmed}; "
-        f"compatibilidade desconhecida={unknown_compatibility}; "
+        f"recomendadas={recommended}; "
+        f"em revisão={review}; "
+        f"compatibilidade confirmada={compatibility_confirmed}; "
+        f"compatibilidade desconhecida={compatibility_unknown}; "
+        f"fonte confirmada={psu_confirmed}; "
+        f"fonte desconhecida={psu_unknown}; "
         f"dentro do orçamento={within_budget}; "
         f"acima do orçamento={over_budget}; "
         f"custo indeterminado={indeterminate}; "
@@ -70,6 +93,7 @@ def _no_config_details(result: GenerationResult, catalog: Catalog) -> str:
 
 def _review_reasons(config: BuildConfig) -> list[ReviewReasonOut]:
     reasons: list[ReviewReasonOut] = []
+    assessment = config.psu_assessment
 
     if config.compatibility == CompatStatus.UNKNOWN:
         unknown_checks = [check for check in config.checks if check.status == CompatStatus.UNKNOWN]
@@ -77,27 +101,55 @@ def _review_reasons(config: BuildConfig) -> list[ReviewReasonOut]:
             reasons.append(
                 ReviewReasonOut(
                     code="compatibility_unknown",
-                    message="A compatibilidade não pôde ser confirmada.",
+                    message="A compatibilidade dos componentes não pôde ser confirmada.",
                 )
             )
         for check in unknown_checks:
-            component_ids = list(config.power_missing_component_ids) if check.rule == "psu" else []
-            if check.rule == "psu" and component_ids:
-                message = (
-                    "Dados de consumo ausentes para: "
-                    + ", ".join(component_ids)
-                    + "; a potência da fonte não pode ser confirmada."
-                )
-            else:
-                message = check.reason or "Dados insuficientes para confirmar a compatibilidade."
+            component_ids: list[str] = []
+            if check.rule == "ram":
+                component_ids = [component.id for component in config.ram]
+            elif check.rule == "cpu_motherboard":
+                component_ids = [config.cpu.id, config.motherboard.id]
             reasons.append(
                 ReviewReasonOut(
                     code="compatibility_unknown",
-                    message=message,
+                    message=check.reason or "Dados insuficientes para confirmar a compatibilidade.",
                     rule=check.rule,
                     component_ids=component_ids,
                 )
             )
+
+    if config.psu_adequacy == PsuAdequacy.UNKNOWN:
+        if assessment.code == "missing_power_data":
+            missing = ", ".join(assessment.missing_component_ids)
+            message = (
+                f"Dados publicados de consumo ausentes para: {missing}; "
+                "a adequação da fonte não pode ser confirmada."
+            )
+            component_ids = list(assessment.missing_component_ids)
+        elif assessment.code in {"missing_psu_wattage", "invalid_psu_wattage"}:
+            message = "A potência nominal da fonte não está disponível de forma utilizável."
+            component_ids = [config.psu.id]
+        else:
+            message = assessment.reason
+            component_ids = list(assessment.missing_component_ids)
+        reasons.append(
+            ReviewReasonOut(
+                code="psu_unknown",
+                message=message,
+                rule="psu",
+                component_ids=component_ids,
+            )
+        )
+    elif config.psu_adequacy == PsuAdequacy.INSUFFICIENT:
+        reasons.append(
+            ReviewReasonOut(
+                code="psu_insufficient",
+                message=assessment.reason,
+                rule="psu",
+                component_ids=[config.psu.id],
+            )
+        )
 
     if config.financial_status == FinancialStatus.OVER_BUDGET:
         total = _format_money(config.total) if config.total is not None else "desconhecido"
@@ -133,6 +185,29 @@ def _review_reasons(config: BuildConfig) -> list[ReviewReasonOut]:
             )
         )
 
+    if config.incomparable_price_component_ids:
+        incomparable = ", ".join(config.incomparable_price_component_ids)
+        reasons.append(
+            ReviewReasonOut(
+                code="incomparable_price",
+                message=(
+                    f"Há preço apenas em outra moeda para: {incomparable}; "
+                    "nenhuma conversão foi feita."
+                ),
+                component_ids=list(config.incomparable_price_component_ids),
+            )
+        )
+
+    if config.spec_conflict_component_ids:
+        conflicts = ", ".join(config.spec_conflict_component_ids)
+        reasons.append(
+            ReviewReasonOut(
+                code="spec_conflict",
+                message=f"Há conflito de especificações registrado para: {conflicts}.",
+                component_ids=list(config.spec_conflict_component_ids),
+            )
+        )
+
     if not reasons:
         reasons.append(
             ReviewReasonOut(
@@ -141,15 +216,6 @@ def _review_reasons(config: BuildConfig) -> list[ReviewReasonOut]:
             )
         )
     return reasons
-
-
-def _is_recommendable(config: BuildConfig) -> bool:
-    return (
-        config.compatibility == CompatStatus.CONFIRMED
-        and config.financial_status == FinancialStatus.WITHIN_BUDGET
-        and not config.missing_price_component_ids
-        and not config.stale_price_component_ids
-    )
 
 
 def _explanation(result: GenerationResult, reviewed: list[BuildConfig]) -> str | None:
@@ -161,11 +227,31 @@ def _explanation(result: GenerationResult, reviewed: list[BuildConfig]) -> str |
     cheapest_reasons = "; ".join(reason.message for reason in _review_reasons(cheapest))
     return (
         "Nenhuma configuração atende simultaneamente a compatibilidade confirmada, "
-        "preço atual e orçamento. "
+        "adequação da fonte confirmada, preço atual e orçamento. "
         f"Foram geradas {len(result.configs)} configurações e "
         f"{len(reviewed)} estão em review_candidates. "
         f"Motivos: {reason_text}. "
         f"Primeiro candidato na ordem determinística: {cheapest.id}. {cheapest_reasons}"
+    )
+
+
+def _paginate(
+    items: list[BuildConfig],
+    page: int,
+    page_size: int,
+) -> tuple[list[BuildConfig], PageInfoOut]:
+    total = len(items)
+    total_pages = (total + page_size - 1) // page_size if total else 0
+    start = (page - 1) * page_size
+    selected = items[start : start + page_size]
+    has_next = page < total_pages
+    return selected, PageInfoOut(
+        page=page,
+        page_size=page_size,
+        total=total,
+        total_pages=total_pages,
+        has_next=has_next,
+        next_page=page + 1 if has_next else None,
     )
 
 
@@ -175,10 +261,11 @@ def _explanation(result: GenerationResult, reviewed: list[BuildConfig]) -> str |
     responses={
         200: {
             "description": (
-                "Configurações recomendadas e/ou candidatos para revisão. "
-                "Quando existem configurações geradas mas nenhuma é recomendável, "
-                "a resposta é 200 com configs vazio, review_candidates e explanation. "
-                "O status 422 é reservado para quando nenhuma configuração pôde ser gerada."
+                "Configurações recomendadas e/ou candidatos para revisão, com "
+                "paginação independente. Quando existem configurações geradas mas "
+                "nenhuma é recomendável, a resposta é 200 com configs vazio, "
+                "review_candidates e explanation. O status 422 é reservado para "
+                "quando nenhuma configuração pôde ser gerada."
             )
         },
         422: {
@@ -187,7 +274,14 @@ def _explanation(result: GenerationResult, reviewed: list[BuildConfig]) -> str |
         },
     },
 )
-def recommend(payload: MountRecommendRequest, request: Request) -> MountRecommendResponse:
+def recommend(
+    payload: MountRecommendRequest,
+    request: Request,
+    config_page: Annotated[int, Query(ge=1)] = 1,
+    config_page_size: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = DEFAULT_PAGE_SIZE,
+    review_page: Annotated[int, Query(ge=1)] = 1,
+    review_page_size: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = DEFAULT_PAGE_SIZE,
+) -> MountRecommendResponse:
     catalog: Catalog = request.app.state.catalog
     mount_request = MountRequest(
         budget_cents=payload.budget_cents,
@@ -214,18 +308,31 @@ def recommend(payload: MountRecommendRequest, request: Request) -> MountRecommen
             _no_config_details(result, catalog),
         )
 
-    recommended = [config for config in result.configs if _is_recommendable(config)]
-    reviewed = [config for config in result.configs if not _is_recommendable(config)]
+    recommended = [
+        config
+        for config in result.configs
+        if config.recommendation_status == RecommendationStatus.RECOMMENDED
+    ]
+    reviewed = [
+        config
+        for config in result.configs
+        if config.recommendation_status != RecommendationStatus.RECOMMENDED
+    ]
+
+    recommended_page, configs_pagination = _paginate(recommended, config_page, config_page_size)
+    reviewed_page, review_pagination = _paginate(reviewed, review_page, review_page_size)
 
     return MountRecommendResponse(
-        configs=[BuildConfigOut.from_domain(config) for config in recommended],
+        configs=[BuildConfigOut.from_domain(config) for config in recommended_page],
+        configs_pagination=configs_pagination,
         review_candidates=[
             ReviewCandidateOut(
                 **BuildConfigOut.from_domain(config).model_dump(),
                 review_reasons=_review_reasons(config),
             )
-            for config in reviewed
+            for config in reviewed_page
         ],
+        review_candidates_pagination=review_pagination,
         explanation=_explanation(result, reviewed) if not recommended else None,
     )
 

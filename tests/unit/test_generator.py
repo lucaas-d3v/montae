@@ -9,6 +9,8 @@ from app.domain.enums import (
     Currency,
     FinancialStatus,
     Platform,
+    PsuAdequacy,
+    RecommendationStatus,
 )
 from app.domain.mount import MountRequest
 from app.mounting.errors import UnsupportedMountOptionError
@@ -48,10 +50,13 @@ def test_valid_build_has_exact_total_and_confirmed_compatibility() -> None:
     assert config.missing_price_component_ids == ()
     assert config.stale_price_component_ids == ()
     assert config.power_missing_component_ids == ()
+    assert config.psu_adequacy is PsuAdequacy.CONFIRMED
+    assert config.psu_assessment.method == "psu-v1"
+    assert config.psu_assessment.required_watts == 247
+    assert config.recommendation_status is RecommendationStatus.RECOMMENDED
     assert [(check.rule, check.status) for check in config.checks] == [
         ("cpu_motherboard", CompatStatus.CONFIRMED),
         ("ram", CompatStatus.CONFIRMED),
-        ("psu", CompatStatus.CONFIRMED),
     ]
     assert result.rejected == ()
     assert result.limit_reached is False
@@ -127,6 +132,7 @@ def test_different_currency_is_not_converted_or_counted_as_zero() -> None:
     assert config.currency is Currency.BRL
     assert config.known_subtotal.amount_cents == 230_000
     assert config.missing_price_component_ids == ("psu1",)
+    assert config.incomparable_price_component_ids == ("psu1",)
 
 
 def test_prices_in_another_currency_do_not_fill_a_missing_requested_currency() -> None:
@@ -194,22 +200,27 @@ def test_psu_insufficiency_rejects_build_when_power_data_exists() -> None:
     result = generate(catalog, request())
 
     assert result.configs == ()
-    assert result.rejected[0].reason == "incompatible"
-    assert result.rejected[0].detail == "psu wattage insufficient"
+    assert result.rejected[0].reason == "psu_insufficient"
+    assert "below the required" in (result.rejected[0].detail or "")
 
 
-def test_psu_equal_to_estimate_is_confirmed() -> None:
+def test_psu_meeting_estimate_plus_safety_margin_is_confirmed() -> None:
     catalog = make_standard_catalog(
         cpu_specs={"power_draw_watts": "500"},
         mb_specs={"ram_type": "DDR5", "ram_slots": "4", "power_draw_watts": "50"},
         ram_specs={"ram_type": "DDR5", "power_draw_watts": "30"},
         storage_specs={"power_draw_watts": "20"},
-        psu_specs={"wattage": "600"},
+        psu_specs={"wattage": "800"},
     )
 
     result = generate(catalog, request())
 
-    assert result.configs[0].compatibility is CompatStatus.CONFIRMED
+    config = result.configs[0]
+    assert config.compatibility is CompatStatus.CONFIRMED
+    assert config.psu_adequacy is PsuAdequacy.CONFIRMED
+    assert config.psu_assessment.subtotal_watts == 600
+    assert config.psu_assessment.required_watts == 780
+    assert config.recommendation_status is RecommendationStatus.RECOMMENDED
 
 
 def test_unknown_compatibility_is_not_reported_as_confirmed() -> None:
@@ -240,7 +251,7 @@ def test_unknown_ram_data_is_not_reported_as_confirmed() -> None:
     assert config.compatibility_notes == ("insufficient data for ram type",)
 
 
-def test_unknown_power_data_makes_psu_compatibility_unknown() -> None:
+def test_missing_cpu_power_keeps_compatibility_but_keeps_psu_unknown() -> None:
     catalog = make_standard_catalog(
         cpu_specs={},
         mb_specs={"ram_type": "DDR5", "ram_slots": "4"},
@@ -252,9 +263,72 @@ def test_unknown_power_data_makes_psu_compatibility_unknown() -> None:
     result = generate(catalog, request())
 
     config = result.configs[0]
-    assert config.compatibility is CompatStatus.UNKNOWN
-    assert config.compatibility_notes == ("insufficient data for power draw estimate",)
+    assert config.compatibility is CompatStatus.CONFIRMED
+    assert config.compatibility_notes == ()
+    assert config.psu_adequacy is PsuAdequacy.UNKNOWN
+    assert config.power_missing_component_ids == ("cpu1",)
+    assert config.recommendation_status is RecommendationStatus.REVIEW
     assert result.rejected == ()
+
+
+def test_missing_motherboard_ram_and_storage_power_does_not_block_recommendation() -> None:
+    catalog = make_standard_catalog(
+        cpu_specs={"tdp_watts": "85"},
+        mb_specs={"ram_type": "DDR5", "ram_slots": "4"},
+        ram_specs={"ram_type": "DDR5"},
+        storage_specs={},
+        psu_specs={"wattage": "500"},
+    )
+
+    result = generate(catalog, request())
+
+    config = result.configs[0]
+    assert config.compatibility is CompatStatus.CONFIRMED
+    assert config.psu_adequacy is PsuAdequacy.CONFIRMED
+    assert config.power_missing_component_ids == ()
+    assert config.psu_assessment.required_watts == 163
+    assert config.recommendation_status is RecommendationStatus.RECOMMENDED
+
+
+def test_spec_conflict_is_a_review_reason_even_when_everything_else_passes() -> None:
+    conflicting_motherboard = make_component(
+        "mb1",
+        ComponentType.MOTHERBOARD,
+        socket="AM5",
+        platform=Platform.AMD_AM5,
+        specs={"ram_type": "DDR5", "ram_slots": "4", "power_draw_watts": "50"},
+        spec_conflicts=("dois valores documentados para o formato",),
+    )
+    base = make_standard_catalog()
+    catalog = Catalog(
+        components=tuple(
+            conflicting_motherboard if component.id == "mb1" else component
+            for component in base.components
+        ),
+        prices=base.prices,
+        max_price_age_days=36_500,
+    )
+
+    result = generate(catalog, request())
+
+    config = result.configs[0]
+    assert config.spec_conflict_component_ids == ("mb1",)
+    assert config.recommendation_status is RecommendationStatus.REVIEW
+
+
+def test_foreign_currency_price_is_reviewed_as_incomparable() -> None:
+    catalog = make_standard_catalog(
+        prices={"cpu1": 100_000, "mb1": 80_000, "ram1": 30_000, "st1": 20_000},
+        extra_prices=[make_price("psu1", 25_000, currency=Currency.USD)],
+    )
+
+    result = generate(catalog, request(currency=Currency.BRL))
+
+    config = result.configs[0]
+    assert config.total is None
+    assert config.missing_price_component_ids == ("psu1",)
+    assert config.incomparable_price_component_ids == ("psu1",)
+    assert config.recommendation_status is RecommendationStatus.REVIEW
 
 
 def test_missing_required_component_returns_specific_rejection() -> None:

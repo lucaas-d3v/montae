@@ -1,21 +1,25 @@
 from __future__ import annotations
 
 from app.catalog.catalog import Catalog
-from app.compatibility.rules import (
-    check_cpu_motherboard,
-    check_ram,
-    evaluate_psu,
-)
+from app.compatibility.power import evaluate_psu_adequacy
+from app.compatibility.rules import check_cpu_motherboard, check_ram
 from app.domain.compat import RuleCheck
 from app.domain.component import Component
-from app.domain.enums import CompatStatus, ComponentType, Currency, FinancialStatus
+from app.domain.enums import (
+    CompatStatus,
+    ComponentType,
+    Currency,
+    FinancialStatus,
+    PsuAdequacy,
+    RecommendationStatus,
+)
 from app.domain.mount import MountRequest
 from app.domain.price import Money
 from app.mounting.build import BuildConfig, GenerationResult, Rejection
 from app.mounting.errors import UnsupportedMountOptionError
 from app.mounting.ranking import rank_configs
 
-DEFAULT_MAX_COMBOS = 1000
+DEFAULT_MAX_COMBOS = 50_000
 _REQUIRED_ORDER = (
     ComponentType.CPU,
     ComponentType.MOTHERBOARD,
@@ -38,17 +42,19 @@ def _calculate_costs(
     catalog: Catalog,
     components: list[Component],
     currency: Currency,
-) -> tuple[Money | None, Money, tuple[str, ...], tuple[str, ...]]:
-    """Return total, known subtotal, missing-price ids, and stale-price ids.
+) -> tuple[Money | None, Money, tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
+    """Return total, known subtotal, missing, stale and incomparable price ids.
 
     The known subtotal includes only components with a price in the requested
     currency. Missing prices are never treated as zero when building the total.
-    Prices in other currencies do not count and are not converted.
+    Prices in other currencies do not count, are not converted, and are exposed
+    separately in ``incomparable``.
     """
 
     subtotal_cents = 0
     missing: list[str] = []
     stale: list[str] = []
+    incomparable: list[str] = []
     seen: set[str] = set()
 
     for component in components:
@@ -58,6 +64,8 @@ def _calculate_costs(
         price = catalog.price_for(component.id, currency)
         if price is None:
             missing.append(component.id)
+            if catalog.has_price_in_other_currency(component.id, currency):
+                incomparable.append(component.id)
             continue
         subtotal_cents += price.price_cents
         if catalog.is_price_stale(price):
@@ -65,7 +73,7 @@ def _calculate_costs(
 
     known_subtotal = Money(subtotal_cents, currency)
     total = None if missing else known_subtotal
-    return total, known_subtotal, tuple(missing), tuple(stale)
+    return total, known_subtotal, tuple(missing), tuple(stale), tuple(incomparable)
 
 
 def _power_components(
@@ -91,6 +99,31 @@ def _financial_status(total: Money | None, budget_cents: int) -> FinancialStatus
     if total.amount_cents > budget_cents:
         return FinancialStatus.OVER_BUDGET
     return FinancialStatus.WITHIN_BUDGET
+
+
+def _recommendation_status(
+    *,
+    compatibility: CompatStatus,
+    psu_adequacy_confirmed: bool,
+    total: Money | None,
+    financial_status: FinancialStatus,
+    missing_prices: tuple[str, ...],
+    stale_prices: tuple[str, ...],
+    incomparable_prices: tuple[str, ...],
+    spec_conflict_ids: tuple[str, ...],
+) -> RecommendationStatus:
+    if (
+        compatibility == CompatStatus.CONFIRMED
+        and psu_adequacy_confirmed
+        and total is not None
+        and financial_status == FinancialStatus.WITHIN_BUDGET
+        and not missing_prices
+        and not stale_prices
+        and not incomparable_prices
+        and not spec_conflict_ids
+    ):
+        return RecommendationStatus.RECOMMENDED
+    return RecommendationStatus.REVIEW
 
 
 def generate(
@@ -173,15 +206,14 @@ def generate(
                             cooler=cooler,
                             case=case,
                         )
-                        psu_result, power_missing = evaluate_psu(psu, power_components)
-                        if psu_result.status == CompatStatus.INCOMPATIBLE:
-                            rejected.append(Rejection("incompatible", psu_result.reason or "psu"))
+                        psu_assessment = evaluate_psu_adequacy(psu, power_components)
+                        if psu_assessment.adequacy == PsuAdequacy.INSUFFICIENT:
+                            rejected.append(Rejection("psu_insufficient", psu_assessment.reason))
                             continue
 
                         checks = (
                             RuleCheck.from_compat("cpu_motherboard", cpu_motherboard),
                             RuleCheck.from_compat("ram", ram_result),
-                            RuleCheck.from_compat("psu", psu_result),
                         )
                         compatibility = (
                             CompatStatus.UNKNOWN
@@ -199,21 +231,40 @@ def generate(
                             for component in (
                                 cpu,
                                 motherboard,
-                                gpu,
-                                psu,
-                                cooler,
-                                case,
                                 ram,
                                 storage,
+                                gpu,
+                                cooler,
+                                case,
+                                psu,
                             )
                             if component is not None
                         ]
-                        total, known_subtotal, missing_prices, stale_prices = _calculate_costs(
-                            catalog,
-                            selected_components,
-                            request.currency,
+                        total, known_subtotal, missing_prices, stale_prices, incomparable_prices = (
+                            _calculate_costs(
+                                catalog,
+                                selected_components,
+                                request.currency,
+                            )
                         )
                         financial_status = _financial_status(total, request.budget_cents)
+                        spec_conflict_ids = tuple(
+                            component.id
+                            for component in selected_components
+                            if component.spec_conflicts
+                        )
+                        recommendation_status = _recommendation_status(
+                            compatibility=compatibility,
+                            psu_adequacy_confirmed=(
+                                psu_assessment.adequacy == PsuAdequacy.CONFIRMED
+                            ),
+                            total=total,
+                            financial_status=financial_status,
+                            missing_prices=missing_prices,
+                            stale_prices=stale_prices,
+                            incomparable_prices=incomparable_prices,
+                            spec_conflict_ids=spec_conflict_ids,
+                        )
 
                         build_id = "|".join((cpu.id, motherboard.id, ram.id, storage.id, psu.id))
                         configs.append(
@@ -232,13 +283,14 @@ def generate(
                                 total=total,
                                 currency=request.currency,
                                 financial_status=financial_status,
+                                psu_assessment=psu_assessment,
                                 checks=checks,
                                 known_subtotal=known_subtotal,
                                 missing_price_component_ids=missing_prices,
                                 stale_price_component_ids=stale_prices,
-                                power_missing_component_ids=tuple(
-                                    component.id for component in power_missing
-                                ),
+                                incomparable_price_component_ids=incomparable_prices,
+                                spec_conflict_component_ids=spec_conflict_ids,
+                                recommendation_status=recommendation_status,
                             )
                         )
 

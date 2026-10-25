@@ -38,7 +38,8 @@ Response `200`:
       "platform": "intel_xeon_lga2011_3",
       "socket": "LGA2011-3",
       "specs": { "tdp_watts": "105" },
-      "notes": null
+      "notes": null,
+      "spec_conflicts": []
     }
   ],
   "catalog": {
@@ -71,12 +72,19 @@ Estados de `catalog.state`:
 Arquivo existente mas inválido não vira catálogo vazio: o startup falha com
 `CatalogLoadError`.
 
+Cada componente expõe `spec_conflicts`: uma lista de divergências registradas
+entre título, descrição, especificações e FAQ da mesma página. Uma configuração
+que selecione um componente com conflito não é recomendada, mesmo que os demais
+estados estejam confirmados.
+
 O endpoint não expõe os registros individuais de preço nesta etapa. Os preços,
 URLs exatas, disponibilidade, vendedor e `observed_at` ficam em
 `data/catalog.json`. O endpoint não tem paginação.
 
-O snapshot embarcado possui 18 componentes e 18 preços. O teste de integração
-confere essas contagens e a integridade referencial.
+O snapshot embarcado possui **32 componentes e 32 preços**: 3 CPUs, 8
+placas-mãe, 7 memórias, 8 SSDs e 6 fontes, em 21 registros KaBuM! e 11 Amazon
+Brasil. O teste de integração confere essas contagens e a integridade
+referencial.
 
 ## POST /api/v1/mount/recommend
 
@@ -101,16 +109,36 @@ Campos:
   ordenação/score; não altera os critérios de elegibilidade.
 - Campos desconhecidos são rejeitados com `422 VALIDATION_ERROR`.
 
+Query params de paginação, independentes para as duas listas:
+
+- `config_page` e `config_page_size` (padrão `1` e `20`);
+- `review_page` e `review_page_size` (padrão `1` e `20`);
+- página mínima `1`; tamanho mínimo `1` e máximo `100`. Valores fora dos limites
+  retornam `422 VALIDATION_ERROR`.
+
 ### Critérios de resposta
+
+O motor mantém estados independentes:
+
+- `compatibility`: compatibilidade dos componentes (CPU × placa-mãe e
+  RAM × placa-mãe);
+- `psu_adequacy`/`psu_assessment`: adequação da fonte, sem apagar a
+  compatibilidade confirmada quando faltar consumo de placa-mãe, RAM ou SSD;
+- `financial_status`: orçamento e preços;
+- `recommendation_status`: resultado combinado (`recommended` ou `review`).
 
 Uma configuração entra em `configs` somente quando **todos** os critérios
 abaixo são verdadeiros:
 
 - `compatibility == "confirmed"`;
+- `psu_adequacy == "confirmed"`;
 - `financial_status == "within_budget"`;
 - `total_price_cents` conhecido;
 - nenhum preço ausente na moeda solicitada;
-- nenhum preço desatualizado.
+- nenhum preço desatualizado;
+- nenhum preço apenas em outra moeda (`incomparable_price_component_ids`
+  vazio);
+- nenhum conflito de especificação (`spec_conflict_component_ids` vazio).
 
 Quando existem configurações geradas mas nenhuma é recomendável, a resposta é
 **`200`** com:
@@ -149,18 +177,90 @@ Exemplo de configuração recomendada:
           "status": "confirmed",
           "reason": "socket match",
           "code": "socket_match"
+        },
+        {
+          "rule": "ram",
+          "status": "confirmed",
+          "reason": "ram type/slots compatible",
+          "code": "ram_compatible"
         }
       ],
+      "psu_adequacy": "confirmed",
+      "psu_assessment": {
+        "psu_component_id": "psu1",
+        "psu_watts": 500,
+        "adequacy": "confirmed",
+        "reason": "psu wattage 500 W meets the required 228 W (175 W estimate + 30% headroom)",
+        "code": "psu_wattage_sufficient",
+        "method": "psu-v1",
+        "safety_margin_percent": 30,
+        "published_watts": 135,
+        "allowance_watts": 40,
+        "subtotal_watts": 175,
+        "safety_margin_watts": 53,
+        "required_watts": 228,
+        "power_data_complete": true,
+        "missing_component_ids": [],
+        "estimates": [
+          {
+            "component_id": "cpu1",
+            "component_type": "cpu",
+            "watts": 135,
+            "basis": "published",
+            "source": "tdp_watts"
+          },
+          {
+            "component_id": "mb1",
+            "component_type": "motherboard",
+            "watts": 30,
+            "basis": "model_estimate",
+            "source": "category_allowance"
+          },
+          {
+            "component_id": "ram1",
+            "component_type": "ram",
+            "watts": 5,
+            "basis": "model_estimate",
+            "source": "category_allowance"
+          },
+          {
+            "component_id": "st1",
+            "component_type": "storage",
+            "watts": 5,
+            "basis": "model_estimate",
+            "source": "category_allowance"
+          }
+        ]
+      },
+      "recommendation_status": "recommended",
       "financial_status": "within_budget",
       "total_price_cents": 255000,
       "known_subtotal_cents": 255000,
       "currency": "BRL",
       "missing_price_component_ids": [],
       "stale_price_component_ids": [],
+      "incomparable_price_component_ids": [],
+      "spec_conflict_component_ids": [],
       "power_missing_component_ids": []
     }
   ],
+  "configs_pagination": {
+    "page": 1,
+    "page_size": 20,
+    "total": 1,
+    "total_pages": 1,
+    "has_next": false,
+    "next_page": null
+  },
   "review_candidates": [],
+  "review_candidates_pagination": {
+    "page": 1,
+    "page_size": 20,
+    "total": 0,
+    "total_pages": 0,
+    "has_next": false,
+    "next_page": null
+  },
   "explanation": null
 }
 ```
@@ -170,43 +270,73 @@ Exemplo de resposta `200` sem recomendação (pode ocorrer com o catálogo real)
 ```json
 {
   "configs": [],
+  "configs_pagination": {
+    "page": 1,
+    "page_size": 20,
+    "total": 0,
+    "total_pages": 0,
+    "has_next": false,
+    "next_page": null
+  },
   "review_candidates": [
     {
       "id": "cpu1|mb1|ram1|st1|psu1",
-      "compatibility": "unknown",
+      "compatibility": "confirmed",
       "compatibility_checks": [
         {
-          "rule": "psu",
-          "status": "unknown",
-          "reason": "insufficient data for power draw estimate",
-          "code": "missing_power_data"
+          "rule": "cpu_motherboard",
+          "status": "confirmed",
+          "reason": "socket match",
+          "code": "socket_match"
         }
       ],
-      "financial_status": "within_budget",
-      "total_price_cents": 184938,
-      "known_subtotal_cents": 184938,
+      "psu_adequacy": "confirmed",
+      "psu_assessment": { "...": "mesmo formato do exemplo recomendado" },
+      "recommendation_status": "review",
+      "financial_status": "over_budget",
+      "total_price_cents": 157721,
+      "known_subtotal_cents": 157721,
       "currency": "BRL",
       "missing_price_component_ids": [],
       "stale_price_component_ids": [],
-      "power_missing_component_ids": ["mb1", "ram1", "st1"],
+      "incomparable_price_component_ids": [],
+      "spec_conflict_component_ids": ["mb1"],
+      "power_missing_component_ids": [],
       "review_reasons": [
         {
-          "code": "compatibility_unknown",
-          "message": "Dados de consumo ausentes para: mb1, ram1, st1; a potência da fonte não pode ser confirmada.",
-          "rule": "psu",
-          "component_ids": ["mb1", "ram1", "st1"]
+          "code": "over_budget",
+          "message": "O total R$ 1.577,21 excede o orçamento; subtotal conhecido: R$ 1.577,21.",
+          "rule": null,
+          "component_ids": []
+        },
+        {
+          "code": "spec_conflict",
+          "message": "Há conflito de especificações registrado para: mb1.",
+          "rule": null,
+          "component_ids": ["mb1"]
         }
       ]
     }
   ],
-  "explanation": "Nenhuma configuração atende simultaneamente a compatibilidade confirmada, preço atual e orçamento. ..."
+  "review_candidates_pagination": {
+    "page": 1,
+    "page_size": 20,
+    "total": 8064,
+    "total_pages": 404,
+    "has_next": true,
+    "next_page": 2
+  },
+  "explanation": "Nenhuma configuração atende simultaneamente a compatibilidade confirmada, adequação da fonte confirmada, preço atual e orçamento. ..."
 }
 ```
 
 `review_candidates` contém todas as configurações geradas que não entram em
 `configs`, na mesma ordenação determinística. Cada item tem os mesmos campos de
-uma configuração recomendada, mais `review_reasons`. A lista não é paginada
-nesta etapa; com o snapshot atual podem existir centenas de candidatos.
+uma configuração recomendada, mais `review_reasons`. A lista é paginada: o
+snapshot atual gera 8.064 candidatos no orçamento de R$ 1.000,00, retornados em
+páginas de 20 por padrão e no máximo 100. `configs_pagination` e
+`review_candidates_pagination` são independentes e informam o total completo,
+não apenas o tamanho da página.
 
 ### Campos financeiros
 
@@ -216,6 +346,10 @@ nesta etapa; com o snapshot atual podem existir centenas de candidatos.
 - `missing_price_component_ids`: componentes sem preço utilizável na moeda.
 - `stale_price_component_ids`: componentes com preço mais antigo que a janela
   de freshness.
+- `incomparable_price_component_ids`: componentes cujo único preço está em outra
+  moeda; não há conversão.
+- `spec_conflict_component_ids`: componentes com conflito de especificação
+  registrado no catálogo.
 - `financial_status`:
   - `within_budget`: total conhecido e `total_price_cents <= budget_cents`;
   - `over_budget`: total conhecido e `total_price_cents > budget_cents`;
@@ -224,16 +358,48 @@ nesta etapa; com o snapshot atual podem existir centenas de candidatos.
 Preços em outra moeda não preenchem a moeda solicitada e não são convertidos.
 O orçamento é inclusivo.
 
+### Campos de potência
+
+`psu_adequacy` é `confirmed`, `unknown` ou `insufficient`. Ele é independente de
+`compatibility`: faltar consumo de placa-mãe, RAM ou SSD não apaga uma
+compatibilidade de socket/memória confirmada.
+
+`psu_assessment` expõe a metodologia `psu-v1`:
+
+- `psu_component_id` e `psu_watts`: fonte escolhida e potência nominal publicada;
+- `published_watts`: soma dos valores publicados de CPU/GPU e demais
+  componentes que tenham consumo explícito;
+- `allowance_watts`: soma das allowances de modelo (não são specs do produto);
+- `subtotal_watts`, `safety_margin_percent`, `safety_margin_watts` e
+  `required_watts`: estimativa, margem de 30% e total exigido;
+- `power_data_complete` e `missing_component_ids`: dados críticos ausentes;
+- `estimates`: por componente, `watts`, `basis` (`published` ou
+  `model_estimate`) e `source`.
+
+Allowances de modelo: placa-mãe 30 W, cada RAM 5 W, cada armazenamento 5 W,
+cooler 5 W, gabinete/ventoinhas 5 W e outros 5 W. CPU e GPU não têm allowance
+padrão: sem valor publicado, a adequação fica `unknown`, salvo se o limite
+inferior já exceder a fonte (`insufficient`). A comparação usa a potência
+nominal, sem inventar eficiência ou picos transitórios.
+
 ### Motivos em `review_reasons`
 
-- `compatibility_unknown`: uma ou mais verificações estão `unknown`. `rule`
-  identifica `cpu_motherboard`, `ram` ou `psu`; para PSU,
-  `component_ids` lista os componentes cujo consumo falta.
+- `compatibility_unknown`: uma verificação de componente está `unknown`; `rule`
+  identifica `cpu_motherboard` ou `ram`.
+- `psu_unknown`: a adequação da fonte não pôde ser confirmada; `rule` é `psu` e
+  `component_ids` lista exatamente os componentes sem consumo publicado, quando
+  for o caso.
+- `psu_insufficient`: a fonte é comprovadamente insuficiente para o limite
+  inferior calculado. Essas configurações são rejeitadas pelo motor e não
+  aparecem nem em `configs` nem em `review_candidates`.
 - `over_budget`: total conhecido acima do orçamento.
 - `cost_indeterminate`: falta preço na moeda; `component_ids` lista os
   componentes afetados.
 - `stale_price`: preço fora da janela de freshness; `component_ids` lista os
   componentes.
+- `incomparable_price`: há preço apenas em outra moeda; não houve conversão.
+- `spec_conflict`: um componente selecionado tem divergência de especificação
+  registrada.
 - `not_recommended`: fallback genérico quando nenhum outro motivo se aplica.
 
 `explanation` resume as contagens e o primeiro candidato na ordem determinística
@@ -254,15 +420,16 @@ Cada verificação tem:
 
 ```json
 {
-  "rule": "psu",
+  "rule": "ram",
   "status": "unknown",
-  "reason": "insufficient data for power draw estimate",
-  "code": "missing_power_data"
+  "reason": "insufficient data for memory compatibility",
+  "code": "missing_memory_type"
 }
 ```
 
-`rule` é atualmente `cpu_motherboard`, `ram` ou `psu`. Os campos `reason` e
-`code` são diagnósticos; não substituem o status.
+`rule` é atualmente `cpu_motherboard` ou `ram`. PSU não é uma verificação de
+compatibilidade de componente: sua adequação fica em `psu_assessment`. Os campos
+`reason` e `code` são diagnósticos; não substituem o status.
 
 ## Regras de compatibilidade
 
@@ -274,11 +441,11 @@ Cada verificação tem:
   Para módulos `ecc_type: "registered"`/RDIMM, exige suporte explícito
   `ecc_support` na motherboard; sem esse dado, retorna `unknown`. Se a placa
   documentar que não suporta ECC registrada, retorna `incompatible`.
-- PSU: soma `power_draw_watts`/`tdp_watts`/`consumption_watts` de todos os
-  componentes selecionados, exceto a PSU. Se o consumo **conhecido** já exceder
-  a potência nominal, a montagem é rejeitada mesmo com outros dados faltando.
-  Se faltar consumo de qualquer componente, a adequação é `unknown`; não há
-  estimativa inventada.
+- PSU: não é uma checagem de compatibilidade de componente. A adequação usa
+  `psu-v1` (valores publicados de CPU/GPU, allowances documentadas, margem de
+  30% e comparação com a potência nominal). Se o limite inferior conhecido já
+  exceder a fonte, a montagem é rejeitada como `psu_insufficient`; se faltar
+  consumo crítico, a adequação fica `unknown` sem inventar TDP.
 - GPU, cooler e gabinete opcionais: para manter o comportamento legado, o motor
   escolhe o primeiro candidato de cada categoria sem verificar PCIe, dimensões,
   socket de cooler ou form factor.
@@ -293,7 +460,7 @@ Cada verificação tem:
 {
   "error_code": "NO_CONFIG_MATCH",
   "message": "Não foi possível gerar nenhuma configuração com o catálogo atual.",
-  "details": "catálogo=empty; componentes=0; explicação do catálogo: ...; configurações geradas=0; compatibilidade confirmada=0; compatibilidade desconhecida=0; dentro do orçamento=0; acima do orçamento=0; custo indeterminado=0; limite_atingido=false; rejeições: missing_required:cpu=1"
+  "details": "catálogo=empty; componentes=0; explicação do catálogo: ...; configurações geradas=0; recomendadas=0; em revisão=0; compatibilidade confirmada=0; compatibilidade desconhecida=0; fonte confirmada=0; fonte desconhecida=0; dentro do orçamento=0; acima do orçamento=0; custo indeterminado=0; limite_atingido=false; rejeições: missing_required:cpu=1"
 }
 ```
 
@@ -343,6 +510,7 @@ Códigos usados:
 O formato do arquivo, o procedimento de atualização, as fontes verificadas e as
 limitações do snapshot estão em `README.md` e em `data/catalog.json`. O arquivo
 é validado no startup; preços são inteiros em centavos, com URL exata do
-anúncio e `observed_at` com timezone. Não há atualização automática de preços,
-scraping contínuo, banco de dados, afiliados automáticos ou promessa de
-prontidão comercial.
+anúncio, loja, moeda, `observed_at` com timezone e fonte técnica em `notes`.
+Divergências de especificação ficam em `spec_conflicts`. Não há atualização
+automática de preços, scraping contínuo, banco de dados, afiliados automáticos
+ou promessa de prontidão comercial.

@@ -28,20 +28,26 @@ As dependências de execução e desenvolvimento estão fixadas em
 O catálogo real fica em `data/catalog.json` e é carregado no startup. Ele é um
 snapshot versionável, não um banco de dados e não é atualizado automaticamente.
 
-O snapshot atual contém **18 componentes e 18 preços**, observados em
-**2026-10-25T16:47–16:48Z**:
+O snapshot atual contém **32 componentes e 32 preços**, observados em
+**2026-10-25T16:47–17:52Z**:
 
-- 1 processador
-- 4 placas-mãe
-- 5 módulos de memória
-- 4 SSDs
-- 4 fontes
+- 3 processadores;
+- 8 placas-mãe;
+- 7 módulos de memória;
+- 8 SSDs;
+- 6 fontes.
 
-Todos os preços são do mercado brasileiro, em BRL, e foram registrados a partir
-de páginas de produto do marketplace KaBuM!. O preço regular exibido é o valor
-usado no total; o valor à vista/PIX e o vendedor do marketplace ficam na nota do
-registro de preço. Não há links de afiliado inventados. A disponibilidade
-registrada é a observada no momento da coleta.
+Todos os preços são do mercado brasileiro, em BRL: 21 registros do marketplace
+KaBuM! e 11 da Amazon Brasil. O preço regular/principal exibido é o valor usado
+no total; valor à vista/PIX, vendedor do marketplace, disponibilidade e tributos
+de importação ficam na nota do registro de preço. Cada registro tem URL exata,
+loja, `observed_at` e fonte. Não há links de afiliado inventados.
+
+As especificações técnicas vêm da página de produto observada. Para os
+processadores, TDP, socket e suporte a memória vêm da ficha oficial da Intel ARK,
+cuja URL está em `notes`. Quando uma página diverge entre título, especificações
+e FAQ, a divergência é registrada em `spec_conflicts` e a configuração não é
+recomendada; o motor não escolhe silenciosamente a versão mais conveniente.
 
 O caminho pode ser substituído por variável de ambiente:
 
@@ -67,7 +73,7 @@ datas sem timezone são rejeitados.
 ```json
 {
   "format_version": 1,
-  "updated_at": "2026-10-25T16:48:13Z",
+  "updated_at": "2026-10-25T17:52:00Z",
   "components": [
     {
       "id": "cpu-exemplo",
@@ -77,7 +83,8 @@ datas sem timezone são rejeitados.
       "platform": "intel_xeon_lga2011_3",
       "socket": "LGA2011-3",
       "specs": { "tdp_watts": "105" },
-      "notes": "Informação conforme a página do produto."
+      "notes": "Informação conforme a página do produto.",
+      "spec_conflicts": []
     }
   ],
   "prices": [
@@ -103,9 +110,15 @@ Regras para adicionar ou atualizar dados:
 - registre `observed_at` com timezone e `source` verificável;
 - omita uma especificação quando ela não estiver documentada; não preencha por
   suposição;
+- registre em `spec_conflicts` qualquer divergência entre título, descrição,
+  especificações e FAQ da mesma página, sem escolher uma versão silenciosamente;
 - para ECC registrada, use `ecc_type: "registered"` no módulo e só marque
   `ecc_support` na placa quando o suporte estiver explícito;
 - para consumo, use `power_draw_watts`, `tdp_watts` ou `consumption_watts`;
+  quando a página não publicar consumo, não invente um valor — deixe o campo
+  ausente;
+- indique em `notes` a origem técnica verificável (por exemplo, URL da ficha da
+  Intel ARK ou página do produto);
 - atualize `updated_at` após uma coleta e execute os testes.
 
 O carregador valida `format_version`, datas, URLs, moedas, inteiros, IDs e
@@ -128,11 +141,13 @@ preços precisam ser revisados; ela não transforma preço antigo em preço atua
 python -m pytest
 ruff check .
 ruff format --check .
+python -m pip check
 ```
 
 Os testes HTTP usam o `TestClient` do FastAPI. A suíte cobre domínio,
-compatibilidade, carregamento estrito do catálogo, estados financeiros,
-geração, ranking, endpoints e o catálogo real embarcado.
+compatibilidade, adequação de PSU, carregamento estrito do catálogo, estados
+financeiros, conflitos de especificação, paginação, geração, ranking, endpoints
+e o catálogo real embarcado.
 
 ## Executar a API
 
@@ -191,33 +206,112 @@ docs/
 
 Estados financeiros: `within_budget`, `over_budget` e `indeterminate`.
 
-## Compatibilidade e limitações atuais
+## Estados independentes e critérios de recomendação
+
+O resultado não reduz tudo a "compatível/incompatível". Cada configuração expõe
+estados separados:
+
+- `compatibility`: compatibilidade dos componentes, hoje CPU × placa-mãe e
+  RAM × placa-mãe;
+- `psu_adequacy` e `psu_assessment`: adequação da fonte, independente da
+  compatibilidade dos componentes;
+- `financial_status`: orçamento e preços;
+- `recommendation_status`: `recommended` ou `review`.
+
+Uma configuração entra em `configs` somente quando **todos** os critérios são
+verdadeiros: compatibilidade confirmada, adequação da fonte confirmada, preço
+conhecido e atual na moeda solicitada, total dentro do orçamento, nenhum preço
+incomparável e nenhum conflito de especificação. Caso contrário, ela aparece em
+`review_candidates` com motivos específicos.
+
+Ausência de consumo publicado para placa-mãe, RAM ou SSD **não apaga** uma
+compatibilidade de socket/memória já confirmada. Ela apenas torna a adequação da
+PSU `unknown`, com a lista exata dos componentes sem dados. Uma incompatibilidade
+comprovada é rejeitada internamente; uma fonte comprovadamente insuficiente é
+rejeitada como `psu_insufficient`, distinta de `incompatible`.
+
+`configs` e `review_candidates` são paginados de forma independente por
+`config_page`, `config_page_size`, `review_page` e `review_page_size`. O padrão é
+20 itens por página e o máximo é 100; cada lista traz `page`, `page_size`,
+`total`, `total_pages`, `has_next` e `next_page`.
+
+## Metodologia de potência (`psu-v1`)
+
+A adequação da fonte usa uma regra documentada, não uma medição:
+
+1. CPU e GPU contribuem com o valor publicado em
+   `power_draw_watts`/`tdp_watts`/`consumption_watts`. Para os Xeons do catálogo,
+   o TDP vem da ficha oficial da Intel ARK.
+2. Placa-mãe, RAM, armazenamento, cooler, gabinete/ventoinhas e outros usam
+   allowances fixas de **30 W**, **5 W por módulo**, **5 W por unidade**,
+   **5 W**, **5 W** e **5 W**, respectivamente. São estimativas de modelo
+   explicitamente rotuladas como `model_estimate`, não especificações do
+   produto.
+3. Soma-se a estimativa e aplica-se **30% de margem de segurança**, arredondada
+   para cima. O valor é comparado com a potência **nominal** da fonte; não há
+   conversão de eficiência nem invenção de picos transitórios.
+4. Se faltar potência publicada de CPU ou GPU, a adequação fica `unknown`, a
+   menos que o limite inferior já conhecido, com margem, exceda a fonte — nesse
+   caso é `insufficient`.
+5. A resposta separa `published_watts`, `allowance_watts`, `subtotal_watts`,
+   `safety_margin_watts` e `required_watts`, e cada componente traz `basis` e
+   `source` em `psu_assessment.estimates`.
+
+## Resultado com o catálogo real
+
+Com os 32 componentes e 32 preços deste snapshot, existem **8.064 combinações**
+geradas (3 CPUs × 8 placas-mãe × 7 RAMs × 8 SSDs × 6 fontes). Com a janela de
+freshness de 30 dias:
+
+- **R$ 1.000,00: nenhuma recomendação confirmada.** Todas as 8.064 combinações
+  ficam acima do orçamento. A configuração mais barata gerada custa
+  **R$ 1.577,21**, mas usa uma placa com conflito de especificação; a mais barata
+  sem conflito custa **R$ 1.604,21**. O bloqueio é o piso de preços verificados,
+  não falta de dados de potência. Para recomendar nesse orçamento seria
+  necessário um anúncio verificado mais barato ou aceitar explicitamente peças
+  usadas/kit; nada disso é inventado pelo motor.
+- **R$ 2.000,00: 331 configurações recomendadas.**
+- **R$ 3.000,00: 4.116 configurações recomendadas.**
+
+Essas contagens são determinísticas para este snapshot e esta data de
+observação. Elas diminuem quando os preços envelhecem além da janela de
+freshness, e não devem ser tratadas como promessa permanente.
+
+## Regras de compatibilidade
 
 - CPU × motherboard: socket exato quando ambos existem; plataforma como
   fallback quando ambas são conhecidas; caso contrário, `unknown`.
 - RAM × motherboard: tipo de memória; slots quando a motherboard informa
   `ram_slots`/`memory_slots`; ECC registrada só é confirmada quando a placa
   documenta suporte explícito. Sem esse dado, a compatibilidade é `unknown`.
-- PSU: o consumo conhecido é somado; se já exceder a potência nominal, a
-  montagem é rejeitada mesmo com dados faltando. Sem dados de consumo de todos
-  os componentes selecionados, a adequação da PSU permanece `unknown`.
-- GPU, cooler e gabinete opcionais: o motor escolhe sempre o primeiro
-  candidato de cada categoria. Não há checagem de PCIe, dimensões, socket de
-  cooler ou form factor.
-- **Não há recomendação confirmada no snapshot atual** porque as descrições
-  verificadas das placas-mãe, memórias e SSDs não informam consumo. As 320
-  combinações geradas aparecem como `review_candidates`, principalmente com
-  `compatibility_unknown` de PSU. Isso é intencional: o motor não inventa TDP.
-- Só há um processador Xeon verificado no snapshot. Outras lojas bloquearam
-  coleta automatizada ou não expunham preço estático; a limitação está
-  registrada em vez de ser preenchida com anúncios inventados.
+- PSU: avaliada separadamente pela metodologia `psu-v1` acima.
+- GPU, cooler e gabinete opcionais: o motor escolhe sempre o primeiro candidato
+  de cada categoria. Não há checagem de PCIe, dimensões, socket de cooler ou
+  form factor.
+- `incompatible` nunca aparece em `configs` nem em `review_candidates`; gera uma
+  rejeição interna.
+
+## Limitações atuais
+
+- O catálogo é um snapshot manual, não atualizado automaticamente. Preços com
+  mais de 30 dias não são recomendados.
+- O snapshot usa duas lojas (KaBuM! e Amazon Brasil). Pichau, Mercado Livre,
+  Magalu e Shopee bloquearam ou não permitiram verificação automatizada de preço;
+  a limitação foi registrada e nenhuma proteção foi contornada.
+- A Intel ARK recusou algumas requisições diretas com HTTP 403; as URLs oficiais
+  usadas como fonte técnica estão registradas em `notes`, junto com os valores
+  publicados.
 - O catálogo não tem endpoint de preços individuais nesta etapa; os registros
-  completos, incluindo URL e nota, estão em `data/catalog.json`.
-- Não há persistência, paginação, integração com lojas, scraping contínuo,
+  completos, incluindo URL, loja, `observed_at` e nota, estão em
+  `data/catalog.json`.
+- Não há persistência, histórico, integração com lojas, scraping contínuo,
   afiliados automáticos ou frontend.
+- `in_stock` é registrado, mas não é usado para escolher entre preços.
 - `must_use_existing` é aceito no contrato, mas ainda não é suportado; valores
   não vazios retornam `422 UNSUPPORTED_OPTION`.
 - `POST /api/v1/mount/compare` continua retornando `501 NOT_IMPLEMENTED`
   porque não existe armazenamento de configurações nesta etapa.
-- Testes verdes não significam prontidão comercial; o catálogo é um snapshot
-  manual e os dados de consumo/preço precisam ser revisados antes de uso real.
+- `prefer_lower_price=false` mantém o mesmo desempate por preço; não altera os
+  critérios de elegibilidade.
+- Testes verdes não significam prontidão comercial; o catálogo, os preços e as
+  estimativas de consumo precisam ser revisados antes de uso real.

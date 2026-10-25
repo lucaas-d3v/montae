@@ -32,6 +32,7 @@ def make_component(
     name: str | None = None,
     brand: str | None = None,
     notes: str | None = None,
+    spec_conflicts: tuple[str, ...] = (),
 ) -> Component:
     return Component(
         id=component_id,
@@ -42,6 +43,7 @@ def make_component(
         socket=socket,
         specs=specs or {},
         notes=notes,
+        spec_conflicts=spec_conflicts,
     )
 
 

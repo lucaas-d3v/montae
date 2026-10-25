@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import replace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -79,6 +80,7 @@ def test_catalog_endpoint_serializes_injected_components() -> None:
             "socket": "AM5",
             "specs": {"tdp_watts": "120"},
             "notes": "nota",
+            "spec_conflicts": [],
         }
     ]
     assert body["catalog"]["state"] == "loaded"
@@ -104,15 +106,21 @@ def test_recommend_returns_ranked_eligible_config(client: TestClient) -> None:
     assert config["currency"] == "BRL"
     assert config["compatibility"] == "confirmed"
     assert config["compatibility_notes"] == []
+    assert config["psu_adequacy"] == "confirmed"
+    assert config["psu_assessment"]["adequacy"] == "confirmed"
+    assert config["psu_assessment"]["method"] == "psu-v1"
+    assert config["psu_assessment"]["required_watts"] == 247
+    assert config["recommendation_status"] == "recommended"
     assert config["financial_status"] == "within_budget"
     assert config["known_subtotal_cents"] == 255_000
     assert config["missing_price_component_ids"] == []
     assert config["stale_price_component_ids"] == []
     assert config["power_missing_component_ids"] == []
+    assert config["incomparable_price_component_ids"] == []
+    assert config["spec_conflict_component_ids"] == []
     assert [check["rule"] for check in config["compatibility_checks"]] == [
         "cpu_motherboard",
         "ram",
-        "psu",
     ]
     assert config["gpu"] is None
     assert config["cooler"] is None
@@ -123,6 +131,15 @@ def test_recommend_returns_ranked_eligible_config(client: TestClient) -> None:
     assert [component["id"] for component in config["storage"]] == ["st1"]
     assert config["psu"]["id"] == "psu1"
     assert isinstance(config["total_price_cents"], int)
+    assert body["configs_pagination"] == {
+        "page": 1,
+        "page_size": 20,
+        "total": 1,
+        "total_pages": 1,
+        "has_next": False,
+        "next_page": None,
+    }
+    assert body["review_candidates_pagination"]["total"] == 0
 
 
 def test_recommend_inclusive_budget_boundary(client: TestClient) -> None:
@@ -148,7 +165,10 @@ def test_recommend_over_budget_returns_review_candidate(client: TestClient) -> N
     candidate = body["review_candidates"][0]
     assert candidate["financial_status"] == "over_budget"
     assert candidate["total_price_cents"] == 255_000
+    assert candidate["recommendation_status"] == "review"
+    assert candidate["psu_adequacy"] == "confirmed"
     assert [reason["code"] for reason in candidate["review_reasons"]] == ["over_budget"]
+    assert body["review_candidates_pagination"]["total"] == 1
     assert "over_budget=1" in body["explanation"]
     assert "254999" not in body["explanation"]
 
@@ -374,6 +394,65 @@ def test_recommend_stale_prices_are_review_candidates_not_recommendations() -> N
     assert "stale_price=1" in body["explanation"]
 
 
+def test_recommend_spec_conflict_is_review_candidate_not_recommendation() -> None:
+    base = make_standard_catalog()
+    components = tuple(
+        replace(component, spec_conflicts=("Especificações divergem entre as fontes.",))
+        if component.id == "mb1"
+        else component
+        for component in base.components
+    )
+    catalog = Catalog(components=components, prices=base.prices, max_price_age_days=36_500)
+    with TestClient(create_app(catalog)) as test_client:
+        response = test_client.post(
+            "/api/v1/mount/recommend",
+            json={"budget_cents": 300_000, "currency": "BRL"},
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["configs"] == []
+    candidate = body["review_candidates"][0]
+    assert candidate["compatibility"] == "confirmed"
+    assert candidate["psu_adequacy"] == "confirmed"
+    assert candidate["financial_status"] == "within_budget"
+    assert candidate["spec_conflict_component_ids"] == ["mb1"]
+    assert [reason["code"] for reason in candidate["review_reasons"]] == ["spec_conflict"]
+    assert candidate["review_reasons"][0]["component_ids"] == ["mb1"]
+    assert "spec_conflict=1" in body["explanation"]
+
+
+def test_recommend_foreign_currency_price_is_incomparable_not_converted() -> None:
+    base = make_standard_catalog()
+    prices = tuple(price for price in base.prices if price.component_id != "psu1")
+    prices += (make_price("psu1", 10_000, currency=Currency.USD),)
+    catalog = Catalog(components=base.components, prices=prices, max_price_age_days=36_500)
+    with TestClient(create_app(catalog)) as test_client:
+        response = test_client.post(
+            "/api/v1/mount/recommend",
+            json={"budget_cents": 300_000, "currency": "BRL"},
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["configs"] == []
+    candidate = body["review_candidates"][0]
+    assert candidate["compatibility"] == "confirmed"
+    assert candidate["psu_adequacy"] == "confirmed"
+    assert candidate["financial_status"] == "indeterminate"
+    assert candidate["total_price_cents"] is None
+    assert candidate["missing_price_component_ids"] == ["psu1"]
+    assert candidate["incomparable_price_component_ids"] == ["psu1"]
+    assert [reason["code"] for reason in candidate["review_reasons"]] == [
+        "cost_indeterminate",
+        "incomparable_price",
+    ]
+    assert candidate["review_reasons"][1]["component_ids"] == ["psu1"]
+    assert "nenhuma conversão foi feita" in candidate["review_reasons"][1]["message"]
+    assert "cost_indeterminate=1" in body["explanation"]
+    assert "incomparable_price=1" in body["explanation"]
+
+
 def test_recommend_missing_power_data_names_the_components() -> None:
     catalog = make_standard_catalog(
         cpu_specs={},
@@ -392,14 +471,14 @@ def test_recommend_missing_power_data_names_the_components() -> None:
     body = response.json()
     assert body["configs"] == []
     candidate = body["review_candidates"][0]
-    assert candidate["power_missing_component_ids"] == ["cpu1", "mb1", "ram1", "st1"]
+    assert candidate["compatibility"] == "confirmed"
+    assert candidate["psu_adequacy"] == "unknown"
+    assert candidate["power_missing_component_ids"] == ["cpu1"]
     psu_reason = next(
-        reason
-        for reason in candidate["review_reasons"]
-        if reason["code"] == "compatibility_unknown" and reason["rule"] == "psu"
+        reason for reason in candidate["review_reasons"] if reason["code"] == "psu_unknown"
     )
-    assert psu_reason["component_ids"] == ["cpu1", "mb1", "ram1", "st1"]
-    assert "Dados de consumo ausentes" in psu_reason["message"]
+    assert psu_reason["component_ids"] == ["cpu1"]
+    assert "Dados publicados de consumo ausentes" in psu_reason["message"]
 
 
 def test_recommend_empty_catalog_returns_422_with_catalog_explanation() -> None:

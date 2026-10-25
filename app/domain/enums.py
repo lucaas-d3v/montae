@@ -43,6 +43,34 @@ class CompatStatus(StrEnum):
     INCOMPATIBLE = "incompatible"
 
 
+class PsuAdequacy(StrEnum):
+    """Independent state of the power-supply adequacy assessment.
+
+    This is intentionally separate from component compatibility: confirming a
+    socket or memory type says nothing about whether the PSU can power the
+    build. Missing model data keeps the state ``unknown`` instead of turning it
+    into either a confirmation or an incompatibility.
+    """
+
+    CONFIRMED = "confirmed"
+    INSUFFICIENT = "insufficient"
+    UNKNOWN = "unknown"
+
+
+class RecommendationStatus(StrEnum):
+    """Whether a generated build satisfies every documented recommendation rule."""
+
+    RECOMMENDED = "recommended"
+    REVIEW = "review"
+
+
+class PowerValueBasis(StrEnum):
+    """Where a power value used by the PSU assessment came from."""
+
+    PUBLISHED = "published"
+    MODEL_ESTIMATE = "model_estimate"
+
+
 class FinancialStatus(StrEnum):
     WITHIN_BUDGET = "within_budget"
     OVER_BUDGET = "over_budget"

@@ -24,6 +24,7 @@ class Component:
     socket: str | None = None
     specs: Mapping[str, str] = field(default_factory=dict)
     notes: str | None = None
+    spec_conflicts: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "component_type", ComponentType(self.component_type))
@@ -54,3 +55,13 @@ class Component:
                 raise TypeError(f"spec value for {key!r} must be a string")
             normalized_specs[key] = value
         object.__setattr__(self, "specs", MappingProxyType(normalized_specs))
+
+        if not isinstance(self.spec_conflicts, tuple):
+            object.__setattr__(self, "spec_conflicts", tuple(self.spec_conflicts))
+        seen_conflicts: set[str] = set()
+        for conflict in self.spec_conflicts:
+            if not isinstance(conflict, str) or not conflict.strip():
+                raise ValueError("spec conflicts must be non-empty strings")
+            if conflict in seen_conflicts:
+                raise ValueError(f"duplicate spec conflict: {conflict}")
+            seen_conflicts.add(conflict)

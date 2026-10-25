@@ -41,8 +41,9 @@
 2. **Orçamento zero**: passa a ser aplicado; antes desativava a checagem.
 3. **Moedas diferentes**: geram custo indeterminado; não são somadas nem
    tratadas como zero.
-4. **Consumo da PSU**: não há mais estimativa fixa inventada. A estimativa usa
-   somente specs explícitas; sem dados completos, a PSU é `unknown`.
+4. **Consumo da PSU**: não há mais estimativa fixa inventada. A metodologia
+   `psu-v1` usa valores publicados de CPU/GPU, allowances documentadas para o
+   restante do sistema e margem de 30%; sem dados críticos, a PSU é `unknown`.
 5. **Compatibilidade desconhecida**: não é mais aceita como confirmada. A
    configuração é emitida com `compatibility: "unknown"` e não é recomendada.
 6. **Orçamento excedido**: a configuração tecnicamente válida é preservada no
@@ -85,10 +86,12 @@
 
 ## Limitações remanescentes
 
-- Sem persistência, histórico, paginação ou integração com lojas.
-- O catálogo real é um snapshot manual, não atualizado automaticamente; há
-  apenas um processador Xeon verificado e nenhuma recomendação confirmada,
-  porque faltam dados de consumo de placas-mãe, RAM e SSDs.
+- Sem persistência, histórico ou integração com lojas; `configs` e
+  `review_candidates` têm paginação independente.
+- O catálogo real é um snapshot manual, não atualizado automaticamente. A
+  revisão posterior ampliou o snapshot para 32 componentes e 32 preços, com
+  recomendações confirmadas em R$ 2.000,00 e R$ 3.000,00; R$ 1.000,00 continua
+  bloqueado pelo piso de preços verificados (ver `README.md`).
 - Sem checagem de PCIe, dimensões físicas, socket de cooler, form factor,
   capacidade de RAM, canais ou interfaces de storage.
 - `in_stock` não é usado na seleção de preço.

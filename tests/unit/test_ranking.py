@@ -26,7 +26,7 @@ def test_unknown_total_is_ranked_after_known_total() -> None:
                 ComponentType.CPU,
                 socket="AM5",
                 platform=Platform.AMD_AM5,
-                specs={"power_draw_watts": "120"},
+                specs={"power_draw_watts": "120", "integrated_graphics": "yes"},
             )
         ],
         prices={
@@ -35,14 +35,16 @@ def test_unknown_total_is_ranked_after_known_total() -> None:
             "ram1": 30_000,
             "st1": 20_000,
             "psu1": 25_000,
+            "cooler1": 10_000,
+            "case1": 15_000,
         },
     )
 
     result = generate(catalog, MountRequest(budget_cents=1_000_000))
 
     assert [config.id for config in result.configs] == [
-        "cpu1|mb1|ram1|st1|psu1",
-        "cpu2|mb1|ram1|st1|psu1",
+        "cpu1|mb1|ram1|st1|cooler1|case1|psu1",
+        "cpu2|mb1|ram1|st1|cooler1|case1|psu1",
     ]
     assert result.configs[0].total is not None
     assert result.configs[1].total is None
@@ -55,7 +57,7 @@ def test_unknown_compatibility_is_ranked_after_confirmed_even_if_cheaper() -> No
             make_component(
                 "cpu2",
                 ComponentType.CPU,
-                specs={"power_draw_watts": "120"},
+                specs={"power_draw_watts": "120", "integrated_graphics": "yes"},
             )
         ],
         prices={
@@ -65,19 +67,21 @@ def test_unknown_compatibility_is_ranked_after_confirmed_even_if_cheaper() -> No
             "ram1": 30_000,
             "st1": 20_000,
             "psu1": 25_000,
+            "cooler1": 10_000,
+            "case1": 15_000,
         },
     )
 
     result = generate(catalog, MountRequest(budget_cents=1_000_000))
 
     assert [config.id for config in result.configs] == [
-        "cpu1|mb1|ram1|st1|psu1",
-        "cpu2|mb1|ram1|st1|psu1",
+        "cpu1|mb1|ram1|st1|cooler1|case1|psu1",
+        "cpu2|mb1|ram1|st1|cooler1|case1|psu1",
     ]
     assert result.configs[0].total is not None
-    assert result.configs[0].total.amount_cents == 255_000
+    assert result.configs[0].total.amount_cents == 280_000
     assert result.configs[1].total is not None
-    assert result.configs[1].total.amount_cents == 205_000
+    assert result.configs[1].total.amount_cents == 230_000
     assert result.configs[0].compatibility.value == "confirmed"
     assert result.configs[1].compatibility.value == "unknown"
 
@@ -90,7 +94,7 @@ def test_over_budget_is_ranked_before_financially_indeterminate() -> None:
                 ComponentType.CPU,
                 socket="AM5",
                 platform=Platform.AMD_AM5,
-                specs={"power_draw_watts": "120"},
+                specs={"power_draw_watts": "120", "integrated_graphics": "yes"},
             )
         ],
         prices={
@@ -99,14 +103,16 @@ def test_over_budget_is_ranked_before_financially_indeterminate() -> None:
             "ram1": 30_000,
             "st1": 20_000,
             "psu1": 25_000,
+            "cooler1": 10_000,
+            "case1": 15_000,
         },
     )
 
     result = generate(catalog, MountRequest(budget_cents=100_000))
 
     assert [config.id for config in result.configs] == [
-        "cpu1|mb1|ram1|st1|psu1",
-        "cpu2|mb1|ram1|st1|psu1",
+        "cpu1|mb1|ram1|st1|cooler1|case1|psu1",
+        "cpu2|mb1|ram1|st1|cooler1|case1|psu1",
     ]
     assert result.configs[0].financial_status is FinancialStatus.OVER_BUDGET
     assert result.configs[1].financial_status is FinancialStatus.INDETERMINATE

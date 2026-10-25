@@ -72,11 +72,21 @@
     configurações geradas.
 16. **ECC registrada**: suporte só é confirmado quando a motherboard documenta
     explicitamente; caso contrário, a verificação permanece `unknown`.
+17. **Montagem completa**: cooler, gabinete e GPU (quando necessária) passam a
+    ser obrigatórios. A GPU é exigida quando a CPU não comprova gráficos
+    integrados; sem caminho de vídeo confirmado, não há recomendação.
+18. **Compatibilidade de cooler, gabinete e GPU**: sockets normalizados e
+    capacidade térmica, form factors com hierarquia de tamanho e interface PCI
+    Express documentada. Dados ausentes ficam `unknown`; incompatibilidades
+    comprovadas são rejeitadas.
+19. **ID e total completos**: o `id` inclui todos os componentes selecionados e o
+    total soma CPU, placa-mãe, RAM, armazenamento, GPU (quando presente), cooler,
+    gabinete e fonte.
 
 ## Comportamentos preservados
 
-- CPU, motherboard, RAM, storage e PSU obrigatórios.
-- GPU, cooler e gabinete opcionais, sempre escolhendo o primeiro candidato.
+- CPU, motherboard, RAM, storage, cooler, case e PSU obrigatórios; GPU obrigatória
+  quando a CPU não documenta gráficos integrados.
 - Produto cartesiano com poda por incompatibilidade.
 - Limite de combinações (`max_combos`; `0` significa ilimitado).
 - Socket exato para CPU × motherboard e fallback por plataforma.
@@ -89,11 +99,13 @@
 - Sem persistência, histórico ou integração com lojas; `configs` e
   `review_candidates` têm paginação independente.
 - O catálogo real é um snapshot manual, não atualizado automaticamente. A
-  revisão posterior ampliou o snapshot para 32 componentes e 32 preços, com
-  recomendações confirmadas em R$ 2.000,00 e R$ 3.000,00; R$ 1.000,00 continua
-  bloqueado pelo piso de preços verificados (ver `README.md`).
-- Sem checagem de PCIe, dimensões físicas, socket de cooler, form factor,
-  capacidade de RAM, canais ou interfaces de storage.
+  revisão posterior ampliou o snapshot para 35 componentes e 35 preços
+  (incluindo GPU, cooler e gabinete), com recomendações confirmadas em
+  R$ 2.800,00 e R$ 3.000,00; até R$ 2.000,00 o piso de preços verificados
+  bloqueia recomendações (ver `README.md`).
+- A compatibilidade ainda não valida dimensões físicas de GPU/cooler, altura de
+  RAM, canais de memória, interfaces de armazenamento nem potência de pico
+  transitória.
 - `in_stock` não é usado na seleção de preço.
 - `must_use_existing` não implementado.
 - `compare` não implementado.

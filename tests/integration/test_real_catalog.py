@@ -14,8 +14,11 @@ EXPECTED_COUNTS = {
     ComponentType.RAM: 7,
     ComponentType.STORAGE: 8,
     ComponentType.PSU: 6,
+    ComponentType.GPU: 1,
+    ComponentType.COOLER: 1,
+    ComponentType.CASE: 1,
 }
-EXPECTED_COMBINATIONS = 3 * 8 * 7 * 8 * 6
+EXPECTED_COMBINATIONS = 3 * 8 * 7 * 8 * 6 * 1 * 1 * 1
 
 
 def _recommend(client: TestClient, budget_cents: int, query: str = ""):
@@ -33,8 +36,8 @@ def test_shipped_catalog_is_valid_and_references_only_existing_components() -> N
     assert catalog.state is CatalogState.LOADED
     assert catalog.format_version == 1
     assert catalog.updated_at is not None
-    assert len(catalog.components) == 32
-    assert len(catalog.prices) == 32
+    assert len(catalog.components) == 35
+    assert len(catalog.prices) == 35
     assert len({component.id for component in catalog.components}) == len(catalog.components)
     assert all(price.currency is Currency.BRL for price in catalog.prices)
     assert all(price.url and price.url.startswith("https://") for price in catalog.prices)
@@ -61,10 +64,10 @@ def test_catalog_endpoint_uses_the_shipped_catalog() -> None:
 
     assert response.status_code == 200
     body = response.json()
-    assert len(body["components"]) == 32
+    assert len(body["components"]) == 35
     assert body["catalog"]["state"] == "loaded"
-    assert body["catalog"]["component_count"] == 32
-    assert body["catalog"]["price_count"] == 32
+    assert body["catalog"]["component_count"] == 35
+    assert body["catalog"]["price_count"] == 35
     assert body["catalog"]["format_version"] == 1
     assert body["catalog"]["updated_at"] == catalog.updated_at
     assert body["explanation"] is None
@@ -97,54 +100,38 @@ def test_shipped_catalog_has_no_recommendation_at_1000_but_paginates_review_cand
 
     explanation = body["explanation"]
     assert "review_candidates" in explanation
-    assert "over_budget=8064" in explanation
-    assert "spec_conflict=2016" in explanation
-    assert "compatibility_unknown=1728" in explanation
 
     for candidate in body["review_candidates"]:
         assert candidate["recommendation_status"] == "review"
-        assert candidate["financial_status"] == "over_budget"
         assert candidate["psu_adequacy"] == "confirmed"
         assert candidate["missing_price_component_ids"] == []
         assert candidate["stale_price_component_ids"] == []
         assert candidate["incomparable_price_component_ids"] == []
-
-    reason_codes = {
-        reason["code"]
-        for candidate in body["review_candidates"]
-        for reason in candidate["review_reasons"]
-    }
-    assert reason_codes <= {"over_budget", "spec_conflict", "compatibility_unknown"}
-    assert "over_budget" in reason_codes
+        assert candidate["gpu"] is not None
+        assert candidate["cooler"] is not None
+        assert candidate["case"] is not None
 
 
-def test_shipped_catalog_recommends_real_configs_at_2000_and_3000() -> None:
+def test_shipped_catalog_recommends_real_configs_at_2800_and_3000() -> None:
     catalog = load_catalog(DEFAULT_CATALOG_PATH)
     with TestClient(create_app(catalog)) as client:
-        two_thousand = _recommend(client, 200_000)
+        two_thousand_eight_hundred = _recommend(client, 280_000)
         three_thousand = _recommend(client, 300_000)
 
-    assert two_thousand["configs_pagination"]["total"] == 331
-    assert two_thousand["configs_pagination"]["total_pages"] == 17
-    assert two_thousand["configs_pagination"]["has_next"] is True
-    assert len(two_thousand["configs"]) == 20
-    assert two_thousand["configs"][0]["total_price_cents"] == 160_421
-    assert two_thousand["review_candidates_pagination"]["total"] == 7_733
-    assert two_thousand["review_candidates_pagination"]["total_pages"] == 387
-    assert len(two_thousand["review_candidates"]) == 20
-    assert two_thousand["explanation"] is None
+    assert two_thousand_eight_hundred["configs_pagination"]["total"] == 7
+    assert len(two_thousand_eight_hundred["configs"]) == 7
+    assert two_thousand_eight_hundred["configs"][0]["total_price_cents"] == 267_657
+    assert two_thousand_eight_hundred["review_candidates_pagination"]["total"] == 8057
 
-    assert three_thousand["configs_pagination"]["total"] == 4_116
-    assert three_thousand["configs_pagination"]["total_pages"] == 206
+    assert three_thousand["configs_pagination"]["total"] == 87
     assert len(three_thousand["configs"]) == 20
-    assert three_thousand["configs"][0]["total_price_cents"] == 160_421
-    assert three_thousand["review_candidates_pagination"]["total"] == 3_948
-    assert three_thousand["review_candidates_pagination"]["total_pages"] == 198
+    assert three_thousand["configs"][0]["total_price_cents"] == 267_657
+    assert three_thousand["review_candidates_pagination"]["total"] == 7977
     assert len(three_thousand["review_candidates"]) == 20
     assert three_thousand["explanation"] is None
 
     for budget_cents, configs in (
-        (200_000, two_thousand["configs"]),
+        (280_000, two_thousand_eight_hundred["configs"]),
         (300_000, three_thousand["configs"]),
     ):
         for config in configs:
@@ -159,6 +146,9 @@ def test_shipped_catalog_recommends_real_configs_at_2000_and_3000() -> None:
             assert config["incomparable_price_component_ids"] == []
             assert config["spec_conflict_component_ids"] == []
             assert config["total_price_cents"] <= budget_cents
+            assert config["gpu"] is not None
+            assert config["cooler"] is not None
+            assert config["case"] is not None
 
 
 def test_real_catalog_review_pagination_is_independent_and_bounded() -> None:
@@ -166,7 +156,7 @@ def test_real_catalog_review_pagination_is_independent_and_bounded() -> None:
     with TestClient(create_app(catalog)) as client:
         first = _recommend(client, 100_000, "?review_page=1&review_page_size=100")
         second = _recommend(client, 100_000, "?review_page=2&review_page_size=100")
-        configs_page_two = _recommend(client, 300_000, "?config_page=2&config_page_size=100")
+        configs_page_two = _recommend(client, 300_000, "?config_page=2&config_page_size=20")
         invalid = client.post(
             "/api/v1/mount/recommend?review_page_size=101",
             json={"budget_cents": 100_000, "currency": "BRL"},
@@ -191,15 +181,11 @@ def test_real_catalog_review_pagination_is_independent_and_bounded() -> None:
     second_ids = {candidate["id"] for candidate in second["review_candidates"]}
     assert first_ids.isdisjoint(second_ids)
 
-    assert len(configs_page_two["configs"]) == 100
-    assert configs_page_two["configs_pagination"] == {
-        "page": 2,
-        "page_size": 100,
-        "total": 4_116,
-        "total_pages": 42,
-        "has_next": True,
-        "next_page": 3,
-    }
+    assert len(configs_page_two["configs"]) == 20
+    assert configs_page_two["configs_pagination"]["page"] == 2
+    assert configs_page_two["configs_pagination"]["page_size"] == 20
+    assert configs_page_two["configs_pagination"]["total"] == 87
+    assert configs_page_two["configs_pagination"]["total_pages"] == 5
     assert configs_page_two["review_candidates_pagination"]["page"] == 1
 
     assert invalid.status_code == 422

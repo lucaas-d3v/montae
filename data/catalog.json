@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "updated_at": "2026-10-25T17:52:00Z",
+  "updated_at": "2026-10-25T20:00:00Z",
   "components": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",
@@ -14,9 +14,10 @@
         "base_clock_ghz": "2.2",
         "cache_mb": "30",
         "memory_types": "DDR4",
-        "tdp_watts": "105"
+        "tdp_watts": "105",
+        "integrated_graphics": "no"
       },
-      "notes": "TDP de 105 W, 12 núcleos, 30 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 91767). Não acompanha cooler. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/91767/specifications.html"
+      "notes": "TDP de 105 W, 12 núcleos, 30 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 91767). Sem gráficos integrados conforme a ficha da Intel. Não acompanha cooler. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/91767/specifications.html"
     },
     {
       "id": "mb-machinist-mr9a-pro",
@@ -315,9 +316,10 @@
         "base_clock_ghz": "2.4",
         "cache_mb": "15",
         "memory_types": "DDR4",
-        "tdp_watts": "85"
+        "tdp_watts": "85",
+        "integrated_graphics": "no"
       },
-      "notes": "TDP de 85 W, 6 núcleos, 15 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 83352). Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/83352/specifications.html"
+      "notes": "TDP de 85 W, 6 núcleos, 15 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 83352). Sem gráficos integrados conforme a ficha da Intel. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/83352/specifications.html"
     },
     {
       "id": "cpu-intel-xeon-e5-2637-v4",
@@ -332,9 +334,10 @@
         "base_clock_ghz": "3.5",
         "cache_mb": "15",
         "memory_types": "DDR4",
-        "tdp_watts": "135"
+        "tdp_watts": "135",
+        "integrated_graphics": "no"
       },
-      "notes": "TDP de 135 W, 4 núcleos, 15 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 92983). Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/92983/specifications.html"
+      "notes": "TDP de 135 W, 4 núcleos, 15 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 92983). Sem gráficos integrados conforme a ficha da Intel. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/92983/specifications.html"
     },
     {
       "id": "mb-shangzhaoyuan-x99-pr9",
@@ -523,6 +526,47 @@
         "efficiency": "80 Plus White"
       },
       "notes": "Potência nominal de 600 W informada no anúncio; 80 Plus White."
+    },
+    {
+      "id": "cooler-redragon-rind-cc-1054",
+      "component_type": "cooler",
+      "name": "Air Cooler Redragon Rind, Preto Cc-1054, RGB - 120mm",
+      "brand": "Redragon",
+      "platform": "unknown",
+      "socket": "LGA2011-3",
+      "specs": {
+        "socket": "Intel 2066 / 2011-V3 / 2011 / LGA 1200 / 1151 / 1150 / 1155 / 1366 / 1700; AMD AM3+ / AM3 / AM4+ / AM4",
+        "cooling_capacity_watts": "180",
+        "fan_size_mm": "120"
+      },
+      "notes": "Air cooler com fan de 120 mm, capacidade térmica de 180 W e compatibilidade com os sockets Intel e AMD listados no anúncio. Fonte técnica: https://www.kabum.com.br/produto/471811/air-cooler-redragon-rind-preto-cc-1054-rgb-120mm"
+    },
+    {
+      "id": "case-zalman-zm-t2-plus",
+      "component_type": "case",
+      "name": "Gabinete Zalman ATX Mini Tower sem Fonte ZM-T2 PLUS Black",
+      "brand": "Zalman",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "form_factor": "ATX, Micro-ATX",
+        "includes_psu": "no"
+      },
+      "notes": "Gabinete mini tower sem fonte, com suporte documentado a placas ATX e Micro-ATX. Fonte técnica: https://www.kabum.com.br/produto/52044/gabinete-zalman-atx-mini-tower-sem-fonte-zm-t2-plus-black"
+    },
+    {
+      "id": "gpu-rx550-4gb",
+      "component_type": "gpu",
+      "name": "Placa de Vídeo Afox RX 550 AMD Radeon 4GB, GDDR5, 128 Bits",
+      "brand": "Afox",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "interface": "PCIe 3.0 x16",
+        "memory_gb": "4",
+        "power_draw_watts": "50"
+      },
+      "notes": "Placa com conector PCIe e sem conector de alimentação 6-pin listado; consumo típico baixo. Fonte técnica: https://www.kabum.com.br/produto/191118/placa-de-video-afox-rx-550-amd-radeon-4gb-gddr5-128-bits-afrx550-4096d5h4-v5"
     }
   ],
   "prices": [
@@ -877,6 +921,39 @@
       "observed_at": "2026-10-25T17:52:00Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; vendedor no marketplace: Cavuca."
+    },
+    {
+      "component_id": "cooler-redragon-rind-cc-1054",
+      "store": "KaBuM!",
+      "price_cents": 25090,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/471811/air-cooler-redragon-rind-preto-cc-1054-rgb-120mm",
+      "in_stock": true,
+      "observed_at": "2026-10-25T20:00:00Z",
+      "source": "KaBuM! - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 235,85."
+    },
+    {
+      "component_id": "case-zalman-zm-t2-plus",
+      "store": "KaBuM!",
+      "price_cents": 15490,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/52044/gabinete-zalman-atx-mini-tower-sem-fonte-zm-t2-plus-black",
+      "in_stock": true,
+      "observed_at": "2026-10-25T20:00:00Z",
+      "source": "KaBuM! - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 131,66."
+    },
+    {
+      "component_id": "gpu-rx550-4gb",
+      "store": "KaBuM!",
+      "price_cents": 66656,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/191118/placa-de-video-afox-rx-550-amd-radeon-4gb-gddr5-128-bits-afrx550-4096d5h4-v5",
+      "in_stock": true,
+      "observed_at": "2026-10-25T20:00:00Z",
+      "source": "KaBuM! - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 599,90."
     }
   ]
 }

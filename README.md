@@ -28,24 +28,30 @@ As dependências de execução e desenvolvimento estão fixadas em
 O catálogo real fica em `data/catalog.json` e é carregado no startup. Ele é um
 snapshot versionável, não um banco de dados e não é atualizado automaticamente.
 
-O snapshot atual contém **32 componentes e 32 preços**, observados em
-**2026-10-25T16:47–17:52Z**:
+O snapshot atual contém **35 componentes e 35 preços**, observados em
+**2026-10-25T16:47–20:00Z**:
 
 - 3 processadores;
 - 8 placas-mãe;
 - 7 módulos de memória;
 - 8 SSDs;
-- 6 fontes.
+- 6 fontes;
+- 1 placa de vídeo;
+- 1 cooler;
+- 1 gabinete.
 
-Todos os preços são do mercado brasileiro, em BRL: 21 registros do marketplace
+Todos os preços são do mercado brasileiro, em BRL: 24 registros do marketplace
 KaBuM! e 11 da Amazon Brasil. O preço regular/principal exibido é o valor usado
 no total; valor à vista/PIX, vendedor do marketplace, disponibilidade e tributos
 de importação ficam na nota do registro de preço. Cada registro tem URL exata,
 loja, `observed_at` e fonte. Não há links de afiliado inventados.
 
 As especificações técnicas vêm da página de produto observada. Para os
-processadores, TDP, socket e suporte a memória vêm da ficha oficial da Intel ARK,
-cuja URL está em `notes`. Quando uma página diverge entre título, especificações
+processadores, TDP, socket, suporte a memória e ausência de gráficos integrados
+vêm da ficha oficial da Intel ARK, cuja URL está em `notes`. O cooler registra os
+sockets suportados e a capacidade térmica em `cooling_capacity_watts`; o
+gabinete registra os form factors aceitos; a GPU registra a interface PCI Express.
+Quando uma página diverge entre título, especificações
 e FAQ, a divergência é registrada em `spec_conflicts` e a configuração não é
 recomendada; o motor não escolhe silenciosamente a versão mais conveniente.
 
@@ -73,7 +79,7 @@ datas sem timezone são rejeitados.
 ```json
 {
   "format_version": 1,
-  "updated_at": "2026-10-25T17:52:00Z",
+  "updated_at": "2026-10-25T20:00:00Z",
   "components": [
     {
       "id": "cpu-exemplo",
@@ -117,6 +123,13 @@ Regras para adicionar ou atualizar dados:
 - para consumo, use `power_draw_watts`, `tdp_watts` ou `consumption_watts`;
   quando a página não publicar consumo, não invente um valor — deixe o campo
   ausente;
+- para gráficos integrados, registre `integrated_graphics` como `"yes"` ou
+  `"no"` somente quando a especificação for explícita; nome ou marketing do
+  produto não são usados como prova;
+- no cooler, use `cooling_capacity_watts` para a capacidade térmica (não é
+  consumo elétrico) e liste os sockets documentados;
+- no gabinete, registre `form_factor` com os form factors de placa aceitos;
+  na GPU, registre a interface PCI Express documentada;
 - indique em `notes` a origem técnica verificável (por exemplo, URL da ficha da
   Intel ARK ou página do produto);
 - atualize `updated_at` após uma coleta e execute os testes.
@@ -179,7 +192,7 @@ app/
     api/                    # rotas, schemas Pydantic, tratamento de erros
     domain/                 # modelos e value objects independentes de HTTP
     catalog/                # catálogo em memória e carregador JSON estrito
-    compatibility/          # regras de CPU/MB, RAM/ECC e PSU
+    compatibility/          # regras de CPU/MB, RAM/ECC, cooler, gabinete, GPU e PSU
     mounting/               # geração, estados financeiros e ranking
 data/
     catalog.json            # snapshot real, versionável
@@ -211,12 +224,20 @@ Estados financeiros: `within_budget`, `over_budget` e `indeterminate`.
 O resultado não reduz tudo a "compatível/incompatível". Cada configuração expõe
 estados separados:
 
-- `compatibility`: compatibilidade dos componentes, hoje CPU × placa-mãe e
-  RAM × placa-mãe;
+- `compatibility`: compatibilidade dos componentes (CPU × placa-mãe,
+  RAM × placa-mãe, cooler × CPU, gabinete × placa-mãe e GPU);
 - `psu_adequacy` e `psu_assessment`: adequação da fonte, independente da
   compatibilidade dos componentes;
 - `financial_status`: orçamento e preços;
 - `recommendation_status`: `recommended` ou `review`.
+
+Toda configuração gerada é um PC completo: CPU, placa-mãe, RAM, armazenamento,
+cooler, gabinete, fonte e, quando a CPU não comprova gráficos integrados, uma GPU
+discreta com interface PCI Express documentada. Um caminho de vídeo desconhecido
+não é aceito: sem GPU utilizável no catálogo, a geração é rejeitada com
+`missing_required:gpu`. O `id` da configuração concatena os IDs de todos os
+componentes selecionados, na ordem CPU, placa-mãe, RAM, armazenamento, GPU (quando
+presente), cooler, gabinete e fonte.
 
 Uma configuração entra em `configs` somente quando **todos** os critérios são
 verdadeiros: compatibilidade confirmada, adequação da fonte confirmada, preço
@@ -246,7 +267,8 @@ A adequação da fonte usa uma regra documentada, não uma medição:
    allowances fixas de **30 W**, **5 W por módulo**, **5 W por unidade**,
    **5 W**, **5 W** e **5 W**, respectivamente. São estimativas de modelo
    explicitamente rotuladas como `model_estimate`, não especificações do
-   produto.
+   produto. `cooling_capacity_watts` do cooler é capacidade de dissipação
+   térmica e não é interpretada como consumo elétrico.
 3. Soma-se a estimativa e aplica-se **30% de margem de segurança**, arredondada
    para cima. O valor é comparado com a potência **nominal** da fonte; não há
    conversão de eficiência nem invenção de picos transitórios.
@@ -259,19 +281,18 @@ A adequação da fonte usa uma regra documentada, não uma medição:
 
 ## Resultado com o catálogo real
 
-Com os 32 componentes e 32 preços deste snapshot, existem **8.064 combinações**
-geradas (3 CPUs × 8 placas-mãe × 7 RAMs × 8 SSDs × 6 fontes). Com a janela de
-freshness de 30 dias:
+Com os 35 componentes e 35 preços deste snapshot, existem **8.064 combinações**
+geradas (3 CPUs × 8 placas-mãe × 7 RAMs × 8 SSDs × 6 fontes × 1 GPU × 1 cooler ×
+1 gabinete). Com a janela de freshness de 30 dias:
 
-- **R$ 1.000,00: nenhuma recomendação confirmada.** Todas as 8.064 combinações
-  ficam acima do orçamento. A configuração mais barata gerada custa
-  **R$ 1.577,21**, mas usa uma placa com conflito de especificação; a mais barata
-  sem conflito custa **R$ 1.604,21**. O bloqueio é o piso de preços verificados,
-  não falta de dados de potência. Para recomendar nesse orçamento seria
-  necessário um anúncio verificado mais barato ou aceitar explicitamente peças
-  usadas/kit; nada disso é inventado pelo motor.
-- **R$ 2.000,00: 331 configurações recomendadas.**
-- **R$ 3.000,00: 4.116 configurações recomendadas.**
+- **R$ 1.000,00 e R$ 2.000,00: nenhuma recomendação confirmada.** As 8.064
+  configurações ficam acima do orçamento. A configuração mais barata gerada custa
+  **R$ 2.676,57** e inclui GPU, cooler e gabinete. O bloqueio é o piso de preços
+  verificados, não falta de dados de potência. Para recomendar nesses orçamentos
+  seria necessário um anúncio verificado mais barato ou aceitar explicitamente
+  peças usadas/kit; nada disso é inventado pelo motor.
+- **R$ 2.800,00: 7 configurações recomendadas** (8.057 em revisão).
+- **R$ 3.000,00: 87 configurações recomendadas** (7.977 em revisão).
 
 Essas contagens são determinísticas para este snapshot e esta data de
 observação. Elas diminuem quando os preços envelhecem além da janela de
@@ -284,12 +305,20 @@ freshness, e não devem ser tratadas como promessa permanente.
 - RAM × motherboard: tipo de memória; slots quando a motherboard informa
   `ram_slots`/`memory_slots`; ECC registrada só é confirmada quando a placa
   documenta suporte explícito. Sem esse dado, a compatibilidade é `unknown`.
+- GPU: exigida quando a CPU não documenta gráficos integrados (`yes` é a única
+  confirmação aceita). A placa precisa documentar interface PCI Express; sem
+  esse dado a verificação fica `unknown`, e uma interface não PCI Express é
+  `incompatible`.
+- Cooler: compara tokens normalizados de socket do cooler com o socket da CPU;
+  dados ausentes ficam `unknown`. Quando CPU e cooler publicam TDP/capacidade,
+  uma capacidade térmica abaixo do TDP da CPU é `incompatible`.
+- Gabinete × placa-mãe: compara form factors normalizados com uma hierarquia de
+  tamanho (ATX > Micro-ATX > Mini-ITX); um gabinete ATX aceita placas menores,
+  o inverso não é presumido. Dados ausentes ficam `unknown`.
 - PSU: avaliada separadamente pela metodologia `psu-v1` acima.
-- GPU, cooler e gabinete opcionais: o motor escolhe sempre o primeiro candidato
-  de cada categoria. Não há checagem de PCIe, dimensões, socket de cooler ou
-  form factor.
 - `incompatible` nunca aparece em `configs` nem em `review_candidates`; gera uma
-  rejeição interna.
+  rejeição interna. Dados ausentes não viram incompatibilidade: rebaixam a
+  configuração para revisão.
 
 ## Limitações atuais
 
@@ -307,6 +336,9 @@ freshness, e não devem ser tratadas como promessa permanente.
 - Não há persistência, histórico, integração com lojas, scraping contínuo,
   afiliados automáticos ou frontend.
 - `in_stock` é registrado, mas não é usado para escolher entre preços.
+- A compatibilidade ainda não valida dimensões físicas de GPU/cooler, altura de
+  RAM, canais de memória, interfaces de armazenamento nem potência de pico
+  transitória.
 - `must_use_existing` é aceito no contrato, mas ainda não é suportado; valores
   não vazios retornam `422 UNSUPPORTED_OPTION`.
 - `POST /api/v1/mount/compare` continua retornando `501 NOT_IMPLEMENTED`

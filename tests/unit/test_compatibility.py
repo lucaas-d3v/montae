@@ -3,8 +3,12 @@ from __future__ import annotations
 import pytest
 
 from app.compatibility.rules import (
+    check_case,
+    check_cooler,
     check_cpu_motherboard,
+    check_gpu,
     check_ram,
+    cpu_has_integrated_graphics,
     parse_non_negative_int,
 )
 from app.domain.enums import CompatStatus, ComponentType, Platform
@@ -276,3 +280,148 @@ def test_missing_power_specs_do_not_erase_component_compatibility() -> None:
 
     assert cpu_motherboard.status is CompatStatus.CONFIRMED
     assert memory.status is CompatStatus.CONFIRMED
+
+
+def test_cooler_socket_list_with_lga2011_v3_matches_xeon_socket() -> None:
+    cpu = make_component(
+        "cpu1",
+        ComponentType.CPU,
+        socket="LGA2011-3",
+        specs={"tdp_watts": "105"},
+    )
+    cooler = make_component(
+        "cooler1",
+        ComponentType.COOLER,
+        specs={
+            "socket": "Intel 2066 / 2011-V3 / LGA 1200; AMD AM4",
+            "cooling_capacity_watts": "180",
+        },
+    )
+
+    result = check_cooler(cpu, cooler)
+
+    assert result.status is CompatStatus.CONFIRMED
+    assert result.code == "cooler_socket_match"
+
+
+def test_cooler_socket_mismatch_is_incompatible() -> None:
+    cpu = make_component("cpu1", ComponentType.CPU, socket="AM5")
+    cooler = make_component("cooler1", ComponentType.COOLER, socket="LGA2011-3")
+
+    result = check_cooler(cpu, cooler)
+
+    assert result.status is CompatStatus.INCOMPATIBLE
+    assert result.code == "cooler_socket_mismatch"
+
+
+def test_cooler_without_documented_socket_is_unknown() -> None:
+    cpu = make_component("cpu1", ComponentType.CPU, socket="AM5")
+    cooler = make_component("cooler1", ComponentType.COOLER)
+
+    result = check_cooler(cpu, cooler)
+
+    assert result.status is CompatStatus.UNKNOWN
+    assert result.code == "missing_cooler_socket_data"
+
+
+def test_cooler_thermal_capacity_below_cpu_tdp_is_incompatible() -> None:
+    cpu = make_component("cpu1", ComponentType.CPU, socket="AM5", specs={"tdp_watts": "120"})
+    cooler = make_component(
+        "cooler1",
+        ComponentType.COOLER,
+        socket="AM5",
+        specs={"cooling_capacity_watts": "90"},
+    )
+
+    result = check_cooler(cpu, cooler)
+
+    assert result.status is CompatStatus.INCOMPATIBLE
+    assert result.code == "cooler_tdp_insufficient"
+
+
+def test_missing_cooler_capacity_does_not_downgrade_a_documented_socket_match() -> None:
+    cpu = make_component("cpu1", ComponentType.CPU, socket="AM5", specs={"tdp_watts": "120"})
+    cooler = make_component("cooler1", ComponentType.COOLER, socket="AM5")
+
+    assert check_cooler(cpu, cooler).status is CompatStatus.CONFIRMED
+
+
+def test_case_accepting_atx_also_accepts_micro_atx_board() -> None:
+    motherboard = make_component(
+        "mb1", ComponentType.MOTHERBOARD, specs={"form_factor": "Micro-ATX"}
+    )
+    case = make_component("case1", ComponentType.CASE, specs={"form_factor": "ATX, Micro-ATX"})
+
+    result = check_case(motherboard, case)
+
+    assert result.status is CompatStatus.CONFIRMED
+    assert result.code == "case_form_match"
+
+
+def test_small_case_does_not_accept_larger_board() -> None:
+    motherboard = make_component("mb1", ComponentType.MOTHERBOARD, specs={"form_factor": "ATX"})
+    case = make_component("case1", ComponentType.CASE, specs={"form_factor": "Mini-ITX"})
+
+    result = check_case(motherboard, case)
+
+    assert result.status is CompatStatus.INCOMPATIBLE
+    assert result.code == "case_form_mismatch"
+
+
+def test_case_without_documented_form_factor_is_unknown() -> None:
+    motherboard = make_component("mb1", ComponentType.MOTHERBOARD, specs={"form_factor": "ATX"})
+    case = make_component("case1", ComponentType.CASE)
+
+    result = check_case(motherboard, case)
+
+    assert result.status is CompatStatus.UNKNOWN
+    assert result.code == "missing_case_form_factor_data"
+
+
+def test_gpu_with_pci_express_interface_is_confirmed() -> None:
+    gpu = make_component("gpu1", ComponentType.GPU, specs={"interface": "PCIe 3.0 x16"})
+
+    result = check_gpu(gpu)
+
+    assert result.status is CompatStatus.CONFIRMED
+    assert result.code == "gpu_interface_ok"
+
+
+def test_gpu_without_documented_interface_is_unknown() -> None:
+    gpu = make_component("gpu1", ComponentType.GPU)
+
+    result = check_gpu(gpu)
+
+    assert result.status is CompatStatus.UNKNOWN
+    assert result.code == "missing_gpu_interface"
+
+
+def test_gpu_with_non_pci_express_interface_is_incompatible() -> None:
+    gpu = make_component("gpu1", ComponentType.GPU, specs={"interface": "AGP 8x"})
+
+    result = check_gpu(gpu)
+
+    assert result.status is CompatStatus.INCOMPATIBLE
+    assert result.code == "unsupported_gpu_interface"
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("yes", True),
+        ("true", True),
+        ("no", False),
+        ("false", False),
+        ("n/a", False),
+    ],
+)
+def test_integrated_graphics_uses_explicit_spec(value: str, expected: bool) -> None:
+    cpu = make_component("cpu1", ComponentType.CPU, specs={"integrated_graphics": value})
+
+    assert cpu_has_integrated_graphics(cpu) == (expected, "spec")
+
+
+def test_integrated_graphics_is_unknown_without_explicit_spec() -> None:
+    cpu = make_component("cpu1", ComponentType.CPU, name="CPU with Radeon Graphics")
+
+    assert cpu_has_integrated_graphics(cpu) == (None, "unknown")

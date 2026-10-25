@@ -19,6 +19,9 @@ DEFAULT_PRICES: dict[str, int] = {
     "ram1": 30_000,
     "st1": 20_000,
     "psu1": 25_000,
+    "cooler1": 10_000,
+    "case1": 15_000,
+    "gpu1": 15_000,
 }
 
 
@@ -98,6 +101,10 @@ def make_standard_catalog(
     ram_specs: Mapping[str, str] | None = None,
     storage_specs: Mapping[str, str] | None = None,
     psu_specs: Mapping[str, str] | None = None,
+    cooler_specs: Mapping[str, str] | None = None,
+    case_specs: Mapping[str, str] | None = None,
+    gpu_specs: Mapping[str, str] | None = None,
+    include_gpu: bool = False,
     prices: Mapping[str, int] | None = None,
     price_currency: Currency = Currency.BRL,
     extra_components: Iterable[Component] = (),
@@ -107,16 +114,44 @@ def make_standard_catalog(
 
     ``prices=None`` means the default BRL prices. Pass ``prices={}`` to omit
     all prices, or a partial mapping to omit individual prices.
+
+    The default CPU documents integrated graphics, so no discrete GPU is
+    required. Callers that pass ``cpu_specs`` control the integrated-graphics
+    value explicitly; ``include_gpu=True`` adds a synthetic discrete card so
+    builds whose CPU lacks a confirmed iGPU can be exercised.
     """
-    cpu_specs = {"power_draw_watts": "120"} if cpu_specs is None else cpu_specs
-    mb_specs = (
-        {"ram_type": "DDR5", "ram_slots": "4", "power_draw_watts": "50"}
-        if mb_specs is None
-        else mb_specs
+
+    cpu_specs = (
+        {"power_draw_watts": "120", "integrated_graphics": "yes"}
+        if cpu_specs is None
+        else dict(cpu_specs)
     )
-    ram_specs = {"ram_type": "DDR5", "power_draw_watts": "10"} if ram_specs is None else ram_specs
-    storage_specs = {"power_draw_watts": "10"} if storage_specs is None else storage_specs
-    psu_specs = {"wattage": "650"} if psu_specs is None else psu_specs
+    mb_specs = (
+        {"ram_type": "DDR5", "ram_slots": "4", "power_draw_watts": "50", "form_factor": "ATX"}
+        if mb_specs is None
+        else dict(mb_specs)
+    )
+    if "form_factor" not in mb_specs and "formfactor" not in mb_specs:
+        mb_specs = dict(mb_specs)
+        mb_specs.setdefault("form_factor", "ATX")
+    ram_specs = (
+        {"ram_type": "DDR5", "power_draw_watts": "10"} if ram_specs is None else dict(ram_specs)
+    )
+    storage_specs = {"power_draw_watts": "10"} if storage_specs is None else dict(storage_specs)
+    psu_specs = {"wattage": "650"} if psu_specs is None else dict(psu_specs)
+    if cooler_specs is None:
+        cooler_specs = {"cooling_capacity_watts": "150"}
+        if cpu_socket is not None:
+            cooler_specs["socket"] = cpu_socket
+    else:
+        cooler_specs = dict(cooler_specs)
+    cooler_socket = cooler_specs.get("socket")
+    case_specs = {"form_factor": "ATX"} if case_specs is None else dict(case_specs)
+    gpu_specs = (
+        {"interface": "PCIe 3.0 x16", "power_draw_watts": "50"}
+        if gpu_specs is None
+        else dict(gpu_specs)
+    )
     price_map = dict(DEFAULT_PRICES if prices is None else prices)
 
     components = [
@@ -137,12 +172,23 @@ def make_standard_catalog(
         make_component("ram1", ComponentType.RAM, specs=ram_specs),
         make_component("st1", ComponentType.STORAGE, specs=storage_specs),
         make_component("psu1", ComponentType.PSU, specs=psu_specs),
+        make_component(
+            "cooler1",
+            ComponentType.COOLER,
+            socket=cooler_socket,
+            specs=cooler_specs,
+        ),
+        make_component("case1", ComponentType.CASE, specs=case_specs),
     ]
+    if include_gpu:
+        components.append(make_component("gpu1", ComponentType.GPU, specs=gpu_specs))
     components.extend(extra_components)
 
+    component_ids = {component.id for component in components}
     prices_list = [
         make_price(component_id, cents, currency=price_currency)
         for component_id, cents in price_map.items()
+        if component_id in component_ids
     ]
     prices_list.extend(extra_prices)
     return make_catalog(components, prices_list)

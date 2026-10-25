@@ -81,10 +81,10 @@ O endpoint não expõe os registros individuais de preço nesta etapa. Os preço
 URLs exatas, disponibilidade, vendedor e `observed_at` ficam em
 `data/catalog.json`. O endpoint não tem paginação.
 
-O snapshot embarcado possui **32 componentes e 32 preços**: 3 CPUs, 8
-placas-mãe, 7 memórias, 8 SSDs e 6 fontes, em 21 registros KaBuM! e 11 Amazon
-Brasil. O teste de integração confere essas contagens e a integridade
-referencial.
+O snapshot embarcado possui **35 componentes e 35 preços**: 3 CPUs, 8
+placas-mãe, 7 memórias, 8 SSDs, 6 fontes, 1 GPU, 1 cooler e 1 gabinete, em 24
+registros KaBuM! e 11 Amazon Brasil. O teste de integração confere essas
+contagens e a integridade referencial.
 
 ## POST /api/v1/mount/recommend
 
@@ -120,12 +120,19 @@ Query params de paginação, independentes para as duas listas:
 
 O motor mantém estados independentes:
 
-- `compatibility`: compatibilidade dos componentes (CPU × placa-mãe e
-  RAM × placa-mãe);
+- `compatibility`: compatibilidade dos componentes (CPU × placa-mãe,
+  RAM × placa-mãe, cooler × CPU, gabinete × placa-mãe e GPU);
 - `psu_adequacy`/`psu_assessment`: adequação da fonte, sem apagar a
   compatibilidade confirmada quando faltar consumo de placa-mãe, RAM ou SSD;
 - `financial_status`: orçamento e preços;
 - `recommendation_status`: resultado combinado (`recommended` ou `review`).
+
+Toda configuração gerada é completa: CPU, placa-mãe, RAM, armazenamento, cooler,
+gabinete, fonte e, quando a CPU não comprova gráficos integrados, GPU discreta com
+interface PCI Express documentada. Sem caminho de vídeo confirmado, a geração é
+rejeitada (`missing_required:gpu`). O `id` concatena os IDs de todos os
+componentes selecionados na ordem CPU, placa-mãe, RAM, armazenamento, GPU (quando
+presente), cooler, gabinete e fonte.
 
 Uma configuração entra em `configs` somente quando **todos** os critérios
 abaixo são verdadeiros:
@@ -160,15 +167,15 @@ Exemplo de configuração recomendada:
 {
   "configs": [
     {
-      "id": "cpu1|mb1|ram1|st1|psu1",
+      "id": "cpu1|mb1|ram1|st1|cooler1|case1|psu1",
       "cpu": { "...": "Component" },
       "motherboard": { "...": "Component" },
       "ram": [{ "...": "Component" }],
       "storage": [{ "...": "Component" }],
       "gpu": null,
       "psu": { "...": "Component" },
-      "cooler": null,
-      "case": null,
+      "cooler": { "...": "Component" },
+      "case": { "...": "Component" },
       "compatibility": "confirmed",
       "compatibility_notes": [],
       "compatibility_checks": [
@@ -183,6 +190,18 @@ Exemplo de configuração recomendada:
           "status": "confirmed",
           "reason": "ram type/slots compatible",
           "code": "ram_compatible"
+        },
+        {
+          "rule": "cooler",
+          "status": "confirmed",
+          "reason": "cooler socket compatible",
+          "code": "cooler_socket_match"
+        },
+        {
+          "rule": "case",
+          "status": "confirmed",
+          "reason": "case form factor compatible",
+          "code": "case_form_match"
         }
       ],
       "psu_adequacy": "confirmed",
@@ -190,15 +209,15 @@ Exemplo de configuração recomendada:
         "psu_component_id": "psu1",
         "psu_watts": 500,
         "adequacy": "confirmed",
-        "reason": "psu wattage 500 W meets the required 228 W (175 W estimate + 30% headroom)",
+        "reason": "psu wattage 500 W meets the required 241 W (185 W estimate + 30% headroom)",
         "code": "psu_wattage_sufficient",
         "method": "psu-v1",
         "safety_margin_percent": 30,
         "published_watts": 135,
-        "allowance_watts": 40,
-        "subtotal_watts": 175,
-        "safety_margin_watts": 53,
-        "required_watts": 228,
+        "allowance_watts": 50,
+        "subtotal_watts": 185,
+        "safety_margin_watts": 56,
+        "required_watts": 241,
         "power_data_complete": true,
         "missing_component_ids": [],
         "estimates": [
@@ -226,6 +245,20 @@ Exemplo de configuração recomendada:
           {
             "component_id": "st1",
             "component_type": "storage",
+            "watts": 5,
+            "basis": "model_estimate",
+            "source": "category_allowance"
+          },
+          {
+            "component_id": "cooler1",
+            "component_type": "cooler",
+            "watts": 5,
+            "basis": "model_estimate",
+            "source": "category_allowance"
+          },
+          {
+            "component_id": "case1",
+            "component_type": "case",
             "watts": 5,
             "basis": "model_estimate",
             "source": "category_allowance"
@@ -280,7 +313,7 @@ Exemplo de resposta `200` sem recomendação (pode ocorrer com o catálogo real)
   },
   "review_candidates": [
     {
-      "id": "cpu1|mb1|ram1|st1|psu1",
+      "id": "cpu1|mb1|ram1|st1|gpu1|cooler1|case1|psu1",
       "compatibility": "confirmed",
       "compatibility_checks": [
         {
@@ -294,8 +327,8 @@ Exemplo de resposta `200` sem recomendação (pode ocorrer com o catálogo real)
       "psu_assessment": { "...": "mesmo formato do exemplo recomendado" },
       "recommendation_status": "review",
       "financial_status": "over_budget",
-      "total_price_cents": 157721,
-      "known_subtotal_cents": 157721,
+      "total_price_cents": 267657,
+      "known_subtotal_cents": 267657,
       "currency": "BRL",
       "missing_price_component_ids": [],
       "stale_price_component_ids": [],
@@ -305,7 +338,7 @@ Exemplo de resposta `200` sem recomendação (pode ocorrer com o catálogo real)
       "review_reasons": [
         {
           "code": "over_budget",
-          "message": "O total R$ 1.577,21 excede o orçamento; subtotal conhecido: R$ 1.577,21.",
+          "message": "O total R$ 2.676,57 excede o orçamento; subtotal conhecido: R$ 2.676,57.",
           "rule": null,
           "component_ids": []
         },
@@ -385,7 +418,7 @@ nominal, sem inventar eficiência ou picos transitórios.
 ### Motivos em `review_reasons`
 
 - `compatibility_unknown`: uma verificação de componente está `unknown`; `rule`
-  identifica `cpu_motherboard` ou `ram`.
+  identifica `cpu_motherboard`, `ram`, `cooler`, `case` ou `gpu`.
 - `psu_unknown`: a adequação da fonte não pôde ser confirmada; `rule` é `psu` e
   `component_ids` lista exatamente os componentes sem consumo publicado, quando
   for o caso.
@@ -427,9 +460,10 @@ Cada verificação tem:
 }
 ```
 
-`rule` é atualmente `cpu_motherboard` ou `ram`. PSU não é uma verificação de
-compatibilidade de componente: sua adequação fica em `psu_assessment`. Os campos
-`reason` e `code` são diagnósticos; não substituem o status.
+`rule` pode ser `cpu_motherboard`, `ram`, `cooler`, `case` ou `gpu`. PSU não é
+uma verificação de compatibilidade de componente: sua adequação fica em
+`psu_assessment`. Os campos `reason` e `code` são diagnósticos; não substituem o
+status.
 
 ## Regras de compatibilidade
 
@@ -446,11 +480,18 @@ compatibilidade de componente: sua adequação fica em `psu_assessment`. Os camp
   30% e comparação com a potência nominal). Se o limite inferior conhecido já
   exceder a fonte, a montagem é rejeitada como `psu_insufficient`; se faltar
   consumo crítico, a adequação fica `unknown` sem inventar TDP.
-- GPU, cooler e gabinete opcionais: para manter o comportamento legado, o motor
-  escolhe o primeiro candidato de cada categoria sem verificar PCIe, dimensões,
-  socket de cooler ou form factor.
+- GPU: exigida quando a CPU não documenta gráficos integrados. A interface deve
+  ser PCI Express documentada; ausência do dado é `unknown` e interface não PCI
+  Express é `incompatible`. A GPU é selecionada antes dos demais laços e entra no
+  total e no `id`.
+- Cooler × CPU: sockets normalizados; ausência de dados é `unknown`. Quando ambos
+  publicam TDP/capacidade térmica, capacidade abaixo do TDP da CPU é
+  `incompatible`.
+- Gabinete × placa-mãe: form factors normalizados com hierarquia ATX > Micro-ATX
+  > Mini-ITX. Um gabinete ATX aceita placas menores; o inverso não é presumido.
 - `incompatible` nunca aparece em `configs` nem em `review_candidates`; gera uma
-  rejeição interna.
+  rejeição interna. Dados ausentes rebaixam para revisão, não viram
+  incompatibilidade.
 
 ## Erros de recommend
 

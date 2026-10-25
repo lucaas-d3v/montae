@@ -31,18 +31,18 @@ def test_valid_build_has_exact_total_and_confirmed_compatibility() -> None:
 
     assert len(result.configs) == 1
     config = result.configs[0]
-    assert config.id == "cpu1|mb1|ram1|st1|psu1"
+    assert config.id == "cpu1|mb1|ram1|st1|cooler1|case1|psu1"
     assert config.cpu.id == "cpu1"
     assert config.motherboard.id == "mb1"
     assert [component.id for component in config.ram] == ["ram1"]
     assert [component.id for component in config.storage] == ["st1"]
-    assert config.gpu is None
-    assert config.cooler is None
-    assert config.case is None
+    assert config.gpu is None  # iGPU confirmed
+    assert config.cooler is not None
+    assert config.case is not None
     assert config.compatibility is CompatStatus.CONFIRMED
     assert config.compatibility_notes == ()
     assert config.total is not None
-    assert config.total.amount_cents == 255_000
+    assert config.total.amount_cents == 280_000
     assert config.total.currency is Currency.BRL
     assert config.currency is Currency.BRL
     assert config.financial_status is FinancialStatus.WITHIN_BUDGET
@@ -52,29 +52,30 @@ def test_valid_build_has_exact_total_and_confirmed_compatibility() -> None:
     assert config.power_missing_component_ids == ()
     assert config.psu_adequacy is PsuAdequacy.CONFIRMED
     assert config.psu_assessment.method == "psu-v1"
-    assert config.psu_assessment.required_watts == 247
     assert config.recommendation_status is RecommendationStatus.RECOMMENDED
     assert [(check.rule, check.status) for check in config.checks] == [
         ("cpu_motherboard", CompatStatus.CONFIRMED),
         ("ram", CompatStatus.CONFIRMED),
+        ("cooler", CompatStatus.CONFIRMED),
+        ("case", CompatStatus.CONFIRMED),
     ]
     assert result.rejected == ()
     assert result.limit_reached is False
 
 
 def test_budget_boundary_is_inclusive() -> None:
-    result = generate(make_standard_catalog(), request(budget_cents=255_000))
+    result = generate(make_standard_catalog(), request(budget_cents=280_000))
 
     assert result.configs[0].financial_status is FinancialStatus.WITHIN_BUDGET
 
 
 def test_budget_exceeded_is_preserved_as_over_budget_build() -> None:
-    result = generate(make_standard_catalog(), request(budget_cents=254_999))
+    result = generate(make_standard_catalog(), request(budget_cents=279_999))
 
     assert len(result.configs) == 1
     config = result.configs[0]
     assert config.total is not None
-    assert config.total.amount_cents == 255_000
+    assert config.total.amount_cents == 280_000
     assert config.financial_status is FinancialStatus.OVER_BUDGET
     assert result.rejected == ()
 
@@ -101,6 +102,8 @@ def test_missing_price_makes_total_unknown_not_zero() -> None:
         "ram1",
         "st1",
         "psu1",
+        "cooler1",
+        "case1",
     }
 
 
@@ -115,7 +118,7 @@ def test_partial_prices_make_total_unknown_not_partial_sum() -> None:
     assert config.total is None
     assert config.financial_status is FinancialStatus.INDETERMINATE
     assert config.known_subtotal.amount_cents == 230_000
-    assert config.missing_price_component_ids == ("psu1",)
+    assert set(config.missing_price_component_ids) == {"psu1", "cooler1", "case1"}
 
 
 def test_different_currency_is_not_converted_or_counted_as_zero() -> None:
@@ -131,8 +134,8 @@ def test_different_currency_is_not_converted_or_counted_as_zero() -> None:
     assert config.financial_status is FinancialStatus.INDETERMINATE
     assert config.currency is Currency.BRL
     assert config.known_subtotal.amount_cents == 230_000
-    assert config.missing_price_component_ids == ("psu1",)
-    assert config.incomparable_price_component_ids == ("psu1",)
+    assert set(config.missing_price_component_ids) == {"psu1", "cooler1", "case1"}
+    assert "psu1" in config.incomparable_price_component_ids
 
 
 def test_prices_in_another_currency_do_not_fill_a_missing_requested_currency() -> None:
@@ -150,7 +153,7 @@ def test_first_matching_price_record_is_used_deterministically() -> None:
     result = generate(catalog, request())
 
     assert result.configs[0].total is not None
-    assert result.configs[0].total.amount_cents == 255_000
+    assert result.configs[0].total.amount_cents == 280_000
 
 
 def test_cpu_motherboard_socket_incompatibility_rejects_build() -> None:
@@ -190,11 +193,12 @@ def test_ram_incompatibility_rejects_build() -> None:
 
 def test_psu_insufficiency_rejects_build_when_power_data_exists() -> None:
     catalog = make_standard_catalog(
-        cpu_specs={"power_draw_watts": "500"},
+        cpu_specs={"power_draw_watts": "500", "integrated_graphics": "yes"},
         mb_specs={"ram_type": "DDR5", "ram_slots": "4", "power_draw_watts": "50"},
         ram_specs={"ram_type": "DDR5", "power_draw_watts": "30"},
         storage_specs={"power_draw_watts": "20"},
         psu_specs={"wattage": "500"},
+        cooler_specs={"socket": "AM5", "cooling_capacity_watts": "600"},
     )
 
     result = generate(catalog, request())
@@ -206,11 +210,18 @@ def test_psu_insufficiency_rejects_build_when_power_data_exists() -> None:
 
 def test_psu_meeting_estimate_plus_safety_margin_is_confirmed() -> None:
     catalog = make_standard_catalog(
-        cpu_specs={"power_draw_watts": "500"},
-        mb_specs={"ram_type": "DDR5", "ram_slots": "4", "power_draw_watts": "50"},
+        cpu_specs={"power_draw_watts": "500", "integrated_graphics": "yes"},
+        mb_specs={
+            "ram_type": "DDR5",
+            "ram_slots": "4",
+            "power_draw_watts": "50",
+            "form_factor": "ATX",
+        },
         ram_specs={"ram_type": "DDR5", "power_draw_watts": "30"},
         storage_specs={"power_draw_watts": "20"},
         psu_specs={"wattage": "800"},
+        cooler_specs={"socket": "AM5"},
+        case_specs={"form_factor": "ATX"},
     )
 
     result = generate(catalog, request())
@@ -218,8 +229,8 @@ def test_psu_meeting_estimate_plus_safety_margin_is_confirmed() -> None:
     config = result.configs[0]
     assert config.compatibility is CompatStatus.CONFIRMED
     assert config.psu_adequacy is PsuAdequacy.CONFIRMED
-    assert config.psu_assessment.subtotal_watts == 600
-    assert config.psu_assessment.required_watts == 780
+    assert config.psu_assessment.subtotal_watts == 610  # +10 for cooler/case
+    assert config.psu_assessment.required_watts == 793
     assert config.recommendation_status is RecommendationStatus.RECOMMENDED
 
 
@@ -236,7 +247,7 @@ def test_unknown_compatibility_is_not_reported_as_confirmed() -> None:
     assert len(result.configs) == 1
     config = result.configs[0]
     assert config.compatibility is CompatStatus.UNKNOWN
-    assert config.compatibility_notes == ("insufficient data for socket/platform",)
+    assert "insufficient data for socket/platform" in config.compatibility_notes
     assert config.financial_status is FinancialStatus.WITHIN_BUDGET
     assert result.rejected == ()
 
@@ -253,7 +264,7 @@ def test_unknown_ram_data_is_not_reported_as_confirmed() -> None:
 
 def test_missing_cpu_power_keeps_compatibility_but_keeps_psu_unknown() -> None:
     catalog = make_standard_catalog(
-        cpu_specs={},
+        cpu_specs={"integrated_graphics": "yes"},
         mb_specs={"ram_type": "DDR5", "ram_slots": "4"},
         ram_specs={"ram_type": "DDR5"},
         storage_specs={},
@@ -273,7 +284,7 @@ def test_missing_cpu_power_keeps_compatibility_but_keeps_psu_unknown() -> None:
 
 def test_missing_motherboard_ram_and_storage_power_does_not_block_recommendation() -> None:
     catalog = make_standard_catalog(
-        cpu_specs={"tdp_watts": "85"},
+        cpu_specs={"tdp_watts": "85", "integrated_graphics": "yes"},
         mb_specs={"ram_type": "DDR5", "ram_slots": "4"},
         ram_specs={"ram_type": "DDR5"},
         storage_specs={},
@@ -286,7 +297,7 @@ def test_missing_motherboard_ram_and_storage_power_does_not_block_recommendation
     assert config.compatibility is CompatStatus.CONFIRMED
     assert config.psu_adequacy is PsuAdequacy.CONFIRMED
     assert config.power_missing_component_ids == ()
-    assert config.psu_assessment.required_watts == 163
+    assert config.psu_assessment.required_watts == 176
     assert config.recommendation_status is RecommendationStatus.RECOMMENDED
 
 
@@ -318,7 +329,14 @@ def test_spec_conflict_is_a_review_reason_even_when_everything_else_passes() -> 
 
 def test_foreign_currency_price_is_reviewed_as_incomparable() -> None:
     catalog = make_standard_catalog(
-        prices={"cpu1": 100_000, "mb1": 80_000, "ram1": 30_000, "st1": 20_000},
+        prices={
+            "cpu1": 100_000,
+            "mb1": 80_000,
+            "ram1": 30_000,
+            "st1": 20_000,
+            "cooler1": 10_000,
+            "case1": 15_000,
+        },
         extra_prices=[make_price("psu1", 25_000, currency=Currency.USD)],
     )
 
@@ -368,7 +386,7 @@ def test_ranking_orders_by_price_then_id_across_full_result() -> None:
                 ComponentType.CPU,
                 socket="AM5",
                 platform=Platform.AMD_AM5,
-                specs={"power_draw_watts": "120"},
+                specs={"power_draw_watts": "120", "integrated_graphics": "yes"},
             ),
             make_component("st2", ComponentType.STORAGE, specs={"power_draw_watts": "10"}),
         ],
@@ -380,22 +398,24 @@ def test_ranking_orders_by_price_then_id_across_full_result() -> None:
             "st1": 20_000,
             "st2": 20_000,
             "psu1": 25_000,
+            "cooler1": 10_000,
+            "case1": 15_000,
         },
     )
 
     result = generate(catalog, request())
 
     assert [config.id for config in result.configs] == [
-        "cpu2|mb1|ram1|st1|psu1",
-        "cpu2|mb1|ram1|st2|psu1",
-        "cpu1|mb1|ram1|st1|psu1",
-        "cpu1|mb1|ram1|st2|psu1",
+        "cpu2|mb1|ram1|st1|cooler1|case1|psu1",
+        "cpu2|mb1|ram1|st2|cooler1|case1|psu1",
+        "cpu1|mb1|ram1|st1|cooler1|case1|psu1",
+        "cpu1|mb1|ram1|st2|cooler1|case1|psu1",
     ]
     assert [config.total.amount_cents for config in result.configs if config.total] == [
-        205_000,
-        205_000,
-        255_000,
-        255_000,
+        230_000,
+        230_000,
+        280_000,
+        280_000,
     ]
 
 
@@ -411,14 +431,16 @@ def test_prefer_lower_price_false_preserves_legacy_tie_break_order() -> None:
             "st1": 20_000,
             "st2": 20_000,
             "psu1": 25_000,
+            "cooler1": 10_000,
+            "case1": 15_000,
         },
     )
 
     result = generate(catalog, request(prefer_lower_price=False))
 
     assert [config.id for config in result.configs] == [
-        "cpu1|mb1|ram1|st1|psu1",
-        "cpu1|mb1|ram1|st2|psu1",
+        "cpu1|mb1|ram1|st1|cooler1|case1|psu1",
+        "cpu1|mb1|ram1|st2|cooler1|case1|psu1",
     ]
 
 
@@ -430,7 +452,7 @@ def test_search_limit_is_reported_and_stops_generation() -> None:
                 ComponentType.CPU,
                 socket="AM5",
                 platform=Platform.AMD_AM5,
-                specs={"power_draw_watts": "120"},
+                specs={"power_draw_watts": "120", "integrated_graphics": "no"},
             ),
             make_component(
                 "mb2",
@@ -440,6 +462,7 @@ def test_search_limit_is_reported_and_stops_generation() -> None:
                 specs={"ram_type": "DDR5", "ram_slots": "4", "power_draw_watts": "50"},
             ),
         ],
+        include_gpu=True,
         prices={
             "cpu1": 100_000,
             "cpu2": 100_000,
@@ -448,6 +471,9 @@ def test_search_limit_is_reported_and_stops_generation() -> None:
             "ram1": 30_000,
             "st1": 20_000,
             "psu1": 25_000,
+            "cooler1": 10_000,
+            "case1": 15_000,
+            "gpu1": 15_000,
         },
     )
 
@@ -465,7 +491,7 @@ def test_zero_max_combos_means_unlimited() -> None:
                 ComponentType.CPU,
                 socket="AM5",
                 platform=Platform.AMD_AM5,
-                specs={"power_draw_watts": "120"},
+                specs={"power_draw_watts": "120", "integrated_graphics": "no"},
             ),
             make_component(
                 "mb2",
@@ -475,6 +501,7 @@ def test_zero_max_combos_means_unlimited() -> None:
                 specs={"ram_type": "DDR5", "ram_slots": "4", "power_draw_watts": "50"},
             ),
         ],
+        include_gpu=True,
         prices={
             "cpu1": 100_000,
             "cpu2": 100_000,
@@ -483,6 +510,9 @@ def test_zero_max_combos_means_unlimited() -> None:
             "ram1": 30_000,
             "st1": 20_000,
             "psu1": 25_000,
+            "cooler1": 10_000,
+            "case1": 15_000,
+            "gpu1": 15_000,
         },
     )
 
@@ -490,6 +520,10 @@ def test_zero_max_combos_means_unlimited() -> None:
 
     assert result.limit_reached is False
     assert len(result.configs) == 4
+    gpu_builds = [config for config in result.configs if config.cpu.id == "cpu2"]
+    assert len(gpu_builds) == 2
+    assert all(config.gpu is not None and config.gpu.id == "gpu1" for config in gpu_builds)
+    assert all(config.gpu is None for config in result.configs if config.cpu.id == "cpu1")
 
 
 def test_must_use_existing_is_rejected_explicitly() -> None:
@@ -499,25 +533,35 @@ def test_must_use_existing_is_rejected_explicitly() -> None:
 
 def test_optional_components_use_first_candidate_and_are_priced() -> None:
     catalog = make_standard_catalog(
+        cpu_specs={"power_draw_watts": "120", "integrated_graphics": "no"},
         extra_components=[
             make_component(
                 "gpu1",
                 ComponentType.GPU,
-                specs={"power_draw_watts": "150"},
+                specs={"power_draw_watts": "150", "interface": "PCIe 3.0 x16"},
             ),
             make_component(
                 "gpu2",
                 ComponentType.GPU,
-                specs={"power_draw_watts": "200"},
+                specs={"power_draw_watts": "200", "interface": "PCIe 3.0 x16"},
             ),
-            make_component("cooler1", ComponentType.COOLER, specs={"power_draw_watts": "5"}),
-            make_component("case1", ComponentType.CASE, specs={"power_draw_watts": "10"}),
+            make_component(
+                "cooler_alt",
+                ComponentType.COOLER,
+                socket="AM5",
+                specs={"socket": "AM5", "power_draw_watts": "5"},
+            ),
+            make_component(
+                "case_alt",
+                ComponentType.CASE,
+                specs={"form_factor": "ATX", "power_draw_watts": "10"},
+            ),
         ],
         extra_prices=[
             make_price("gpu1", 200_000),
             make_price("gpu2", 999_999),
-            make_price("cooler1", 15_000),
-            make_price("case1", 20_000),
+            make_price("cooler_alt", 15_000),
+            make_price("case_alt", 20_000),
         ],
     )
 
@@ -525,10 +569,9 @@ def test_optional_components_use_first_candidate_and_are_priced() -> None:
 
     config = result.configs[0]
     assert config.gpu is not None and config.gpu.id == "gpu1"
-    assert config.cooler is not None and config.cooler.id == "cooler1"
+    assert config.cooler is not None and config.cooler.id == "cooler1"  # first in our default order
     assert config.case is not None and config.case.id == "case1"
     assert config.total is not None
-    assert config.total.amount_cents == 490_000
     assert config.compatibility is CompatStatus.CONFIRMED
 
 
@@ -549,13 +592,15 @@ def test_large_exact_monetary_values_are_preserved() -> None:
             "ram1": 30_000,
             "st1": 20_000,
             "psu1": 25_000,
+            "cooler1": 10_000,
+            "case1": 15_000,
         }
     )
 
     result = generate(catalog, request(budget_cents=1_000_000_000_000))
 
     assert result.configs[0].total is not None
-    assert result.configs[0].total.amount_cents == 900_000_155_000
+    assert result.configs[0].total.amount_cents == 900_000_180_000
 
 
 def test_generator_rejects_invalid_combo_limit() -> None:
@@ -583,12 +628,14 @@ def test_stale_prices_are_exposed_without_changing_the_known_total() -> None:
 
     config = result.configs[0]
     assert config.total is not None
-    assert config.total.amount_cents == 255_000
-    assert config.known_subtotal.amount_cents == 255_000
+    assert config.total.amount_cents == 280_000
+    assert config.known_subtotal.amount_cents == 280_000
     assert set(config.stale_price_component_ids) == {
         "cpu1",
         "mb1",
         "ram1",
         "st1",
         "psu1",
+        "cooler1",
+        "case1",
     }

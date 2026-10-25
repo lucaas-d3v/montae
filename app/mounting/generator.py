@@ -2,7 +2,14 @@ from __future__ import annotations
 
 from app.catalog.catalog import Catalog
 from app.compatibility.power import evaluate_psu_adequacy
-from app.compatibility.rules import check_cpu_motherboard, check_ram
+from app.compatibility.rules import (
+    check_case,
+    check_cooler,
+    check_cpu_motherboard,
+    check_gpu,
+    check_ram,
+    cpu_has_integrated_graphics,
+)
 from app.domain.compat import RuleCheck
 from app.domain.component import Component
 from app.domain.enums import (
@@ -26,6 +33,8 @@ _REQUIRED_ORDER = (
     ComponentType.RAM,
     ComponentType.STORAGE,
     ComponentType.PSU,
+    ComponentType.COOLER,
+    ComponentType.CASE,
 )
 
 
@@ -154,12 +163,6 @@ def generate(
     coolers = groups[ComponentType.COOLER]
     cases = groups[ComponentType.CASE]
 
-    # The legacy engine always chose the first optional component. Preserve
-    # that deterministic behavior and document it as a current limitation.
-    gpu = gpus[0] if gpus else None
-    cooler = coolers[0] if coolers else None
-    case = cases[0] if cases else None
-
     configs: list[BuildConfig] = []
     rejected: list[Rejection] = []
     combos = 0
@@ -169,6 +172,25 @@ def generate(
     for cpu in cpus:
         if stop:
             break
+        igpu_has, _ = cpu_has_integrated_graphics(cpu)
+        selected_gpu: Component | None
+        gpu_check = None
+        if igpu_has is True:
+            # The CPU documents integrated graphics, so no discrete card is
+            # required and none is added to the build or its price.
+            selected_gpu = None
+        else:
+            # A discrete GPU is the only confirmed graphics path when the CPU
+            # has no iGPU or when the catalog does not document one.
+            if not gpus:
+                rejected.append(Rejection("missing_required", "gpu"))
+                continue
+            selected_gpu = gpus[0]
+            gpu_check = check_gpu(selected_gpu)
+            if gpu_check.status == CompatStatus.INCOMPATIBLE:
+                rejected.append(Rejection("incompatible", gpu_check.reason or "gpu"))
+                continue
+
         for motherboard in motherboards:
             if stop:
                 break
@@ -190,109 +212,142 @@ def generate(
                 for storage in storages:
                     if stop:
                         break
-                    for psu in psus:
-                        combos += 1
-                        if max_combos > 0 and combos > max_combos:
-                            limit_reached = True
-                            stop = True
+                    # Try all coolers and cases (deterministic order - first found)
+                    for cooler in coolers:
+                        if stop:
                             break
-
-                        power_components = _power_components(
-                            cpu=cpu,
-                            motherboard=motherboard,
-                            ram=ram,
-                            storage=storage,
-                            gpu=gpu,
-                            cooler=cooler,
-                            case=case,
-                        )
-                        psu_assessment = evaluate_psu_adequacy(psu, power_components)
-                        if psu_assessment.adequacy == PsuAdequacy.INSUFFICIENT:
-                            rejected.append(Rejection("psu_insufficient", psu_assessment.reason))
+                        cooler_check = check_cooler(cpu, cooler)
+                        if cooler_check.status == CompatStatus.INCOMPATIBLE:
+                            rejected.append(
+                                Rejection("incompatible", cooler_check.reason or "cooler")
+                            )
                             continue
+                        for case in cases:
+                            if stop:
+                                break
+                            case_check = check_case(motherboard, case)
+                            if case_check.status == CompatStatus.INCOMPATIBLE:
+                                rejected.append(
+                                    Rejection("incompatible", case_check.reason or "case")
+                                )
+                                continue
+                            for psu in psus:
+                                combos += 1
+                                if max_combos > 0 and combos > max_combos:
+                                    limit_reached = True
+                                    stop = True
+                                    break
 
-                        checks = (
-                            RuleCheck.from_compat("cpu_motherboard", cpu_motherboard),
-                            RuleCheck.from_compat("ram", ram_result),
-                        )
-                        compatibility = (
-                            CompatStatus.UNKNOWN
-                            if any(check.status == CompatStatus.UNKNOWN for check in checks)
-                            else CompatStatus.CONFIRMED
-                        )
-                        notes = tuple(
-                            check.reason
-                            for check in checks
-                            if check.status == CompatStatus.UNKNOWN and check.reason is not None
-                        )
+                                power_components = _power_components(
+                                    cpu=cpu,
+                                    motherboard=motherboard,
+                                    ram=ram,
+                                    storage=storage,
+                                    gpu=selected_gpu,
+                                    cooler=cooler,
+                                    case=case,
+                                )
+                                psu_assessment = evaluate_psu_adequacy(psu, power_components)
+                                if psu_assessment.adequacy == PsuAdequacy.INSUFFICIENT:
+                                    rejected.append(
+                                        Rejection("psu_insufficient", psu_assessment.reason)
+                                    )
+                                    continue
 
-                        selected_components = [
-                            component
-                            for component in (
-                                cpu,
-                                motherboard,
-                                ram,
-                                storage,
-                                gpu,
-                                cooler,
-                                case,
-                                psu,
-                            )
-                            if component is not None
-                        ]
-                        total, known_subtotal, missing_prices, stale_prices, incomparable_prices = (
-                            _calculate_costs(
-                                catalog,
-                                selected_components,
-                                request.currency,
-                            )
-                        )
-                        financial_status = _financial_status(total, request.budget_cents)
-                        spec_conflict_ids = tuple(
-                            component.id
-                            for component in selected_components
-                            if component.spec_conflicts
-                        )
-                        recommendation_status = _recommendation_status(
-                            compatibility=compatibility,
-                            psu_adequacy_confirmed=(
-                                psu_assessment.adequacy == PsuAdequacy.CONFIRMED
-                            ),
-                            total=total,
-                            financial_status=financial_status,
-                            missing_prices=missing_prices,
-                            stale_prices=stale_prices,
-                            incomparable_prices=incomparable_prices,
-                            spec_conflict_ids=spec_conflict_ids,
-                        )
+                                checks = [
+                                    RuleCheck.from_compat("cpu_motherboard", cpu_motherboard),
+                                    RuleCheck.from_compat("ram", ram_result),
+                                    RuleCheck.from_compat("cooler", cooler_check),
+                                    RuleCheck.from_compat("case", case_check),
+                                ]
+                                if gpu_check is not None:
+                                    checks.append(RuleCheck.from_compat("gpu", gpu_check))
+                                checks = tuple(checks)
+                                compatibility = (
+                                    CompatStatus.UNKNOWN
+                                    if any(check.status == CompatStatus.UNKNOWN for check in checks)
+                                    else CompatStatus.CONFIRMED
+                                )
+                                notes = tuple(
+                                    check.reason
+                                    for check in checks
+                                    if check.status == CompatStatus.UNKNOWN
+                                    and check.reason is not None
+                                )
 
-                        build_id = "|".join((cpu.id, motherboard.id, ram.id, storage.id, psu.id))
-                        configs.append(
-                            BuildConfig(
-                                id=build_id,
-                                cpu=cpu,
-                                motherboard=motherboard,
-                                ram=(ram,),
-                                storage=(storage,),
-                                gpu=gpu,
-                                psu=psu,
-                                cooler=cooler,
-                                case=case,
-                                compatibility=compatibility,
-                                compatibility_notes=notes,
-                                total=total,
-                                currency=request.currency,
-                                financial_status=financial_status,
-                                psu_assessment=psu_assessment,
-                                checks=checks,
-                                known_subtotal=known_subtotal,
-                                missing_price_component_ids=missing_prices,
-                                stale_price_component_ids=stale_prices,
-                                incomparable_price_component_ids=incomparable_prices,
-                                spec_conflict_component_ids=spec_conflict_ids,
-                                recommendation_status=recommendation_status,
-                            )
-                        )
+                                selected_components = [
+                                    component
+                                    for component in (
+                                        cpu,
+                                        motherboard,
+                                        ram,
+                                        storage,
+                                        selected_gpu,
+                                        cooler,
+                                        case,
+                                        psu,
+                                    )
+                                    if component is not None
+                                ]
+                                (
+                                    total,
+                                    known_subtotal,
+                                    missing_prices,
+                                    stale_prices,
+                                    incomparable_prices,
+                                ) = _calculate_costs(
+                                    catalog,
+                                    selected_components,
+                                    request.currency,
+                                )
+                                financial_status = _financial_status(total, request.budget_cents)
+                                spec_conflict_ids = tuple(
+                                    component.id
+                                    for component in selected_components
+                                    if component.spec_conflicts
+                                )
+                                recommendation_status = _recommendation_status(
+                                    compatibility=compatibility,
+                                    psu_adequacy_confirmed=(
+                                        psu_assessment.adequacy == PsuAdequacy.CONFIRMED
+                                    ),
+                                    total=total,
+                                    financial_status=financial_status,
+                                    missing_prices=missing_prices,
+                                    stale_prices=stale_prices,
+                                    incomparable_prices=incomparable_prices,
+                                    spec_conflict_ids=spec_conflict_ids,
+                                )
+
+                                build_id = "|".join(
+                                    component.id for component in selected_components
+                                )
+                                configs.append(
+                                    BuildConfig(
+                                        id=build_id,
+                                        cpu=cpu,
+                                        motherboard=motherboard,
+                                        ram=(ram,),
+                                        storage=(storage,),
+                                        gpu=selected_gpu,
+                                        psu=psu,
+                                        cooler=cooler,
+                                        case=case,
+                                        compatibility=compatibility,
+                                        compatibility_notes=notes,
+                                        total=total,
+                                        currency=request.currency,
+                                        financial_status=financial_status,
+                                        psu_assessment=psu_assessment,
+                                        checks=checks,
+                                        known_subtotal=known_subtotal,
+                                        missing_price_component_ids=missing_prices,
+                                        stale_price_component_ids=stale_prices,
+                                        incomparable_price_component_ids=incomparable_prices,
+                                        spec_conflict_component_ids=spec_conflict_ids,
+                                        recommendation_status=recommendation_status,
+                                    )
+                                )
 
     ranked = rank_configs(configs, prefer_lower_price=request.prefer_lower_price)
     return GenerationResult(

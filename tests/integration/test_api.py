@@ -1,0 +1,299 @@
+from __future__ import annotations
+
+from collections.abc import Iterator
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api.factory import create_app
+from app.catalog.catalog import Catalog
+from app.domain.enums import ComponentType, Currency, Platform
+from tests.helpers import make_component, make_price, make_standard_catalog
+
+
+@pytest.fixture
+def client() -> Iterator[TestClient]:
+    with TestClient(create_app(make_standard_catalog())) as test_client:
+        yield test_client
+
+
+@pytest.fixture
+def default_client() -> Iterator[TestClient]:
+    with TestClient(create_app()) as test_client:
+        yield test_client
+
+
+def assert_error_shape(body: dict[str, object], error_code: str) -> None:
+    assert set(body) == {"error_code", "message", "details"}
+    assert body["error_code"] == error_code
+    assert isinstance(body["message"], str) and body["message"]
+    assert body["details"] is None or isinstance(body["details"], str)
+
+
+def test_health_endpoint(client: TestClient) -> None:
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("application/json")
+    assert response.json() == {"status": "ok"}
+
+
+def test_default_catalog_endpoint_is_empty(default_client: TestClient) -> None:
+    response = default_client.get("/api/v1/catalog/components")
+
+    assert response.status_code == 200
+    assert response.json() == {"components": []}
+
+
+def test_catalog_endpoint_serializes_injected_components() -> None:
+    catalog = Catalog(
+        components=(
+            make_component(
+                "cpu1",
+                ComponentType.CPU,
+                socket="AM5",
+                platform=Platform.AMD_AM5,
+                specs={"tdp_watts": "120"},
+                brand="Fabricante",
+                notes="nota",
+            ),
+        )
+    )
+    with TestClient(create_app(catalog)) as test_client:
+        response = test_client.get("/api/v1/catalog/components")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "components": [
+            {
+                "id": "cpu1",
+                "component_type": "cpu",
+                "name": "cpu1",
+                "brand": "Fabricante",
+                "platform": "amd_am5",
+                "socket": "AM5",
+                "specs": {"tdp_watts": "120"},
+                "notes": "nota",
+            }
+        ]
+    }
+
+
+def test_recommend_returns_ranked_eligible_config(client: TestClient) -> None:
+    response = client.post(
+        "/api/v1/mount/recommend",
+        json={"budget_cents": 300_000, "currency": "BRL"},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["explanation"] is None
+    assert len(body["configs"]) == 1
+    config = body["configs"][0]
+    assert config["id"] == "cpu1|mb1|ram1|st1|psu1"
+    assert config["total_price_cents"] == 255_000
+    assert config["currency"] == "BRL"
+    assert config["compatibility"] == "confirmed"
+    assert config["compatibility_notes"] == []
+    assert config["financial_status"] == "within_budget"
+    assert config["gpu"] is None
+    assert config["cooler"] is None
+    assert config["case"] is None
+    assert config["cpu"]["id"] == "cpu1"
+    assert config["motherboard"]["id"] == "mb1"
+    assert [component["id"] for component in config["ram"]] == ["ram1"]
+    assert [component["id"] for component in config["storage"]] == ["st1"]
+    assert config["psu"]["id"] == "psu1"
+    assert isinstance(config["total_price_cents"], int)
+
+
+def test_recommend_inclusive_budget_boundary(client: TestClient) -> None:
+    response = client.post(
+        "/api/v1/mount/recommend",
+        json={"budget_cents": 255_000, "currency": "BRL"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["configs"][0]["financial_status"] == "within_budget"
+
+
+def test_recommend_over_budget_returns_no_config_match(client: TestClient) -> None:
+    response = client.post(
+        "/api/v1/mount/recommend",
+        json={"budget_cents": 254_999, "currency": "BRL"},
+    )
+
+    assert response.status_code == 422
+    body = response.json()
+    assert_error_shape(body, "NO_CONFIG_MATCH")
+    assert "acima do orçamento=1" in body["details"]
+    assert "configurações geradas=1" in body["details"]
+
+
+def test_recommend_missing_prices_reports_indeterminate_cost() -> None:
+    with TestClient(create_app(make_standard_catalog(prices={}))) as test_client:
+        response = test_client.post(
+            "/api/v1/mount/recommend",
+            json={"budget_cents": 300_000, "currency": "BRL"},
+        )
+
+    assert response.status_code == 422
+    body = response.json()
+    assert_error_shape(body, "NO_CONFIG_MATCH")
+    assert "custo indeterminado=1" in body["details"]
+
+
+def test_recommend_unknown_compatibility_is_not_a_recommendation() -> None:
+    catalog = make_standard_catalog(
+        cpu_socket=None,
+        mb_socket=None,
+        cpu_platform=Platform.UNKNOWN,
+        mb_platform=Platform.UNKNOWN,
+    )
+    with TestClient(create_app(catalog)) as test_client:
+        response = test_client.post(
+            "/api/v1/mount/recommend",
+            json={"budget_cents": 300_000, "currency": "BRL"},
+        )
+
+    assert response.status_code == 422
+    body = response.json()
+    assert_error_shape(body, "NO_CONFIG_MATCH")
+    assert "compatibilidade desconhecida=1" in body["details"]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {},
+        {"budget_cents": -1},
+        {"budget_cents": 1000, "currency": "GBP"},
+        {"budget_cents": 1000, "unexpected": True},
+        {"budget_cents": "abc"},
+        {"budget_cents": "123"},
+        {"budget_cents": True},
+        {"budget_cents": 1000, "prefer_lower_price": "true"},
+        {"budget_cents": 1000, "must_use_existing": [""]},
+    ],
+)
+def test_recommend_invalid_input_returns_validation_error(
+    client: TestClient,
+    payload: dict[str, object],
+) -> None:
+    response = client.post("/api/v1/mount/recommend", json=payload)
+
+    assert response.status_code == 422
+    body = response.json()
+    assert_error_shape(body, "VALIDATION_ERROR")
+    assert body["details"]
+
+
+def test_recommend_malformed_json_returns_validation_error(client: TestClient) -> None:
+    response = client.post(
+        "/api/v1/mount/recommend",
+        content="{",
+        headers={"content-type": "application/json"},
+    )
+
+    assert response.status_code == 422
+    assert_error_shape(response.json(), "VALIDATION_ERROR")
+
+
+def test_recommend_must_use_existing_is_unsupported(client: TestClient) -> None:
+    response = client.post(
+        "/api/v1/mount/recommend",
+        json={"budget_cents": 300_000, "must_use_existing": ["cpu1"]},
+    )
+
+    assert response.status_code == 422
+    body = response.json()
+    assert_error_shape(body, "UNSUPPORTED_OPTION")
+    assert "must_use_existing" in body["message"]
+
+
+def test_recommend_empty_must_use_existing_list_is_accepted(client: TestClient) -> None:
+    response = client.post(
+        "/api/v1/mount/recommend",
+        json={"budget_cents": 300_000, "must_use_existing": []},
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()["configs"]) == 1
+
+
+def test_compare_remains_not_implemented(client: TestClient) -> None:
+    response = client.post("/api/v1/mount/compare", json={"config_ids": ["a", "b"]})
+
+    assert response.status_code == 501
+    body = response.json()
+    assert_error_shape(body, "NOT_IMPLEMENTED")
+    assert "persistência" in (body["details"] or "")
+
+
+def test_compare_is_also_not_implemented_without_body(client: TestClient) -> None:
+    response = client.post("/api/v1/mount/compare")
+
+    assert response.status_code == 501
+    assert response.json()["error_code"] == "NOT_IMPLEMENTED"
+
+
+def test_unknown_route_returns_contract_error(default_client: TestClient) -> None:
+    response = default_client.get("/naoexiste")
+
+    assert response.status_code == 404
+    body = response.json()
+    assert_error_shape(body, "NOT_FOUND")
+    assert body["details"] is None
+
+
+def test_method_not_allowed_returns_contract_error_and_allow_header(
+    default_client: TestClient,
+) -> None:
+    response = default_client.delete("/health")
+
+    assert response.status_code == 405
+    assert_error_shape(response.json(), "METHOD_NOT_ALLOWED")
+    assert "GET" in response.headers["allow"]
+
+
+def test_catalog_rejects_wrong_method(default_client: TestClient) -> None:
+    response = default_client.post("/api/v1/catalog/components")
+
+    assert response.status_code == 405
+    assert_error_shape(response.json(), "METHOD_NOT_ALLOWED")
+
+
+def test_openapi_and_interactive_docs_are_available(default_client: TestClient) -> None:
+    openapi_response = default_client.get("/openapi.json")
+    docs_response = default_client.get("/docs")
+
+    assert openapi_response.status_code == 200
+    paths = openapi_response.json()["paths"]
+    assert "/health" in paths
+    assert "/api/v1/catalog/components" in paths
+    assert "/api/v1/mount/recommend" in paths
+    assert "/api/v1/mount/compare" in paths
+    assert docs_response.status_code == 200
+    assert "text/html" in docs_response.headers["content-type"]
+
+
+def test_currency_is_preserved_in_recommendation(client: TestClient) -> None:
+    response = client.post(
+        "/api/v1/mount/recommend",
+        json={"budget_cents": 300_000, "currency": Currency.BRL.value},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["configs"][0]["currency"] == Currency.BRL.value
+
+
+def test_catalog_with_foreign_currency_price_still_returns_components() -> None:
+    catalog = make_standard_catalog(
+        extra_prices=[make_price("psu1", 1, currency=Currency.USD)],
+    )
+    with TestClient(create_app(catalog)) as test_client:
+        response = test_client.get("/api/v1/catalog/components")
+
+    assert response.status_code == 200
+    ids = [component["id"] for component in response.json()["components"]]
+    assert ids == ["cpu1", "mb1", "ram1", "st1", "psu1"]

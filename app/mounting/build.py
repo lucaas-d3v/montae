@@ -198,7 +198,10 @@ class BuildConfig:
         blockers: list[str] = []
         if self.compatibility != CompatStatus.CONFIRMED:
             blockers.append("component_compatibility")
-        if self.psu_adequacy != PsuAdequacy.CONFIRMED:
+        if self.psu_adequacy not in (
+            PsuAdequacy.CONFIRMED,
+            PsuAdequacy.ADEQUATE_BY_MODEL,
+        ):
             blockers.append("psu_adequacy")
         if self.financial_status != FinancialStatus.WITHIN_BUDGET:
             blockers.append("financial_status")

@@ -52,9 +52,10 @@ class PsuAdequacy(StrEnum):
     into either a confirmation or an incompatibility.
     """
 
-    CONFIRMED = "confirmed"
+    ADEQUATE_BY_MODEL = "adequate_by_model"
     INSUFFICIENT = "insufficient"
     UNKNOWN = "unknown"
+    CONFIRMED = "confirmed"
 
 
 class RecommendationStatus(StrEnum):

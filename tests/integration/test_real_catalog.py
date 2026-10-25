@@ -103,7 +103,7 @@ def test_shipped_catalog_has_no_recommendation_at_1000_but_paginates_review_cand
 
     for candidate in body["review_candidates"]:
         assert candidate["recommendation_status"] == "review"
-        assert candidate["psu_adequacy"] == "confirmed"
+        assert candidate["psu_adequacy"] == "adequate_by_model"
         assert candidate["missing_price_component_ids"] == []
         assert candidate["stale_price_component_ids"] == []
         assert candidate["incomparable_price_component_ids"] == []
@@ -137,7 +137,7 @@ def test_shipped_catalog_recommends_real_configs_at_2800_and_3000() -> None:
         for config in configs:
             assert config["recommendation_status"] == "recommended"
             assert config["compatibility"] == "confirmed"
-            assert config["psu_adequacy"] == "confirmed"
+            assert config["psu_adequacy"] == "adequate_by_model"
             assert config["psu_assessment"]["method"] == "psu-v1"
             assert config["psu_assessment"]["code"] == "psu_wattage_sufficient"
             assert config["financial_status"] == "within_budget"

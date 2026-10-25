@@ -50,7 +50,7 @@ def test_valid_build_has_exact_total_and_confirmed_compatibility() -> None:
     assert config.missing_price_component_ids == ()
     assert config.stale_price_component_ids == ()
     assert config.power_missing_component_ids == ()
-    assert config.psu_adequacy is PsuAdequacy.CONFIRMED
+    assert config.psu_adequacy is PsuAdequacy.ADEQUATE_BY_MODEL
     assert config.psu_assessment.method == "psu-v1"
     assert config.recommendation_status is RecommendationStatus.RECOMMENDED
     assert [(check.rule, check.status) for check in config.checks] == [
@@ -228,7 +228,7 @@ def test_psu_meeting_estimate_plus_safety_margin_is_confirmed() -> None:
 
     config = result.configs[0]
     assert config.compatibility is CompatStatus.CONFIRMED
-    assert config.psu_adequacy is PsuAdequacy.CONFIRMED
+    assert config.psu_adequacy is PsuAdequacy.ADEQUATE_BY_MODEL
     assert config.psu_assessment.subtotal_watts == 610  # +10 for cooler/case
     assert config.psu_assessment.required_watts == 793
     assert config.recommendation_status is RecommendationStatus.RECOMMENDED
@@ -295,7 +295,7 @@ def test_missing_motherboard_ram_and_storage_power_does_not_block_recommendation
 
     config = result.configs[0]
     assert config.compatibility is CompatStatus.CONFIRMED
-    assert config.psu_adequacy is PsuAdequacy.CONFIRMED
+    assert config.psu_adequacy is PsuAdequacy.ADEQUATE_BY_MODEL
     assert config.power_missing_component_ids == ()
     assert config.psu_assessment.required_watts == 176
     assert config.recommendation_status is RecommendationStatus.RECOMMENDED

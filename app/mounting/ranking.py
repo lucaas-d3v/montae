@@ -12,6 +12,7 @@ _FINANCIAL_PRIORITY = {
 }
 _PSU_PRIORITY = {
     PsuAdequacy.CONFIRMED: 0,
+    PsuAdequacy.ADEQUATE_BY_MODEL: 0,
     PsuAdequacy.UNKNOWN: 1,
     PsuAdequacy.INSUFFICIENT: 2,
 }

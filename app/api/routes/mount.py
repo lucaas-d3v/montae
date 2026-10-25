@@ -51,7 +51,11 @@ def _no_config_details(result: GenerationResult, catalog: Catalog) -> str:
         1 for c in result.configs if c.compatibility == CompatStatus.CONFIRMED
     )
     compatibility_unknown = len(result.configs) - compatibility_confirmed
-    psu_confirmed = sum(1 for c in result.configs if c.psu_adequacy == PsuAdequacy.CONFIRMED)
+    psu_confirmed = sum(
+        1
+        for c in result.configs
+        if c.psu_adequacy in (PsuAdequacy.CONFIRMED, PsuAdequacy.ADEQUATE_BY_MODEL)
+    )
     psu_unknown = len(result.configs) - psu_confirmed
     within_budget = sum(
         1 for c in result.configs if c.financial_status == FinancialStatus.WITHIN_BUDGET

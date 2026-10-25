@@ -19,7 +19,7 @@ def test_published_cpu_and_gpu_plus_allowances_confirm_the_psu() -> None:
 
     assessment = evaluate_psu_adequacy(psu, components)
 
-    assert assessment.adequacy is PsuAdequacy.CONFIRMED
+    assert assessment.adequacy is PsuAdequacy.ADEQUATE_BY_MODEL
     assert assessment.code == "psu_wattage_sufficient"
     assert assessment.published_watts == 255
     assert assessment.allowance_watts == 40
@@ -87,7 +87,7 @@ def test_missing_motherboard_ram_and_storage_power_uses_documented_allowances() 
 
     assessment = evaluate_psu_adequacy(psu, components)
 
-    assert assessment.adequacy is PsuAdequacy.CONFIRMED
+    assert assessment.adequacy is PsuAdequacy.ADEQUATE_BY_MODEL
     assert assessment.power_data_complete is True
     assert assessment.missing_component_ids == ()
     assert assessment.subtotal_watts == 125
@@ -114,7 +114,7 @@ def test_explicit_component_power_overrides_the_category_allowance() -> None:
 
 @pytest.mark.parametrize(
     ("psu_watts", "expected"),
-    [(130, PsuAdequacy.CONFIRMED), (129, PsuAdequacy.INSUFFICIENT)],
+    [(130, PsuAdequacy.ADEQUATE_BY_MODEL), (129, PsuAdequacy.INSUFFICIENT)],
 )
 def test_safety_margin_boundary_is_exact(psu_watts: int, expected: PsuAdequacy) -> None:
     psu = make_component("psu1", ComponentType.PSU, specs={"wattage": str(psu_watts)})
@@ -167,3 +167,40 @@ def test_invalid_safety_margin_is_rejected(margin: int) -> None:
 
     with pytest.raises(ValueError):
         evaluate_psu_adequacy(psu, (), safety_margin_percent=margin)
+
+
+def test_sufficient_estimate_results_in_adequate_by_model() -> None:
+    psu = make_component("psu1", ComponentType.PSU, specs={"wattage": "600"})
+    components = (
+        make_component("cpu1", ComponentType.CPU, specs={"tdp_watts": "95"}),
+        make_component("mb1", ComponentType.MOTHERBOARD),
+        make_component("ram1", ComponentType.RAM),
+        make_component("st1", ComponentType.STORAGE),
+    )
+
+    assessment = evaluate_psu_adequacy(psu, components)
+
+    assert assessment.adequacy is PsuAdequacy.ADEQUATE_BY_MODEL
+    assert assessment.power_data_complete is True
+
+
+def test_missing_essential_data_remains_unknown() -> None:
+    psu = make_component("psu1", ComponentType.PSU, specs={"wattage": "650"})
+    components = (
+        make_component("cpu1", ComponentType.CPU),
+        make_component("mb1", ComponentType.MOTHERBOARD),
+    )
+
+    assessment = evaluate_psu_adequacy(psu, components)
+
+    assert assessment.adequacy is PsuAdequacy.UNKNOWN
+    assert assessment.power_data_complete is False
+
+
+def test_insufficient_psu_does_not_allow_recommendation_path() -> None:
+    psu = make_component("psu1", ComponentType.PSU, specs={"wattage": "40"})
+    components = (make_component("cpu1", ComponentType.CPU, specs={"tdp_watts": "200"}),)
+
+    assessment = evaluate_psu_adequacy(psu, components)
+
+    assert assessment.adequacy is PsuAdequacy.INSUFFICIENT

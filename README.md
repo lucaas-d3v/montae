@@ -227,7 +227,7 @@ estados separados:
 - `compatibility`: compatibilidade dos componentes (CPU × placa-mãe,
   RAM × placa-mãe, cooler × CPU, gabinete × placa-mãe e GPU);
 - `psu_adequacy` e `psu_assessment`: adequação da fonte, independente da
-  compatibilidade dos componentes;
+  compatibilidade dos componentes. Quando a suficiência é estabelecida apenas pelo modelo de estimativa (valores publicados e allowances com margem de 30%), o estado é `adequate_by_model`; não é representado como `confirmed`. `unknown` indica dados essenciais ausentes e `insufficient` indica evidências que sustentam insuficiência.
 - `financial_status`: orçamento e preços;
 - `recommendation_status`: `recommended` ou `review`.
 
@@ -240,10 +240,11 @@ componentes selecionados, na ordem CPU, placa-mãe, RAM, armazenamento, GPU (qua
 presente), cooler, gabinete e fonte.
 
 Uma configuração entra em `configs` somente quando **todos** os critérios são
-verdadeiros: compatibilidade confirmada, adequação da fonte confirmada, preço
-conhecido e atual na moeda solicitada, total dentro do orçamento, nenhum preço
-incomparável e nenhum conflito de especificação. Caso contrário, ela aparece em
-`review_candidates` com motivos específicos.
+verdadeiros: compatibilidade confirmada, adequação da fonte classificada como
+`adequate_by_model` ou `confirmed`, preço conhecido e atual na moeda solicitada,
+total dentro do orçamento, nenhum preço incomparável e nenhum conflito de
+especificação. Caso contrário, ela aparece em `review_candidates` com motivos
+específicos.
 
 Ausência de consumo publicado para placa-mãe, RAM ou SSD **não apaga** uma
 compatibilidade de socket/memória já confirmada. Ela apenas torna a adequação da

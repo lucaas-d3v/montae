@@ -309,7 +309,8 @@ def generate(
                                 recommendation_status = _recommendation_status(
                                     compatibility=compatibility,
                                     psu_adequacy_confirmed=(
-                                        psu_assessment.adequacy == PsuAdequacy.CONFIRMED
+                                        psu_assessment.adequacy
+                                        in (PsuAdequacy.CONFIRMED, PsuAdequacy.ADEQUATE_BY_MODEL)
                                     ),
                                     total=total,
                                     financial_status=financial_status,

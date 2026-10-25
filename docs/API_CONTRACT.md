@@ -393,9 +393,9 @@ O orçamento é inclusivo.
 
 ### Campos de potência
 
-`psu_adequacy` é `confirmed`, `unknown` ou `insufficient`. Ele é independente de
+`psu_adequacy` é `adequate_by_model`, `confirmed`, `unknown` ou `insufficient`. Ele é independente de
 `compatibility`: faltar consumo de placa-mãe, RAM ou SSD não apaga uma
-compatibilidade de socket/memória confirmada.
+compatibilidade de socket/memória confirmada. `adequate_by_model` significa que a suficiência foi estabelecida pelo modelo de estimativa (valores publicados e allowances com margem de 30%), sem confirmação do consumo real ou do comportamento elétrico da fonte. `confirmed` também pode aparecer em respostas, mas fontes cuja suficiência depende apenas de allowances estimadas não devem ser representadas como `confirmed`.
 
 `psu_assessment` expõe a metodologia `psu-v1`:
 

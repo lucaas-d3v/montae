@@ -106,8 +106,8 @@ def test_recommend_returns_ranked_eligible_config(client: TestClient) -> None:
     assert config["currency"] == "BRL"
     assert config["compatibility"] == "confirmed"
     assert config["compatibility_notes"] == []
-    assert config["psu_adequacy"] == "confirmed"
-    assert config["psu_assessment"]["adequacy"] == "confirmed"
+    assert config["psu_adequacy"] == "adequate_by_model"
+    assert config["psu_assessment"]["adequacy"] == "adequate_by_model"
     assert config["psu_assessment"]["method"] == "psu-v1"
     assert config["recommendation_status"] == "recommended"
     assert config["financial_status"] == "within_budget"
@@ -170,6 +170,8 @@ def test_recommend_serializes_complete_gpu_cooler_and_case_build() -> None:
     config = body["configs"][0]
     assert config["id"] == "cpu1|mb1|ram1|st1|gpu1|cooler1|case1|psu1"
     assert config["recommendation_status"] == "recommended"
+    assert config["psu_adequacy"] == "adequate_by_model"
+    assert config["psu_assessment"]["adequacy"] == "adequate_by_model"
     assert config["total_price_cents"] == 330_000
     assert config["known_subtotal_cents"] == 330_000
     assert config["gpu"]["id"] == "gpu1"
@@ -219,7 +221,7 @@ def test_recommend_over_budget_returns_review_candidate(client: TestClient) -> N
     assert candidate["financial_status"] == "over_budget"
     assert candidate["total_price_cents"] == 280_000
     assert candidate["recommendation_status"] == "review"
-    assert candidate["psu_adequacy"] == "confirmed"
+    assert candidate["psu_adequacy"] == "adequate_by_model"
     assert [reason["code"] for reason in candidate["review_reasons"]] == ["over_budget"]
     assert body["review_candidates_pagination"]["total"] == 1
     assert "over_budget=1" in body["explanation"]
@@ -471,7 +473,7 @@ def test_recommend_spec_conflict_is_review_candidate_not_recommendation() -> Non
     assert body["configs"] == []
     candidate = body["review_candidates"][0]
     assert candidate["compatibility"] == "confirmed"
-    assert candidate["psu_adequacy"] == "confirmed"
+    assert candidate["psu_adequacy"] == "adequate_by_model"
     assert candidate["financial_status"] == "within_budget"
     assert candidate["spec_conflict_component_ids"] == ["mb1"]
     assert [reason["code"] for reason in candidate["review_reasons"]] == ["spec_conflict"]
@@ -495,7 +497,7 @@ def test_recommend_foreign_currency_price_is_incomparable_not_converted() -> Non
     assert body["configs"] == []
     candidate = body["review_candidates"][0]
     assert candidate["compatibility"] == "confirmed"
-    assert candidate["psu_adequacy"] == "confirmed"
+    assert candidate["psu_adequacy"] == "adequate_by_model"
     assert candidate["financial_status"] == "indeterminate"
     assert candidate["total_price_cents"] is None
     assert candidate["missing_price_component_ids"] == ["psu1"]

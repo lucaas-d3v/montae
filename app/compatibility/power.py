@@ -236,7 +236,7 @@ def evaluate_psu_adequacy(
         )
 
     return assessment(
-        PsuAdequacy.CONFIRMED,
+        PsuAdequacy.ADEQUATE_BY_MODEL,
         (
             f"psu wattage {psu_watts} W meets the required {total_required} W "
             f"({subtotal} W estimate + {safety_margin_percent}% headroom)"

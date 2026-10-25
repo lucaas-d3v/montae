@@ -2,9 +2,23 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from app.domain.compat import RuleCheck
 from app.domain.component import Component
 from app.domain.enums import CompatStatus, Currency, FinancialStatus
 from app.domain.price import Money
+
+
+def _unique_non_empty_ids(values: tuple[str, ...], field_name: str) -> tuple[str, ...]:
+    seen: set[str] = set()
+    result: list[str] = []
+    for value in values:
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{field_name} must contain non-empty component ids")
+        if value in seen:
+            continue
+        seen.add(value)
+        result.append(value)
+    return tuple(result)
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,6 +37,11 @@ class BuildConfig:
     total: Money | None
     currency: Currency
     financial_status: FinancialStatus
+    checks: tuple[RuleCheck, ...] = ()
+    known_subtotal: Money | None = None
+    missing_price_component_ids: tuple[str, ...] = ()
+    stale_price_component_ids: tuple[str, ...] = ()
+    power_missing_component_ids: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if not isinstance(self.id, str) or not self.id:
@@ -33,16 +52,45 @@ class BuildConfig:
 
         if self.compatibility == CompatStatus.INCOMPATIBLE:
             raise ValueError("an incompatible build must not be emitted as a configuration")
-        if not isinstance(self.ram, tuple):
-            object.__setattr__(self, "ram", tuple(self.ram))
-        if not isinstance(self.storage, tuple):
-            object.__setattr__(self, "storage", tuple(self.storage))
-        if not isinstance(self.compatibility_notes, tuple):
-            object.__setattr__(self, "compatibility_notes", tuple(self.compatibility_notes))
+        for field_name in ("ram", "storage", "compatibility_notes", "checks"):
+            value = getattr(self, field_name)
+            if not isinstance(value, tuple):
+                object.__setattr__(self, field_name, tuple(value))
+
+        for check in self.checks:
+            if not isinstance(check, RuleCheck):
+                raise TypeError("build checks must be RuleCheck instances")
+        for note in self.compatibility_notes:
+            if not isinstance(note, str):
+                raise TypeError("build compatibility notes must be strings")
+
+        object.__setattr__(
+            self,
+            "missing_price_component_ids",
+            _unique_non_empty_ids(
+                tuple(self.missing_price_component_ids), "missing_price_component_ids"
+            ),
+        )
+        object.__setattr__(
+            self,
+            "stale_price_component_ids",
+            _unique_non_empty_ids(
+                tuple(self.stale_price_component_ids), "stale_price_component_ids"
+            ),
+        )
+        object.__setattr__(
+            self,
+            "power_missing_component_ids",
+            _unique_non_empty_ids(
+                tuple(self.power_missing_component_ids), "power_missing_component_ids"
+            ),
+        )
 
         if self.total is None:
             if self.financial_status != FinancialStatus.INDETERMINATE:
                 raise ValueError("a build without a total price must be financially indeterminate")
+            if self.known_subtotal is None:
+                object.__setattr__(self, "known_subtotal", Money(0, self.currency))
         else:
             if not isinstance(self.total, Money):
                 raise TypeError("build total must be Money or None")
@@ -50,6 +98,17 @@ class BuildConfig:
                 raise ValueError("build total currency must match the build currency")
             if self.financial_status == FinancialStatus.INDETERMINATE:
                 raise ValueError("a build with a known total cannot be financially indeterminate")
+            if self.missing_price_component_ids:
+                raise ValueError("a build with a known total cannot have missing prices")
+            if self.known_subtotal is None:
+                object.__setattr__(self, "known_subtotal", self.total)
+
+        if not isinstance(self.known_subtotal, Money):
+            raise TypeError("build known_subtotal must be Money")
+        if self.known_subtotal.currency != self.currency:
+            raise ValueError("build known subtotal currency must match the build currency")
+        if self.total is not None and self.known_subtotal.amount_cents != self.total.amount_cents:
+            raise ValueError("build known subtotal must equal the total when total is known")
 
 
 @dataclass(frozen=True, slots=True)

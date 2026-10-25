@@ -47,3 +47,16 @@ class FinancialStatus(StrEnum):
     WITHIN_BUDGET = "within_budget"
     OVER_BUDGET = "over_budget"
     INDETERMINATE = "indeterminate"
+
+
+class CatalogState(StrEnum):
+    """State of the catalog loaded by the application.
+
+    ``LOADED`` means a catalog file (or injected catalog) was accepted and has
+    components. ``EMPTY`` means a valid catalog was loaded but contains no
+    components. ``UNAVAILABLE`` means the expected file was not found.
+    """
+
+    LOADED = "loaded"
+    EMPTY = "empty"
+    UNAVAILABLE = "unavailable"

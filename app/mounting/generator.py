@@ -3,10 +3,10 @@ from __future__ import annotations
 from app.catalog.catalog import Catalog
 from app.compatibility.rules import (
     check_cpu_motherboard,
-    check_psu,
     check_ram,
-    measure_power_draw_watts,
+    evaluate_psu,
 )
+from app.domain.compat import RuleCheck
 from app.domain.component import Component
 from app.domain.enums import CompatStatus, ComponentType, Currency, FinancialStatus
 from app.domain.mount import MountRequest
@@ -34,12 +34,21 @@ def _group_candidates(catalog: Catalog) -> dict[ComponentType, list[Component]]:
     return groups
 
 
-def _calculate_total(
+def _calculate_costs(
     catalog: Catalog,
     components: list[Component],
     currency: Currency,
-) -> Money | None:
-    total_cents = 0
+) -> tuple[Money | None, Money, tuple[str, ...], tuple[str, ...]]:
+    """Return total, known subtotal, missing-price ids, and stale-price ids.
+
+    The known subtotal includes only components with a price in the requested
+    currency. Missing prices are never treated as zero when building the total.
+    Prices in other currencies do not count and are not converted.
+    """
+
+    subtotal_cents = 0
+    missing: list[str] = []
+    stale: list[str] = []
     seen: set[str] = set()
 
     for component in components:
@@ -48,10 +57,15 @@ def _calculate_total(
         seen.add(component.id)
         price = catalog.price_for(component.id, currency)
         if price is None:
-            return None
-        total_cents += price.price_cents
+            missing.append(component.id)
+            continue
+        subtotal_cents += price.price_cents
+        if catalog.is_price_stale(price):
+            stale.append(component.id)
 
-    return Money(total_cents, currency)
+    known_subtotal = Money(subtotal_cents, currency)
+    total = None if missing else known_subtotal
+    return total, known_subtotal, tuple(missing), tuple(stale)
 
 
 def _power_components(
@@ -150,23 +164,25 @@ def generate(
                             stop = True
                             break
 
-                        power_estimate = measure_power_draw_watts(
-                            _power_components(
-                                cpu=cpu,
-                                motherboard=motherboard,
-                                ram=ram,
-                                storage=storage,
-                                gpu=gpu,
-                                cooler=cooler,
-                                case=case,
-                            )
+                        power_components = _power_components(
+                            cpu=cpu,
+                            motherboard=motherboard,
+                            ram=ram,
+                            storage=storage,
+                            gpu=gpu,
+                            cooler=cooler,
+                            case=case,
                         )
-                        psu_result = check_psu(psu, power_estimate)
+                        psu_result, power_missing = evaluate_psu(psu, power_components)
                         if psu_result.status == CompatStatus.INCOMPATIBLE:
                             rejected.append(Rejection("incompatible", psu_result.reason or "psu"))
                             continue
 
-                        checks = (cpu_motherboard, ram_result, psu_result)
+                        checks = (
+                            RuleCheck.from_compat("cpu_motherboard", cpu_motherboard),
+                            RuleCheck.from_compat("ram", ram_result),
+                            RuleCheck.from_compat("psu", psu_result),
+                        )
                         compatibility = (
                             CompatStatus.UNKNOWN
                             if any(check.status == CompatStatus.UNKNOWN for check in checks)
@@ -178,22 +194,23 @@ def generate(
                             if check.status == CompatStatus.UNKNOWN and check.reason is not None
                         )
 
-                        total = _calculate_total(
+                        selected_components = [
+                            component
+                            for component in (
+                                cpu,
+                                motherboard,
+                                gpu,
+                                psu,
+                                cooler,
+                                case,
+                                ram,
+                                storage,
+                            )
+                            if component is not None
+                        ]
+                        total, known_subtotal, missing_prices, stale_prices = _calculate_costs(
                             catalog,
-                            [
-                                component
-                                for component in (
-                                    cpu,
-                                    motherboard,
-                                    gpu,
-                                    psu,
-                                    cooler,
-                                    case,
-                                    ram,
-                                    storage,
-                                )
-                                if component is not None
-                            ],
+                            selected_components,
                             request.currency,
                         )
                         financial_status = _financial_status(total, request.budget_cents)
@@ -215,6 +232,13 @@ def generate(
                                 total=total,
                                 currency=request.currency,
                                 financial_status=financial_status,
+                                checks=checks,
+                                known_subtotal=known_subtotal,
+                                missing_price_component_ids=missing_prices,
+                                stale_price_component_ids=stale_prices,
+                                power_missing_component_ids=tuple(
+                                    component.id for component in power_missing
+                                ),
                             )
                         )
 

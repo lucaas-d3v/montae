@@ -6,8 +6,10 @@ from app.compatibility.rules import (
     check_cpu_motherboard,
     check_psu,
     check_ram,
+    evaluate_psu,
     measure_power_draw_watts,
     parse_non_negative_int,
+    power_draw_breakdown,
 )
 from app.domain.enums import CompatStatus, ComponentType, Platform
 from tests.helpers import make_component
@@ -272,3 +274,108 @@ def test_power_estimate_is_unknown_for_empty_or_invalid_data() -> None:
 )
 def test_parse_non_negative_int(raw: str | None, expected: int | None) -> None:
     assert parse_non_negative_int(raw) == expected
+
+
+def test_registered_ecc_is_confirmed_only_when_motherboard_documents_support() -> None:
+    motherboard = make_component(
+        "mb1",
+        ComponentType.MOTHERBOARD,
+        specs={"ram_type": "DDR4", "ecc_support": "registered_and_unbuffered"},
+    )
+    ram = make_component(
+        "ram1",
+        ComponentType.RAM,
+        specs={"ram_type": "DDR4", "ecc_type": "registered"},
+    )
+
+    result = check_ram(motherboard, (ram,))
+
+    assert result.status is CompatStatus.CONFIRMED
+    assert result.code == "ram_compatible"
+
+
+def test_registered_ecc_without_documented_support_is_unknown() -> None:
+    motherboard = make_component(
+        "mb1", ComponentType.MOTHERBOARD, specs={"ram_type": "DDR4", "ram_slots": "4"}
+    )
+    ram = make_component(
+        "ram1",
+        ComponentType.RAM,
+        specs={"ram_type": "DDR4", "ecc_type": "registered"},
+    )
+
+    result = check_ram(motherboard, (ram,))
+
+    assert result.status is CompatStatus.UNKNOWN
+    assert result.reason == "insufficient data for ecc support"
+    assert result.code == "missing_ecc_support"
+
+
+def test_registered_ecc_with_explicitly_unsupported_board_is_incompatible() -> None:
+    motherboard = make_component(
+        "mb1",
+        ComponentType.MOTHERBOARD,
+        specs={"ram_type": "DDR4", "ecc_support": "unbuffered"},
+    )
+    ram = make_component(
+        "ram1",
+        ComponentType.RAM,
+        specs={"ram_type": "DDR4", "ecc_type": "registered"},
+    )
+
+    result = check_ram(motherboard, (ram,))
+
+    assert result.status is CompatStatus.INCOMPATIBLE
+    assert result.reason == "registered ecc is not supported by motherboard"
+
+
+def test_non_ecc_ram_does_not_require_ecc_support() -> None:
+    motherboard = make_component("mb1", ComponentType.MOTHERBOARD, specs={"ram_type": "DDR4"})
+    ram = make_component(
+        "ram1",
+        ComponentType.RAM,
+        specs={"ram_type": "DDR4", "ecc_type": "non_ecc"},
+    )
+
+    assert check_ram(motherboard, (ram,)).status is CompatStatus.CONFIRMED
+
+
+def test_known_power_draw_can_reject_psu_even_when_other_data_is_missing() -> None:
+    psu = make_component("psu1", ComponentType.PSU, specs={"wattage": "500"})
+    components = (
+        make_component("cpu1", ComponentType.CPU, specs={"tdp_watts": "600"}),
+        make_component("mb1", ComponentType.MOTHERBOARD),
+    )
+
+    result, missing = evaluate_psu(psu, components)
+
+    assert result.status is CompatStatus.INCOMPATIBLE
+    assert result.reason == "psu wattage insufficient"
+    assert [component.id for component in missing] == ["mb1"]
+
+
+def test_psu_is_unknown_when_power_data_is_incomplete_but_below_wattage() -> None:
+    psu = make_component("psu1", ComponentType.PSU, specs={"wattage": "500"})
+    components = (
+        make_component("cpu1", ComponentType.CPU, specs={"tdp_watts": "105"}),
+        make_component("st1", ComponentType.STORAGE),
+    )
+
+    result, missing = evaluate_psu(psu, components)
+
+    assert result.status is CompatStatus.UNKNOWN
+    assert result.reason == "insufficient data for power draw estimate"
+    assert [component.id for component in missing] == ["st1"]
+
+
+def test_power_breakdown_reports_known_sum_and_missing_components() -> None:
+    components = (
+        make_component("cpu1", ComponentType.CPU, specs={"tdp_watts": "105"}),
+        make_component("mb1", ComponentType.MOTHERBOARD),
+        make_component("st1", ComponentType.STORAGE, specs={"power_draw_watts": "5"}),
+    )
+
+    total, missing = power_draw_breakdown(components)
+
+    assert total == 110
+    assert [component.id for component in missing] == ["mb1"]

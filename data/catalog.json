@@ -1,0 +1,500 @@
+{
+  "format_version": 1,
+  "updated_at": "2026-10-25T16:48:13Z",
+  "components": [
+    {
+      "id": "cpu-intel-xeon-e5-2650-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2650 V4 30MB Cache 2,20 GHz Socket 2011-3 12-core - OEM",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "12",
+        "base_clock_ghz": "2.2",
+        "cache_mb": "30",
+        "memory_types": "DDR4",
+        "tdp_watts": "105"
+      },
+      "notes": "TDP de 105 W, socket FCLGA2011-3 e suporte a DDR4 informados na descrição do anúncio. Não acompanha cooler."
+    },
+    {
+      "id": "mb-machinist-mr9a-pro",
+      "component_type": "motherboard",
+      "name": "Placa Mãe E5-MR9A Pro Machinist Intel Xeon V3 e V4",
+      "brand": "Machinist",
+      "platform": "intel_x99",
+      "socket": "LGA2011-3",
+      "specs": {
+        "chipset": "B85/C226/Q87",
+        "ram_type": "DDR4",
+        "ram_slots": "4",
+        "max_ram_gb": "128",
+        "memory_channels": "4",
+        "m2_slots": "2"
+      },
+      "notes": "Descrição informa 4 slots DDR4, até 128 GB, suporte a Xeon E5 v3/v4 e chipset B85/C226/Q87. Aceita memória desktop e de servidor, mas não detalha suporte a ECC registrada."
+    },
+    {
+      "id": "mb-machinist-pr9-x99",
+      "component_type": "motherboard",
+      "name": "Placa Mãe Machinist PR9 X99 Micro ATX Black Green Xeon",
+      "brand": "Machinist",
+      "platform": "intel_x99",
+      "socket": "LGA2011-3",
+      "specs": {
+        "chipset": "Intel X99",
+        "ram_type": "DDR4",
+        "ram_slots": "8",
+        "max_ram_gb": "128"
+      },
+      "notes": "Descrição informa 8 slots DDR4, até 128 GB, chipset X99 e suporte a Xeon E5-2600 v3/v4. O título diz Micro ATX, mas a especificação diz ATX; o formato não foi registrado por conflito."
+    },
+    {
+      "id": "mb-oracyn-vortex-plus-x99",
+      "component_type": "motherboard",
+      "name": "Placa Mãe X99 Oracyn Vortex Plus DDR4 TPM 2.0 2.5G RAID",
+      "brand": "Oracyn",
+      "platform": "intel_x99",
+      "socket": "LGA2011-3",
+      "specs": {
+        "chipset": "Intel X99",
+        "ram_type": "DDR4",
+        "ram_slots": "8",
+        "max_ram_gb": "512",
+        "memory_channels": "4",
+        "ecc_support": "registered_and_unbuffered",
+        "form_factor": "ATX",
+        "m2_slots": "2",
+        "sata_ports": "10"
+      },
+      "notes": "Descrição informa 8 slots DDR4, até 512 GB, formato ATX, suporte a Xeon E5 v3/v4 e DDR4 ECC Registered (REG) e Non-ECC."
+    },
+    {
+      "id": "mb-aitek-delta-x99",
+      "component_type": "motherboard",
+      "name": "Placa Mãe X99 LGA 2011-3 DDR4 Xeon Micro-ATX Slot M.2 Eficiente",
+      "brand": "Aitek",
+      "platform": "intel_x99",
+      "socket": "LGA2011-3",
+      "specs": {
+        "chipset": "Intel H81",
+        "ram_type": "DDR4",
+        "max_ram_gb": "64",
+        "memory_channels": "2",
+        "form_factor": "Micro-ATX",
+        "m2_slots": "1"
+      },
+      "notes": "Descrição informa até 64 GB DDR4, Micro-ATX, chipset H81 e suporte a Xeon E5 v3/v4. As especificações dizem 2 slots de memória, mas o FAQ diz 4; os slots não foram registrados por conflito."
+    },
+    {
+      "id": "ram-kingston-kvr32n22s8-16",
+      "component_type": "ram",
+      "name": "Memória Kingston 16GB DDR4 3200MHz PC4-25600 288-pin 1.2V CL22 UDIMM - KVR32N22S8/16",
+      "brand": "Kingston",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR4",
+        "capacity_gb": "16",
+        "speed_mhz": "3200",
+        "cas_latency": "22",
+        "voltage": "1.2",
+        "form_factor": "UDIMM",
+        "ecc_type": "non_ecc"
+      },
+      "notes": "UDIMM desktop não-ECC, 3200 MHz, CL22, 1,2 V."
+    },
+    {
+      "id": "ram-sgmax-sgm16gl2666cl21d",
+      "component_type": "ram",
+      "name": "Memória 16GB DDR4 2666 CL21 1.2V Desktop UDIMM SGM16GL2666CL21D SGMAX",
+      "brand": "SGMAX",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR4",
+        "capacity_gb": "16",
+        "speed_mhz": "2666",
+        "cas_latency": "21",
+        "voltage": "1.2",
+        "form_factor": "UDIMM",
+        "ecc_type": "non_ecc"
+      },
+      "notes": "UDIMM desktop não-ECC, 2666 MHz, CL21, 1,2 V."
+    },
+    {
+      "id": "ram-sgmax-sgm8gl2666l21d",
+      "component_type": "ram",
+      "name": "Memória 8GB DDR4 2666 CL21 1.2V Desktop UDIMM SGM8GL2666L21D SGMAX",
+      "brand": "SGMAX",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR4",
+        "capacity_gb": "8",
+        "speed_mhz": "2666",
+        "cas_latency": "21",
+        "voltage": "1.2",
+        "form_factor": "UDIMM",
+        "ecc_type": "non_ecc"
+      },
+      "notes": "UDIMM desktop não-ECC, 2666 MHz, CL21, 1,2 V."
+    },
+    {
+      "id": "ram-kingston-kvr32n22s8-8",
+      "component_type": "ram",
+      "name": "Memória Kingston DDR4 8GB 3200MHz PC4-25600 CL22 1.2V 288-pin DIMM - KVR32N22S8/8",
+      "brand": "Kingston",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR4",
+        "capacity_gb": "8",
+        "speed_mhz": "3200",
+        "cas_latency": "22",
+        "voltage": "1.2",
+        "form_factor": "DIMM",
+        "ecc_type": "non_ecc"
+      },
+      "notes": "DIMM desktop não-ECC de 288 pinos, 3200 MHz, CL22, 1,2 V."
+    },
+    {
+      "id": "ram-atermiter-22-01-16gb-ecc-reg",
+      "component_type": "ram",
+      "name": "Memória RAM Servidor Atermiter 16GB 2400MHz DDR4 Game Memory PPX ECC Registrada (REG-ECC)",
+      "brand": "Atermiter",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR4",
+        "capacity_gb": "16",
+        "speed_mhz": "2400",
+        "voltage": "1.2",
+        "form_factor": "RDIMM",
+        "ecc_type": "registered"
+      },
+      "notes": "RDIMM DDR4 REG-ECC, 2400 MHz, 1,2 V. Exige placa-mãe com suporte explícito a ECC registrada."
+    },
+    {
+      "id": "ssd-sandisk-sdssda-480g-g26",
+      "component_type": "storage",
+      "name": "SSD 480GB SanDisk SATA III 2.5 Leitura 535 MB/s e Gravação 445 MB/s - SDSSDA-480G-G26",
+      "brand": "SanDisk",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "480",
+        "interface": "SATA III",
+        "form_factor": "2.5\"",
+        "read_mb_s": "535",
+        "write_mb_s": "445"
+      },
+      "notes": "SSD SATA III de 2,5 polegadas, 480 GB, leitura 535 MB/s e gravação 445 MB/s."
+    },
+    {
+      "id": "ssd-sgmax-sgm480st",
+      "component_type": "storage",
+      "name": "SSD 480GB 2.5 SATA 3 560MB/s Leitura 520MB/s Gravação SGM480ST SGMAX",
+      "brand": "SGMAX",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "480",
+        "interface": "SATA III",
+        "form_factor": "2.5\"",
+        "read_mb_s": "560",
+        "write_mb_s": "520"
+      },
+      "notes": "SSD SATA III de 2,5 polegadas, 480 GB, leitura 560 MB/s e gravação 520 MB/s."
+    },
+    {
+      "id": "ssd-kingston-sa400s37-480g",
+      "component_type": "storage",
+      "name": "SSD Kingston A400 480GB 2.5\" SATA III Leitura 500 MB/s Gravação 450 MB/s - SA400S37/480G",
+      "brand": "Kingston",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "480",
+        "interface": "SATA III",
+        "form_factor": "2.5\"",
+        "read_mb_s": "500",
+        "write_mb_s": "450"
+      },
+      "notes": "SSD SATA III de 2,5 polegadas, 480 GB, leitura 500 MB/s e gravação 450 MB/s."
+    },
+    {
+      "id": "ssd-wd-green-wds240g3g0a",
+      "component_type": "storage",
+      "name": "SSD WD Green 240GB 2.5 7mm SATA 3 - WDS240G3G0A",
+      "brand": "Western Digital",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "240",
+        "interface": "SATA III",
+        "form_factor": "2.5\"",
+        "thickness_mm": "7"
+      },
+      "notes": "SSD SATA III de 2,5 polegadas e 7 mm, 240 GB."
+    },
+    {
+      "id": "psu-duex-dx-500fse-plus",
+      "component_type": "psu",
+      "name": "Fonte Duex DX-500FSE+ 500W 80 Plus Bronze PFC Ativo com Cabo",
+      "brand": "Duex",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "wattage": "500",
+        "efficiency": "80 Plus Bronze",
+        "pfc": "active",
+        "standard": "ATX 12V"
+      },
+      "notes": "Potência nominal de 500 W informada no anúncio; 80 Plus Bronze e PFC ativo."
+    },
+    {
+      "id": "psu-msi-mag-a600dn",
+      "component_type": "psu",
+      "name": "Fonte MSI MAG A600DN 600W 80 Plus White PFC Ativo com Cabo Preto - 306-7ZP6B22-809",
+      "brand": "MSI",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "wattage": "600",
+        "efficiency": "80 Plus White",
+        "pfc": "active",
+        "standard": "ATX"
+      },
+      "notes": "Potência nominal de 600 W informada no anúncio; 80 Plus White e PFC ativo."
+    },
+    {
+      "id": "psu-corsair-cx650",
+      "component_type": "psu",
+      "name": "Fonte Corsair CX Series CX650 650W 80 Plus Bronze com Cabo Preto - CP-9020278-BR",
+      "brand": "Corsair",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "wattage": "650",
+        "efficiency": "80 Plus Bronze"
+      },
+      "notes": "Potência nominal de 650 W informada no anúncio; 80 Plus Bronze."
+    },
+    {
+      "id": "psu-gigabyte-p650g-pg5",
+      "component_type": "psu",
+      "name": "Fonte Gigabyte P650G PG5 650W 80 Plus Gold PFC Ativo Preto - 28200-P65G5-1CBRR",
+      "brand": "Gigabyte",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "wattage": "650",
+        "efficiency": "80 Plus Gold",
+        "pfc": "active"
+      },
+      "notes": "Potência nominal de 650 W informada no anúncio; 80 Plus Gold, PFC ativo e conector 12VHPWR."
+    }
+  ],
+  "prices": [
+    {
+      "component_id": "cpu-intel-xeon-e5-2650-v4",
+      "store": "KaBuM!",
+      "price_cents": 69999,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/998284/processador-intel-xeon-e5-2650-v4-30mb-cache-2-20-ghz-socket-2011-3-12-core-oem",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:47:22Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 594,99; vendedor no marketplace: AM2L INFORMATICA."
+    },
+    {
+      "component_id": "mb-machinist-mr9a-pro",
+      "store": "KaBuM!",
+      "price_cents": 89700,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/918732/placa-mae-e5-mr9a-pro-machinist-intel-xeon-v3-e-v4",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:47:25Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 897,00; vendedor no marketplace: CAFOE SHOP."
+    },
+    {
+      "component_id": "mb-machinist-pr9-x99",
+      "store": "KaBuM!",
+      "price_cents": 52900,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/918731/placa-mae-machinist-pr9-x99-micro-atx-black-green-xeon",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:47:28Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 529,00; vendedor no marketplace: CAFOE SHOP."
+    },
+    {
+      "component_id": "mb-oracyn-vortex-plus-x99",
+      "store": "KaBuM!",
+      "price_cents": 89990,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/1064500/placa-mae-x99-oracyn-vortex-plus-ddr4-tpm-2-0-2-5g-raid",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:47:31Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 899,90; vendedor no marketplace: ORACYN IMPORT AND EXPORT LTDA."
+    },
+    {
+      "component_id": "mb-aitek-delta-x99",
+      "store": "KaBuM!",
+      "price_cents": 28500,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/1074822/placa-mae-x99-lga-2011-3-ddr4-xeon-micro-atx-slot-m-2-eficiente",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:47:33Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 285,00; vendedor no marketplace: CELLFY."
+    },
+    {
+      "component_id": "ram-kingston-kvr32n22s8-16",
+      "store": "KaBuM!",
+      "price_cents": 84747,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/1008157/memoria-kingston-16gb-ddr4-3200mhz-pc4-25600-288-pin-1-2v-cl22-udimm-kvr32n22s8-16",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:47:36Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 737,30; vendedor no marketplace: Kometa."
+    },
+    {
+      "component_id": "ram-sgmax-sgm16gl2666cl21d",
+      "store": "KaBuM!",
+      "price_cents": 86390,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/942052/memoria-16gb-ddr4-2666-cl-21-1-2v-desktop-udimm-sgm16gl2666cl21d-sgmax",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:47:38Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 768,87; vendedor no marketplace: LOTUS COMÉRCIO."
+    },
+    {
+      "component_id": "ram-sgmax-sgm8gl2666l21d",
+      "store": "KaBuM!",
+      "price_cents": 36438,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/903780/memoria-8gb-ddr4-2666-cl-21-1-2v-desktop-udimm-sgm8gl2666l21d-sgmax",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:47:41Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 324,30; vendedor no marketplace: LOTUS COMÉRCIO."
+    },
+    {
+      "component_id": "ram-kingston-kvr32n22s8-8",
+      "store": "KaBuM!",
+      "price_cents": 45545,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/1064822/memoria-kingston-ddr4-8gb-3200mhz-pc4-25600-cl22-1-2v-288-pin-dimm-kvr32n22s8-8",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:47:44Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 396,24; vendedor no marketplace: Kometa."
+    },
+    {
+      "component_id": "ram-atermiter-22-01-16gb-ecc-reg",
+      "store": "KaBuM!",
+      "price_cents": 109999,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/987283/memoria-ram-desktop-ddr4-16gb-2400mhz-atermiter-ecc-server-only",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:47:47Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 1.099,99; vendedor no marketplace: SOBRALTECH."
+    },
+    {
+      "component_id": "ssd-sandisk-sdssda-480g-g26",
+      "store": "KaBuM!",
+      "price_cents": 46959,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/212496/ssd-480gb-sandisk-sata-iii-2-5-leitura-535-mb-s-e-gravacao-445-mb-s-sdssda-480g-g26",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:47:50Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 422,63; vendedor no marketplace: Hadesinfo."
+    },
+    {
+      "component_id": "ssd-sgmax-sgm480st",
+      "store": "KaBuM!",
+      "price_cents": 44520,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/903750/ssd-480gb-2-5-sata-3-560mbs-leit-520mbs-grav-sgm480st-sgmax",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:47:52Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 396,23; vendedor no marketplace: LOTUS COMÉRCIO."
+    },
+    {
+      "component_id": "ssd-kingston-sa400s37-480g",
+      "store": "KaBuM!",
+      "price_cents": 73332,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/85198/ssd-kingston-a400-480gb-sata-iii-2-5-leitura-500mb-s-gravacao-450mb-s-preto-sa400s37-480g",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:47:55Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 659,99; vendedor no marketplace: KaBuM!."
+    },
+    {
+      "component_id": "ssd-wd-green-wds240g3g0a",
+      "store": "KaBuM!",
+      "price_cents": 30290,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/1032925/ssd-wd-green-240gb-2-5-7mm-sata-3-wds240g3g0a",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:47:58Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 287,75; vendedor no marketplace: Novo Market."
+    },
+    {
+      "component_id": "psu-duex-dx-500fse-plus",
+      "store": "KaBuM!",
+      "price_cents": 19711,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/286389/fonte-duex-dx-500fse-500w-80-plus-bronze-pfc-ativo-com-cabo",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:48:00Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 187,25; vendedor no marketplace: Cavuca."
+    },
+    {
+      "component_id": "psu-msi-mag-a600dn",
+      "store": "KaBuM!",
+      "price_cents": 34116,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/369655/fonte-msi-mag-a600dn-600w-80-plus-white-pfc-ativo-com-cabo-preto-306-7zp6b22-809",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:48:08Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 289,99; vendedor no marketplace: KaBuM!."
+    },
+    {
+      "component_id": "psu-corsair-cx650",
+      "store": "KaBuM!",
+      "price_cents": 39999,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/516056/fonte-corsair-cx-series-cx650-650w-80-plus-bronze-com-cabo-preto-cp-9020278-br",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:48:11Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 359,99; vendedor no marketplace: KaBuM!."
+    },
+    {
+      "component_id": "psu-gigabyte-p650g-pg5",
+      "store": "KaBuM!",
+      "price_cents": 31110,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/907600/fonte-gigabyte-p650g-pg5-650w-80-plus-gold-pfc-ativo-preto-28200-p65g5-1cbrr",
+      "in_stock": true,
+      "observed_at": "2026-10-25T16:48:13Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 279,99; vendedor no marketplace: KaBuM!."
+    }
+  ]
+}

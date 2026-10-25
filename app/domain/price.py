@@ -12,6 +12,11 @@ def _require_non_negative_cents(value: int, field_name: str) -> None:
         raise ValueError(f"{field_name} must not be negative")
 
 
+def _require_optional_string(value: str | None, field_name: str) -> None:
+    if value is not None and not isinstance(value, str):
+        raise TypeError(f"price {field_name} must be a string or None")
+
+
 @dataclass(frozen=True, slots=True)
 class Money:
     """Exact monetary value.
@@ -45,10 +50,11 @@ class PriceRecord:
     source: str
     currency: Currency = Currency.BRL
     url: str | None = None
-    affiliate: bool = False
+    affiliate_url: str | None = None
     in_stock: bool | None = None
     shipping_available: bool | None = None
     shipping_note: str | None = None
+    note: str | None = None
 
     def __post_init__(self) -> None:
         _require_non_negative_cents(self.price_cents, "price_cents")
@@ -59,15 +65,26 @@ class PriceRecord:
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"price {field_name} must be a non-empty string")
 
-        for field_name in ("url", "shipping_note"):
-            value = getattr(self, field_name)
-            if value is not None and not isinstance(value, str):
-                raise TypeError(f"price {field_name} must be a string or None")
+        for field_name in ("url", "affiliate_url", "shipping_note", "note"):
+            _require_optional_string(getattr(self, field_name), field_name)
 
-        for field_name in ("affiliate", "in_stock", "shipping_available"):
+        for field_name in ("in_stock", "shipping_available"):
             value = getattr(self, field_name)
             if not isinstance(value, bool) and value is not None:
                 raise TypeError(f"price {field_name} must be a boolean or None")
+
+        if self.affiliate_url is not None and self.affiliate_url == self.url:
+            raise ValueError("affiliate_url must be a distinct affiliate link, not the listing url")
+
+    @property
+    def affiliate(self) -> bool:
+        """Whether a genuine affiliate link is recorded.
+
+        The flag is derived from ``affiliate_url`` so the two can never
+        disagree. A listing URL alone never marks a record as affiliate.
+        """
+
+        return self.affiliate_url is not None
 
 
 @dataclass(frozen=True, slots=True)

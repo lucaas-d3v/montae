@@ -23,6 +23,13 @@ class MountRecommendRequest(BaseModel):
         return value
 
 
+class CompatibilityCheckOut(BaseModel):
+    rule: str
+    status: CompatStatus
+    reason: str | None = None
+    code: str | None = None
+
+
 class BuildConfigOut(BaseModel):
     id: str
     cpu: ComponentOut
@@ -35,9 +42,14 @@ class BuildConfigOut(BaseModel):
     case: ComponentOut | None
     compatibility: CompatStatus
     compatibility_notes: list[str]
+    compatibility_checks: list[CompatibilityCheckOut]
     financial_status: FinancialStatus
     total_price_cents: int | None
+    known_subtotal_cents: int
     currency: Currency
+    missing_price_component_ids: list[str]
+    stale_price_component_ids: list[str]
+    power_missing_component_ids: list[str]
 
     @classmethod
     def from_domain(cls, config: BuildConfig) -> BuildConfigOut:
@@ -53,12 +65,37 @@ class BuildConfigOut(BaseModel):
             case=ComponentOut.from_domain(config.case) if config.case is not None else None,
             compatibility=config.compatibility,
             compatibility_notes=list(config.compatibility_notes),
+            compatibility_checks=[
+                CompatibilityCheckOut(
+                    rule=check.rule,
+                    status=check.status,
+                    reason=check.reason,
+                    code=check.code,
+                )
+                for check in config.checks
+            ],
             financial_status=config.financial_status,
             total_price_cents=config.total.amount_cents if config.total is not None else None,
+            known_subtotal_cents=config.known_subtotal.amount_cents,
             currency=config.currency,
+            missing_price_component_ids=list(config.missing_price_component_ids),
+            stale_price_component_ids=list(config.stale_price_component_ids),
+            power_missing_component_ids=list(config.power_missing_component_ids),
         )
+
+
+class ReviewReasonOut(BaseModel):
+    code: str
+    message: str
+    rule: str | None = None
+    component_ids: list[str] = Field(default_factory=list)
+
+
+class ReviewCandidateOut(BuildConfigOut):
+    review_reasons: list[ReviewReasonOut]
 
 
 class MountRecommendResponse(BaseModel):
     configs: list[BuildConfigOut]
+    review_candidates: list[ReviewCandidateOut] = Field(default_factory=list)
     explanation: str | None = None

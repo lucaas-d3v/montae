@@ -68,8 +68,21 @@ def make_price(
 def make_catalog(
     components: Iterable[Component],
     prices: Iterable[PriceRecord] = (),
+    *,
+    max_price_age_days: int = 36_500,
 ) -> Catalog:
-    return Catalog(components=tuple(components), prices=tuple(prices))
+    """Build a test catalog.
+
+    The large default freshness window keeps synthetic 2024 fixtures fresh so
+    tests can focus on their actual subject. Tests about staleness pass a short
+    window explicitly.
+    """
+
+    return Catalog(
+        components=tuple(components),
+        prices=tuple(prices),
+        max_price_age_days=max_price_age_days,
+    )
 
 
 def make_standard_catalog(

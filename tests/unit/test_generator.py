@@ -44,6 +44,15 @@ def test_valid_build_has_exact_total_and_confirmed_compatibility() -> None:
     assert config.total.currency is Currency.BRL
     assert config.currency is Currency.BRL
     assert config.financial_status is FinancialStatus.WITHIN_BUDGET
+    assert config.known_subtotal == config.total
+    assert config.missing_price_component_ids == ()
+    assert config.stale_price_component_ids == ()
+    assert config.power_missing_component_ids == ()
+    assert [(check.rule, check.status) for check in config.checks] == [
+        ("cpu_motherboard", CompatStatus.CONFIRMED),
+        ("ram", CompatStatus.CONFIRMED),
+        ("psu", CompatStatus.CONFIRMED),
+    ]
     assert result.rejected == ()
     assert result.limit_reached is False
 
@@ -80,6 +89,14 @@ def test_missing_price_makes_total_unknown_not_zero() -> None:
     assert config.total is None
     assert config.financial_status is FinancialStatus.INDETERMINATE
     assert config.compatibility is CompatStatus.CONFIRMED
+    assert config.known_subtotal.amount_cents == 0
+    assert set(config.missing_price_component_ids) == {
+        "cpu1",
+        "mb1",
+        "ram1",
+        "st1",
+        "psu1",
+    }
 
 
 def test_partial_prices_make_total_unknown_not_partial_sum() -> None:
@@ -89,8 +106,11 @@ def test_partial_prices_make_total_unknown_not_partial_sum() -> None:
 
     result = generate(catalog, request())
 
-    assert result.configs[0].total is None
-    assert result.configs[0].financial_status is FinancialStatus.INDETERMINATE
+    config = result.configs[0]
+    assert config.total is None
+    assert config.financial_status is FinancialStatus.INDETERMINATE
+    assert config.known_subtotal.amount_cents == 230_000
+    assert config.missing_price_component_ids == ("psu1",)
 
 
 def test_different_currency_is_not_converted_or_counted_as_zero() -> None:
@@ -105,6 +125,8 @@ def test_different_currency_is_not_converted_or_counted_as_zero() -> None:
     assert config.total is None
     assert config.financial_status is FinancialStatus.INDETERMINATE
     assert config.currency is Currency.BRL
+    assert config.known_subtotal.amount_cents == 230_000
+    assert config.missing_price_component_ids == ("psu1",)
 
 
 def test_prices_in_another_currency_do_not_fill_a_missing_requested_currency() -> None:
@@ -237,13 +259,16 @@ def test_unknown_power_data_makes_psu_compatibility_unknown() -> None:
 
 def test_missing_required_component_returns_specific_rejection() -> None:
     base = make_standard_catalog()
+    remaining_ids = {
+        component.id
+        for component in base.components
+        if component.component_type is not ComponentType.PSU
+    }
     catalog = Catalog(
         components=tuple(
-            component
-            for component in base.components
-            if component.component_type is not ComponentType.PSU
+            component for component in base.components if component.id in remaining_ids
         ),
-        prices=base.prices,
+        prices=tuple(price for price in base.prices if price.component_id in remaining_ids),
     )
 
     result = generate(catalog, request())
@@ -469,3 +494,27 @@ def test_generator_rejects_invalid_combo_limit() -> None:
 def test_mount_request_rejects_string_must_use_existing() -> None:
     with pytest.raises(TypeError, match="sequence of ids"):
         MountRequest(budget_cents=1000, must_use_existing="cpu1")  # type: ignore[arg-type]
+
+
+def test_stale_prices_are_exposed_without_changing_the_known_total() -> None:
+    base = make_standard_catalog()
+    catalog = Catalog(
+        components=base.components,
+        prices=base.prices,
+        updated_at="2024-03-01T00:00:00Z",
+        max_price_age_days=30,
+    )
+
+    result = generate(catalog, request())
+
+    config = result.configs[0]
+    assert config.total is not None
+    assert config.total.amount_cents == 255_000
+    assert config.known_subtotal.amount_cents == 255_000
+    assert set(config.stale_price_component_ids) == {
+        "cpu1",
+        "mb1",
+        "ram1",
+        "st1",
+        "psu1",
+    }

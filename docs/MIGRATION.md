@@ -24,6 +24,8 @@
 - Dinheiro em centavos inteiros com moeda explícita (`Money`).
 - `pytest` para testes unitários e `TestClient`/`httpx2` para HTTP.
 - Nenhuma persistência, fila, cache ou integração externa.
+- Catálogo JSON versionável em `data/catalog.json`, com carregamento estrito e
+  caminho alternativo por `MONTADOR_CATALOG_PATH`.
 
 ## Arquivos Zig removidos
 
@@ -57,6 +59,18 @@
 11. **Catálogo**: IDs de componentes duplicados são rejeitados na construção.
 12. **Ranking**: ordem totalmente determinística; totais desconhecidos nunca
     são tratados como menores preços; moedas diferentes não são comparadas.
+13. **Catálogo real**: o padrão deixa de ser vazio e passa a carregar
+    `data/catalog.json`. Arquivo ausente inicia como `unavailable`; arquivo
+    válido vazio inicia como `empty`; arquivo corrompido falha no startup.
+14. **Freshness**: a idade do preço é medida contra o tempo atual, não contra o
+    `updated_at` do arquivo. Preço vencido permanece visível em
+    `review_candidates` como `stale_price`, mas não é recomendado.
+15. **Recomendação vs revisão**: `recommend` retorna `200` com
+    `review_candidates` quando gera configurações mas nenhuma é confirmada,
+    atual e dentro do orçamento; `422 NO_CONFIG_MATCH` fica restrito a zero
+    configurações geradas.
+16. **ECC registrada**: suporte só é confirmado quando a motherboard documenta
+    explicitamente; caso contrário, a verificação permanece `unknown`.
 
 ## Comportamentos preservados
 
@@ -72,7 +86,9 @@
 ## Limitações remanescentes
 
 - Sem persistência, histórico, paginação ou integração com lojas.
-- Sem cadastro real de catálogo; o catálogo padrão é vazio.
+- O catálogo real é um snapshot manual, não atualizado automaticamente; há
+  apenas um processador Xeon verificado e nenhuma recomendação confirmada,
+  porque faltam dados de consumo de placas-mãe, RAM e SSDs.
 - Sem checagem de PCIe, dimensões físicas, socket de cooler, form factor,
   capacidade de RAM, canais ou interfaces de storage.
 - `in_stock` não é usado na seleção de preço.

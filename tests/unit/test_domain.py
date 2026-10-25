@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from types import MappingProxyType
 
 import pytest
@@ -174,3 +175,96 @@ def test_compat_result_coerces_status() -> None:
 
     assert result.status is CompatStatus.CONFIRMED
     assert result.reason == "socket match"
+
+
+def test_affiliate_flag_is_derived_from_affiliate_url() -> None:
+    plain = make_price("cpu1", 100)
+    assert plain.affiliate is False
+    assert plain.affiliate_url is None
+
+    affiliate = PriceRecord(
+        component_id="cpu1",
+        store="loja",
+        price_cents=100,
+        last_updated_iso8601="2024-01-01T00:00:00Z",
+        source="teste",
+        url="https://example.test/produto",
+        affiliate_url="https://example.test/afiliado",
+    )
+    assert affiliate.affiliate is True
+
+
+def test_affiliate_url_cannot_be_the_listing_url() -> None:
+    with pytest.raises(ValueError, match="distinct affiliate link"):
+        PriceRecord(
+            component_id="cpu1",
+            store="loja",
+            price_cents=100,
+            last_updated_iso8601="2024-01-01T00:00:00Z",
+            source="teste",
+            url="https://example.test/produto",
+            affiliate_url="https://example.test/produto",
+        )
+
+
+def test_catalog_rejects_price_for_unknown_component() -> None:
+    with pytest.raises(ValueError, match="unknown component"):
+        Catalog(
+            components=(make_component("cpu1", ComponentType.CPU),),
+            prices=(make_price("missing", 100),),
+        )
+
+
+def test_catalog_price_freshness_uses_the_current_time_reference() -> None:
+    catalog = Catalog(
+        components=(make_component("cpu1", ComponentType.CPU),),
+        prices=(make_price("cpu1", 100),),
+        updated_at="2024-01-15T00:00:00Z",
+        max_price_age_days=30,
+    )
+    price = catalog.price_for("cpu1", Currency.BRL)
+    assert price is not None
+
+    assert catalog.is_price_stale(price, now=datetime(2024, 1, 15, tzinfo=UTC)) is False
+    assert catalog.is_price_stale(price, now=datetime(2024, 3, 1, tzinfo=UTC)) is True
+
+
+def test_catalog_without_updated_at_uses_price_observation_time() -> None:
+    catalog = Catalog(
+        components=(make_component("cpu1", ComponentType.CPU),),
+        prices=(make_price("cpu1", 100),),
+        max_price_age_days=30,
+    )
+    price = catalog.price_for("cpu1", Currency.BRL)
+    assert price is not None
+    assert catalog.is_price_stale(price, now=datetime(2024, 1, 15, tzinfo=UTC)) is False
+    assert catalog.is_price_stale(price, now=datetime(2024, 3, 1, tzinfo=UTC)) is True
+
+
+def test_staleness_reference_must_be_timezone_aware() -> None:
+    catalog = Catalog(
+        components=(make_component("cpu1", ComponentType.CPU),),
+        prices=(make_price("cpu1", 100),),
+    )
+    price = catalog.price_for("cpu1", Currency.BRL)
+    assert price is not None
+
+    with pytest.raises(ValueError, match="timezone"):
+        catalog.is_price_stale(price, now=datetime(2024, 1, 15))
+
+
+def test_empty_and_unavailable_catalog_states_are_explicit() -> None:
+    empty = Catalog.empty("sem catálogo")
+    assert empty.state.value == "empty"
+    assert empty.explanation == "sem catálogo"
+
+    unavailable = Catalog.unavailable("arquivo ausente")
+    assert unavailable.state.value == "unavailable"
+    assert unavailable.explanation == "arquivo ausente"
+
+    with pytest.raises(ValueError, match="must not contain components"):
+        Catalog(
+            components=(make_component("cpu1", ComponentType.CPU),),
+            state="unavailable",
+            explanation="inconsistente",
+        )

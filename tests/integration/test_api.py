@@ -42,7 +42,12 @@ def test_default_catalog_endpoint_is_empty(default_client: TestClient) -> None:
     response = default_client.get("/api/v1/catalog/components")
 
     assert response.status_code == 200
-    assert response.json() == {"components": []}
+    body = response.json()
+    assert body["components"] == []
+    assert body["catalog"]["state"] == "empty"
+    assert body["catalog"]["component_count"] == 0
+    assert body["catalog"]["price_count"] == 0
+    assert body["explanation"]
 
 
 def test_catalog_endpoint_serializes_injected_components() -> None:
@@ -63,20 +68,23 @@ def test_catalog_endpoint_serializes_injected_components() -> None:
         response = test_client.get("/api/v1/catalog/components")
 
     assert response.status_code == 200
-    assert response.json() == {
-        "components": [
-            {
-                "id": "cpu1",
-                "component_type": "cpu",
-                "name": "cpu1",
-                "brand": "Fabricante",
-                "platform": "amd_am5",
-                "socket": "AM5",
-                "specs": {"tdp_watts": "120"},
-                "notes": "nota",
-            }
-        ]
-    }
+    body = response.json()
+    assert body["components"] == [
+        {
+            "id": "cpu1",
+            "component_type": "cpu",
+            "name": "cpu1",
+            "brand": "Fabricante",
+            "platform": "amd_am5",
+            "socket": "AM5",
+            "specs": {"tdp_watts": "120"},
+            "notes": "nota",
+        }
+    ]
+    assert body["catalog"]["state"] == "loaded"
+    assert body["catalog"]["component_count"] == 1
+    assert body["catalog"]["price_count"] == 0
+    assert body["explanation"] is None
 
 
 def test_recommend_returns_ranked_eligible_config(client: TestClient) -> None:
@@ -88,6 +96,7 @@ def test_recommend_returns_ranked_eligible_config(client: TestClient) -> None:
     assert response.status_code == 200
     body = response.json()
     assert body["explanation"] is None
+    assert body["review_candidates"] == []
     assert len(body["configs"]) == 1
     config = body["configs"][0]
     assert config["id"] == "cpu1|mb1|ram1|st1|psu1"
@@ -96,6 +105,15 @@ def test_recommend_returns_ranked_eligible_config(client: TestClient) -> None:
     assert config["compatibility"] == "confirmed"
     assert config["compatibility_notes"] == []
     assert config["financial_status"] == "within_budget"
+    assert config["known_subtotal_cents"] == 255_000
+    assert config["missing_price_component_ids"] == []
+    assert config["stale_price_component_ids"] == []
+    assert config["power_missing_component_ids"] == []
+    assert [check["rule"] for check in config["compatibility_checks"]] == [
+        "cpu_motherboard",
+        "ram",
+        "psu",
+    ]
     assert config["gpu"] is None
     assert config["cooler"] is None
     assert config["case"] is None
@@ -117,17 +135,22 @@ def test_recommend_inclusive_budget_boundary(client: TestClient) -> None:
     assert response.json()["configs"][0]["financial_status"] == "within_budget"
 
 
-def test_recommend_over_budget_returns_no_config_match(client: TestClient) -> None:
+def test_recommend_over_budget_returns_review_candidate(client: TestClient) -> None:
     response = client.post(
         "/api/v1/mount/recommend",
         json={"budget_cents": 254_999, "currency": "BRL"},
     )
 
-    assert response.status_code == 422
+    assert response.status_code == 200
     body = response.json()
-    assert_error_shape(body, "NO_CONFIG_MATCH")
-    assert "acima do orçamento=1" in body["details"]
-    assert "configurações geradas=1" in body["details"]
+    assert body["configs"] == []
+    assert len(body["review_candidates"]) == 1
+    candidate = body["review_candidates"][0]
+    assert candidate["financial_status"] == "over_budget"
+    assert candidate["total_price_cents"] == 255_000
+    assert [reason["code"] for reason in candidate["review_reasons"]] == ["over_budget"]
+    assert "over_budget=1" in body["explanation"]
+    assert "254999" not in body["explanation"]
 
 
 def test_recommend_missing_prices_reports_indeterminate_cost() -> None:
@@ -137,10 +160,24 @@ def test_recommend_missing_prices_reports_indeterminate_cost() -> None:
             json={"budget_cents": 300_000, "currency": "BRL"},
         )
 
-    assert response.status_code == 422
+    assert response.status_code == 200
     body = response.json()
-    assert_error_shape(body, "NO_CONFIG_MATCH")
-    assert "custo indeterminado=1" in body["details"]
+    assert body["configs"] == []
+    candidate = body["review_candidates"][0]
+    assert candidate["financial_status"] == "indeterminate"
+    assert candidate["total_price_cents"] is None
+    assert candidate["known_subtotal_cents"] == 0
+    assert set(candidate["missing_price_component_ids"]) == {
+        "cpu1",
+        "mb1",
+        "ram1",
+        "st1",
+        "psu1",
+    }
+    codes = [reason["code"] for reason in candidate["review_reasons"]]
+    assert "cost_indeterminate" in codes
+    assert "custo indeterminado" not in body["explanation"].lower()
+    assert "cost_indeterminate=1" in body["explanation"]
 
 
 def test_recommend_unknown_compatibility_is_not_a_recommendation() -> None:
@@ -156,10 +193,17 @@ def test_recommend_unknown_compatibility_is_not_a_recommendation() -> None:
             json={"budget_cents": 300_000, "currency": "BRL"},
         )
 
-    assert response.status_code == 422
+    assert response.status_code == 200
     body = response.json()
-    assert_error_shape(body, "NO_CONFIG_MATCH")
-    assert "compatibilidade desconhecida=1" in body["details"]
+    assert body["configs"] == []
+    candidate = body["review_candidates"][0]
+    assert candidate["compatibility"] == "unknown"
+    reasons = candidate["review_reasons"]
+    assert any(
+        reason["code"] == "compatibility_unknown" and reason["rule"] == "cpu_motherboard"
+        for reason in reasons
+    )
+    assert "compatibility_unknown=1" in body["explanation"]
 
 
 @pytest.mark.parametrize(
@@ -297,3 +341,115 @@ def test_catalog_with_foreign_currency_price_still_returns_components() -> None:
     assert response.status_code == 200
     ids = [component["id"] for component in response.json()["components"]]
     assert ids == ["cpu1", "mb1", "ram1", "st1", "psu1"]
+
+
+def test_recommend_stale_prices_are_review_candidates_not_recommendations() -> None:
+    base = make_standard_catalog()
+    catalog = Catalog(
+        components=base.components,
+        prices=base.prices,
+        updated_at="2024-03-01T00:00:00Z",
+        max_price_age_days=30,
+    )
+    with TestClient(create_app(catalog)) as test_client:
+        response = test_client.post(
+            "/api/v1/mount/recommend",
+            json={"budget_cents": 300_000, "currency": "BRL"},
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["configs"] == []
+    candidate = body["review_candidates"][0]
+    assert candidate["financial_status"] == "within_budget"
+    assert candidate["compatibility"] == "confirmed"
+    assert set(candidate["stale_price_component_ids"]) == {
+        "cpu1",
+        "mb1",
+        "ram1",
+        "st1",
+        "psu1",
+    }
+    assert any(reason["code"] == "stale_price" for reason in candidate["review_reasons"])
+    assert "stale_price=1" in body["explanation"]
+
+
+def test_recommend_missing_power_data_names_the_components() -> None:
+    catalog = make_standard_catalog(
+        cpu_specs={},
+        mb_specs={"ram_type": "DDR5", "ram_slots": "4"},
+        ram_specs={"ram_type": "DDR5"},
+        storage_specs={},
+        psu_specs={"wattage": "650"},
+    )
+    with TestClient(create_app(catalog)) as test_client:
+        response = test_client.post(
+            "/api/v1/mount/recommend",
+            json={"budget_cents": 300_000, "currency": "BRL"},
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["configs"] == []
+    candidate = body["review_candidates"][0]
+    assert candidate["power_missing_component_ids"] == ["cpu1", "mb1", "ram1", "st1"]
+    psu_reason = next(
+        reason
+        for reason in candidate["review_reasons"]
+        if reason["code"] == "compatibility_unknown" and reason["rule"] == "psu"
+    )
+    assert psu_reason["component_ids"] == ["cpu1", "mb1", "ram1", "st1"]
+    assert "Dados de consumo ausentes" in psu_reason["message"]
+
+
+def test_recommend_empty_catalog_returns_422_with_catalog_explanation() -> None:
+    with TestClient(create_app()) as test_client:
+        response = test_client.post(
+            "/api/v1/mount/recommend",
+            json={"budget_cents": 300_000, "currency": "BRL"},
+        )
+
+    assert response.status_code == 422
+    body = response.json()
+    assert_error_shape(body, "NO_CONFIG_MATCH")
+    assert "catálogo=empty" in body["details"]
+    assert "Nenhum componente foi carregado" in body["details"]
+
+
+def test_catalog_endpoint_reports_unavailable_state_without_crashing() -> None:
+    catalog = Catalog.unavailable("Arquivo de catálogo ausente para o teste.")
+    with TestClient(create_app(catalog)) as test_client:
+        response = test_client.get("/api/v1/catalog/components")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["components"] == []
+    assert body["catalog"]["state"] == "unavailable"
+    assert body["catalog"]["component_count"] == 0
+    assert body["explanation"] == "Arquivo de catálogo ausente para o teste."
+
+
+def test_recommend_without_required_component_returns_422() -> None:
+    base = make_standard_catalog()
+    remaining_ids = {
+        component.id
+        for component in base.components
+        if component.component_type is not ComponentType.PSU
+    }
+    catalog = Catalog(
+        components=tuple(
+            component for component in base.components if component.id in remaining_ids
+        ),
+        prices=tuple(price for price in base.prices if price.component_id in remaining_ids),
+        max_price_age_days=36_500,
+    )
+    with TestClient(create_app(catalog)) as test_client:
+        response = test_client.post(
+            "/api/v1/mount/recommend",
+            json={"budget_cents": 300_000, "currency": "BRL"},
+        )
+
+    assert response.status_code == 422
+    body = response.json()
+    assert_error_shape(body, "NO_CONFIG_MATCH")
+    assert "rejeições: missing_required:psu=1" in body["details"]

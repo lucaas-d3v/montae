@@ -1,0 +1,128 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: var(--header-height);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  color: var(--color-text);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brand:hover {
+  color: var(--color-text);
+}
+
+.logo {
+  width: 28px;
+  height: 28px;
+}
+
+.wordmark {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-lg);
+  letter-spacing: -0.01em;
+}
+
+.nav {
+  display: flex;
+  gap: var(--space-1);
+  flex: 1;
+  min-width: 0;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  position: relative;
+}
+
+.link:hover {
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.active {
+  color: var(--color-text);
+}
+
+.active::after {
+  content: '';
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: var(--space-1);
+  height: 2px;
+  background: var(--color-primary);
+}
+
+.bench {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.bench:hover {
+  border-color: var(--color-primary-border);
+  color: var(--color-text);
+}
+
+.bench svg {
+  color: var(--color-primary);
+}
+
+@media (max-width: 767px) {
+  .inner {
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    justify-content: space-between;
+    padding-top: var(--space-1);
+  }
+
+  .nav {
+    order: 3;
+    flex: 1 1 100%;
+    gap: 0;
+    justify-content: space-between;
+  }
+
+  .link {
+    padding: 0 var(--space-1);
+  }
+
+  .active::after {
+    left: var(--space-1);
+    right: var(--space-1);
+  }
+}

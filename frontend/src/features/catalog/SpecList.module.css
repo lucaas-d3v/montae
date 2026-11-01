@@ -1,0 +1,12 @@
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.title {
+  font-size: var(--text-sm);
+  color: var(--color-primary-hover);
+  font-weight: var(--weight-semibold);
+  margin-bottom: var(--space-2);
+}

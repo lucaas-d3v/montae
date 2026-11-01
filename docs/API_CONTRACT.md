@@ -39,7 +39,10 @@ Response `200`:
       "socket": "LGA2011-3",
       "specs": { "tdp_watts": "105" },
       "notes": null,
-      "spec_conflicts": []
+      "spec_conflicts": [],
+      "image_url": "/img/products/cpu-intel-xeon-e5-2650-v4.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/998284/processador-intel-xeon-e5-2650-v4-30mb-cache-2-20-ghz-socket-2011-3-12-core-oem",
+      "image_verified_at": "2026-10-27"
     }
   ],
   "catalog": {
@@ -68,9 +71,17 @@ Estados de `catalog.state`:
 - `unavailable`: arquivo esperado não foi encontrado; a aplicação inicia e
   explica a ausência.
 
-`catalog.explanation` e `explanation` explicam estados vazios/indisponíveis.
-Arquivo existente mas inválido não vira catálogo vazio: o startup falha com
-`CatalogLoadError`.
+Cada componente pode expor, como campos opcionais:
+
+- `image_url`: caminho de imagem servida pelo próprio projeto (por exemplo
+  `/img/products/<component_id>.jpg`) ou URL `https://` absoluta de imagem
+  verificada;
+- `image_source_url`: página de origem verificável da imagem;
+- `image_verified_at`: data (`YYYY-MM-DD`) da última verificação da imagem.
+
+A ausência de `image_url` (ou o valor `null`) não impede o carregamento nem a
+seleção do componente; o frontend deve usar um fallback visual discreto por
+categoria.
 
 Cada componente expõe `spec_conflicts`: uma lista de divergências registradas
 entre título, descrição, especificações e FAQ da mesma página. Uma configuração
@@ -545,6 +556,14 @@ Response `501`:
 }
 ```
 
+## Limites de transporte
+
+- Corpo de `recommend` acima de 1 MiB: `413 PAYLOAD_TOO_LARGE`.
+- Corpo de `recommend` não recebido em 30 s: `408 HTTP_408`.
+- JSON com mais de 1.000 níveis de aninhamento: `400 BAD_REQUEST`.
+- Corpo sem `Content-Type` JSON (`application/json` ou `application/*+json`) não é interpretado:
+  `422 VALIDATION_ERROR`.
+
 ## Formato de erro
 
 Todos os erros da API seguem:
@@ -565,6 +584,8 @@ Códigos usados:
 - `NOT_IMPLEMENTED`
 - `NOT_FOUND`
 - `METHOD_NOT_ALLOWED`
+- `BAD_REQUEST`
+- `PAYLOAD_TOO_LARGE`
 - `HTTP_<status>` para outros erros HTTP encaminhados pelo framework.
 
 ## Catálogo e dados

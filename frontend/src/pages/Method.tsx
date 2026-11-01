@@ -1,0 +1,84 @@
+import { Link } from 'react-router-dom'
+import { useCatalog } from '../features/catalog/catalogStore'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
+
+/** Texto baseado em `docs/API_CONTRACT.md` e nas constantes de `backend/src/domain/power.rs`. */
+export function Component() {
+  useDocumentTitle('Como funciona')
+  const catalog = useCatalog()
+  const maxAge = catalog.status === 'ready' ? catalog.data.catalog.max_price_age_days : null
+  const windowText = maxAge !== null ? `${maxAge} dias` : 'a janela configurada no backend'
+
+  return (
+    <div className="container page">
+      <div className="prose">
+        <header className="page-header">
+          <h1>Como o Montaê funciona</h1>
+          <p>O Montaê prefere admitir incerteza a afirmar compatibilidade sem evidência. Esta página explica o que o motor faz, o que ele não faz e como ler os resultados.</p>
+        </header>
+
+        <h2 id="orcamento">Recomendação por orçamento</h2>
+        <p>Você informa um valor. O motor combina as peças do catálogo em PCs completos: processador, placa-mãe, memória, armazenamento, cooler, gabinete, fonte e, quando o processador não documenta gráficos integrados, uma placa de vídeo.</p>
+        <p>Cada configuração gerada recebe estados independentes de compatibilidade, adequação da fonte e situação financeira. Ela só entra em Recomendadas quando todos estes critérios são verdadeiros:</p>
+        <ul>
+          <li>compatibilidade confirmada;</li>
+          <li>fonte adequada pela estimativa ou confirmada;</li>
+          <li>total conhecido e dentro do orçamento, que é inclusivo;</li>
+          <li>todas as peças com preço em reais e dentro da validade;</li>
+          <li>nenhum conflito de especificação registrado.</li>
+        </ul>
+        <p>O que não cumpre algum critério vai para Em revisão, com os motivos dados pelo motor. Dentro de cada lista, as configurações seguem uma ordem determinística, com o menor total primeiro.</p>
+
+        <h2 id="compatibilidade">Compatibilidade</h2>
+        <p>O motor compara dados publicados das peças. Cada verificação termina em confirmada, desconhecida ou incompatível:</p>
+        <ul>
+          <li>processador e placa-mãe: socket igual ou, sem socket, mesma plataforma conhecida;</li>
+          <li>memória e placa-mãe: tipo de memória, slots informados e suporte documentado a ECC registrada;</li>
+          <li>cooler e processador: socket documentado e, quando publicada, capacidade térmica frente ao TDP;</li>
+          <li>gabinete e placa-mãe: formato, sem presumir que um gabinete menor aceita uma placa maior;</li>
+          <li>placa de vídeo: interface PCI Express documentada.</li>
+        </ul>
+        <p>Combinações comprovadamente incompatíveis são descartadas e não aparecem. Dado ausente não vira incompatibilidade nem compatibilidade: a configuração fica em revisão como compatibilidade não confirmada.</p>
+        <p>O motor ainda não valida dimensões físicas de placa de vídeo e cooler, altura de memória, canais de memória, interfaces de armazenamento nem picos transitórios de potência.</p>
+
+        <h2 id="fonte">Avaliação da fonte: método psu-v1</h2>
+        <p>A adequação da fonte é uma regra documentada, não uma medição:</p>
+        <ul>
+          <li>processador e placa de vídeo entram com o consumo publicado (<code>published_watts</code>);</li>
+          <li>as demais peças entram com valores fixos do modelo (<code>allowance_watts</code>): placa-mãe 30 W, cada memória 5 W, cada armazenamento 5 W, cooler 5 W e gabinete 5 W;</li>
+          <li>a soma recebe 30% de margem, arredondada para cima, e vira <code>required_watts</code>;</li>
+          <li>esse valor é comparado à potência nominal da fonte (<code>psu_watts</code>), sem inventar eficiência ou picos.</li>
+        </ul>
+        <p>Cada valor traz sua origem (<code>basis</code>): valor publicado ou estimativa do modelo. Os estados possíveis são:</p>
+        <ul>
+          <li><strong>Fonte adequada pela estimativa</strong>: o cálculo indica potência suficiente. É o resultado positivo do método atual, e estimativa não é evidência confirmada.</li>
+          <li><strong>Fonte confirmada</strong>: reservado a evidência direta de consumo real. O psu-v1 não coleta esse tipo de evidência e não emite este estado.</li>
+          <li><strong>Fonte não avaliada</strong>: falta o consumo publicado de processador ou placa de vídeo, ou a potência da fonte.</li>
+          <li><strong>Fonte insuficiente</strong>: os dados já mostram que a fonte não atende. Essas combinações são descartadas pelo motor.</li>
+        </ul>
+
+        <h2 id="precos">Preços</h2>
+        <p>Os preços são registros feitos no catálogo, cada um com loja, URL exata do anúncio, data de observação e fonte. Não há cotação em tempo real, sincronização automática nem conversão de moeda.</p>
+        <p>Um preço fica desatualizado depois de {windowText}, contados da observação até hoje. Ele continua visível, mas uma configuração com preço desatualizado não é recomendada.</p>
+        <p>Quando falta preço, o custo fica indeterminado: o total não é calculado e só o subtotal conhecido aparece. Na bancada, a soma é marcada como incompleta.</p>
+
+        <h2 id="dados">Quando faltam dados</h2>
+        <p>A regra é a mesma em todo o produto: informação desconhecida permanece desconhecida. Uma especificação que diverge entre título, descrição e ficha da mesma página fica registrada como conflito de especificação, e o motor não escolhe a versão mais conveniente.</p>
+
+        <h2 id="lojas">Links para lojas</h2>
+        <p>O Montaê não vende peças, não tem estoque e não processa pagamentos. A compra acontece na loja. Cada botão "Ver na loja" abre em nova aba a URL exata registrada no catálogo, e o preço e a disponibilidade podem ter mudado desde a observação.</p>
+        <p>O modelo de negócio previsto é o encaminhamento com links de afiliado. Hoje as URLs não têm identificador de afiliado, e nenhum parâmetro é acrescentado a elas.</p>
+
+        <h2 id="limitacoes">Limitações atuais</h2>
+        <ul>
+          <li><Link to="/montar/pecas">Montagem por peças</Link>: o motor ainda não avalia montagens manuais, então a compatibilidade nesse fluxo não é verificada.</li>
+          <li>Cada consulta avalia até 50.000 combinações, na ordem do catálogo. Parte dos processadores pode não ser alcançada, e a resposta ainda não indica quando o limite foi atingido.</li>
+          <li>Cada configuração usa uma memória e um armazenamento; o motor não trabalha com múltiplas unidades.</li>
+          <li>O catálogo é um arquivo atualizado manualmente. Nem todas as lojas puderam ser verificadas e muitos componentes ainda não têm preço.</li>
+          <li>Não há contas nem configurações salvas: a bancada fica guardada só nesta sessão do navegador.</li>
+          <li>As fotos de produto ficam fora do site até haver autorização de uso; as ilustrações são por categoria.</li>
+        </ul>
+      </div>
+    </div>
+  )
+}

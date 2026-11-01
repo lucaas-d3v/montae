@@ -1,0 +1,35 @@
+.list {
+  display: grid;
+  gap: var(--space-2) var(--space-4);
+}
+
+.cols-1 {
+  grid-template-columns: 1fr;
+}
+
+.cols-2 {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+.cols-3 {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+
+.item {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+  min-width: 0;
+}
+
+.term {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.value {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}

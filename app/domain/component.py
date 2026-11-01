@@ -25,6 +25,9 @@ class Component:
     specs: Mapping[str, str] = field(default_factory=dict)
     notes: str | None = None
     spec_conflicts: tuple[str, ...] = ()
+    image_url: str | None = None
+    image_source_url: str | None = None
+    image_verified_at: str | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "component_type", ComponentType(self.component_type))
@@ -65,3 +68,16 @@ class Component:
             if conflict in seen_conflicts:
                 raise ValueError(f"duplicate spec conflict: {conflict}")
             seen_conflicts.add(conflict)
+
+        if self.image_url is not None and (
+            not isinstance(self.image_url, str) or not self.image_url.strip()
+        ):
+            raise ValueError("component image_url must be a non-empty string or None")
+        if self.image_source_url is not None and (
+            not isinstance(self.image_source_url, str) or not self.image_source_url.strip()
+        ):
+            raise ValueError("component image_source_url must be a non-empty string or None")
+        if self.image_verified_at is not None and (
+            not isinstance(self.image_verified_at, str) or not self.image_verified_at.strip()
+        ):
+            raise ValueError("component image_verified_at must be a non-empty string or None")

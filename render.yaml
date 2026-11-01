@@ -1,0 +1,11 @@
+# Blueprint do Render: site e API do Montaê em um único Web Service Docker, no plano gratuito.
+# O site chama a API na própria origem, então não há CORS nem variável de ambiente a preencher.
+services:
+  - type: web
+    name: montae
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /health

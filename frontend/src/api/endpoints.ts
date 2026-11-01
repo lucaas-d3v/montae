@@ -1,0 +1,55 @@
+import { request } from './client'
+import { PAGE_SIZE_DEFAULT, type CatalogResponse, type HealthResponse, type MountRecommendRequest, type MountRecommendResponse } from './dto'
+import { parseCatalogResponse, parseHealth, parseRecommendResponse } from './guards'
+
+export const PATHS = {
+  health: '/health',
+  catalog: '/api/v1/catalog/components',
+  recommend: '/api/v1/mount/recommend',
+} as const
+
+export function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
+  return request(PATHS.health, parseHealth, { signal, timeoutMs: 5_000 })
+}
+
+export function getCatalog(signal?: AbortSignal): Promise<CatalogResponse> {
+  return request(PATHS.catalog, parseCatalogResponse, { signal, timeoutMs: 15_000 })
+}
+
+export interface RecommendParams {
+  budgetCents: number
+  configPage?: number
+  configPageSize?: number
+  reviewPage?: number
+  reviewPageSize?: number
+  /** Enviado só quando não vazio; o motor atual responde `422 UNSUPPORTED_OPTION`. */
+  mustUseExisting?: string[]
+}
+
+export function recommendKey(params: RecommendParams): string {
+  return [
+    params.budgetCents,
+    params.configPage ?? 1,
+    params.configPageSize ?? PAGE_SIZE_DEFAULT,
+    params.reviewPage ?? 1,
+    params.reviewPageSize ?? PAGE_SIZE_DEFAULT,
+    (params.mustUseExisting ?? []).join(','),
+  ].join('|')
+}
+
+export function postRecommend(params: RecommendParams, signal?: AbortSignal): Promise<MountRecommendResponse> {
+  const body: MountRecommendRequest = { budget_cents: params.budgetCents }
+  if (params.mustUseExisting && params.mustUseExisting.length > 0) body.must_use_existing = params.mustUseExisting
+  return request(PATHS.recommend, parseRecommendResponse, {
+    method: 'POST',
+    body,
+    query: {
+      config_page: params.configPage,
+      config_page_size: params.configPageSize,
+      review_page: params.reviewPage,
+      review_page_size: params.reviewPageSize,
+    },
+    signal,
+    timeoutMs: 30_000,
+  })
+}

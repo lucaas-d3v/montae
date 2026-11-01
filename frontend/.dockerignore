@@ -1,0 +1,14 @@
+# Fica fora da imagem o que é gerado ou local. e2e/ e static-checks/ entram porque `tsc -b` os verifica no build.
+node_modules
+dist
+test-results
+playwright-report
+e2e/screenshots
+
+# Um .env.local embutiria uma VITE_API_BASE de desenvolvimento no JavaScript de produção.
+.env*
+*.local
+
+Dockerfile
+.dockerignore
+README.md

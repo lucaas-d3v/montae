@@ -1,0 +1,12 @@
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+}
+
+.status {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}

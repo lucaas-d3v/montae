@@ -1,0 +1,86 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Button } from '../../components/ui/Button'
+import { Field } from '../../components/ui/Field'
+import { MoneyInput } from '../../components/ui/MoneyInput'
+import { formatBRL, parseBRLInput } from '../../lib/money'
+import styles from './BudgetForm.module.css'
+
+const PRESETS = [150_000, 200_000, 250_000, 300_000] as const
+
+function centsToInput(cents: number | null): string {
+  return cents === null ? '' : formatBRL(cents).replace('R$ ', '')
+}
+
+interface BudgetFormProps {
+  budgetCents: number | null
+  onSubmit: (cents: number) => void
+  busy?: boolean
+  /** Erro do backend associado ao campo. */
+  serverError?: string | null
+  submitLabel?: string
+}
+
+export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = null, submitLabel = 'Consultar o motor' }: BudgetFormProps) {
+  const [text, setText] = useState(() => centsToInput(budgetCents))
+  const [localError, setLocalError] = useState<string | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const error = localError ?? serverError
+
+  const [syncedBudget, setSyncedBudget] = useState(budgetCents)
+  if (syncedBudget !== budgetCents) {
+    setSyncedBudget(budgetCents)
+    setText(centsToInput(budgetCents))
+    setLocalError(null)
+  }
+
+  useEffect(() => {
+    if (error) inputRef.current?.focus()
+  }, [error])
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    const cents = parseBRLInput(text)
+    if (cents === null) {
+      setLocalError('Informe um valor em reais, como 3000, 3.000 ou 3.000,00.')
+      return
+    }
+    setLocalError(null)
+    onSubmit(cents)
+  }
+
+  return (
+    <form className={styles.form} onSubmit={submit} noValidate aria-label="Orçamento da montagem">
+      <div className={styles.row}>
+        <Field label="Quanto você pretende gastar?" error={error} className={styles.field}>
+          {({ id, describedBy, invalid }) => (
+            <MoneyInput ref={inputRef} id={id} value={text} onChange={setText} aria-describedby={describedBy} aria-invalid={invalid} placeholder="3.000,00" />
+          )}
+        </Field>
+        <Button type="submit" variant="primary" size="lg" disabled={busy} className={styles.submit}>
+          {busy ? 'Consultando…' : submitLabel}
+        </Button>
+      </div>
+      <div className={styles.presets}>
+        <span className={styles.presetsLabel} id="atalhos-orcamento">
+          Atalhos
+        </span>
+        <div className="row" role="group" aria-labelledby="atalhos-orcamento">
+          {PRESETS.map((cents) => (
+            <Button
+              key={cents}
+              size="sm"
+              aria-pressed={budgetCents === cents}
+              onClick={() => {
+                setLocalError(null)
+                setText(centsToInput(cents))
+                onSubmit(cents)
+              }}
+            >
+              <span className="num">{formatBRL(cents).replace(',00', '')}</span>
+            </Button>
+          ))}
+        </div>
+      </div>
+    </form>
+  )
+}

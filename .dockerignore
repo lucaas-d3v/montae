@@ -1,0 +1,17 @@
+# Lista de permissão: nada entra no contexto além do que Dockerfile e Dockerfile.render copiam.
+*
+!backend/Cargo.toml
+!backend/Cargo.lock
+!backend/assets/
+!backend/benches/
+!backend/src/
+!data/catalog.json
+!deploy/render-start.sh
+!frontend/
+frontend/node_modules
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+frontend/e2e/screenshots
+frontend/.env*
+frontend/*.local

@@ -1,0 +1,72 @@
+# Produção local do Montaê: o Nginx do frontend é o único ponto de entrada e encaminha /api e /health para a API.
+# Sem política de restart: nada volta sozinho quando o daemon do Docker inicia. Subir e desligar é sempre manual.
+#
+# Sem container_name, para não colidir com um container `montae-api` criado à mão com `docker run`.
+# Entre os containers vale o nome do serviço, resolvido pelo DNS interno do Docker.
+
+services:
+  montae-api:
+    image: montae-api:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # MONTADOR_CORS_ORIGINS fica sem valor: o navegador só fala com a própria origem, então não há origem a liberar.
+    # Sem "ports": a porta 10000 só existe dentro da rede privada.
+    expose:
+      - "10000"
+    networks:
+      - montae-private
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # A imagem não tem curl nem wget; o bash abre o socket sem acrescentar pacotes a ela.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/10000 &&
+          printf 'GET /health HTTP/1.0\r\n\r\n' >&3 &&
+          grep -q '"status":"ok"' <&3
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  montae-frontend:
+    image: montae-frontend:latest
+    build:
+      context: ./frontend
+    depends_on:
+      montae-api:
+        condition: service_healthy
+    ports:
+      # 8088 por padrão porque `make run-b` usa a 8080 do host.
+      - "${MONTAE_HTTP_PORT:-8088}:8080"
+    networks:
+      - montae-edge
+      - montae-private
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # Só o Nginx e os arquivos estáticos: uma queda da API aparece na própria API, não aqui.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+networks:
+  # Sem saída para a internet e sem portas publicadas: só os dois serviços se enxergam.
+  montae-private:
+    internal: true
+  # Existe para publicar a porta do frontend, que uma rede interna não permite.
+  montae-edge:

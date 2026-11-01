@@ -1,0 +1,33 @@
+.root {
+  border-top: 1px solid var(--color-border);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-2) 0;
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.summary:hover {
+  color: var(--color-primary-hover);
+}
+
+.chevron {
+  transition: transform var(--duration-fast) var(--ease);
+  color: var(--color-text-muted);
+}
+
+.open {
+  transform: rotate(90deg);
+}
+
+.content {
+  padding-bottom: var(--space-4);
+}

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -24,6 +24,9 @@ _COMPONENT_KEYS = {
     "specs",
     "notes",
     "spec_conflicts",
+    "image_url",
+    "image_source_url",
+    "image_verified_at",
 }
 _PRICE_KEYS = {
     "component_id",
@@ -90,6 +93,19 @@ def _optional_bool(data: dict[str, Any], key: str, context: str) -> bool | None:
     return value
 
 
+def _optional_date(data: dict[str, Any], key: str, context: str) -> str | None:
+    value = _optional_string(data, key, context)
+    if value is None:
+        return None
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError as exc:
+        raise CatalogLoadError(f"{context}.{key} must be an ISO 8601 date (YYYY-MM-DD)") from exc
+    if parsed.isoformat() != value:
+        raise CatalogLoadError(f"{context}.{key} must be an ISO 8601 date (YYYY-MM-DD)")
+    return value
+
+
 def _parse_datetime(value: str, context: str) -> None:
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -105,6 +121,16 @@ def _validate_url(value: str | None, context: str) -> None:
     parsed = urlparse(value)
     if parsed.scheme not in {"http", "https"} or not parsed.netloc:
         raise CatalogLoadError(f"{context} must be an absolute http(s) URL")
+
+
+def _validate_image_url(value: str | None, context: str) -> None:
+    if value is None:
+        return
+    parsed = urlparse(value)
+    is_remote = parsed.scheme in {"http", "https"} and bool(parsed.netloc)
+    is_local_path = not parsed.scheme and value.startswith("/")
+    if not is_remote and not is_local_path:
+        raise CatalogLoadError(f"{context} must be an absolute http(s) URL or a project path")
 
 
 def _parse_components(raw_components: object, path: Path) -> tuple[Component, ...]:
@@ -168,6 +194,14 @@ def _parse_components(raw_components: object, path: Path) -> tuple[Component, ..
                 )
             spec_conflicts.append(conflict)
 
+        image_url = _optional_string(data, "image_url", item_context)
+        if image_url is not None:
+            _validate_image_url(image_url, f"{item_context}.image_url")
+        image_source_url = _optional_string(data, "image_source_url", item_context)
+        if image_source_url is not None:
+            _validate_url(image_source_url, f"{item_context}.image_source_url")
+        image_verified_at = _optional_date(data, "image_verified_at", item_context)
+
         try:
             components.append(
                 Component(
@@ -180,6 +214,9 @@ def _parse_components(raw_components: object, path: Path) -> tuple[Component, ..
                     specs=specs,
                     notes=notes,
                     spec_conflicts=tuple(spec_conflicts),
+                    image_url=image_url,
+                    image_source_url=image_source_url,
+                    image_verified_at=image_verified_at,
                 )
             )
         except (TypeError, ValueError) as exc:

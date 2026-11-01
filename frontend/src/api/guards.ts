@@ -1,0 +1,345 @@
+/**
+ * Validação das respostas externas. Campo obrigatório ausente, tipo errado ou enum desconhecido
+ * geram `GuardError` com o caminho do campo; campos extras são ignorados.
+ */
+import {
+  CATALOG_STATES,
+  COMPAT_STATUSES,
+  COMPONENT_TYPES,
+  CURRENCIES,
+  FINANCIAL_STATUSES,
+  PLATFORMS,
+  POWER_VALUE_BASES,
+  PSU_ADEQUACIES,
+  RECOMMENDATION_STATUSES,
+  type ApiErrorBody,
+  type BuildConfigOut,
+  type CatalogInfoOut,
+  type CatalogResponse,
+  type ComponentOut,
+  type HealthResponse,
+  type MountRecommendResponse,
+  type PageInfoOut,
+  type PowerAssessment,
+  type PowerComponentEstimate,
+  type PriceOut,
+  type ReviewCandidateOut,
+  type ReviewReasonOut,
+  type RuleCheck,
+} from './dto'
+
+export class GuardError extends Error {
+  readonly path: string
+
+  constructor(path: string, expected: string, received: unknown) {
+    super(`${path}: esperado ${expected}, recebido ${describe(received)}`)
+    this.name = 'GuardError'
+    this.path = path
+  }
+}
+
+function describe(value: unknown): string {
+  if (value === null) return 'null'
+  if (Array.isArray(value)) return 'array'
+  if (typeof value === 'string') return `"${value.length > 40 ? `${value.slice(0, 40)}…` : value}"`
+  return typeof value
+}
+
+type Obj = Record<string, unknown>
+
+function obj(value: unknown, path: string): Obj {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new GuardError(path, 'objeto', value)
+  }
+  return value as Obj
+}
+
+function str(o: Obj, key: string, path: string): string {
+  const v = o[key]
+  if (typeof v !== 'string') throw new GuardError(`${path}.${key}`, 'string', v)
+  return v
+}
+
+function optStr(o: Obj, key: string, path: string): string | null {
+  const v = o[key]
+  if (v === null || v === undefined) return null
+  if (typeof v !== 'string') throw new GuardError(`${path}.${key}`, 'string ou null', v)
+  return v
+}
+
+function num(o: Obj, key: string, path: string): number {
+  const v = o[key]
+  if (typeof v !== 'number' || !Number.isFinite(v)) throw new GuardError(`${path}.${key}`, 'número', v)
+  return v
+}
+
+function optNum(o: Obj, key: string, path: string): number | null {
+  const v = o[key]
+  if (v === null || v === undefined) return null
+  if (typeof v !== 'number' || !Number.isFinite(v)) throw new GuardError(`${path}.${key}`, 'número ou null', v)
+  return v
+}
+
+function bool(o: Obj, key: string, path: string): boolean {
+  const v = o[key]
+  if (typeof v !== 'boolean') throw new GuardError(`${path}.${key}`, 'booleano', v)
+  return v
+}
+
+function optBool(o: Obj, key: string, path: string): boolean | null {
+  const v = o[key]
+  if (v === null || v === undefined) return null
+  if (typeof v !== 'boolean') throw new GuardError(`${path}.${key}`, 'booleano ou null', v)
+  return v
+}
+
+function arr<T>(o: Obj, key: string, path: string, item: (value: unknown, itemPath: string) => T): T[] {
+  const v = o[key]
+  if (!Array.isArray(v)) throw new GuardError(`${path}.${key}`, 'array', v)
+  return v.map((entry, index) => item(entry, `${path}.${key}[${index}]`))
+}
+
+function strArray(o: Obj, key: string, path: string): string[] {
+  return arr(o, key, path, (value, itemPath) => {
+    if (typeof value !== 'string') throw new GuardError(itemPath, 'string', value)
+    return value
+  })
+}
+
+function enumOf<T extends string>(values: readonly T[]) {
+  return (o: Obj, key: string, path: string): T => {
+    const v = o[key]
+    if (typeof v !== 'string' || !(values as readonly string[]).includes(v)) {
+      throw new GuardError(`${path}.${key}`, `um de ${values.join('|')}`, v)
+    }
+    return v as T
+  }
+}
+
+function optEnumOf<T extends string>(values: readonly T[]) {
+  const required = enumOf(values)
+  return (o: Obj, key: string, path: string): T | null => {
+    const v = o[key]
+    if (v === null || v === undefined) return null
+    return required(o, key, path)
+  }
+}
+
+const componentType = enumOf(COMPONENT_TYPES)
+const platform = enumOf(PLATFORMS)
+const currency = enumOf(CURRENCIES)
+const optCurrency = optEnumOf(CURRENCIES)
+const compatStatus = enumOf(COMPAT_STATUSES)
+const psuAdequacy = enumOf(PSU_ADEQUACIES)
+const recommendationStatus = enumOf(RECOMMENDATION_STATUSES)
+const financialStatus = enumOf(FINANCIAL_STATUSES)
+const catalogState = enumOf(CATALOG_STATES)
+const powerBasis = enumOf(POWER_VALUE_BASES)
+
+function specs(o: Obj, path: string): Record<string, string> {
+  const raw = obj(o['specs'], `${path}.specs`)
+  const out: Record<string, string> = {}
+  for (const [key, value] of Object.entries(raw)) {
+    if (typeof value !== 'string') throw new GuardError(`${path}.specs.${key}`, 'string', value)
+    out[key] = value
+  }
+  return out
+}
+
+export function parseHealth(value: unknown): HealthResponse {
+  const o = obj(value, 'health')
+  return { status: str(o, 'status', 'health') }
+}
+
+export function parsePrice(value: unknown, path = 'price'): PriceOut {
+  const o = obj(value, path)
+  return {
+    component_id: str(o, 'component_id', path),
+    store: str(o, 'store', path),
+    price_cents: num(o, 'price_cents', path),
+    currency: currency(o, 'currency', path),
+    last_updated_iso8601: str(o, 'last_updated_iso8601', path),
+    source: str(o, 'source', path),
+    url: optStr(o, 'url', path),
+    in_stock: optBool(o, 'in_stock', path),
+    note: optStr(o, 'note', path),
+  }
+}
+
+export function parseComponent(value: unknown, path = 'component'): ComponentOut {
+  const o = obj(value, path)
+  return {
+    id: str(o, 'id', path),
+    component_type: componentType(o, 'component_type', path),
+    name: str(o, 'name', path),
+    brand: optStr(o, 'brand', path),
+    platform: platform(o, 'platform', path),
+    socket: optStr(o, 'socket', path),
+    specs: specs(o, path),
+    notes: optStr(o, 'notes', path),
+    spec_conflicts: strArray(o, 'spec_conflicts', path),
+    image_url: optStr(o, 'image_url', path),
+    image_source_url: optStr(o, 'image_source_url', path),
+    image_verified_at: optStr(o, 'image_verified_at', path),
+    price_cents: optNum(o, 'price_cents', path),
+    price_currency: optCurrency(o, 'price_currency', path),
+    price_store: optStr(o, 'price_store', path),
+    price_source: optStr(o, 'price_source', path),
+    price_url: optStr(o, 'price_url', path),
+    price_updated_at: optStr(o, 'price_updated_at', path),
+    price_in_stock: optBool(o, 'price_in_stock', path),
+    price_note: optStr(o, 'price_note', path),
+    prices: Array.isArray(o['prices']) ? arr(o, 'prices', path, parsePrice) : [],
+  }
+}
+
+function parseCatalogInfo(value: unknown, path: string): CatalogInfoOut {
+  const o = obj(value, path)
+  return {
+    state: catalogState(o, 'state', path),
+    format_version: optNum(o, 'format_version', path),
+    updated_at: optStr(o, 'updated_at', path),
+    component_count: num(o, 'component_count', path),
+    price_count: num(o, 'price_count', path),
+    max_price_age_days: num(o, 'max_price_age_days', path),
+    explanation: optStr(o, 'explanation', path),
+  }
+}
+
+export function parseCatalogResponse(value: unknown): CatalogResponse {
+  const path = 'catalog'
+  const o = obj(value, path)
+  return {
+    components: arr(o, 'components', path, parseComponent),
+    catalog: parseCatalogInfo(o['catalog'], `${path}.catalog`),
+    explanation: optStr(o, 'explanation', path),
+  }
+}
+
+function parseRuleCheck(value: unknown, path: string): RuleCheck {
+  const o = obj(value, path)
+  return {
+    rule: str(o, 'rule', path),
+    status: compatStatus(o, 'status', path),
+    reason: str(o, 'reason', path),
+    code: str(o, 'code', path),
+  }
+}
+
+function parseEstimate(value: unknown, path: string): PowerComponentEstimate {
+  const o = obj(value, path)
+  return {
+    component_id: str(o, 'component_id', path),
+    component_type: componentType(o, 'component_type', path),
+    watts: num(o, 'watts', path),
+    basis: powerBasis(o, 'basis', path),
+    source: str(o, 'source', path),
+  }
+}
+
+function parsePowerAssessment(value: unknown, path: string): PowerAssessment {
+  const o = obj(value, path)
+  return {
+    psu_component_id: optStr(o, 'psu_component_id', path),
+    psu_watts: optNum(o, 'psu_watts', path),
+    adequacy: psuAdequacy(o, 'adequacy', path),
+    reason: str(o, 'reason', path),
+    code: str(o, 'code', path),
+    method: str(o, 'method', path),
+    safety_margin_percent: num(o, 'safety_margin_percent', path),
+    published_watts: num(o, 'published_watts', path),
+    allowance_watts: num(o, 'allowance_watts', path),
+    subtotal_watts: num(o, 'subtotal_watts', path),
+    safety_margin_watts: num(o, 'safety_margin_watts', path),
+    required_watts: num(o, 'required_watts', path),
+    power_data_complete: bool(o, 'power_data_complete', path),
+    missing_component_ids: strArray(o, 'missing_component_ids', path),
+    estimates: arr(o, 'estimates', path, parseEstimate),
+  }
+}
+
+export function parseBuildConfig(value: unknown, path = 'config'): BuildConfigOut {
+  const o = obj(value, path)
+  const gpu = o['gpu']
+  return {
+    id: str(o, 'id', path),
+    cpu: parseComponent(o['cpu'], `${path}.cpu`),
+    motherboard: parseComponent(o['motherboard'], `${path}.motherboard`),
+    ram: arr(o, 'ram', path, parseComponent),
+    storage: arr(o, 'storage', path, parseComponent),
+    gpu: gpu === null || gpu === undefined ? null : parseComponent(gpu, `${path}.gpu`),
+    psu: parseComponent(o['psu'], `${path}.psu`),
+    cooler: parseComponent(o['cooler'], `${path}.cooler`),
+    case: parseComponent(o['case'], `${path}.case`),
+    compatibility: compatStatus(o, 'compatibility', path),
+    compatibility_notes: strArray(o, 'compatibility_notes', path),
+    compatibility_checks: arr(o, 'compatibility_checks', path, parseRuleCheck),
+    psu_adequacy: psuAdequacy(o, 'psu_adequacy', path),
+    psu_assessment: parsePowerAssessment(o['psu_assessment'], `${path}.psu_assessment`),
+    recommendation_status: recommendationStatus(o, 'recommendation_status', path),
+    financial_status: financialStatus(o, 'financial_status', path),
+    total_price_cents: optNum(o, 'total_price_cents', path),
+    known_subtotal_cents: num(o, 'known_subtotal_cents', path),
+    currency: currency(o, 'currency', path),
+    missing_price_component_ids: strArray(o, 'missing_price_component_ids', path),
+    stale_price_component_ids: strArray(o, 'stale_price_component_ids', path),
+    incomparable_price_component_ids: strArray(o, 'incomparable_price_component_ids', path),
+    spec_conflict_component_ids: strArray(o, 'spec_conflict_component_ids', path),
+    power_missing_component_ids: strArray(o, 'power_missing_component_ids', path),
+  }
+}
+
+function parseReviewReason(value: unknown, path: string): ReviewReasonOut {
+  const o = obj(value, path)
+  return {
+    code: str(o, 'code', path),
+    message: str(o, 'message', path),
+    rule: optStr(o, 'rule', path),
+    component_ids: strArray(o, 'component_ids', path),
+  }
+}
+
+export function parseReviewCandidate(value: unknown, path = 'candidate'): ReviewCandidateOut {
+  const o = obj(value, path)
+  return {
+    ...parseBuildConfig(value, path),
+    review_reasons: arr(o, 'review_reasons', path, parseReviewReason),
+  }
+}
+
+function parsePageInfo(value: unknown, path: string): PageInfoOut {
+  const o = obj(value, path)
+  return {
+    page: num(o, 'page', path),
+    page_size: num(o, 'page_size', path),
+    total: num(o, 'total', path),
+    total_pages: num(o, 'total_pages', path),
+    has_next: bool(o, 'has_next', path),
+    next_page: optNum(o, 'next_page', path),
+  }
+}
+
+export function parseRecommendResponse(value: unknown): MountRecommendResponse {
+  const path = 'recommend'
+  const o = obj(value, path)
+  return {
+    configs: arr(o, 'configs', path, parseBuildConfig),
+    configs_pagination: parsePageInfo(o['configs_pagination'], `${path}.configs_pagination`),
+    review_candidates: arr(o, 'review_candidates', path, parseReviewCandidate),
+    review_candidates_pagination: parsePageInfo(o['review_candidates_pagination'], `${path}.review_candidates_pagination`),
+    explanation: optStr(o, 'explanation', path),
+  }
+}
+
+export function parseApiErrorBody(value: unknown): ApiErrorBody | null {
+  try {
+    const o = obj(value, 'error')
+    return {
+      error_code: str(o, 'error_code', 'error'),
+      message: str(o, 'message', 'error'),
+      details: optStr(o, 'details', 'error'),
+    }
+  } catch {
+    return null
+  }
+}

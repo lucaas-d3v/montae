@@ -1,0 +1,1 @@
+{"error_code":"VALIDATION_ERROR","message":"Requisição inválida.","details":"[{\"type\": \"greater_than_equal\", \"loc\": [\"body\", \"budget_cents\"], \"msg\": \"Input should be greater than or equal to 0\", \"input\": -1, \"ctx\": {\"ge\": 0}}, {\"type\": \"extra_forbidden\", \"loc\": [\"body\", \"foo\"], \"msg\": \"Extra inputs are not permitted\", \"input\": 1}]"}

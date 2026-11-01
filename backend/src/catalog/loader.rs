@@ -1,0 +1,514 @@
+//! Carregador estrito do arquivo de catálogo versionado.
+
+use std::collections::HashSet;
+use std::fmt;
+use std::io;
+use std::path::{Path, PathBuf};
+
+use super::{Catalog, CatalogParts};
+use crate::domain::component::{Component, Specs};
+use crate::domain::enums::{CatalogState, ComponentType, Currency, Platform};
+use crate::domain::price::{PriceRecord, parse_utc_micros};
+use crate::py::datetime::{from_iso_format, is_canonical_date};
+use crate::py::json::{JsonError, PyValue, loads_str};
+use crate::py::text::{is_blank, str_repr};
+use crate::py::url::scheme_and_netloc;
+
+const SUPPORTED_FORMAT_VERSION: u32 = 1;
+
+const COMPONENT_KEYS: &[&str] = &[
+    "id",
+    "component_type",
+    "name",
+    "brand",
+    "platform",
+    "socket",
+    "specs",
+    "notes",
+    "spec_conflicts",
+    "image_url",
+    "image_source_url",
+    "image_verified_at",
+];
+const PRICE_KEYS: &[&str] = &[
+    "component_id",
+    "store",
+    "price_cents",
+    "currency",
+    "url",
+    "affiliate_url",
+    "in_stock",
+    "shipping_available",
+    "shipping_note",
+    "observed_at",
+    "source",
+    "note",
+];
+const ROOT_KEYS: &[&str] = &["format_version", "updated_at", "components", "prices"];
+
+/// O arquivo existe, mas não é confiável.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CatalogLoadError(pub String);
+
+impl fmt::Display for CatalogLoadError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for CatalogLoadError {}
+
+/// Distingue arquivo ausente de arquivo inválido.
+#[derive(Debug)]
+pub enum LoadOutcome {
+    NotFound,
+    Invalid(CatalogLoadError),
+}
+
+fn fail<T>(message: impl Into<String>) -> Result<T, CatalogLoadError> {
+    Err(CatalogLoadError(message.into()))
+}
+
+type Object = [(String, PyValue)];
+
+fn lookup<'a>(data: &'a Object, key: &str) -> Option<&'a PyValue> {
+    data.iter()
+        .find(|(name, _)| name == key)
+        .map(|(_, value)| value)
+}
+
+fn require_mapping<'a>(value: &'a PyValue, context: &str) -> Result<&'a Object, CatalogLoadError> {
+    match value {
+        PyValue::Object(fields) => Ok(fields),
+        _ => fail(format!("{context} must be an object")),
+    }
+}
+
+fn reject_unknown_keys(
+    data: &Object,
+    allowed: &[&str],
+    context: &str,
+) -> Result<(), CatalogLoadError> {
+    let mut unknown: Vec<&str> = data
+        .iter()
+        .map(|(name, _)| name.as_str())
+        .filter(|name| !allowed.contains(name))
+        .collect();
+    if unknown.is_empty() {
+        return Ok(());
+    }
+    unknown.sort_unstable();
+    fail(format!(
+        "{context} has unknown key(s): {}",
+        unknown.join(", ")
+    ))
+}
+
+fn require_string(data: &Object, key: &str, context: &str) -> Result<String, CatalogLoadError> {
+    match lookup(data, key) {
+        None => fail(format!("{context}.{key} is required")),
+        Some(PyValue::Str(value)) if !is_blank(value) => Ok(value.clone()),
+        Some(_) => fail(format!("{context}.{key} must be a non-empty string")),
+    }
+}
+
+fn optional_string(
+    data: &Object,
+    key: &str,
+    context: &str,
+) -> Result<Option<String>, CatalogLoadError> {
+    match lookup(data, key) {
+        None | Some(PyValue::Null) => Ok(None),
+        Some(PyValue::Str(value)) if is_blank(value) => fail(format!(
+            "{context}.{key} must not be blank; omit it when unknown"
+        )),
+        Some(PyValue::Str(value)) => Ok(Some(value.clone())),
+        Some(_) => fail(format!("{context}.{key} must be a string or null")),
+    }
+}
+
+fn optional_bool(
+    data: &Object,
+    key: &str,
+    context: &str,
+) -> Result<Option<bool>, CatalogLoadError> {
+    match lookup(data, key) {
+        None | Some(PyValue::Null) => Ok(None),
+        Some(PyValue::Bool(value)) => Ok(Some(*value)),
+        Some(_) => fail(format!("{context}.{key} must be a boolean or null")),
+    }
+}
+
+fn validate_datetime(value: &str, context: &str) -> Result<(), CatalogLoadError> {
+    if from_iso_format(&value.replace('Z', "+00:00")).is_none() {
+        return fail(format!("{context} must be a valid ISO 8601 datetime"));
+    }
+    if parse_utc_micros(value).is_none() {
+        return fail(format!("{context} must include a timezone offset"));
+    }
+    Ok(())
+}
+
+fn validate_url(value: Option<&str>, context: &str) -> Result<(), CatalogLoadError> {
+    let Some(value) = value else { return Ok(()) };
+    match scheme_and_netloc(value) {
+        Some((scheme, netloc))
+            if matches!(scheme.as_str(), "http" | "https") && !netloc.is_empty() =>
+        {
+            Ok(())
+        }
+        _ => fail(format!("{context} must be an absolute http(s) URL")),
+    }
+}
+
+fn validate_image_url(value: &str, context: &str) -> Result<(), CatalogLoadError> {
+    let valid = scheme_and_netloc(value).is_some_and(|(scheme, netloc)| {
+        let is_remote = matches!(scheme.as_str(), "http" | "https") && !netloc.is_empty();
+        let is_local_path = scheme.is_empty() && value.starts_with('/');
+        is_remote || is_local_path
+    });
+    if valid {
+        Ok(())
+    } else {
+        fail(format!(
+            "{context} must be an absolute http(s) URL or a project path"
+        ))
+    }
+}
+
+fn allowed_values<T: Copy>(values: &[T], as_str: fn(T) -> &'static str) -> String {
+    values
+        .iter()
+        .map(|value| as_str(*value))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn parse_component(raw: &PyValue, context: &str) -> Result<Component, CatalogLoadError> {
+    let data = require_mapping(raw, context)?;
+    reject_unknown_keys(data, COMPONENT_KEYS, context)?;
+    let id = require_string(data, "id", context)?;
+    let component_type = require_string(data, "component_type", context)?;
+    let Some(component_type) = ComponentType::parse(&component_type) else {
+        return fail(format!(
+            "{context}.component_type must be one of: {}",
+            allowed_values(ComponentType::ALL, ComponentType::as_str)
+        ));
+    };
+    let name = require_string(data, "name", context)?;
+    let brand = optional_string(data, "brand", context)?;
+    let socket = optional_string(data, "socket", context)?;
+    let notes = optional_string(data, "notes", context)?;
+    let platform = match lookup(data, "platform") {
+        None => Platform::Unknown,
+        Some(PyValue::Str(value)) => match Platform::parse(value) {
+            Some(platform) => platform,
+            None => {
+                return fail(format!(
+                    "{context}.platform must be one of: {}",
+                    allowed_values(Platform::ALL, Platform::as_str)
+                ));
+            }
+        },
+        Some(_) => return fail(format!("{context}.platform must be a string")),
+    };
+
+    let specs: Specs = match lookup(data, "specs") {
+        None => Specs::default(),
+        Some(PyValue::Object(fields)) => {
+            let mut entries = Vec::with_capacity(fields.len());
+            for (key, value) in fields {
+                if is_blank(key) {
+                    return fail(format!("{context}.specs keys must be non-empty strings"));
+                }
+                let PyValue::Str(value) = value else {
+                    return fail(format!(
+                        "{context}.specs[{}] must be a string",
+                        str_repr(key)
+                    ));
+                };
+                entries.push((key.clone(), value.clone()));
+            }
+            entries.into_iter().collect()
+        }
+        Some(_) => return fail(format!("{context}.specs must be an object")),
+    };
+
+    let spec_conflicts = match lookup(data, "spec_conflicts") {
+        None => Vec::new(),
+        Some(PyValue::Array(items)) => {
+            let mut conflicts = Vec::with_capacity(items.len());
+            for (index, item) in items.iter().enumerate() {
+                match item {
+                    PyValue::Str(value) if !is_blank(value) => conflicts.push(value.clone()),
+                    _ => {
+                        return fail(format!(
+                            "{context}.spec_conflicts[{index}] must be a non-empty string"
+                        ));
+                    }
+                }
+            }
+            conflicts
+        }
+        Some(_) => return fail(format!("{context}.spec_conflicts must be an array")),
+    };
+
+    let image_url = optional_string(data, "image_url", context)?;
+    if let Some(value) = &image_url {
+        validate_image_url(value, &format!("{context}.image_url"))?;
+    }
+    let image_source_url = optional_string(data, "image_source_url", context)?;
+    validate_url(
+        image_source_url.as_deref(),
+        &format!("{context}.image_source_url"),
+    )?;
+    let image_verified_at = optional_string(data, "image_verified_at", context)?;
+    if let Some(value) = &image_verified_at
+        && !is_canonical_date(value)
+    {
+        return fail(format!(
+            "{context}.image_verified_at must be an ISO 8601 date (YYYY-MM-DD)"
+        ));
+    }
+
+    let component = Component {
+        id,
+        component_type,
+        name,
+        brand,
+        platform,
+        socket,
+        specs,
+        notes,
+        spec_conflicts,
+        image_url,
+        image_source_url,
+        image_verified_at,
+    };
+    if let Err(error) = component.validate() {
+        return fail(format!("{context} is invalid: {error}"));
+    }
+    Ok(component)
+}
+
+fn parse_components(raw: &PyValue, path: &str) -> Result<Vec<Component>, CatalogLoadError> {
+    let context = format!("{path}: components");
+    let PyValue::Array(items) = raw else {
+        return fail(format!("{context} must be an array"));
+    };
+    let mut components: Vec<Component> = Vec::with_capacity(items.len());
+    let mut seen = HashSet::new();
+    for (index, item) in items.iter().enumerate() {
+        let item_context = format!("{context}[{index}]");
+        // A duplicidade é verificada antes das demais regras do item, como na validação original.
+        if let PyValue::Object(fields) = item
+            && reject_unknown_keys(fields, COMPONENT_KEYS, &item_context).is_ok()
+            && let Ok(id) = require_string(fields, "id", &item_context)
+            && !seen.insert(id.clone())
+        {
+            return fail(format!(
+                "{item_context}.id duplicates component id {}",
+                str_repr(&id)
+            ));
+        }
+        components.push(parse_component(item, &item_context)?);
+    }
+    Ok(components)
+}
+
+fn parse_price(
+    raw: &PyValue,
+    known_ids: &HashSet<&str>,
+    context: &str,
+) -> Result<PriceRecord, CatalogLoadError> {
+    let data = require_mapping(raw, context)?;
+    reject_unknown_keys(data, PRICE_KEYS, context)?;
+
+    let component_id = require_string(data, "component_id", context)?;
+    if !known_ids.contains(component_id.as_str()) {
+        return fail(format!(
+            "{context}.component_id references unknown component {}",
+            str_repr(&component_id)
+        ));
+    }
+    let store = require_string(data, "store", context)?;
+    let source = require_string(data, "source", context)?;
+    let observed_at = require_string(data, "observed_at", context)?;
+    validate_datetime(&observed_at, &format!("{context}.observed_at"))?;
+
+    let price_cents = match lookup(data, "price_cents") {
+        None => return fail(format!("{context}.price_cents is required")),
+        Some(PyValue::Int(digits)) if digits.starts_with('-') => {
+            return fail(format!("{context}.price_cents must not be negative"));
+        }
+        Some(PyValue::Int(digits)) => match digits.parse::<u64>() {
+            Ok(value) => value,
+            Err(_) => {
+                return fail(format!("{context}.price_cents exceeds the supported range"));
+            }
+        },
+        Some(_) => {
+            return fail(format!(
+                "{context}.price_cents must be an integer number of cents"
+            ));
+        }
+    };
+
+    let currency = require_string(data, "currency", context)?;
+    let Some(currency) = Currency::parse(&currency) else {
+        return fail(format!(
+            "{context}.currency must be one of: {}",
+            allowed_values(Currency::ALL, Currency::as_str)
+        ));
+    };
+
+    let url = optional_string(data, "url", context)?;
+    let affiliate_url = optional_string(data, "affiliate_url", context)?;
+    validate_url(url.as_deref(), &format!("{context}.url"))?;
+    validate_url(
+        affiliate_url.as_deref(),
+        &format!("{context}.affiliate_url"),
+    )?;
+    let in_stock = optional_bool(data, "in_stock", context)?;
+    let shipping_available = optional_bool(data, "shipping_available", context)?;
+    let shipping_note = optional_string(data, "shipping_note", context)?;
+    let note = optional_string(data, "note", context)?;
+
+    let mut record = PriceRecord::new(
+        component_id,
+        store,
+        price_cents,
+        currency,
+        observed_at,
+        source,
+    );
+    record.url = url;
+    record.affiliate_url = affiliate_url;
+    record.in_stock = in_stock;
+    record.shipping_available = shipping_available;
+    record.shipping_note = shipping_note;
+    record.note = note;
+    if let Err(error) = record.validate() {
+        return fail(format!("{context} is invalid: {error}"));
+    }
+    Ok(record)
+}
+
+fn parse_prices(
+    raw: &PyValue,
+    components: &[Component],
+    path: &str,
+) -> Result<Vec<PriceRecord>, CatalogLoadError> {
+    let context = format!("{path}: prices");
+    let PyValue::Array(items) = raw else {
+        return fail(format!("{context} must be an array"));
+    };
+    let known_ids: HashSet<&str> = components.iter().map(|c| c.id.as_str()).collect();
+    items
+        .iter()
+        .enumerate()
+        .map(|(index, item)| parse_price(item, &known_ids, &format!("{context}[{index}]")))
+        .collect()
+}
+
+fn parse_catalog(text: &str, path: &str) -> Result<Catalog, CatalogLoadError> {
+    let payload = match loads_str(text) {
+        Ok(payload) => payload,
+        Err(JsonError::Decode { message, pos }) => {
+            let before: Vec<char> = text.chars().take(pos).collect();
+            let line = before.iter().filter(|&&c| c == '\n').count() + 1;
+            let column = pos - before.iter().rposition(|&c| c == '\n').map_or(0, |i| i + 1) + 1;
+            return fail(format!(
+                "invalid JSON in {path} at line {line}, column {column}: {message}"
+            ));
+        }
+        Err(JsonError::Other) => {
+            return fail(format!(
+                "invalid JSON in {path}: unsupported nesting or integer size"
+            ));
+        }
+    };
+
+    let data = require_mapping(&payload, path)?;
+    reject_unknown_keys(data, ROOT_KEYS, path)?;
+
+    let format_version = match lookup(data, "format_version") {
+        None => return fail(format!("{path}: format_version is required")),
+        Some(PyValue::Int(digits)) => digits,
+        Some(_) => return fail(format!("{path}: format_version must be an integer")),
+    };
+    if format_version.parse::<u32>().ok() != Some(SUPPORTED_FORMAT_VERSION) {
+        return fail(format!(
+            "{path}: unsupported catalog format_version {format_version}; \
+             supported version is {SUPPORTED_FORMAT_VERSION}"
+        ));
+    }
+
+    let updated_at = require_string(data, "updated_at", path)?;
+    validate_datetime(&updated_at, &format!("{path}: updated_at"))?;
+    let Some(raw_components) = lookup(data, "components") else {
+        return fail(format!("{path}: components is required"));
+    };
+    let Some(raw_prices) = lookup(data, "prices") else {
+        return fail(format!("{path}: prices is required"));
+    };
+
+    let components = parse_components(raw_components, path)?;
+    let prices = parse_prices(raw_prices, &components, path)?;
+    if components.is_empty() && !prices.is_empty() {
+        return fail(format!("{path}: prices cannot exist without components"));
+    }
+
+    let (state, explanation) = if components.is_empty() {
+        (
+            CatalogState::Empty,
+            Some("O catálogo foi carregado, mas não contém componentes nem preços.".to_owned()),
+        )
+    } else {
+        (CatalogState::Loaded, None)
+    };
+    Catalog::new(CatalogParts {
+        components,
+        prices,
+        format_version: Some(SUPPORTED_FORMAT_VERSION),
+        updated_at: Some(updated_at),
+        state,
+        explanation,
+        ..CatalogParts::default()
+    })
+    .map_err(|error| CatalogLoadError(format!("{path} is invalid: {error}")))
+}
+
+/// Carrega e valida um arquivo de catálogo. Problemas nunca são descartados em silêncio.
+pub fn load_catalog(path: &Path) -> Result<Catalog, LoadOutcome> {
+    let display = path.display().to_string();
+    let bytes = match std::fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Err(LoadOutcome::NotFound),
+        Err(error) => {
+            return Err(LoadOutcome::Invalid(CatalogLoadError(format!(
+                "cannot read catalog {display}: {error}"
+            ))));
+        }
+    };
+    let text = String::from_utf8(bytes).map_err(|_| {
+        LoadOutcome::Invalid(CatalogLoadError(format!(
+            "catalog {display} is not valid UTF-8"
+        )))
+    })?;
+    parse_catalog(&text, &display).map_err(LoadOutcome::Invalid)
+}
+
+/// Converte só o arquivo ausente em um estado explícito. Um arquivo inválido continua sendo erro:
+/// dados vazios nunca substituem dados corrompidos.
+pub fn load_catalog_or_unavailable(path: &Path) -> Result<Catalog, CatalogLoadError> {
+    let normalized: PathBuf = path.components().collect();
+    match load_catalog(&normalized) {
+        Ok(catalog) => Ok(catalog),
+        Err(LoadOutcome::NotFound) => Ok(Catalog::unavailable(format!(
+            "Arquivo de catálogo não encontrado em {}.",
+            normalized.display()
+        ))),
+        Err(LoadOutcome::Invalid(error)) => Err(error),
+    }
+}

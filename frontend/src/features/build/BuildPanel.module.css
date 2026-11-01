@@ -1,0 +1,312 @@
+.panel {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-4));
+  max-height: calc(100vh - var(--header-height) - var(--space-8));
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 2px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  scrollbar-width: thin;
+}
+
+.bar {
+  display: none;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.titleIcon {
+  color: var(--color-primary);
+}
+
+.counter {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.money {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.moneyRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.moneyRow dt {
+  color: var(--color-text-secondary);
+}
+
+.moneyRow dd {
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.subtotal {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.incomplete {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-warning);
+}
+
+.incomplete svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.fineprint {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.slots {
+  display: flex;
+  flex-direction: column;
+}
+
+.slot {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.slotHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--space-6);
+}
+
+.slotIcon {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.slot:not([data-state='empty']) .slotIcon {
+  color: var(--color-primary);
+}
+
+.slotLabel {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+}
+
+.slotNumber {
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+}
+
+.slotEmptyTag {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.slotPick {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-6);
+  font-size: var(--text-xs);
+}
+
+.slotBody {
+  display: flex;
+  gap: var(--space-2);
+  padding-left: var(--space-6);
+}
+
+.slotInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.slotName {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.slotName:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+.slotMissing {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.slotPrice {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.slotActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+}
+
+.iconButton {
+  display: inline-grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+}
+
+.iconButton:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: space-between;
+}
+
+/* Tablet e celular: barra fixa inferior com expansão. */
+@media (max-width: 1023px) {
+  .panel {
+    position: fixed;
+    inset: auto 0 0;
+    top: auto;
+    z-index: 40;
+    max-height: 80vh;
+    border: 0;
+    border-top: 2px solid var(--color-primary);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: var(--shadow-bar);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bar {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .barToggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--bar-height);
+    padding: var(--space-2) var(--gutter);
+    text-align: left;
+  }
+
+  .barIcon {
+    flex-shrink: 0;
+    color: var(--color-primary);
+  }
+
+  .barText {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .barTitle {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .barValue {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .barChevron {
+    flex-shrink: 0;
+    transform: rotate(180deg);
+    transition: transform var(--duration-fast) var(--ease);
+    color: var(--color-text-secondary);
+  }
+
+  .open .barChevron {
+    transform: rotate(0deg);
+  }
+
+  .body {
+    display: none;
+    overflow-y: auto;
+    padding-top: 0;
+    padding-inline: var(--gutter);
+    padding-bottom: var(--space-4);
+  }
+
+  .open .body {
+    display: flex;
+  }
+
+  .header {
+    display: none;
+  }
+
+  .iconButton {
+    width: var(--touch-target);
+    height: var(--touch-target);
+  }
+
+  .slotPick {
+    min-height: var(--touch-target);
+    padding-inline: var(--space-2);
+    font-size: var(--text-sm);
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "docs/design/DESIGN_BRIEF_MONTAE.md",
+    "docs/design/DESIGN_TOKENS.md",
+    "docs/ux/UX_GUIDE_MONTAE.md",
+    "docs/a11y/ACCESSIBILITY_GUIDE.md",
+    "docs/frontend/FRONTEND_ARCHITECTURE_GUIDE.md",
+    "docs/process/WORKFLOW_FRONTEND.md",
+    "docs/process/MCP_SETUP_GUIDE.md"
+  ],
+  "mcp": {
+    "servers": {
+      "playwright": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@playwright/mcp@latest",
+          "--browser",
+          "chromium"
+        ]
+      }
+    }
+  }
+}

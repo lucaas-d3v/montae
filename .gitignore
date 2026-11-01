@@ -9,3 +9,21 @@ htmlcov/
 .env
 .env.*
 !.env.example
+backend/target/
+
+# Artefatos de build
+target/
+node_modules/
+dist/
+
+# Logs e arquivos locais
+*.log
+.DS_Store
+.playwright-mcp/
+/sys
+/typescript
+/net-manual-*.yml
+
+# Fotos sem autorização de redistribuição comprovada (B6 em docs/BACKLOG.md)
+assets/product-images-unlicensed/*
+!assets/product-images-unlicensed/README.md

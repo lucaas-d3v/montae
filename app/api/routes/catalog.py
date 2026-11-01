@@ -12,7 +12,10 @@ router = APIRouter(tags=["catalog"])
 def list_components(request: Request) -> CatalogResponse:
     catalog: Catalog = request.app.state.catalog
     return CatalogResponse(
-        components=[ComponentOut.from_domain(component) for component in catalog.components],
+        components=[
+            ComponentOut.from_domain(component, catalog)
+            for component in catalog.components
+        ],
         catalog=CatalogInfoOut.from_domain(catalog),
         explanation=catalog.explanation,
     )

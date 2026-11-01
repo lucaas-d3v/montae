@@ -1,0 +1,71 @@
+# Montaê — Frontend
+
+Interface do Montaê, plataforma brasileira de planejamento e montagem de PCs. React 19, TypeScript e Vite, com CSS
+Modules. O backend Rust em `../backend` é a fonte de verdade das regras: o frontend apresenta, não recalcula.
+
+## Executar
+
+Da raiz do repositório:
+
+```bash
+make install   # dependências do backend e do frontend
+make dev       # backend em :8080 e frontend em :5173
+```
+
+Ou separadamente:
+
+```bash
+make run-b
+cd frontend && npm run dev
+```
+
+O Vite encaminha `/api` e `/health` para `http://127.0.0.1:8080`, então não há dependência da lista de origens CORS.
+
+| Variável | Quando | Função |
+| --- | --- | --- |
+| `VITE_API_BASE` | build | URL base da API, lida só em `src/api/client.ts`. Vazia usa a mesma origem. |
+| `VITE_PROXY_TARGET` | dev e preview | Destino do proxy. Padrão `http://127.0.0.1:8080`. |
+
+Em produção, sirva `dist/` com fallback para `index.html` e ative gzip ou brotli. Defina `VITE_API_BASE` no ambiente de build
+e inclua a origem do frontend em `MONTADOR_CORS_ORIGINS` no backend. Passos em `../docs/DEPLOY_RENDER.md`.
+
+Com Docker, o `Dockerfile` e o `nginx.conf` desta pasta já fazem isso na mesma origem, sem essas variáveis. Ver
+`../docs/DEPLOY_DOCKER.md`.
+
+## Testar
+
+```bash
+npm run build      # checagem de tipos e build de produção
+npm run lint       # oxlint, com no-explicit-any como erro
+npm test           # unitários, componentes, integração e verificações estáticas
+npm run test:e2e   # build + Playwright contra o backend Rust real
+```
+
+`npm run test:e2e` sobe sozinho duas instâncias do backend (portas 18080 e 18081, esta sem catálogo) e duas do frontend
+(14173 e 14174). Com a compilação do backend pronta, leva cerca de três minutos. Na primeira vez, rode
+`npx playwright install chromium` se o navegador não estiver instalado.
+
+As capturas ficam em `e2e/screenshots/<largura>/`, fora do Git. As fixtures em `src/test/fixtures/` foram capturadas do
+backend real, e mocks de `fetch` existem só nos testes.
+
+## Estrutura
+
+```text
+src/
+  app/          rotas, layouts, cabeçalho e rodapé
+  api/          HTTP, DTOs, guardas de resposta e erros
+  features/
+    build/      bancada: reducer, store, persistência, subtotal e painel
+    catalog/    catálogo: store, filtros, preços, cartões e ofertas
+    recommend/  recomendação: hook, cartões, explicações e comparação
+  components/   componentes visuais reutilizáveis
+  pages/        composição das páginas
+  lib/          funções puras: dinheiro, datas, rótulos e URL
+  styles/       tokens e estilos globais
+  test/         fixtures e utilitários de teste
+static-checks/  paleta, contraste e ausência de cor literal e de any
+e2e/            testes Playwright
+```
+
+A arquitetura está em `../docs/frontend/FRONTEND_ARCHITECTURE_GUIDE.md`, os tokens em `../docs/design/DESIGN_TOKENS.md` e
+as pendências em `../docs/BACKLOG.md`.

@@ -1,0 +1,5 @@
+# Vale para o crate em backend/. A configuração global do desenvolvedor define `panic = "abort"`. Em Cargo, perfis definidos em
+# config têm precedência sobre o Cargo.toml, por isso o ajuste precisa morar aqui: um panic em uma
+# requisição deve virar um 500, como no servidor anterior, e não derrubar o processo.
+[profile.release]
+panic = "unwind"

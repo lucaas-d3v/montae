@@ -1,0 +1,19 @@
+.wrapper {
+  position: relative;
+}
+
+.prefix {
+  position: absolute;
+  left: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  pointer-events: none;
+}
+
+.input {
+  padding-left: calc(var(--space-3) + 2.1rem);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+}

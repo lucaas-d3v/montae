@@ -70,19 +70,17 @@ def test_catalog_endpoint_serializes_injected_components() -> None:
 
     assert response.status_code == 200
     body = response.json()
-    assert body["components"] == [
-        {
-            "id": "cpu1",
-            "component_type": "cpu",
-            "name": "cpu1",
-            "brand": "Fabricante",
-            "platform": "amd_am5",
-            "socket": "AM5",
-            "specs": {"tdp_watts": "120"},
-            "notes": "nota",
-            "spec_conflicts": [],
-        }
-    ]
+    assert body["components"][0]["id"] == "cpu1"
+    assert body["components"][0]["component_type"] == "cpu"
+    assert body["components"][0]["brand"] == "Fabricante"
+    assert body["components"][0]["platform"] == "amd_am5"
+    assert body["components"][0]["socket"] == "AM5"
+    assert body["components"][0]["specs"] == {"tdp_watts": "120"}
+    assert body["components"][0]["notes"] == "nota"
+    assert body["components"][0]["spec_conflicts"] == []
+    assert body["components"][0]["image_url"] is None
+    assert body["components"][0]["image_source_url"] is None
+    assert body["components"][0]["image_verified_at"] is None
     assert body["catalog"]["state"] == "loaded"
     assert body["catalog"]["component_count"] == 1
     assert body["catalog"]["price_count"] == 0

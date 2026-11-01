@@ -1,0 +1,200 @@
+//! Porte de `tests/integration/test_real_catalog.py`, com o catálogo versionado.
+//!
+//! As asserções que dependem da freshness usam um instante fixo: os testes não mudam de resultado
+//! quando os preços do snapshot envelhecem.
+
+mod common;
+
+use axum::http::StatusCode;
+use common::{RECOMMEND, get, post_json};
+use montador_backend::api::build_app;
+use montador_backend::catalog::Catalog;
+use montador_backend::catalog::loader::load_catalog_or_unavailable;
+use montador_backend::config::default_catalog_path;
+use montador_backend::domain::enums::{
+    CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, PsuAdequacy,
+    RecommendationStatus,
+};
+use montador_backend::domain::mount::MountRequest;
+use montador_backend::domain::price::parse_utc_micros;
+use montador_backend::mounting::generator::{DEFAULT_MAX_COMBOS, generate_at};
+use serde_json::json;
+
+fn shipped() -> Catalog {
+    load_catalog_or_unavailable(&default_catalog_path()).unwrap()
+}
+
+fn observed_at(catalog: &Catalog) -> i64 {
+    parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap()
+}
+
+#[test]
+fn shipped_catalog_is_valid_and_references_only_existing_components() {
+    let catalog = shipped();
+    assert_eq!(catalog.state, CatalogState::Loaded);
+    assert_eq!(catalog.format_version, Some(1));
+    assert!(catalog.components.len() >= 138);
+    assert!(catalog.prices.len() >= 35);
+    for price in &catalog.prices {
+        assert_eq!(price.currency, Currency::Brl);
+        assert!(price.url.as_deref().unwrap().starts_with("https://"));
+        assert!(!price.affiliate());
+        assert!(price.price_cents > 0);
+        assert_eq!(price.in_stock, Some(true));
+        assert!(!price.source.is_empty());
+        assert!(catalog.component_by_id(&price.component_id).is_some());
+    }
+    for (component_type, minimum) in [
+        (ComponentType::Cpu, 106),
+        (ComponentType::Motherboard, 8),
+        (ComponentType::Ram, 7),
+        (ComponentType::Storage, 8),
+        (ComponentType::Psu, 6),
+        (ComponentType::Gpu, 1),
+        (ComponentType::Cooler, 1),
+        (ComponentType::Case, 1),
+    ] {
+        assert!(catalog.components_of_type(component_type).count() >= minimum);
+    }
+}
+
+#[tokio::test]
+async fn catalog_endpoint_uses_the_shipped_catalog() {
+    let catalog = shipped();
+    let updated_at = catalog.updated_at.clone();
+    let body = get(&build_app(catalog), "/api/v1/catalog/components")
+        .await
+        .json();
+    assert!(body["components"].as_array().unwrap().len() >= 138);
+    assert_eq!(body["catalog"]["state"], "loaded");
+    assert!(body["catalog"]["price_count"].as_u64().unwrap() >= 35);
+    assert_eq!(body["catalog"]["format_version"], 1);
+    assert_eq!(body["catalog"]["updated_at"], json!(updated_at));
+    assert!(body["explanation"].is_null());
+    assert!(
+        body["components"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|c| !c["spec_conflicts"].as_array().unwrap().is_empty())
+    );
+}
+
+#[test]
+fn shipped_catalog_has_no_recommendation_at_1000_but_generates_review_candidates() {
+    let catalog = shipped();
+    let result = generate_at(
+        &catalog,
+        &MountRequest::new(100_000),
+        DEFAULT_MAX_COMBOS,
+        observed_at(&catalog),
+    )
+    .unwrap();
+    assert!(result.configs.len() >= 40_000);
+    assert!(result.limit_reached);
+    for config in &result.configs {
+        assert_eq!(config.recommendation_status, RecommendationStatus::Review);
+    }
+    for config in result.configs.iter().take(20) {
+        assert_eq!(config.psu_adequacy(), PsuAdequacy::AdequateByModel);
+        assert!(config.missing_price_component_ids.is_empty());
+        assert!(config.stale_price_component_ids.is_empty());
+        assert!(config.incomparable_price_component_ids.is_empty());
+        assert!(config.gpu.is_some());
+    }
+}
+
+#[test]
+fn shipped_catalog_recommends_real_configs_at_3000() {
+    let catalog = shipped();
+    let result = generate_at(
+        &catalog,
+        &MountRequest::new(300_000),
+        DEFAULT_MAX_COMBOS,
+        observed_at(&catalog),
+    )
+    .unwrap();
+    let recommended: Vec<_> = result
+        .configs
+        .iter()
+        .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+        .collect();
+    assert!(!recommended.is_empty());
+    for config in recommended {
+        assert_eq!(config.compatibility, CompatStatus::Confirmed);
+        assert_eq!(config.psu_adequacy(), PsuAdequacy::AdequateByModel);
+        assert_eq!(config.psu_assessment.method, "psu-v1");
+        assert_eq!(config.psu_assessment.code, "psu_wattage_sufficient");
+        assert_eq!(config.financial_status, FinancialStatus::WithinBudget);
+        assert!(config.missing_price_component_ids.is_empty());
+        assert!(config.stale_price_component_ids.is_empty());
+        assert!(config.spec_conflict_component_ids.is_empty());
+        assert!(config.total.unwrap().amount_cents <= 300_000);
+    }
+}
+
+#[tokio::test]
+async fn real_catalog_review_pagination_is_independent_and_bounded() {
+    let app = build_app(shipped());
+    let page = |query: &'static str, budget: u64| {
+        let app = app.clone();
+        async move {
+            post_json(
+                &app,
+                &format!("{RECOMMEND}{query}"),
+                json!({"budget_cents": budget, "currency": "BRL"}),
+            )
+            .await
+        }
+    };
+    let first = page("?review_page=1&review_page_size=100", 100_000)
+        .await
+        .json();
+    let second = page("?review_page=2&review_page_size=100", 100_000)
+        .await
+        .json();
+    let configs_two = page("?config_page=2&config_page_size=20", 300_000)
+        .await
+        .json();
+
+    assert_eq!(first["review_candidates"].as_array().unwrap().len(), 100);
+    assert!(
+        first["review_candidates_pagination"]["total"]
+            .as_u64()
+            .unwrap()
+            >= 40_000
+    );
+    let pagination = &second["review_candidates_pagination"];
+    assert_eq!(pagination["page"], 2);
+    assert_eq!(pagination["page_size"], 100);
+    assert_eq!(pagination["has_next"], true);
+    assert_eq!(pagination["next_page"], 3);
+    let ids = |body: &serde_json::Value| -> std::collections::HashSet<String> {
+        body["review_candidates"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| c["id"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    assert!(ids(&first).is_disjoint(&ids(&second)));
+
+    assert_eq!(configs_two["configs_pagination"]["page"], 2);
+    assert_eq!(configs_two["configs_pagination"]["page_size"], 20);
+    assert_eq!(configs_two["review_candidates_pagination"]["page"], 1);
+
+    for query in ["?review_page_size=101", "?config_page_size=101"] {
+        let invalid = page(query, 100_000).await;
+        assert_eq!(invalid.status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(invalid.json()["error_code"], "VALIDATION_ERROR");
+    }
+}
+
+#[test]
+fn shipped_catalog_prices_are_fresh_at_observation_time() {
+    let catalog = shipped();
+    let now = observed_at(&catalog);
+    for price in &catalog.prices {
+        assert!(!catalog.is_price_stale(price, now));
+    }
+}

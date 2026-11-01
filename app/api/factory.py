@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.exception_handlers import register_exception_handlers
 from app.api.routes import catalog as catalog_routes
@@ -20,6 +21,20 @@ def create_app(catalog: Catalog | None = None) -> FastAPI:
             "Compatibilidade desconhecida nunca é tratada como compatibilidade confirmada."
         ),
     )
+
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:4173",
+            "http://127.0.0.1:4173",
+        ],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
     application.state.catalog = catalog if catalog is not None else Catalog.empty()
     register_exception_handlers(application)
 

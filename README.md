@@ -1,44 +1,42 @@
 # Montador PC (backend)
 
-Backend em Python para montagem e recomendação de PCs, com FastAPI.
+Backend em Rust para montagem e recomendação de PCs, com axum.
 
-A implementação anterior em Zig 0.17.0 foi removida. Python é a única linguagem
-de implementação do backend. Consulte `docs/MIGRATION.md` para o histórico e
-para as mudanças de comportamento da migração.
+O backend Python em `app/` é mantido como referência e rollback até sua remoção. Consulte
+`docs/MIGRATION_RUST.md` para as evidências de equivalência, os desvios conhecidos, a substituição e
+o rollback, e `docs/MIGRATION.md` para o histórico da migração anterior.
 
 ## Requisitos
 
-- Python 3.12 ou superior (validado com Python 3.14.8)
-- `pip`
+- Rust 1.88 ou superior (validado com 1.97.1)
+- Python 3.12 ou superior só para `make compare`, `make bench`, `make fixtures` e o backend de
+  referência; o binário não depende de Python
 
 ## Instalação
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
+make install-back     # backend Rust
+make install-py       # opcional: backend Python de referência
 ```
-
-As dependências de execução e desenvolvimento estão fixadas em
-`pyproject.toml`.
 
 ## Catálogo local
 
 O catálogo real fica em `data/catalog.json` e é carregado no startup. Ele é um
 snapshot versionável, não um banco de dados e não é atualizado automaticamente.
 
-O snapshot atual contém **35 componentes e 35 preços**, observados em
-**2026-10-25T16:47–20:00Z**:
+O snapshot atual contém **161 componentes e 35 preços**, observados em
+**2026-10-25T16:47–20:00Z**. Cada preço é de um componente diferente, então 126 componentes estão sem preço:
 
-- 3 processadores;
-- 8 placas-mãe;
-- 7 módulos de memória;
-- 8 SSDs;
-- 6 fontes;
-- 1 placa de vídeo;
-- 1 cooler;
-- 1 gabinete.
+| Categoria | Componentes | Com preço |
+| --- | --- | --- |
+| Processadores | 106 | 3 |
+| SSDs | 14 | 8 |
+| Placas-mãe | 13 | 8 |
+| Módulos de memória | 12 | 7 |
+| Fontes | 8 | 6 |
+| Gabinetes | 3 | 1 |
+| Placas de vídeo | 3 | 1 |
+| Coolers | 2 | 1 |
 
 Todos os preços são do mercado brasileiro, em BRL: 24 registros do marketplace
 KaBuM! e 11 da Amazon Brasil. O preço regular/principal exibido é o valor usado
@@ -58,8 +56,7 @@ recomendada; o motor não escolhe silenciosamente a versão mais conveniente.
 O caminho pode ser substituído por variável de ambiente:
 
 ```bash
-MONTADOR_CATALOG_PATH=/caminho/para/catalog.json \
-  uvicorn app.main:app --host 127.0.0.1 --port 8080
+MONTADOR_CATALOG_PATH=/caminho/para/catalog.json make run-b
 ```
 
 Comportamento de carregamento:
@@ -67,7 +64,7 @@ Comportamento de carregamento:
 - arquivo ausente: a aplicação inicia com `catalog.state = "unavailable"` e uma
   explicação; o endpoint de catálogo não falha;
 - arquivo vazio válido: `catalog.state = "empty"`;
-- arquivo existente mas inválido: o startup falha com `CatalogLoadError`, em vez
+- arquivo existente mas inválido: o processo encerra com `CatalogLoadError` e código 1, em vez
   de substituir dados corrompidos por dados vazios.
 
 ### Formato do arquivo
@@ -151,23 +148,34 @@ preços precisam ser revisados; ela não transforma preço antigo em preço atua
 ## Testes e verificação estática
 
 ```bash
-python -m pytest
-ruff check .
-ruff format --check .
-python -m pip check
+make test       # cargo test
+make lint       # cargo fmt --check, cargo clippy -D warnings e lint do frontend
+make compare    # compara os backends Python e Rust (requer .venv)
 ```
 
-Os testes HTTP usam o `TestClient` do FastAPI. A suíte cobre domínio,
-compatibilidade, adequação de PSU, carregamento estrito do catálogo, estados
-financeiros, conflitos de especificação, paginação, geração, ranking, endpoints
-e o catálogo real embarcado.
+A suíte cobre domínio, compatibilidade, adequação de PSU, carregamento estrito do catálogo, estados
+financeiros, conflitos de especificação, paginação, geração, ranking, endpoints, CORS, limites de
+transporte e o catálogo real. `backend/tests/fixtures/` guarda respostas capturadas do backend Python,
+regeneráveis com `make fixtures`.
 
 ## Executar a API
 
 ```bash
-source .venv/bin/activate
-uvicorn app.main:app --host 127.0.0.1 --port 8080
+make run-b                # desenvolvimento
+make build-b              # binário em backend/target/release/montador-backend
 ```
+
+| Variável | Padrão | Função |
+| --- | --- | --- |
+| `MONTADOR_CATALOG_PATH` | `data/catalog.json` da árvore de código | Arquivo de catálogo |
+| `MONTADOR_HOST` | `127.0.0.1` | Endereço de escuta |
+| `MONTADOR_PORT` | `8080` | Porta de escuta; tem precedência sobre `PORT` |
+| `PORT` | não definida | Porta definida pela plataforma de implantação |
+| `MONTADOR_CORS_ORIGINS` | vazia | Origens adicionais, exatas e separadas por vírgula; as locais valem sempre |
+| `RUST_LOG` | `info` | Nível de log |
+
+Implantação no Render: `docs/DEPLOY_RENDER.md`. API e frontend em containers, com Docker Compose:
+`docs/DEPLOY_DOCKER.md`.
 
 - Documentação interativa: <http://127.0.0.1:8080/docs>
 - OpenAPI: <http://127.0.0.1:8080/openapi.json>
@@ -187,21 +195,26 @@ O contrato detalhado está em `docs/API_CONTRACT.md`.
 ## Estrutura
 
 ```text
-app/
-    main.py                 # aplicação ASGI e caminho do catálogo
-    api/                    # rotas, schemas Pydantic, tratamento de erros
-    domain/                 # modelos e value objects independentes de HTTP
-    catalog/                # catálogo em memória e carregador JSON estrito
-    compatibility/          # regras de CPU/MB, RAM/ECC, cooler, gabinete, GPU e PSU
-    mounting/               # geração, estados financeiros e ranking
+backend/
+    src/main.rs             # inicialização e encerramento
+    src/config.rs           # variáveis de ambiente
+    src/api/                # roteamento, CORS, validação, DTOs e erros
+    src/domain/             # modelos independentes de HTTP
+    src/catalog/            # catálogo em memória e carregador JSON estrito
+    src/compatibility/      # regras de CPU/MB, RAM/ECC, cooler, gabinete, GPU e PSU
+    src/mounting/           # geração, estados financeiros e ranking
+    src/py/                 # semântica do Python exposta pelo contrato
+    assets/                 # OpenAPI e páginas de documentação
+    tests/                  # testes de domínio, motor, HTTP e fixtures douradas
 data/
     catalog.json            # snapshot real, versionável
-tests/
-    unit/                   # domínio, compatibilidade, loader, motor e ranking
-    integration/            # endpoints HTTP e catálogo real
+tools/
+    compare_backends.py     # comparação e medição dos backends (desenvolvimento)
 docs/
     API_CONTRACT.md
     MIGRATION.md
+    MIGRATION_RUST.md
+app/, tests/                # backend Python de referência e sua suíte
 ```
 
 ## Regras financeiras

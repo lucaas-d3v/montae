@@ -1,0 +1,89 @@
+//! Configuração por ambiente.
+
+use montador_backend::config::{Config, default_catalog_path};
+
+fn config(entries: &[(&str, &str)]) -> Result<Config, String> {
+    Config::from_lookup(|name| {
+        entries
+            .iter()
+            .find(|(key, _)| *key == name)
+            .map(|(_, value)| (*value).to_owned())
+    })
+}
+
+#[test]
+fn defaults_match_the_development_setup() {
+    let config = config(&[]).unwrap();
+    assert_eq!(config.host, "127.0.0.1");
+    assert_eq!(config.port, 8080);
+    assert_eq!(config.catalog_path, default_catalog_path());
+    assert!(default_catalog_path().ends_with("data/catalog.json"));
+}
+
+#[test]
+fn empty_values_count_as_absent() {
+    let config = config(&[("MONTADOR_CATALOG_PATH", ""), ("MONTADOR_PORT", "")]).unwrap();
+    assert_eq!(config.catalog_path, default_catalog_path());
+    assert_eq!(config.port, 8080);
+}
+
+#[test]
+fn values_are_read_and_invalid_port_is_rejected() {
+    let parsed = config(&[
+        ("MONTADOR_CATALOG_PATH", "/x/c.json"),
+        ("MONTADOR_HOST", "0.0.0.0"),
+        ("MONTADOR_PORT", "9000"),
+    ])
+    .unwrap();
+    assert_eq!(parsed.catalog_path.to_str(), Some("/x/c.json"));
+    assert_eq!(parsed.host, "0.0.0.0");
+    assert_eq!(parsed.port, 9000);
+    assert!(config(&[("MONTADOR_PORT", "abc")]).is_err());
+    assert!(config(&[("MONTADOR_PORT", "70000")]).is_err());
+}
+
+#[test]
+fn port_env_is_used_and_montador_port_takes_precedence() {
+    assert_eq!(config(&[("PORT", "10000")]).unwrap().port, 10000);
+    assert_eq!(
+        config(&[("PORT", "10000"), ("MONTADOR_PORT", "9000")])
+            .unwrap()
+            .port,
+        9000
+    );
+    assert_eq!(
+        config(&[("PORT", "10000"), ("MONTADOR_PORT", "")])
+            .unwrap()
+            .port,
+        10000
+    );
+    let error = config(&[("PORT", "abc")]).unwrap_err();
+    assert!(error.contains("PORT"));
+    assert!(config(&[("PORT", "70000")]).is_err());
+}
+
+#[test]
+fn cors_origins_are_normalized_and_invalid_values_stop_the_startup() {
+    assert!(config(&[]).unwrap().cors_origins.configured().is_empty());
+    let parsed = config(&[(
+        "MONTADOR_CORS_ORIGINS",
+        " https://App.Test/ , ,http://localhost:3000",
+    )])
+    .unwrap();
+    assert_eq!(
+        parsed.cors_origins.configured(),
+        ["https://app.test", "http://localhost:3000"]
+    );
+    for invalid in [
+        "*",
+        "https://*.test",
+        "app.test",
+        "https://app.test/caminho",
+        "ftp://app.test",
+        "https://",
+        "https://app.test:porta",
+    ] {
+        let result = config(&[("MONTADOR_CORS_ORIGINS", invalid)]);
+        assert!(result.is_err(), "{invalid} deveria ser recusada");
+    }
+}

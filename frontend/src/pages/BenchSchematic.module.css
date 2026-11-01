@@ -1,0 +1,66 @@
+.schematic {
+  width: 100%;
+  height: auto;
+}
+
+.case {
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+}
+
+.board {
+  fill: var(--color-surface-2);
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.label {
+  fill: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.traces {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.pads {
+  fill: var(--color-primary);
+}
+
+.slot {
+  fill: var(--color-surface-3);
+  stroke: var(--color-border-strong);
+}
+
+.slotPrimary {
+  fill: var(--color-surface-3);
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+}
+
+.die {
+  fill: var(--color-primary-soft);
+  stroke: var(--color-primary);
+}
+
+.ram rect {
+  fill: var(--color-surface-3);
+  stroke: var(--color-primary-border);
+}
+
+.fan {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.25;
+}
+
+.hub {
+  fill: var(--color-text-muted);
+}

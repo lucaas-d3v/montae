@@ -1,0 +1,239 @@
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import type { ComponentOut } from '../../api/dto'
+import { Alert } from '../../components/ui/Alert'
+import { Badge } from '../../components/ui/Badge'
+import { Button, ButtonLink } from '../../components/ui/Button'
+import { Icon, type IconName } from '../../components/ui/Icon'
+import { Skeleton } from '../../components/ui/Skeleton'
+import { CATEGORY_LABELS } from '../../lib/labels'
+import { formatBRL, formatSignedBRL } from '../../lib/money'
+import { useCatalog } from '../catalog/catalogStore'
+import { formatMoney, isPriceStale } from '../catalog/price'
+import { MANUAL_NOTICE } from './manualNotice'
+import { computeSubtotal, resolveSlots, type ResolvedSlot } from './subtotal'
+import { useBuildAnnouncement, useBuildBudget, useBuildDispatch, useBuildOrigin, useBuildSlots, useCanUndo } from './useBuild'
+import styles from './BuildPanel.module.css'
+
+const EMPTY_INDEX: ReadonlyMap<string, ComponentOut> = new Map()
+
+function SlotRow({ entry, index, catalogLoading, maxAgeDays }: { entry: ResolvedSlot; index: number; catalogLoading: boolean; maxAgeDays: number | null }) {
+  const dispatch = useBuildDispatch()
+  const label = CATEGORY_LABELS[entry.slot]
+  const number = String(index + 1).padStart(2, '0')
+  const { component } = entry
+  return (
+    <li className={styles.slot} data-state={entry.state}>
+      <div className={styles.slotHead}>
+        <Icon name={entry.slot as IconName} size={16} className={styles.slotIcon} />
+        <span className={styles.slotLabel}>
+          <span className={styles.slotNumber}>{number}</span> {label}
+        </span>
+        {entry.state === 'empty' ? (
+          <>
+            <span className={styles.slotEmptyTag}>Vazio</span>
+            <Link className={styles.slotPick} to={`/montar/pecas?tipo=${entry.slot}`} aria-label={`Escolher ${label.toLowerCase()}`}>
+              Escolher
+            </Link>
+          </>
+        ) : null}
+        {entry.state === 'no_price' ? <Badge>Sem preço</Badge> : null}
+        {entry.state === 'insufficient' && !catalogLoading ? <Badge tone="warning">Dados insuficientes</Badge> : null}
+        {entry.state !== 'empty' ? (
+          <span className={styles.slotActions}>
+            <Link className={styles.slotPick} to={`/montar/pecas?tipo=${entry.slot}`} aria-label={`Trocar ${label.toLowerCase()}`}>
+              Trocar
+            </Link>
+            <button
+              type="button"
+              className={styles.iconButton}
+              aria-label={`Remover ${label.toLowerCase()} da bancada`}
+              title={`Remover ${label.toLowerCase()}`}
+              onClick={() => dispatch({ type: 'removeSlot', slot: entry.slot, name: component?.name ?? label })}
+            >
+              <Icon name="close" size={16} />
+            </button>
+          </span>
+        ) : null}
+      </div>
+      {entry.state === 'empty' ? null : (
+        <div className={styles.slotBody}>
+          <div className={styles.slotInfo}>
+            {component ? (
+              <Link className={styles.slotName} to={`/catalogo/${encodeURIComponent(component.id)}`}>
+                {component.name}
+              </Link>
+            ) : catalogLoading ? (
+              <Skeleton width="80%" />
+            ) : (
+              <span className={`${styles.slotMissing} mono`}>{entry.componentId}</span>
+            )}
+            {component && component.price_cents !== null && component.price_currency ? (
+              <span className={`${styles.slotPrice} num`}>
+                {formatMoney(component.price_cents, component.price_currency)}
+                {component.price_store ? ` · ${component.price_store}` : ''}
+                {maxAgeDays !== null && isPriceStale(component.price_updated_at, maxAgeDays) ? ' · desatualizado' : ''}
+              </span>
+            ) : null}
+          </div>
+        </div>
+      )}
+    </li>
+  )
+}
+
+/**
+ * A bancada: oito slots, soma dos preços registrados e nenhuma afirmação de compatibilidade.
+ * Painel lateral no desktop; barra fixa com expansão no celular (só o CSS muda, o DOM é o mesmo).
+ */
+export function BuildPanel() {
+  const slots = useBuildSlots()
+  const budget = useBuildBudget()
+  const origin = useBuildOrigin()
+  const canUndo = useCanUndo()
+  const announcement = useBuildAnnouncement()
+  const dispatch = useBuildDispatch()
+  const catalog = useCatalog()
+  const location = useLocation()
+  const [open, setOpen] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const bodyId = useId()
+
+  const byId = catalog.status === 'ready' ? catalog.byId : EMPTY_INDEX
+  const resolved = useMemo(() => resolveSlots(slots, byId), [slots, byId])
+  const subtotal = useMemo(() => computeSubtotal(resolved), [resolved])
+  const catalogLoading = catalog.status === 'idle' || catalog.status === 'loading'
+  const maxAgeDays = catalog.status === 'ready' ? catalog.data.catalog.max_price_age_days : null
+  const hasParts = subtotal.filledCount > 0
+
+  // Navegar fecha a bancada expandida: ajuste durante a renderização, sem efeito em cascata.
+  const locationKey = `${location.pathname}${location.search}`
+  const [openedAt, setOpenedAt] = useState(locationKey)
+  if (openedAt !== locationKey) {
+    setOpenedAt(locationKey)
+    setOpen(false)
+  }
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        toggleRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
+
+  const subtotalText = hasParts ? formatBRL(subtotal.knownCents) : '—'
+  const difference = budget !== null && subtotal.complete ? budget - subtotal.knownCents : null
+
+  return (
+    <aside className={`${styles.panel} ${open ? styles.open : ''}`} aria-label="Bancada de montagem">
+      <div className="sr-only" role="status" aria-live="polite">
+        {announcement}
+      </div>
+
+      <div className={styles.bar}>
+        <button
+          ref={toggleRef}
+          type="button"
+          className={styles.barToggle}
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={() => setOpen((value) => !value)}
+        >
+          <Icon name="bench" size={20} className={styles.barIcon} />
+          <span className={styles.barText}>
+            <span className={styles.barTitle}>
+              Bancada <span className="num">{subtotal.filledCount}/8</span>
+            </span>
+            <span className={`${styles.barValue} num`}>
+              {hasParts ? `${subtotalText}${subtotal.complete ? '' : ' (incompleto)'}` : 'Nenhuma peça'}
+            </span>
+          </span>
+          <Icon name="chevron-down" size={20} className={styles.barChevron} />
+          <span className="sr-only">{open ? 'Fechar bancada' : 'Abrir bancada'}</span>
+        </button>
+      </div>
+
+      <div id={bodyId} className={styles.body}>
+        <header className={styles.header}>
+          <h2 className={styles.title}>
+            <Icon name="bench" size={18} className={styles.titleIcon} /> Bancada
+          </h2>
+          <span className={`${styles.counter} num`}>{subtotal.filledCount}/8 slots</span>
+        </header>
+
+        <dl className={styles.money}>
+          <div className={styles.moneyRow}>
+            <dt>Orçamento</dt>
+            <dd className="num">{budget !== null ? formatBRL(budget) : <Link to="/montar/orcamento">Definir</Link>}</dd>
+          </div>
+          <div className={styles.moneyRow}>
+            <dt>Subtotal registrado</dt>
+            <dd className={`num ${styles.subtotal}`}>{subtotalText}</dd>
+          </div>
+          {difference !== null ? (
+            <div className={styles.moneyRow}>
+              <dt>{difference >= 0 ? 'Sobra no orçamento' : 'Acima do orçamento'}</dt>
+              <dd className="num">{formatSignedBRL(difference)}</dd>
+            </div>
+          ) : null}
+        </dl>
+        {hasParts && !subtotal.complete ? (
+          <p className={styles.incomplete}>
+            <Icon name="alert" size={14} /> Subtotal incompleto: {subtotal.missingCount} {subtotal.missingCount === 1 ? 'peça sem preço registrado' : 'peças sem preço registrado'}.
+          </p>
+        ) : null}
+        <p className={styles.fineprint}>Soma dos preços registrados no catálogo, em reais. Não é cotação garantida.</p>
+
+        {catalog.status === 'error' ? (
+          <Alert tone="error" live="none">
+            Não foi possível carregar o catálogo; nomes e preços das peças ficam indisponíveis.
+          </Alert>
+        ) : null}
+
+        <ol className={styles.slots}>
+          {resolved.map((entry, index) => (
+            <SlotRow key={entry.slot} entry={entry} index={index} catalogLoading={catalogLoading} maxAgeDays={maxAgeDays} />
+          ))}
+        </ol>
+
+        {hasParts ? (
+          origin.type === 'config' ? (
+            <Alert tone="info" live="none" title="Configuração do motor, sem alterações">
+              <Link to={`/montar/orcamento?orcamento=${origin.budgetCents}&config=${encodeURIComponent(origin.configId)}`}>Ver a avaliação do motor</Link>. Trocar uma peça desfaz esse vínculo.
+            </Alert>
+          ) : (
+            <Alert tone="warning" live="none">
+              {MANUAL_NOTICE}
+            </Alert>
+          )
+        ) : null}
+
+        <div className={styles.actions}>
+          {budget !== null ? (
+            <ButtonLink size="sm" to={`/montar/orcamento?orcamento=${budget}`} iconEnd="arrow-right">
+              Ver recomendações
+            </ButtonLink>
+          ) : (
+            <ButtonLink size="sm" to="/montar/orcamento" iconEnd="arrow-right">
+              Ver recomendações
+            </ButtonLink>
+          )}
+          {canUndo ? (
+            <Button size="sm" variant="ghost" onClick={() => dispatch({ type: 'undo' })}>
+              Desfazer
+            </Button>
+          ) : hasParts ? (
+            <Button size="sm" variant="ghost" onClick={() => dispatch({ type: 'clear' })}>
+              Limpar bancada
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    </aside>
+  )
+}

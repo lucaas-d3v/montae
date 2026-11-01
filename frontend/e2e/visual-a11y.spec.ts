@@ -1,0 +1,86 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { APP_WITHOUT_CATALOG, collectPageErrors, expectNoHorizontalOverflow } from './helpers.ts'
+
+const WIDTHS = [360, 768, 1024, 1440] as const
+const OUT = join(import.meta.dirname, 'screenshots')
+
+interface Screen {
+  name: string
+  url: string
+  ready: (page: Page) => Promise<void>
+}
+
+const heading = (page: Page, name: RegExp | string) => expect(page.getByRole('heading', { name }).first()).toBeVisible()
+
+const SCREENS: Screen[] = [
+  { name: 'home', url: '/', ready: async (page) => { await expect(page.getByRole('link', { name: /Processadores/ })).toBeVisible() } },
+  { name: 'orcamento-vazio', url: '/montar/orcamento', ready: (page) => heading(page, 'Como ler os resultados') },
+  { name: 'orcamento-3000', url: '/montar/orcamento?orcamento=300000', ready: (page) => heading(page, /Recomendadas/) },
+  { name: 'orcamento-1000-sem-recomendacao', url: '/montar/orcamento?orcamento=100000', ready: (page) => heading(page, /Em revisão/) },
+  { name: 'pecas', url: '/montar/pecas?tipo=motherboard', ready: (page) => heading(page, 'Montagem por peças') },
+  { name: 'catalogo', url: '/catalogo?tipo=cpu', ready: async (page) => { await expect(page.getByRole('article').first()).toBeVisible() } },
+  { name: 'catalogo-sem-resultado', url: '/catalogo?q=nao-existe-xyz', ready: (page) => heading(page, 'Nenhum componente com esses filtros') },
+  { name: 'detalhe', url: '/catalogo/cpu-intel-xeon-e5-2650-v4', ready: (page) => heading(page, 'Ofertas registradas') },
+  { name: 'detalhe-conflito', url: '/catalogo/mb-machinist-pr9-x99', ready: (page) => heading(page, 'Ofertas registradas') },
+  { name: 'como-funciona', url: '/como-funciona', ready: (page) => heading(page, 'Limitações atuais') },
+  { name: 'nao-encontrada', url: '/nao-existe', ready: (page) => heading(page, 'Esta página não existe') },
+  { name: 'catalogo-indisponivel', url: `${APP_WITHOUT_CATALOG}/catalogo`, ready: (page) => heading(page, 'Catálogo indisponível') },
+]
+
+async function checkAxe(page: Page): Promise<void> {
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  const summary = results.violations.map((violation) => `${violation.id} (${violation.impact}): ${violation.nodes.map((node) => node.target.join(' ')).slice(0, 3).join(' | ')}`)
+  expect(summary).toEqual([])
+}
+
+for (const width of WIDTHS) {
+  test.describe(`${width} px`, () => {
+    test.use({ viewport: { width, height: width < 768 ? 740 : 900 } })
+
+    for (const screen of SCREENS) {
+      test(`${screen.name}: sem rolagem lateral, sem violação de acessibilidade, sem erro`, async ({ page }) => {
+        const errors = collectPageErrors(page)
+        await page.goto(screen.url)
+        await screen.ready(page)
+        await expectNoHorizontalOverflow(page)
+        await checkAxe(page)
+        mkdirSync(join(OUT, String(width)), { recursive: true })
+        await page.screenshot({ path: join(OUT, String(width), `${screen.name}.png`), fullPage: false })
+        // Só requisições esperadas falham (404 do catálogo inexistente não existe; rede não deve falhar).
+        expect(errors).toEqual([])
+      })
+    }
+
+    test('por que esta configuração, expandido', async ({ page }) => {
+      await page.goto('/montar/orcamento?orcamento=300000')
+      await page.getByRole('button', { name: 'Por que esta configuração?' }).first().click()
+      await expect(page.getByText('Verificações de compatibilidade').first()).toBeVisible()
+      await expectNoHorizontalOverflow(page)
+      await checkAxe(page)
+      mkdirSync(join(OUT, String(width)), { recursive: true })
+      await page.locator('article[data-expanded="true"]').first().screenshot({ path: join(OUT, String(width), 'por-que-esta-configuracao.png') })
+    })
+
+    test('comparação e bancada preenchida', async ({ page }) => {
+      await page.goto('/montar/orcamento?orcamento=300000')
+      await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).click()
+      await page.getByRole('button', { name: 'Comparar: Opção 1', exact: true }).click()
+      await page.getByRole('button', { name: 'Comparar: Opção 2', exact: true }).click()
+      const compare = page.getByRole('region', { name: 'Comparação de configurações' })
+      await expect(compare).toBeVisible()
+      await expectNoHorizontalOverflow(page)
+      await checkAxe(page)
+      mkdirSync(join(OUT, String(width)), { recursive: true })
+      await compare.screenshot({ path: join(OUT, String(width), 'comparacao.png') })
+      if (width < 1024) await page.getByRole('button', { name: /Abrir bancada/ }).click()
+      const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
+      await expect(bench.getByText('Subtotal registrado')).toBeVisible()
+      await expectNoHorizontalOverflow(page)
+      await checkAxe(page)
+      await page.screenshot({ path: join(OUT, String(width), 'bancada-preenchida.png') })
+    })
+  })
+}

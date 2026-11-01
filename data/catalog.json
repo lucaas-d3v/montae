@@ -17,7 +17,10 @@
         "tdp_watts": "105",
         "integrated_graphics": "no"
       },
-      "notes": "TDP de 105 W, 12 núcleos, 30 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 91767). Sem gráficos integrados conforme a ficha da Intel. Não acompanha cooler. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/91767/specifications.html"
+      "notes": "TDP de 105 W, 12 núcleos, 30 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 91767). Sem gráficos integrados conforme a ficha da Intel. Não acompanha cooler. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/91767/specifications.html",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2650-v4.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/998284/processador-intel-xeon-e5-2650-v4-30mb-cache-2-20-ghz-socket-2011-3-12-core-oem",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "mb-machinist-mr9a-pro",
@@ -34,7 +37,10 @@
         "memory_channels": "4",
         "m2_slots": "2"
       },
-      "notes": "Descrição informa 4 slots DDR4, até 128 GB, suporte a Xeon E5 v3/v4 e chipset B85/C226/Q87. Aceita memória desktop e de servidor, mas não detalha suporte a ECC registrada."
+      "notes": "Descrição informa 4 slots DDR4, até 128 GB, suporte a Xeon E5 v3/v4 e chipset B85/C226/Q87. Aceita memória desktop e de servidor, mas não detalha suporte a ECC registrada.",
+      "image_url": "/img/products/mb-machinist-mr9a-pro.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/918732/placa-mae-e5-mr9a-pro-machinist-intel-xeon-v3-e-v4",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "mb-machinist-pr9-x99",
@@ -52,7 +58,10 @@
       "notes": "Descrição informa 8 slots DDR4, até 128 GB, chipset X99 e suporte a Xeon E5-2600 v3/v4. O título diz Micro ATX, mas a especificação diz ATX; o formato não foi registrado por conflito.",
       "spec_conflicts": [
         "Título diz Micro ATX, mas a especificação diz ATX; form_factor não foi registrado."
-      ]
+      ],
+      "image_url": "/img/products/mb-machinist-pr9-x99.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/918731/placa-mae-machinist-pr9-x99-micro-atx-black-green-xeon",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "mb-oracyn-vortex-plus-x99",
@@ -72,7 +81,10 @@
         "m2_slots": "2",
         "sata_ports": "10"
       },
-      "notes": "Descrição informa 8 slots DDR4, até 512 GB, formato ATX, suporte a Xeon E5 v3/v4 e DDR4 ECC Registered (REG) e Non-ECC."
+      "notes": "Descrição informa 8 slots DDR4, até 512 GB, formato ATX, suporte a Xeon E5 v3/v4 e DDR4 ECC Registered (REG) e Non-ECC.",
+      "image_url": "/img/products/mb-oracyn-vortex-plus-x99.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/1064500/placa-mae-x99-oracyn-vortex-plus-ddr4-tpm-2-0-2-5g-raid",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "mb-aitek-delta-x99",
@@ -92,7 +104,10 @@
       "notes": "Descrição informa até 64 GB DDR4, Micro-ATX, chipset H81 e suporte a Xeon E5 v3/v4. As especificações dizem 2 slots de memória, mas o FAQ diz 4; os slots não foram registrados por conflito.",
       "spec_conflicts": [
         "Especificações dizem 2 slots de memória, mas o FAQ diz 4; ram_slots não foi registrado."
-      ]
+      ],
+      "image_url": "/img/products/mb-aitek-delta-x99.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/1074822/placa-mae-x99-lga-2011-3-ddr4-xeon-micro-atx-slot-m-2-eficiente",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "ram-kingston-kvr32n22s8-16",
@@ -110,7 +125,10 @@
         "form_factor": "UDIMM",
         "ecc_type": "non_ecc"
       },
-      "notes": "UDIMM desktop não-ECC, 3200 MHz, CL22, 1,2 V."
+      "notes": "UDIMM desktop não-ECC, 3200 MHz, CL22, 1,2 V.",
+      "image_url": "/img/products/ram-kingston-kvr32n22s8-16.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/1008157/memoria-kingston-16gb-ddr4-3200mhz-pc4-25600-288-pin-1-2v-cl22-udimm-kvr32n22s8-16",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "ram-sgmax-sgm16gl2666cl21d",
@@ -128,7 +146,10 @@
         "form_factor": "UDIMM",
         "ecc_type": "non_ecc"
       },
-      "notes": "UDIMM desktop não-ECC, 2666 MHz, CL21, 1,2 V."
+      "notes": "UDIMM desktop não-ECC, 2666 MHz, CL21, 1,2 V.",
+      "image_url": "/img/products/ram-sgmax-sgm16gl2666cl21d.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/942052/memoria-16gb-ddr4-2666-cl-21-1-2v-desktop-udimm-sgm16gl2666cl21d-sgmax",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "ram-sgmax-sgm8gl2666l21d",
@@ -146,7 +167,10 @@
         "form_factor": "UDIMM",
         "ecc_type": "non_ecc"
       },
-      "notes": "UDIMM desktop não-ECC, 2666 MHz, CL21, 1,2 V."
+      "notes": "UDIMM desktop não-ECC, 2666 MHz, CL21, 1,2 V.",
+      "image_url": "/img/products/ram-sgmax-sgm8gl2666l21d.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/903780/memoria-8gb-ddr4-2666-cl-21-1-2v-desktop-udimm-sgm8gl2666l21d-sgmax",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "ram-kingston-kvr32n22s8-8",
@@ -164,7 +188,10 @@
         "form_factor": "DIMM",
         "ecc_type": "non_ecc"
       },
-      "notes": "DIMM desktop não-ECC de 288 pinos, 3200 MHz, CL22, 1,2 V."
+      "notes": "DIMM desktop não-ECC de 288 pinos, 3200 MHz, CL22, 1,2 V.",
+      "image_url": "/img/products/ram-kingston-kvr32n22s8-8.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/1064822/memoria-kingston-ddr4-8gb-3200mhz-pc4-25600-cl22-1-2v-288-pin-dimm-kvr32n22s8-8",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "ram-atermiter-22-01-16gb-ecc-reg",
@@ -181,7 +208,10 @@
         "form_factor": "RDIMM",
         "ecc_type": "registered"
       },
-      "notes": "RDIMM DDR4 REG-ECC, 2400 MHz, 1,2 V. Exige placa-mãe com suporte explícito a ECC registrada."
+      "notes": "RDIMM DDR4 REG-ECC, 2400 MHz, 1,2 V. Exige placa-mãe com suporte explícito a ECC registrada.",
+      "image_url": "/img/products/ram-atermiter-22-01-16gb-ecc-reg.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/987283/memoria-ram-desktop-ddr4-16gb-2400mhz-atermiter-ecc-server-only",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "ssd-sandisk-sdssda-480g-g26",
@@ -197,7 +227,10 @@
         "read_mb_s": "535",
         "write_mb_s": "445"
       },
-      "notes": "SSD SATA III de 2,5 polegadas, 480 GB, leitura 535 MB/s e gravação 445 MB/s."
+      "notes": "SSD SATA III de 2,5 polegadas, 480 GB, leitura 535 MB/s e gravação 445 MB/s.",
+      "image_url": "/img/products/ssd-sandisk-sdssda-480g-g26.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/212496/ssd-480gb-sandisk-sata-iii-2-5-leitura-535-mb-s-e-gravacao-445-mb-s-sdssda-480g-g26",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "ssd-sgmax-sgm480st",
@@ -213,7 +246,10 @@
         "read_mb_s": "560",
         "write_mb_s": "520"
       },
-      "notes": "SSD SATA III de 2,5 polegadas, 480 GB, leitura 560 MB/s e gravação 520 MB/s."
+      "notes": "SSD SATA III de 2,5 polegadas, 480 GB, leitura 560 MB/s e gravação 520 MB/s.",
+      "image_url": "/img/products/ssd-sgmax-sgm480st.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/903750/ssd-480gb-2-5-sata-3-560mbs-leit-520mbs-grav-sgm480st-sgmax",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "ssd-kingston-sa400s37-480g",
@@ -229,7 +265,10 @@
         "read_mb_s": "500",
         "write_mb_s": "450"
       },
-      "notes": "SSD SATA III de 2,5 polegadas, 480 GB, leitura 500 MB/s e gravação 450 MB/s."
+      "notes": "SSD SATA III de 2,5 polegadas, 480 GB, leitura 500 MB/s e gravação 450 MB/s.",
+      "image_url": "/img/products/ssd-kingston-sa400s37-480g.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/85198/ssd-kingston-a400-480gb-sata-iii-2-5-leitura-500mb-s-gravacao-450mb-s-preto-sa400s37-480g",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "ssd-wd-green-wds240g3g0a",
@@ -244,7 +283,10 @@
         "form_factor": "2.5\"",
         "thickness_mm": "7"
       },
-      "notes": "SSD SATA III de 2,5 polegadas e 7 mm, 240 GB."
+      "notes": "SSD SATA III de 2,5 polegadas e 7 mm, 240 GB.",
+      "image_url": "/img/products/ssd-wd-green-wds240g3g0a.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/1032925/ssd-wd-green-240gb-2-5-7mm-sata-3-wds240g3g0a",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "psu-duex-dx-500fse-plus",
@@ -259,7 +301,10 @@
         "pfc": "active",
         "standard": "ATX 12V"
       },
-      "notes": "Potência nominal de 500 W informada no anúncio; 80 Plus Bronze e PFC ativo."
+      "notes": "Potência nominal de 500 W informada no anúncio; 80 Plus Bronze e PFC ativo.",
+      "image_url": "/img/products/psu-duex-dx-500fse-plus.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/286389/fonte-duex-dx-500fse-500w-80-plus-bronze-pfc-ativo-com-cabo",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "psu-msi-mag-a600dn",
@@ -274,7 +319,10 @@
         "pfc": "active",
         "standard": "ATX"
       },
-      "notes": "Potência nominal de 600 W informada no anúncio; 80 Plus White e PFC ativo."
+      "notes": "Potência nominal de 600 W informada no anúncio; 80 Plus White e PFC ativo.",
+      "image_url": "/img/products/psu-msi-mag-a600dn.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/369655/fonte-msi-mag-a600dn-600w-80-plus-white-pfc-ativo-com-cabo-preto-306-7zp6b22-809",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "psu-corsair-cx650",
@@ -287,7 +335,10 @@
         "wattage": "650",
         "efficiency": "80 Plus Bronze"
       },
-      "notes": "Potência nominal de 650 W informada no anúncio; 80 Plus Bronze."
+      "notes": "Potência nominal de 650 W informada no anúncio; 80 Plus Bronze.",
+      "image_url": "/img/products/psu-corsair-cx650.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/516056/fonte-corsair-cx-series-cx650-650w-80-plus-bronze-com-cabo-preto-cp-9020278-br",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "psu-gigabyte-p650g-pg5",
@@ -301,7 +352,10 @@
         "efficiency": "80 Plus Gold",
         "pfc": "active"
       },
-      "notes": "Potência nominal de 650 W informada no anúncio; 80 Plus Gold, PFC ativo e conector 12VHPWR."
+      "notes": "Potência nominal de 650 W informada no anúncio; 80 Plus Gold, PFC ativo e conector 12VHPWR.",
+      "image_url": "/img/products/psu-gigabyte-p650g-pg5.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/907600/fonte-gigabyte-p650g-pg5-650w-80-plus-gold-pfc-ativo-preto-28200-p65g5-1cbrr",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "cpu-intel-xeon-e5-2620-v3",
@@ -319,7 +373,10 @@
         "tdp_watts": "85",
         "integrated_graphics": "no"
       },
-      "notes": "TDP de 85 W, 6 núcleos, 15 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 83352). Sem gráficos integrados conforme a ficha da Intel. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/83352/specifications.html"
+      "notes": "TDP de 85 W, 6 núcleos, 15 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 83352). Sem gráficos integrados conforme a ficha da Intel. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/83352/specifications.html",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2620-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "cpu-intel-xeon-e5-2637-v4",
@@ -337,7 +394,10 @@
         "tdp_watts": "135",
         "integrated_graphics": "no"
       },
-      "notes": "TDP de 135 W, 4 núcleos, 15 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 92983). Sem gráficos integrados conforme a ficha da Intel. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/92983/specifications.html"
+      "notes": "TDP de 135 W, 4 núcleos, 15 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 92983). Sem gráficos integrados conforme a ficha da Intel. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/92983/specifications.html",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2637-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "mb-shangzhaoyuan-x99-pr9",
@@ -354,7 +414,10 @@
         "usb_version": "3.0",
         "m2_slots": "1"
       },
-      "notes": "Descrição informa LGA2011-3, DDR4 até 128 GB, PCIe 3.0, M.2, SATA 3.0 e USB 3.0. Quantidade de slots de memória e suporte a ECC não foram documentados no anúncio."
+      "notes": "Descrição informa LGA2011-3, DDR4 até 128 GB, PCIe 3.0, M.2, SATA 3.0 e USB 3.0. Quantidade de slots de memória e suporte a ECC não foram documentados no anúncio.",
+      "image_url": "/img/products/mb-shangzhaoyuan-x99-pr9.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "mb-machinist-x99-pr9-amazon",
@@ -367,7 +430,10 @@
         "ram_type": "DDR4",
         "m2_slots": "1"
       },
-      "notes": "Anúncio informa LGA2011-3, DDR4, SATA, NVMe e slot M.2. Quantidade de slots de memória, capacidade máxima e suporte a ECC não foram documentados."
+      "notes": "Anúncio informa LGA2011-3, DDR4, SATA, NVMe e slot M.2. Quantidade de slots de memória, capacidade máxima e suporte a ECC não foram documentados.",
+      "image_url": "/img/products/mb-machinist-x99-pr9-amazon.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "mb-x99h-b85-4x-ddr4-reg-ecc",
@@ -385,7 +451,10 @@
         "pcie_version": "3.0",
         "sata_version": "3.0"
       },
-      "notes": "Título informa LGA2011-3, 4 slots DDR4 REG ECC, M.2, PCIe e SATA 3.0. Capacidade máxima de memória não foi documentada no anúncio."
+      "notes": "Título informa LGA2011-3, 4 slots DDR4 REG ECC, M.2, PCIe e SATA 3.0. Capacidade máxima de memória não foi documentada no anúncio.",
+      "image_url": "/img/products/mb-x99h-b85-4x-ddr4-reg-ecc.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "mb-revenger-g-x99c-50v4",
@@ -404,7 +473,10 @@
         "m2_slots": "2",
         "sata_ports": "3"
       },
-      "notes": "Descrição informa 2 slots DDR4 (2133/2400/2666 MHz), até 128 GB, Dual Channel, 1 slot M.2 NVMe, 1 slot M.2 NGFF, 3 conectores SATA e formato Micro-ATX. Suporte a ECC não foi documentado."
+      "notes": "Descrição informa 2 slots DDR4 (2133/2400/2666 MHz), até 128 GB, Dual Channel, 1 slot M.2 NVMe, 1 slot M.2 NGFF, 3 conectores SATA e formato Micro-ATX. Suporte a ECC não foi documentado.",
+      "image_url": "/img/products/mb-revenger-g-x99c-50v4.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/1003839/placa-mae-micro-atx-x99-lga-2011-v3-processador-intel-xeon-e5-ddr4-2666mhz-nvme-m-2-desempenho",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "ram-kingston-fury-beast-kf432c16bb-8",
@@ -422,7 +494,10 @@
         "form_factor": "DIMM",
         "ecc_type": "non_ecc"
       },
-      "notes": "Módulo UDIMM desktop não-ECC, 8 GB, 3200 MHz, CL16, 1,35 V, 288 pinos."
+      "notes": "Módulo UDIMM desktop não-ECC, 8 GB, 3200 MHz, CL16, 1,35 V, 288 pinos.",
+      "image_url": "/img/products/ram-kingston-fury-beast-kf432c16bb-8.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "ram-ecc-reg-16gb-ddr4-2133",
@@ -438,7 +513,10 @@
         "form_factor": "RDIMM",
         "ecc_type": "registered"
       },
-      "notes": "RDIMM DDR4 REG-ECC PC4-2133P de 16 GB. Exige placa-mãe com suporte explícito a ECC registrada; marca, latência e tensão não foram documentadas no anúncio."
+      "notes": "RDIMM DDR4 REG-ECC PC4-2133P de 16 GB. Exige placa-mãe com suporte explícito a ECC registrada; marca, latência e tensão não foram documentadas no anúncio.",
+      "image_url": "/img/products/ram-ecc-reg-16gb-ddr4-2133.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "ssd-wd-green-sn3000-500",
@@ -453,7 +531,10 @@
         "form_factor": "M.2 2280",
         "read_mb_s": "5000"
       },
-      "notes": "SSD NVMe PCIe Gen4, M.2 2280, 500 GB, leitura de até 5.000 MB/s."
+      "notes": "SSD NVMe PCIe Gen4, M.2 2280, 500 GB, leitura de até 5.000 MB/s.",
+      "image_url": "/img/products/ssd-wd-green-sn3000-500.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "ssd-kingston-nv3-500",
@@ -467,7 +548,10 @@
         "interface": "NVMe PCIe Gen4",
         "form_factor": "M.2 2280"
       },
-      "notes": "SSD NVMe PCIe Gen4, M.2 2280, 500 GB. O anúncio não informa velocidades."
+      "notes": "SSD NVMe PCIe Gen4, M.2 2280, 500 GB. O anúncio não informa velocidades.",
+      "image_url": "/img/products/ssd-kingston-nv3-500.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "ssd-s3-plus-s3ssdc120",
@@ -483,7 +567,10 @@
         "read_mb_s": "550",
         "write_mb_s": "500"
       },
-      "notes": "SSD SATA III de 2,5 polegadas, 120 GB, leitura 550 MB/s e gravação 500 MB/s."
+      "notes": "SSD SATA III de 2,5 polegadas, 120 GB, leitura 550 MB/s e gravação 500 MB/s.",
+      "image_url": "/img/products/ssd-s3-plus-s3ssdc120.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/310833/ssd-s3-s3ssdc120-120gb-sata-leitura-550mb-s-gravacao-500mb-s-preto",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "ssd-prodrive-prosata301-240g",
@@ -497,7 +584,10 @@
         "interface": "SATA III",
         "form_factor": "2.5\""
       },
-      "notes": "SSD SATA III de 2,5 polegadas, 240 GB. O anúncio não informa velocidades."
+      "notes": "SSD SATA III de 2,5 polegadas, 240 GB. O anúncio não informa velocidades.",
+      "image_url": "/img/products/ssd-prodrive-prosata301-240g.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/575478/ssd-240gb-prodrive-sata-iii-6gb-s-2-5-prosata301-240g",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "psu-msi-mag-a650bn",
@@ -512,7 +602,10 @@
         "pfc": "active",
         "standard": "ATX"
       },
-      "notes": "Potência nominal de 650 W informada no anúncio; 80 Plus Bronze e PFC ativo."
+      "notes": "Potência nominal de 650 W informada no anúncio; 80 Plus Bronze e PFC ativo.",
+      "image_url": "/img/products/psu-msi-mag-a650bn.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "psu-gamemax-gs600",
@@ -525,7 +618,10 @@
         "wattage": "600",
         "efficiency": "80 Plus White"
       },
-      "notes": "Potência nominal de 600 W informada no anúncio; 80 Plus White."
+      "notes": "Potência nominal de 600 W informada no anúncio; 80 Plus White.",
+      "image_url": "/img/products/psu-gamemax-gs600.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "cooler-redragon-rind-cc-1054",
@@ -539,7 +635,10 @@
         "cooling_capacity_watts": "180",
         "fan_size_mm": "120"
       },
-      "notes": "Air cooler com fan de 120 mm, capacidade térmica de 180 W e compatibilidade com os sockets Intel e AMD listados no anúncio. Fonte técnica: https://www.kabum.com.br/produto/471811/air-cooler-redragon-rind-preto-cc-1054-rgb-120mm"
+      "notes": "Air cooler com fan de 120 mm, capacidade térmica de 180 W e compatibilidade com os sockets Intel e AMD listados no anúncio. Fonte técnica: https://www.kabum.com.br/produto/471811/air-cooler-redragon-rind-preto-cc-1054-rgb-120mm",
+      "image_url": "/img/products/cooler-redragon-rind-cc-1054.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/471811/air-cooler-redragon-rind-preto-cc-1054-rgb-120mm",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "case-zalman-zm-t2-plus",
@@ -552,7 +651,10 @@
         "form_factor": "ATX, Micro-ATX",
         "includes_psu": "no"
       },
-      "notes": "Gabinete mini tower sem fonte, com suporte documentado a placas ATX e Micro-ATX. Fonte técnica: https://www.kabum.com.br/produto/52044/gabinete-zalman-atx-mini-tower-sem-fonte-zm-t2-plus-black"
+      "notes": "Gabinete mini tower sem fonte, com suporte documentado a placas ATX e Micro-ATX. Fonte técnica: https://www.kabum.com.br/produto/52044/gabinete-zalman-atx-mini-tower-sem-fonte-zm-t2-plus-black",
+      "image_url": "/img/products/case-zalman-zm-t2-plus.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/52044/gabinete-zalman-atx-mini-tower-sem-fonte-zm-t2-plus-black",
+      "image_verified_at": "2026-10-27"
     },
     {
       "id": "gpu-rx550-4gb",
@@ -566,7 +668,2686 @@
         "memory_gb": "4",
         "power_draw_watts": "50"
       },
-      "notes": "Placa com conector PCIe e sem conector de alimentação 6-pin listado; consumo típico baixo. Fonte técnica: https://www.kabum.com.br/produto/191118/placa-de-video-afox-rx-550-amd-radeon-4gb-gddr5-128-bits-afrx550-4096d5h4-v5"
+      "notes": "Placa com conector PCIe e sem conector de alimentação 6-pin listado; consumo típico baixo. Fonte técnica: https://www.kabum.com.br/produto/191118/placa-de-video-afox-rx-550-amd-radeon-4gb-gddr5-128-bits-afrx550-4096d5h4-v5",
+      "image_url": "/img/products/gpu-rx550-4gb.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/191118/placa-de-video-afox-rx-550-amd-radeon-4gb-gddr5-128-bits-afrx550-4096d5h4-v5",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1220-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1220 v2 3.10GHz LGA1155",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1155",
+      "specs": {
+        "cores": "4",
+        "threads": "4",
+        "base_clock_ghz": "3.1",
+        "turbo_clock_ghz": "3.5",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "69",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v2).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1220-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1225-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1225 v2 3.20GHz LGA1155",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1155",
+      "specs": {
+        "cores": "4",
+        "threads": "4",
+        "base_clock_ghz": "3.2",
+        "turbo_clock_ghz": "3.6",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "77",
+        "integrated_graphics": "yes"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v2).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1225-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1230-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1230 v2 3.30GHz LGA1155",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1155",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.3",
+        "turbo_clock_ghz": "3.7",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "69",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v2).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1230-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1240-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1240 v2 3.40GHz LGA1155",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1155",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.4",
+        "turbo_clock_ghz": "3.8",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "69",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v2).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1240-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1270-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1270 v2 3.50GHz LGA1155",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1155",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.5",
+        "turbo_clock_ghz": "3.9",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "69",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v2).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1270-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1280-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1280 v2 3.60GHz LGA1155",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1155",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.6",
+        "turbo_clock_ghz": "4.0",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "69",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v2).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1280-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1220-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1220 v3 3.10GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "4",
+        "base_clock_ghz": "3.1",
+        "turbo_clock_ghz": "3.5",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v3).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1220-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1225-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1225 v3 3.20GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "4",
+        "base_clock_ghz": "3.2",
+        "turbo_clock_ghz": "3.6",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "84",
+        "integrated_graphics": "yes"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v3).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1225-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1230-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1230 v3 3.30GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.3",
+        "turbo_clock_ghz": "3.7",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v3).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1230-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1231-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1231 v3 3.40GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.4",
+        "turbo_clock_ghz": "3.8",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v3).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1231-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1240-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1240 v3 3.40GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.4",
+        "turbo_clock_ghz": "3.8",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v3).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1240-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1241-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1241 v3 3.50GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.5",
+        "turbo_clock_ghz": "3.9",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v3).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1241-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1270-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1270 v3 3.50GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.5",
+        "turbo_clock_ghz": "3.9",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v3).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1270-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1271-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1271 v3 3.60GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.6",
+        "turbo_clock_ghz": "4.0",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v3).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1271-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1280-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1280 v3 3.60GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.6",
+        "turbo_clock_ghz": "4.0",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "82",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v3).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1280-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1220-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1220 v4 3.10GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "4",
+        "base_clock_ghz": "3.1",
+        "turbo_clock_ghz": "3.5",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v4).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1220-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1225-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1225 v4 3.30GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "4",
+        "base_clock_ghz": "3.3",
+        "turbo_clock_ghz": "3.6",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "84",
+        "integrated_graphics": "yes"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v4).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1225-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1230-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1230 v4 3.40GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.4",
+        "turbo_clock_ghz": "3.8",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v4).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1230-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1231-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1231 v4 3.50GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.5",
+        "turbo_clock_ghz": "3.8",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v4).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1231-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1240-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1240 v4 3.50GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.5",
+        "turbo_clock_ghz": "3.9",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v4).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1240-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1241-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1241 v4 3.50GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.5",
+        "turbo_clock_ghz": "3.9",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v4).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1241-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1270-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1270 v4 3.60GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.6",
+        "turbo_clock_ghz": "4.0",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v4).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1270-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1271-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1271 v4 3.60GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.6",
+        "turbo_clock_ghz": "4.0",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v4).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1271-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1280-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1280 v4 3.60GHz LGA1150",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1150",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.6",
+        "turbo_clock_ghz": "4.0",
+        "cache_mb": "8",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v4).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1280-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1220-v5",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1220 v5 3.00GHz LGA1151",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1151",
+      "specs": {
+        "cores": "4",
+        "threads": "4",
+        "base_clock_ghz": "3.0",
+        "turbo_clock_ghz": "3.5",
+        "cache_mb": "8",
+        "memory_types": "DDR4",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v5).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1220-v5.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1230-v5",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1230 v5 3.40GHz LGA1151",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1151",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.4",
+        "turbo_clock_ghz": "3.8",
+        "cache_mb": "8",
+        "memory_types": "DDR4",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v5).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1230-v5.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1240-v5",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1240 v5 3.50GHz LGA1151",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1151",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.5",
+        "turbo_clock_ghz": "3.9",
+        "cache_mb": "8",
+        "memory_types": "DDR4",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v5).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1240-v5.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1270-v5",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1270 v5 3.60GHz LGA1151",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1151",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.6",
+        "turbo_clock_ghz": "4.0",
+        "cache_mb": "8",
+        "memory_types": "DDR4",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v5).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1270-v5.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1280-v5",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1280 v5 3.70GHz LGA1151",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1151",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.7",
+        "turbo_clock_ghz": "4.0",
+        "cache_mb": "8",
+        "memory_types": "DDR4",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v5).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1280-v5.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1220-v6",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1220 v6 3.00GHz LGA1151",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1151",
+      "specs": {
+        "cores": "4",
+        "threads": "4",
+        "base_clock_ghz": "3.0",
+        "turbo_clock_ghz": "3.5",
+        "cache_mb": "8",
+        "memory_types": "DDR4",
+        "tdp_watts": "72",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v6).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1220-v6.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1230-v6",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1230 v6 3.50GHz LGA1151",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1151",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.5",
+        "turbo_clock_ghz": "3.9",
+        "cache_mb": "8",
+        "memory_types": "DDR4",
+        "tdp_watts": "72",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v6).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1230-v6.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1240-v6",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1240 v6 3.70GHz LGA1151",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1151",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.7",
+        "turbo_clock_ghz": "4.1",
+        "cache_mb": "8",
+        "memory_types": "DDR4",
+        "tdp_watts": "72",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v6).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1240-v6.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1270-v6",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1270 v6 3.80GHz LGA1151",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1151",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.8",
+        "turbo_clock_ghz": "4.2",
+        "cache_mb": "8",
+        "memory_types": "DDR4",
+        "tdp_watts": "72",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v6).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1270-v6.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e3-1280-v6",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E3-1280 v6 3.90GHz LGA1151",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1151",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.9",
+        "turbo_clock_ghz": "4.2",
+        "cache_mb": "8",
+        "memory_types": "DDR4",
+        "tdp_watts": "72",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E3 v6).",
+      "image_url": "/img/products/cpu-intel-xeon-e3-1280-v6.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2603-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2603 v2 1.80GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "4",
+        "threads": "4",
+        "base_clock_ghz": "1.8",
+        "cache_mb": "10",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v2 / Ivy Bridge-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2603-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2620-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2620 v2 2.10GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "6",
+        "threads": "12",
+        "base_clock_ghz": "2.1",
+        "turbo_clock_ghz": "2.6",
+        "cache_mb": "15",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v2 / Ivy Bridge-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2620-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2630-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2630 v2 2.60GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "6",
+        "threads": "12",
+        "base_clock_ghz": "2.6",
+        "turbo_clock_ghz": "3.1",
+        "cache_mb": "15",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v2 / Ivy Bridge-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2630-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2640-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2640 v2 2.00GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "8",
+        "threads": "16",
+        "base_clock_ghz": "2.0",
+        "turbo_clock_ghz": "2.5",
+        "cache_mb": "20",
+        "memory_types": "DDR3",
+        "tdp_watts": "95",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v2 / Ivy Bridge-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2640-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2650-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2650 v2 2.60GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "8",
+        "threads": "16",
+        "base_clock_ghz": "2.6",
+        "turbo_clock_ghz": "3.4",
+        "cache_mb": "20",
+        "memory_types": "DDR3",
+        "tdp_watts": "95",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v2 / Ivy Bridge-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2650-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2660-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2660 v2 2.20GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "10",
+        "threads": "20",
+        "base_clock_ghz": "2.2",
+        "turbo_clock_ghz": "3.0",
+        "cache_mb": "25",
+        "memory_types": "DDR3",
+        "tdp_watts": "95",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v2 / Ivy Bridge-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2660-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2670-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2670 v2 2.50GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "10",
+        "threads": "20",
+        "base_clock_ghz": "2.5",
+        "turbo_clock_ghz": "3.3",
+        "cache_mb": "25",
+        "memory_types": "DDR3",
+        "tdp_watts": "115",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v2 / Ivy Bridge-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2670-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2680-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2680 v2 2.80GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "10",
+        "threads": "20",
+        "base_clock_ghz": "2.8",
+        "turbo_clock_ghz": "3.6",
+        "cache_mb": "25",
+        "memory_types": "DDR3",
+        "tdp_watts": "115",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v2 / Ivy Bridge-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2680-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2690-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2690 v2 3.00GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "10",
+        "threads": "20",
+        "base_clock_ghz": "3.0",
+        "turbo_clock_ghz": "3.6",
+        "cache_mb": "25",
+        "memory_types": "DDR3",
+        "tdp_watts": "130",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v2 / Ivy Bridge-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2690-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2697-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2697 v2 2.70GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "12",
+        "threads": "24",
+        "base_clock_ghz": "2.7",
+        "turbo_clock_ghz": "3.5",
+        "cache_mb": "30",
+        "memory_types": "DDR3",
+        "tdp_watts": "130",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v2 / Ivy Bridge-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2697-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2603-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2603 v3 1.60GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "6",
+        "threads": "6",
+        "base_clock_ghz": "1.6",
+        "cache_mb": "15",
+        "memory_types": "DDR4",
+        "tdp_watts": "85",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2603-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2609-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2609 v3 1.90GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "6",
+        "threads": "6",
+        "base_clock_ghz": "1.9",
+        "cache_mb": "15",
+        "memory_types": "DDR4",
+        "tdp_watts": "85",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2609-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2618l-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2618L v3 2.30GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "8",
+        "threads": "16",
+        "base_clock_ghz": "2.3",
+        "turbo_clock_ghz": "3.4",
+        "cache_mb": "20",
+        "memory_types": "DDR4",
+        "tdp_watts": "75",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2618l-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2623-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2623 v3 3.00GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.0",
+        "turbo_clock_ghz": "3.5",
+        "cache_mb": "10",
+        "memory_types": "DDR4",
+        "tdp_watts": "105",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2623-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2630-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2630 v3 2.40GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "8",
+        "threads": "16",
+        "base_clock_ghz": "2.4",
+        "turbo_clock_ghz": "3.2",
+        "cache_mb": "20",
+        "memory_types": "DDR4",
+        "tdp_watts": "85",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2630-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2630l-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2630L v3 1.80GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "8",
+        "threads": "16",
+        "base_clock_ghz": "1.8",
+        "turbo_clock_ghz": "2.9",
+        "cache_mb": "20",
+        "memory_types": "DDR4",
+        "tdp_watts": "55",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2630l-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2640-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2640 v3 2.60GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "8",
+        "threads": "16",
+        "base_clock_ghz": "2.6",
+        "turbo_clock_ghz": "3.4",
+        "cache_mb": "20",
+        "memory_types": "DDR4",
+        "tdp_watts": "90",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2640-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2643-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2643 v3 3.40GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "6",
+        "threads": "12",
+        "base_clock_ghz": "3.4",
+        "turbo_clock_ghz": "3.7",
+        "cache_mb": "20",
+        "memory_types": "DDR4",
+        "tdp_watts": "135",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2643-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2650-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2650 v3 2.30GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "10",
+        "threads": "20",
+        "base_clock_ghz": "2.3",
+        "turbo_clock_ghz": "3.0",
+        "cache_mb": "25",
+        "memory_types": "DDR4",
+        "tdp_watts": "105",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2650-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2650l-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2650L v3 1.80GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "12",
+        "threads": "24",
+        "base_clock_ghz": "1.8",
+        "turbo_clock_ghz": "2.5",
+        "cache_mb": "30",
+        "memory_types": "DDR4",
+        "tdp_watts": "65",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2650l-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2660-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2660 v3 2.60GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "10",
+        "threads": "20",
+        "base_clock_ghz": "2.6",
+        "turbo_clock_ghz": "3.3",
+        "cache_mb": "25",
+        "memory_types": "DDR4",
+        "tdp_watts": "105",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2660-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2667-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2667 v3 3.20GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "8",
+        "threads": "16",
+        "base_clock_ghz": "3.2",
+        "turbo_clock_ghz": "3.6",
+        "cache_mb": "20",
+        "memory_types": "DDR4",
+        "tdp_watts": "135",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2667-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2670-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2670 v3 2.30GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "12",
+        "threads": "24",
+        "base_clock_ghz": "2.3",
+        "turbo_clock_ghz": "3.1",
+        "cache_mb": "30",
+        "memory_types": "DDR4",
+        "tdp_watts": "120",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2670-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2680-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2680 v3 2.50GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "12",
+        "threads": "24",
+        "base_clock_ghz": "2.5",
+        "turbo_clock_ghz": "3.3",
+        "cache_mb": "30",
+        "memory_types": "DDR4",
+        "tdp_watts": "120",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2680-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2683-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2683 v3 2.00GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "14",
+        "threads": "28",
+        "base_clock_ghz": "2.0",
+        "turbo_clock_ghz": "3.0",
+        "cache_mb": "35",
+        "memory_types": "DDR4",
+        "tdp_watts": "120",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2683-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2690-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2690 v3 2.60GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "12",
+        "threads": "24",
+        "base_clock_ghz": "2.6",
+        "turbo_clock_ghz": "3.5",
+        "cache_mb": "30",
+        "memory_types": "DDR4",
+        "tdp_watts": "135",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2690-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2695-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2695 v3 2.30GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "14",
+        "threads": "28",
+        "base_clock_ghz": "2.3",
+        "turbo_clock_ghz": "3.3",
+        "cache_mb": "35",
+        "memory_types": "DDR4",
+        "tdp_watts": "120",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2695-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2697-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2697 v3 2.60GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "14",
+        "threads": "28",
+        "base_clock_ghz": "2.6",
+        "turbo_clock_ghz": "3.6",
+        "cache_mb": "35",
+        "memory_types": "DDR4",
+        "tdp_watts": "145",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2697-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2698-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2698 v3 2.30GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "16",
+        "threads": "32",
+        "base_clock_ghz": "2.3",
+        "turbo_clock_ghz": "3.6",
+        "cache_mb": "40",
+        "memory_types": "DDR4",
+        "tdp_watts": "135",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2698-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2699-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2699 v3 2.30GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "18",
+        "threads": "36",
+        "base_clock_ghz": "2.3",
+        "turbo_clock_ghz": "3.6",
+        "cache_mb": "45",
+        "memory_types": "DDR4",
+        "tdp_watts": "145",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v3 / Haswell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2699-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2640-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2640 v4 2.40GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "10",
+        "threads": "20",
+        "base_clock_ghz": "2.4",
+        "turbo_clock_ghz": "3.4",
+        "cache_mb": "25",
+        "memory_types": "DDR4",
+        "tdp_watts": "90",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v4 / Broadwell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2640-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2643-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2643 v4 3.40GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "6",
+        "threads": "12",
+        "base_clock_ghz": "3.4",
+        "turbo_clock_ghz": "3.7",
+        "cache_mb": "20",
+        "memory_types": "DDR4",
+        "tdp_watts": "135",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v4 / Broadwell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2643-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2650l-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2650L v4 1.70GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "14",
+        "threads": "28",
+        "base_clock_ghz": "1.7",
+        "turbo_clock_ghz": "2.5",
+        "cache_mb": "35",
+        "memory_types": "DDR4",
+        "tdp_watts": "65",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v4 / Broadwell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2650l-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2660-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2660 v4 2.00GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "14",
+        "threads": "28",
+        "base_clock_ghz": "2.0",
+        "turbo_clock_ghz": "3.2",
+        "cache_mb": "35",
+        "memory_types": "DDR4",
+        "tdp_watts": "105",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v4 / Broadwell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2660-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2667-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2667 v4 3.20GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "8",
+        "threads": "16",
+        "base_clock_ghz": "3.2",
+        "turbo_clock_ghz": "3.6",
+        "cache_mb": "25",
+        "memory_types": "DDR4",
+        "tdp_watts": "135",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v4 / Broadwell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2667-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2670-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2670 v4 2.30GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "14",
+        "threads": "28",
+        "base_clock_ghz": "2.3",
+        "turbo_clock_ghz": "3.1",
+        "cache_mb": "35",
+        "memory_types": "DDR4",
+        "tdp_watts": "120",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v4 / Broadwell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2670-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2680-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2680 v4 2.40GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "14",
+        "threads": "28",
+        "base_clock_ghz": "2.4",
+        "turbo_clock_ghz": "3.3",
+        "cache_mb": "35",
+        "memory_types": "DDR4",
+        "tdp_watts": "120",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v4 / Broadwell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2680-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2683-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2683 v4 2.10GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "16",
+        "threads": "32",
+        "base_clock_ghz": "2.1",
+        "turbo_clock_ghz": "3.0",
+        "cache_mb": "40",
+        "memory_types": "DDR4",
+        "tdp_watts": "120",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v4 / Broadwell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2683-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2690-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2690 v4 2.60GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "14",
+        "threads": "28",
+        "base_clock_ghz": "2.6",
+        "turbo_clock_ghz": "3.5",
+        "cache_mb": "35",
+        "memory_types": "DDR4",
+        "tdp_watts": "135",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v4 / Broadwell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2690-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2695-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2695 v4 2.10GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "18",
+        "threads": "36",
+        "base_clock_ghz": "2.1",
+        "turbo_clock_ghz": "3.3",
+        "cache_mb": "45",
+        "memory_types": "DDR4",
+        "tdp_watts": "120",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v4 / Broadwell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2695-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2697-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2697 v4 2.30GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "18",
+        "threads": "36",
+        "base_clock_ghz": "2.3",
+        "turbo_clock_ghz": "3.6",
+        "cache_mb": "45",
+        "memory_types": "DDR4",
+        "tdp_watts": "145",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v4 / Broadwell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2697-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2698-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2698 v4 2.20GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "20",
+        "threads": "40",
+        "base_clock_ghz": "2.2",
+        "turbo_clock_ghz": "3.6",
+        "cache_mb": "50",
+        "memory_types": "DDR4",
+        "tdp_watts": "135",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v4 / Broadwell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2698-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2699-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2699 v4 2.20GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "22",
+        "threads": "44",
+        "base_clock_ghz": "2.2",
+        "turbo_clock_ghz": "3.6",
+        "cache_mb": "55",
+        "memory_types": "DDR4",
+        "tdp_watts": "145",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v4 / Broadwell-EP).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2699-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-1603-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-1603 v3 2.80GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "4",
+        "threads": "4",
+        "base_clock_ghz": "2.8",
+        "cache_mb": "10",
+        "memory_types": "DDR4",
+        "tdp_watts": "140",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5-1600 v3).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-1603-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-1607-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-1607 v3 3.10GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "4",
+        "threads": "4",
+        "base_clock_ghz": "3.1",
+        "cache_mb": "10",
+        "memory_types": "DDR4",
+        "tdp_watts": "140",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5-1600 v3).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-1607-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-1620-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-1620 v3 3.50GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.5",
+        "turbo_clock_ghz": "3.6",
+        "cache_mb": "10",
+        "memory_types": "DDR4",
+        "tdp_watts": "140",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5-1600 v3).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-1620-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-1630-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-1630 v3 3.70GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.7",
+        "turbo_clock_ghz": "3.8",
+        "cache_mb": "10",
+        "memory_types": "DDR4",
+        "tdp_watts": "140",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5-1600 v3).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-1630-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-1650-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-1650 v3 3.50GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "6",
+        "threads": "12",
+        "base_clock_ghz": "3.5",
+        "turbo_clock_ghz": "3.8",
+        "cache_mb": "15",
+        "memory_types": "DDR4",
+        "tdp_watts": "140",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5-1600 v3).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-1650-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-1660-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-1660 v3 3.00GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "8",
+        "threads": "16",
+        "base_clock_ghz": "3.0",
+        "turbo_clock_ghz": "3.5",
+        "cache_mb": "20",
+        "memory_types": "DDR4",
+        "tdp_watts": "140",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5-1600 v3).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-1660-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-1680-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-1680 v3 3.20GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "8",
+        "threads": "16",
+        "base_clock_ghz": "3.2",
+        "turbo_clock_ghz": "3.8",
+        "cache_mb": "20",
+        "memory_types": "DDR4",
+        "tdp_watts": "140",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5-1600 v3).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-1680-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-1620-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-1620 v4 3.50GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.5",
+        "turbo_clock_ghz": "3.8",
+        "cache_mb": "10",
+        "memory_types": "DDR4",
+        "tdp_watts": "140",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5-1600 v4).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-1620-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-1630-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-1630 v4 3.70GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.7",
+        "turbo_clock_ghz": "4.0",
+        "cache_mb": "10",
+        "memory_types": "DDR4",
+        "tdp_watts": "140",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5-1600 v4).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-1630-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-1650-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-1650 v4 3.60GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "6",
+        "threads": "12",
+        "base_clock_ghz": "3.6",
+        "turbo_clock_ghz": "4.0",
+        "cache_mb": "15",
+        "memory_types": "DDR4",
+        "tdp_watts": "140",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5-1600 v4).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-1650-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-1660-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-1660 v4 3.20GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "8",
+        "threads": "16",
+        "base_clock_ghz": "3.2",
+        "turbo_clock_ghz": "3.8",
+        "cache_mb": "20",
+        "memory_types": "DDR4",
+        "tdp_watts": "140",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5-1600 v4).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-1660-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-1680-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-1680 v4 3.40GHz LGA2011-3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "8",
+        "threads": "16",
+        "base_clock_ghz": "3.4",
+        "turbo_clock_ghz": "4.0",
+        "cache_mb": "20",
+        "memory_types": "DDR4",
+        "tdp_watts": "140",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5-1600 v4).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-1680-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-1410-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-1410 v2 2.80GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "2.8",
+        "turbo_clock_ghz": "3.2",
+        "cache_mb": "10",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (séries Xeon E5-1400/2400/4600).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-1410-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-1428l-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-1428L v2 2.20GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "6",
+        "threads": "12",
+        "base_clock_ghz": "2.2",
+        "turbo_clock_ghz": "2.7",
+        "cache_mb": "15",
+        "memory_types": "DDR3",
+        "tdp_watts": "60",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (séries Xeon E5-1400/2400/4600).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-1428l-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2403-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2403 v2 1.80GHz LGA1356",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1356",
+      "specs": {
+        "cores": "4",
+        "threads": "4",
+        "base_clock_ghz": "1.8",
+        "cache_mb": "10",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (séries Xeon E5-1400/2400/4600).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2403-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2420-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2420 v2 2.20GHz LGA1356",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1356",
+      "specs": {
+        "cores": "6",
+        "threads": "12",
+        "base_clock_ghz": "2.2",
+        "turbo_clock_ghz": "2.7",
+        "cache_mb": "15",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (séries Xeon E5-1400/2400/4600).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2420-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2430-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2430 v2 2.50GHz LGA1356",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1356",
+      "specs": {
+        "cores": "6",
+        "threads": "12",
+        "base_clock_ghz": "2.5",
+        "turbo_clock_ghz": "3.0",
+        "cache_mb": "15",
+        "memory_types": "DDR3",
+        "tdp_watts": "80",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (séries Xeon E5-1400/2400/4600).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2430-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2440-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2440 v2 1.90GHz LGA1356",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1356",
+      "specs": {
+        "cores": "8",
+        "threads": "16",
+        "base_clock_ghz": "1.9",
+        "turbo_clock_ghz": "2.4",
+        "cache_mb": "20",
+        "memory_types": "DDR3",
+        "tdp_watts": "95",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (séries Xeon E5-1400/2400/4600).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2440-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2450-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2450 v2 2.50GHz LGA1356",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1356",
+      "specs": {
+        "cores": "8",
+        "threads": "16",
+        "base_clock_ghz": "2.5",
+        "turbo_clock_ghz": "3.3",
+        "cache_mb": "20",
+        "memory_types": "DDR3",
+        "tdp_watts": "95",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (séries Xeon E5-1400/2400/4600).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2450-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2470-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2470 v2 2.40GHz LGA1356",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA1356",
+      "specs": {
+        "cores": "10",
+        "threads": "20",
+        "base_clock_ghz": "2.4",
+        "turbo_clock_ghz": "3.2",
+        "cache_mb": "25",
+        "memory_types": "DDR3",
+        "tdp_watts": "95",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (séries Xeon E5-1400/2400/4600).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2470-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-4603-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-4603 v2 2.20GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "4",
+        "threads": "4",
+        "base_clock_ghz": "2.2",
+        "cache_mb": "10",
+        "memory_types": "DDR3",
+        "tdp_watts": "95",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (séries Xeon E5-1400/2400/4600).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-4603-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-4607-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-4607 v2 2.60GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "6",
+        "threads": "12",
+        "base_clock_ghz": "2.6",
+        "cache_mb": "15",
+        "memory_types": "DDR3",
+        "tdp_watts": "95",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (séries Xeon E5-1400/2400/4600).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-4607-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-4610-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-4610 v2 2.30GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "8",
+        "threads": "16",
+        "base_clock_ghz": "2.3",
+        "turbo_clock_ghz": "2.7",
+        "cache_mb": "16",
+        "memory_types": "DDR3",
+        "tdp_watts": "95",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (séries Xeon E5-1400/2400/4600).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-4610-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-4620-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-4620 v2 2.60GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "8",
+        "threads": "16",
+        "base_clock_ghz": "2.6",
+        "turbo_clock_ghz": "3.0",
+        "cache_mb": "20",
+        "memory_types": "DDR3",
+        "tdp_watts": "95",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (séries Xeon E5-1400/2400/4600).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-4620-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-4640-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-4640 v2 2.20GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "10",
+        "threads": "20",
+        "base_clock_ghz": "2.2",
+        "turbo_clock_ghz": "2.7",
+        "cache_mb": "20",
+        "memory_types": "DDR3",
+        "tdp_watts": "95",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (séries Xeon E5-1400/2400/4600).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-4640-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-4650-v2",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-4650 v2 2.40GHz LGA2011",
+      "brand": "Intel",
+      "platform": "unknown",
+      "socket": "LGA2011",
+      "specs": {
+        "cores": "10",
+        "threads": "20",
+        "base_clock_ghz": "2.4",
+        "turbo_clock_ghz": "2.9",
+        "cache_mb": "25",
+        "memory_types": "DDR3",
+        "tdp_watts": "95",
+        "integrated_graphics": "no"
+      },
+      "notes": "Fonte técnica: referências públicas Intel ARK (séries Xeon E5-1400/2400/4600).",
+      "image_url": "/img/products/cpu-intel-xeon-e5-4650-v2.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "mb-asus-prime-b550m-a-wifi",
+      "component_type": "motherboard",
+      "name": "Placa Mãe ASUS Prime B550M-A WIFI II",
+      "brand": "ASUS",
+      "platform": "amd_am5",
+      "socket": "AM4",
+      "specs": {
+        "chipset": "AMD B550",
+        "ram_type": "DDR4",
+        "ram_slots": "4",
+        "max_ram_gb": "128",
+        "form_factor": "Micro-ATX"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/169086/placa-mae-asus-prime-b550m-a-wifi-ii-amd-am4-micro-atx-ddr4",
+      "image_url": "/img/products/mb-asus-prime-b550m-a-wifi.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/169086/placa-mae-asus-prime-b550m-a-wifi-ii-amd-am4-micro-atx-ddr4",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "mb-msi-b550-a-pro",
+      "component_type": "motherboard",
+      "name": "Placa Mãe MSI B550-A PRO",
+      "brand": "MSI",
+      "platform": "amd_am4",
+      "socket": "AM4",
+      "specs": {
+        "chipset": "AMD B550",
+        "ram_type": "DDR4",
+        "ram_slots": "4",
+        "max_ram_gb": "128",
+        "form_factor": "ATX"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/134990/placa-mae-msi-b550-a-pro-amd-am4-atx-ddr4",
+      "image_url": "/img/products/mb-msi-b550-a-pro.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/134990/placa-mae-msi-b550-a-pro-amd-am4-atx-ddr4",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "mb-gigabyte-a320m-s2h-v2",
+      "component_type": "motherboard",
+      "name": "Placa Mãe Gigabyte A320M-S2H V2",
+      "brand": "Gigabyte",
+      "platform": "amd_am4",
+      "socket": "AM4",
+      "specs": {
+        "chipset": "AMD A320",
+        "ram_type": "DDR4",
+        "ram_slots": "2",
+        "max_ram_gb": "32",
+        "form_factor": "Micro-ATX"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/114139/placa-mae-gigabyte-a320m-s2h-v2-amd-am4-micro-atx-ddr4",
+      "image_url": "/img/products/mb-gigabyte-a320m-s2h-v2.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/114139/placa-mae-gigabyte-a320m-s2h-v2-amd-am4-micro-atx-ddr4",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "mb-gigabyte-b450m-ds3h-v2",
+      "component_type": "motherboard",
+      "name": "Placa Mãe Gigabyte B450M DS3H V2",
+      "brand": "Gigabyte",
+      "platform": "amd_am4",
+      "socket": "AM4",
+      "specs": {
+        "chipset": "AMD B450",
+        "ram_type": "DDR4",
+        "ram_slots": "4",
+        "max_ram_gb": "128",
+        "form_factor": "Micro-ATX"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/127869/placa-mae-gigabyte-b450m-ds3h-v2-rev-1-0-amd-b450-matx-ddr4-preto-b450m-ds3h-v2 | FOTO REAL VERIFICADA em 2026-10-28 via og:image do site de origem (correspondência visual/título).",
+      "image_url": "/img/products/mb-gigabyte-b450m-ds3h-v2.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/127869/placa-mae-gigabyte-b450m-ds3h-v2-rev-1-0-amd-b450-matx-ddr4-preto-b450m-ds3h-v2",
+      "image_verified_at": "2026-10-28"
+    },
+    {
+      "id": "mb-asus-prime-h510m-e",
+      "component_type": "motherboard",
+      "name": "Placa Mãe ASUS PRIME H510M-E",
+      "brand": "ASUS",
+      "platform": "unknown",
+      "socket": "LGA1200",
+      "specs": {
+        "chipset": "Intel H510",
+        "ram_type": "DDR4",
+        "ram_slots": "2",
+        "max_ram_gb": "64",
+        "form_factor": "Micro-ATX"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/205757/placa-mae-asus-prime-h510m-e-intel-lga-1200-microatx-ddr4-preto-90mb17e0-c1bay0 | FOTO REAL VERIFICADA em 2026-10-28 via og:image do site de origem (correspondência visual/título).",
+      "image_url": "/img/products/mb-asus-prime-h510m-e.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/205757/placa-mae-asus-prime-h510m-e-intel-lga-1200-microatx-ddr4-preto-90mb17e0-c1bay0",
+      "image_verified_at": "2026-10-28"
+    },
+    {
+      "id": "ram-kingston-fury-beast-kf432c16bbk2-32",
+      "component_type": "ram",
+      "name": "Kit Memória Kingston FURY Beast RGB 32GB (2x16GB) 3200MHz DDR4 CL16",
+      "brand": "Kingston",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR4",
+        "capacity_gb": "32",
+        "kit": "true",
+        "modules": "2",
+        "speed_mhz": "3200",
+        "cas_latency": "16",
+        "form_factor": "DIMM",
+        "ecc_type": "non_ecc"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/172365/kit-memoria-kingston-fury-beast-rgb-32gb-2x16gb-3200mhz-ddr4-cl16-kf432c16bb1k2-32",
+      "image_url": "/img/products/ram-kingston-fury-beast-kf432c16bbk2-32.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/172365/kit-memoria-kingston-fury-beast-rgb-32gb-2x16gb-3200mhz-ddr4-cl16-kf432c16bb1k2-32",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "ram-corsair-vengeance-lpx-cmk16gx4m2b3200c16",
+      "component_type": "ram",
+      "name": "Kit Corsair Vengeance LPX 16GB (2x8GB) DDR4 3200MHz C16",
+      "brand": "Corsair",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR4",
+        "capacity_gb": "16",
+        "kit": "true",
+        "modules": "2",
+        "speed_mhz": "3200",
+        "cas_latency": "16",
+        "form_factor": "DIMM",
+        "ecc_type": "non_ecc"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/93096/memoria-corsair-vengeance-lpx-16gb-2x8gb-3200mhz-ddr4-c16-preto-cmk16gx4m2b3200c16",
+      "image_url": "/img/products/ram-corsair-vengeance-lpx-cmk16gx4m2b3200c16.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/93096/memoria-corsair-vengeance-lpx-16gb-2x8gb-3200mhz-ddr4-c16-preto-cmk16gx4m2b3200c16",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "ram-crucial-basics-8gb-ddr4-2666",
+      "component_type": "ram",
+      "name": "Memória Crucial Basics 8GB DDR4 2666MHz CL19",
+      "brand": "Crucial",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR4",
+        "capacity_gb": "8",
+        "speed_mhz": "2666",
+        "cas_latency": "19",
+        "form_factor": "UDIMM",
+        "ecc_type": "non_ecc"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/104678/memoria-crucial-basics-8gb-ddr4-2666mhz-cl19-cb8gu2666",
+      "image_url": "/img/products/ram-crucial-basics-8gb-ddr4-2666.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/104678/memoria-crucial-basics-8gb-ddr4-2666mhz-cl19-cb8gu2666",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "ram-hyperx-fury-hx432c16fb3-16",
+      "component_type": "ram",
+      "name": "Memória HyperX Fury 16GB DDR4 3200MHz CL16",
+      "brand": "HyperX",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR4",
+        "capacity_gb": "16",
+        "speed_mhz": "3200",
+        "cas_latency": "16",
+        "form_factor": "DIMM",
+        "ecc_type": "non_ecc"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/97010/memoria-hyperx-fury-16gb-3200mhz-ddr4-cl16-dimm-hx432c16fb3-16",
+      "image_url": "/img/products/ram-hyperx-fury-hx432c16fb3-16.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/97010/memoria-hyperx-fury-16gb-3200mhz-ddr4-cl16-dimm-hx432c16fb3-16",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "ram-kingston-value-8gb-ddr4-2400",
+      "component_type": "ram",
+      "name": "Memória Kingston ValueRAM 8GB DDR4 2400MHz",
+      "brand": "Kingston",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR4",
+        "capacity_gb": "8",
+        "speed_mhz": "2400",
+        "form_factor": "UDIMM",
+        "ecc_type": "non_ecc"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/62596/memoria-kingston-valuera-8gb-ddr4-2400mhz-kvr24n17s8-8",
+      "image_url": "/img/products/ram-kingston-value-8gb-ddr4-2400.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/62596/memoria-kingston-valuera-8gb-ddr4-2400mhz-kvr24n17s8-8",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "ssd-kingston-a400-240g",
+      "component_type": "storage",
+      "name": "SSD Kingston A400 240GB SATA III 2.5\"",
+      "brand": "Kingston",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "240",
+        "interface": "SATA III",
+        "form_factor": "2.5\""
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/85197/ssd-kingston-a400-240gb-sata-iii-2-5-leitura-500mb-s-gravacao-350mb-s-sa400s37-240g",
+      "image_url": "/img/products/ssd-kingston-a400-240g.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/85197/ssd-kingston-a400-240gb-sata-iii-2-5-leitura-500mb-s-gravacao-350mb-s-sa400s37-240g",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "ssd-crucial-bx500-480gb",
+      "component_type": "storage",
+      "name": "SSD Crucial BX500 480GB SATA III 2.5\"",
+      "brand": "Crucial",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "480",
+        "interface": "SATA III",
+        "form_factor": "2.5\""
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/99680/ssd-crucial-bx500-480gb-sata-iii-2-5-leitura-540mb-s-gravacao-500mb-s-ct480bx500ssd1",
+      "image_url": "/img/products/ssd-crucial-bx500-480gb.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/99680/ssd-crucial-bx500-480gb-sata-iii-2-5-leitura-540mb-s-gravacao-500mb-s-ct480bx500ssd1",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "ssd-samsung-980-500gb",
+      "component_type": "storage",
+      "name": "SSD Samsung 980 500GB NVMe PCIe 3.0 M.2 2280",
+      "brand": "Samsung",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "500",
+        "interface": "NVMe PCIe 3.0",
+        "form_factor": "M.2 2280",
+        "read_mb_s": "3500",
+        "write_mb_s": "3000"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/154608/ssd-samsung-980-500gb-nvme-pcie-30-m-2-2280-leitura-3500mb-s-gravacao-3000mb-s-mz-v8v500bw",
+      "image_url": "/img/products/ssd-samsung-980-500gb.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/154608/ssd-samsung-980-500gb-nvme-pcie-30-m-2-2280-leitura-3500mb-s-gravacao-3000mb-s-mz-v8v500bw",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "ssd-western-digital-blue-sn570-500gb",
+      "component_type": "storage",
+      "name": "SSD WD Blue SN570 500GB NVMe PCIe 3.0 M.2 2280",
+      "brand": "Western Digital",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "500",
+        "interface": "NVMe PCIe 3.0",
+        "form_factor": "M.2 2280"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/170350/ssd-wd-blue-sn570-500gb-nvme-pcie-30-m-2-2280-leitura-3500mb-s-gravacao-2300mb-s-wds500g3b0c",
+      "image_url": "/img/products/ssd-western-digital-blue-sn570-500gb.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/170350/ssd-wd-blue-sn570-500gb-nvme-pcie-30-m-2-2280-leitura-3500mb-s-gravacao-2300mb-s-wds500g3b0c",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "hdd-seagate-barracuda-1tb",
+      "component_type": "storage",
+      "name": "HD Seagate Barracuda 1TB SATA III 3.5\"",
+      "brand": "Seagate",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "1000",
+        "interface": "SATA III",
+        "form_factor": "3.5\"",
+        "type": "HDD"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/103562/hd-seagate-barracuda-1tb-7200rpm-sata-iii-6gb-s-st1000dm010",
+      "image_url": "/img/products/hdd-seagate-barracuda-1tb.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/103562/hd-seagate-barracuda-1tb-7200rpm-sata-iii-6gb-s-st1000dm010",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "ssd-lexar-nm620-512gb",
+      "component_type": "storage",
+      "name": "SSD Lexar NM620 512GB NVMe PCIe Gen3x4 M.2 2280",
+      "brand": "Lexar",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "512",
+        "interface": "NVMe PCIe Gen3",
+        "form_factor": "M.2 2280"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/196011/ssd-lexar-nm620-512gb-m-2-2280-nvme-pcie-gen3x4-leitura-3300mb-s-gravacao-2400mb-s-lnm620x512g-rnnng",
+      "image_url": "/img/products/ssd-lexar-nm620-512gb.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/196011/ssd-lexar-nm620-512gb-m-2-2280-nvme-pcie-gen3x4-leitura-3300mb-s-gravacao-2400mb-s-lnm620x512g-rnnng",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "gpu-rx-6600-8gb",
+      "component_type": "gpu",
+      "name": "Placa de Vídeo AMD Radeon RX 6600 8GB GDDR6",
+      "brand": "XFX",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "interface": "PCIe 4.0 x16",
+        "memory_gb": "8",
+        "memory_type": "GDDR6"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/371586/placa-de-video-xfx-speedster-swft-210-amd-radeon-rx-6600-8gb-gddr6-fsr-ray-tracing-rx-66xl8lfdq",
+      "image_url": "/img/products/gpu-rx-6600-8gb.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/371586/placa-de-video-xfx-speedster-swft-210-amd-radeon-rx-6600-8gb-gddr6-fsr-ray-tracing-rx-66xl8lfdq",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "gpu-gtx-1660-super-6gb",
+      "component_type": "gpu",
+      "name": "Placa de Vídeo Galax GeForce GTX 1660 SUPER 6GB GDDR6",
+      "brand": "Galax",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "interface": "PCIe 3.0 x16",
+        "memory_gb": "6",
+        "memory_type": "GDDR6"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/107494/placa-de-video-galax-geforce-gtx-1660-super-1-click-oc-6gb-gddr6-192-bit-60srl7ds18c1",
+      "image_url": "/img/products/gpu-gtx-1660-super-6gb.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/107494/placa-de-video-galax-geforce-gtx-1660-super-1-click-oc-6gb-gddr6-192-bit-60srl7ds18c1",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "psu-corsair-cv550-80plus-bronze",
+      "component_type": "psu",
+      "name": "Fonte Corsair CV550 550W 80 Plus Bronze",
+      "brand": "Corsair",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "wattage": "550",
+        "efficiency": "80 Plus Bronze",
+        "pfc": "active",
+        "standard": "ATX"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/85947/fonte-corsair-cv550-550w-80-plus-bronze-preto-cp-9020210-br",
+      "image_url": "/img/products/psu-corsair-cv550-80plus-bronze.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/85947/fonte-corsair-cv550-550w-80-plus-bronze-preto-cp-9020210-br",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "psu-evga-600-w1",
+      "component_type": "psu",
+      "name": "Fonte EVGA 600 W1, 80 Plus WHITE 600W",
+      "brand": "EVGA",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "wattage": "600",
+        "efficiency": "80 Plus White",
+        "pfc": "active"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/88261/fonte-evga-600-w1-80-plus-white-600w-100-w1-0600-k0",
+      "image_url": "/img/products/psu-evga-600-w1.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/88261/fonte-evga-600-w1-80-plus-white-600w-100-w1-0600-k0",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "cooler-deepcool-ak400",
+      "component_type": "cooler",
+      "name": "Cooler DeepCool AK400",
+      "brand": "DeepCool",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "socket": "Intel LGA1700/1200/115x/2066; AMD AM5/AM4",
+        "fan_size_mm": "120"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/283743/cooler-para-processador-deepcool-ak400-zero-dark-plus-120mm-intel-amd-r-ak400-bkndmp-g-1",
+      "image_url": "/img/products/cooler-deepcool-ak400.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/283743/cooler-para-processador-deepcool-ak400-zero-dark-plus-120mm-intel-amd-r-ak400-bkndmp-g-1",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "case-nzxt-h510",
+      "component_type": "case",
+      "name": "Gabinete NZXT H510 Mid Tower",
+      "brand": "NZXT",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "form_factor": "ATX, Micro-ATX, Mini-ITX"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/95877/gabinete-gamer-nzxt-h510-ca-h510b-b1-mid-tower-sem-fonte-com-lateral-em-vidro-preto",
+      "image_url": "/img/products/case-nzxt-h510.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/95877/gabinete-gamer-nzxt-h510-ca-h510b-b1-mid-tower-sem-fonte-com-lateral-em-vidro-preto",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "case-rise-mode-galaxy-glass",
+      "component_type": "case",
+      "name": "Gabinete Rise Mode Galaxy Glass",
+      "brand": "Rise Mode",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "form_factor": "ATX, Micro-ATX"
+      },
+      "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/186629/gabinete-gamer-rise-mode-galaxy-glass-mid-tower-lateral-em-vidro-temperado-preto-rm-ca-05-fb",
+      "image_url": "/img/products/case-rise-mode-galaxy-glass.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/186629/gabinete-gamer-rise-mode-galaxy-glass-mid-tower-lateral-em-vidro-temperado-preto-rm-ca-05-fb",
+      "image_verified_at": "2026-10-27"
     }
   ],
   "prices": [

@@ -1,0 +1,673 @@
+//! Geração de montagens em duas etapas.
+//!
+//! A busca percorre até 50.000 combinações, mas uma resposta devolve no máximo 200. Por isso
+//! [`search_at`] calcula só o necessário para classificar e ordenar, a partir de dados pré-calculados
+//! por componente, e [`materialize`] monta a [`BuildConfig`] completa com as regras originais apenas
+//! para o que será exposto. `tests/search_equivalence.rs` exige que as duas etapas concordem.
+
+use std::borrow::Cow;
+use std::collections::BTreeMap;
+
+use super::build::{BuildConfig, Eligibility, GenerationResult, Rejection};
+use super::ranking::RankKey;
+use crate::catalog::Catalog;
+use crate::compatibility::power::{
+    PowerContribution, PsuWattage, classify_adequacy, evaluate_psu_adequacy, power_contribution,
+    psu_wattage,
+};
+use crate::compatibility::rules::{
+    check_case, check_cooler, check_cpu_motherboard, check_gpu, check_ram,
+    cpu_has_integrated_graphics,
+};
+use crate::domain::compat::{CompatResult, RuleCheck};
+use crate::domain::component::Component;
+use crate::domain::enums::{
+    CompatStatus, ComponentType, Currency, FinancialStatus, PsuAdequacy, RecommendationStatus,
+};
+use crate::domain::mount::MountRequest;
+use crate::domain::power::{SAFETY_MARGIN_PERCENT, margin_watts};
+use crate::domain::price::Money;
+use crate::py::datetime::now_utc_micros;
+
+pub const DEFAULT_MAX_COMBOS: u64 = 50_000;
+
+const REQUIRED_ORDER: [ComponentType; 7] = [
+    ComponentType::Cpu,
+    ComponentType::Motherboard,
+    ComponentType::Ram,
+    ComponentType::Storage,
+    ComponentType::Psu,
+    ComponentType::Cooler,
+    ComponentType::Case,
+];
+
+/// O pedido usa uma opção que o motor ainda não honra.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnsupportedMountOption(pub &'static str);
+
+/// Os componentes de uma combinação.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Selection<'a> {
+    pub cpu: &'a Component,
+    pub motherboard: &'a Component,
+    pub ram: &'a Component,
+    pub storage: &'a Component,
+    pub gpu: Option<&'a Component>,
+    pub cooler: &'a Component,
+    pub case: &'a Component,
+    pub psu: &'a Component,
+}
+
+/// Uma combinação avaliada, sem os textos e as listas de uma [`BuildConfig`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Candidate<'a> {
+    pub id: String,
+    pub selection: Selection<'a>,
+    pub key: RankKey,
+    pub compatibility: CompatStatus,
+    pub psu_adequacy: PsuAdequacy,
+    pub financial_status: FinancialStatus,
+    pub recommendation_status: RecommendationStatus,
+    pub total_cents: Option<u128>,
+    pub unknown_checks: u8,
+    pub has_stale_price: bool,
+    pub has_incomparable_price: bool,
+    pub has_spec_conflict: bool,
+}
+
+impl Candidate<'_> {
+    /// Soma os códigos que `review_reasons` emitiria, sem formatar as mensagens.
+    pub fn count_review_codes(&self, counts: &mut BTreeMap<&'static str, u64>) {
+        let mut add = |code, amount| {
+            if amount > 0 {
+                *counts.entry(code).or_default() += amount;
+            }
+        };
+        let before = (
+            self.compatibility == CompatStatus::Unknown,
+            self.psu_adequacy,
+            self.financial_status,
+        );
+        if before.0 {
+            add(
+                "compatibility_unknown",
+                u64::from(self.unknown_checks).max(1),
+            );
+        }
+        match before.1 {
+            PsuAdequacy::Unknown => add("psu_unknown", 1),
+            PsuAdequacy::Insufficient => add("psu_insufficient", 1),
+            PsuAdequacy::AdequateByModel | PsuAdequacy::Confirmed => {}
+        }
+        match before.2 {
+            FinancialStatus::OverBudget => add("over_budget", 1),
+            FinancialStatus::Indeterminate => add("cost_indeterminate", 1),
+            FinancialStatus::WithinBudget => {}
+        }
+        add("stale_price", u64::from(self.has_stale_price));
+        add("incomparable_price", u64::from(self.has_incomparable_price));
+        add("spec_conflict", u64::from(self.has_spec_conflict));
+        let has_reason = before.0
+            || before.1 == PsuAdequacy::Unknown
+            || before.1 == PsuAdequacy::Insufficient
+            || before.2 != FinancialStatus::WithinBudget
+            || self.has_stale_price
+            || self.has_incomparable_price
+            || self.has_spec_conflict;
+        add("not_recommended", u64::from(!has_reason));
+    }
+}
+
+/// Resultado da busca, já na ordem determinística.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Search<'a> {
+    pub candidates: Vec<Candidate<'a>>,
+    pub rejected: Vec<Rejection>,
+    pub limit_reached: bool,
+}
+
+/// Componente com tudo o que a busca consulta por combinação já resolvido.
+struct Part<'a> {
+    component: &'a Component,
+    watts: u64,
+    power_missing: bool,
+    cents: u64,
+    price_missing: bool,
+    stale: bool,
+    incomparable: bool,
+    conflict: bool,
+}
+
+impl<'a> Part<'a> {
+    fn new(catalog: &Catalog, component: &'a Component, currency: Currency, now: i64) -> Self {
+        let (watts, power_missing) = match power_contribution(component) {
+            PowerContribution::Published { watts, .. } | PowerContribution::Allowance { watts } => {
+                (watts, false)
+            }
+            PowerContribution::Missing => (0, true),
+        };
+        let price = catalog.price_for(&component.id, currency);
+        Self {
+            component,
+            watts,
+            power_missing,
+            cents: price.map_or(0, |price| price.price_cents),
+            price_missing: price.is_none(),
+            stale: price.is_some_and(|price| catalog.is_price_stale(price, now)),
+            incomparable: price.is_none()
+                && catalog.has_price_in_other_currency(&component.id, currency),
+            conflict: !component.spec_conflicts.is_empty(),
+        }
+    }
+}
+
+fn parts_of<'a>(
+    catalog: &'a Catalog,
+    component_type: ComponentType,
+    currency: Currency,
+    now: i64,
+) -> Vec<Part<'a>> {
+    catalog
+        .components_of_type(component_type)
+        .map(|component| Part::new(catalog, component, currency, now))
+        .collect()
+}
+
+fn financial_status(total_cents: Option<u128>, budget_cents: u128) -> FinancialStatus {
+    match total_cents {
+        None => FinancialStatus::Indeterminate,
+        Some(total) if total > budget_cents => FinancialStatus::OverBudget,
+        Some(_) => FinancialStatus::WithinBudget,
+    }
+}
+
+fn incompatible(detail: &'static str) -> Rejection {
+    Rejection {
+        reason: "incompatible",
+        detail: Cow::Borrowed(detail),
+    }
+}
+
+/// Busca com o relógio atual.
+pub fn search<'a>(
+    catalog: &'a Catalog,
+    request: &MountRequest,
+    max_combos: u64,
+) -> Result<Search<'a>, UnsupportedMountOption> {
+    search_at(catalog, request, max_combos, now_utc_micros())
+}
+
+/// Produto cartesiano com poda; `max_combos == 0` significa ilimitado. Cada combinação incompatível
+/// gera uma rejeição, inclusive repetida: as contagens aparecem em `NO_CONFIG_MATCH`.
+///
+/// As regras são funções puras dos componentes, então cada par é avaliado uma vez; a rejeição
+/// continua sendo registrada por ocorrência.
+pub fn search_at<'a>(
+    catalog: &'a Catalog,
+    request: &MountRequest,
+    max_combos: u64,
+    now_utc_micros: i64,
+) -> Result<Search<'a>, UnsupportedMountOption> {
+    if !request.must_use_existing.is_empty() {
+        return Err(UnsupportedMountOption(
+            "must_use_existing is not supported yet",
+        ));
+    }
+    for required in REQUIRED_ORDER {
+        if catalog.components_of_type(required).next().is_none() {
+            return Ok(Search {
+                rejected: vec![Rejection {
+                    reason: "missing_required",
+                    detail: Cow::Borrowed(required.as_str()),
+                }],
+                ..Search::default()
+            });
+        }
+    }
+
+    let currency = request.currency;
+    let parts = |component_type| parts_of(catalog, component_type, currency, now_utc_micros);
+    let cpus = parts(ComponentType::Cpu);
+    let motherboards = parts(ComponentType::Motherboard);
+    let rams = parts(ComponentType::Ram);
+    let storages = parts(ComponentType::Storage);
+    let gpus = parts(ComponentType::Gpu);
+    let coolers = parts(ComponentType::Cooler);
+    let cases = parts(ComponentType::Case);
+    let psus: Vec<(Part<'a>, PsuWattage)> = parts(ComponentType::Psu)
+        .into_iter()
+        .map(|part| {
+            let wattage = psu_wattage(part.component);
+            (part, wattage)
+        })
+        .collect();
+
+    let ram_checks: Vec<Vec<CompatResult>> = motherboards
+        .iter()
+        .map(|board| {
+            rams.iter()
+                .map(|ram| check_ram(Some(board.component), &[ram.component]))
+                .collect()
+        })
+        .collect();
+    let case_checks: Vec<Vec<CompatResult>> = motherboards
+        .iter()
+        .map(|board| {
+            cases
+                .iter()
+                .map(|case| check_case(Some(board.component), Some(case.component)))
+                .collect()
+        })
+        .collect();
+
+    // O produto das listas limita o total, e o limite de combinações o corta; reservar evita realocar
+    // e copiar a lista enquanto ela cresce.
+    let upper_bound = [
+        cpus.len(),
+        motherboards.len(),
+        rams.len(),
+        storages.len(),
+        coolers.len(),
+        cases.len(),
+        psus.len(),
+    ]
+    .iter()
+    .fold(1_u64, |product, &size| product.saturating_mul(size as u64));
+    let capacity = if max_combos > 0 {
+        upper_bound.min(max_combos)
+    } else {
+        upper_bound.min(DEFAULT_MAX_COMBOS)
+    };
+    let mut candidates = Vec::with_capacity(usize::try_from(capacity).unwrap_or(0));
+    let mut rejected = Vec::new();
+    let mut combos: u64 = 0;
+    let mut limit_reached = false;
+
+    'search: for cpu in &cpus {
+        let (gpu, gpu_check) = if cpu_has_integrated_graphics(cpu.component).0 == Some(true) {
+            // A CPU documenta gráficos integrados: nenhuma placa é exigida nem somada ao preço.
+            (None, None)
+        } else {
+            // Sem iGPU comprovada, uma GPU discreta é o único caminho de vídeo confirmado.
+            let Some(gpu) = gpus.first() else {
+                rejected.push(Rejection {
+                    reason: "missing_required",
+                    detail: Cow::Borrowed("gpu"),
+                });
+                continue;
+            };
+            let check = check_gpu(Some(gpu.component));
+            if check.status == CompatStatus::Incompatible {
+                rejected.push(incompatible(check.reason));
+                continue;
+            }
+            (Some(gpu), Some(check))
+        };
+        let cooler_checks: Vec<CompatResult> = coolers
+            .iter()
+            .map(|cooler| check_cooler(Some(cpu.component), Some(cooler.component)))
+            .collect();
+
+        for (board_index, board) in motherboards.iter().enumerate() {
+            let cpu_board = check_cpu_motherboard(Some(cpu.component), Some(board.component));
+            if cpu_board.status == CompatStatus::Incompatible {
+                rejected.push(incompatible(cpu_board.reason));
+                continue;
+            }
+            for (ram, ram_check) in rams.iter().zip(&ram_checks[board_index]) {
+                if ram_check.status == CompatStatus::Incompatible {
+                    rejected.push(incompatible(ram_check.reason));
+                    continue;
+                }
+                for storage in &storages {
+                    for (cooler, cooler_check) in coolers.iter().zip(&cooler_checks) {
+                        if cooler_check.status == CompatStatus::Incompatible {
+                            rejected.push(incompatible(cooler_check.reason));
+                            continue;
+                        }
+                        for (case, case_check) in cases.iter().zip(&case_checks[board_index]) {
+                            if case_check.status == CompatStatus::Incompatible {
+                                rejected.push(incompatible(case_check.reason));
+                                continue;
+                            }
+
+                            let load = [cpu, board, ram, storage, cooler, case]
+                                .into_iter()
+                                .chain(gpu);
+                            let mut subtotal: u128 = 0;
+                            let mut power_missing = false;
+                            for part in load {
+                                subtotal += u128::from(part.watts);
+                                power_missing |= part.power_missing;
+                            }
+                            let required = subtotal + margin_watts(subtotal, SAFETY_MARGIN_PERCENT);
+
+                            let checks = [
+                                Some(cpu_board.status),
+                                Some(ram_check.status),
+                                Some(cooler_check.status),
+                                Some(case_check.status),
+                                gpu_check.map(|check| check.status),
+                            ];
+                            let unknown_checks = checks
+                                .iter()
+                                .filter(|status| **status == Some(CompatStatus::Unknown))
+                                .count() as u8;
+                            let compatibility = if unknown_checks > 0 {
+                                CompatStatus::Unknown
+                            } else {
+                                CompatStatus::Confirmed
+                            };
+
+                            for (psu, wattage) in &psus {
+                                combos += 1;
+                                if max_combos > 0 && combos > max_combos {
+                                    limit_reached = true;
+                                    break 'search;
+                                }
+                                let selection = Selection {
+                                    cpu: cpu.component,
+                                    motherboard: board.component,
+                                    ram: ram.component,
+                                    storage: storage.component,
+                                    gpu: gpu.map(|part| part.component),
+                                    cooler: cooler.component,
+                                    case: case.component,
+                                    psu: psu.component,
+                                };
+                                let psu_adequacy =
+                                    classify_adequacy(*wattage, required, power_missing);
+                                if psu_adequacy == PsuAdequacy::Insufficient {
+                                    // O texto só é montado no caminho raro em que será usado.
+                                    let powered = powered_components(&selection);
+                                    rejected.push(Rejection {
+                                        reason: "psu_insufficient",
+                                        detail: Cow::Owned(
+                                            evaluate_psu_adequacy(Some(psu.component), &powered)
+                                                .reason,
+                                        ),
+                                    });
+                                    continue;
+                                }
+
+                                let mut known_cents: u128 = 0;
+                                let mut price_missing = false;
+                                let mut has_stale_price = false;
+                                let mut has_incomparable_price = false;
+                                let mut has_spec_conflict = false;
+                                for part in [cpu, board, ram, storage, cooler, case, psu]
+                                    .into_iter()
+                                    .chain(gpu)
+                                {
+                                    known_cents += u128::from(part.cents);
+                                    price_missing |= part.price_missing;
+                                    has_stale_price |= part.stale;
+                                    has_incomparable_price |= part.incomparable;
+                                    has_spec_conflict |= part.conflict;
+                                }
+                                let total_cents = (!price_missing).then_some(known_cents);
+                                let financial = financial_status(total_cents, request.budget_cents);
+                                let recommendation_status = Eligibility {
+                                    compatibility,
+                                    psu_adequacy,
+                                    total_known: total_cents.is_some(),
+                                    financial_status: financial,
+                                    has_missing_price: price_missing,
+                                    has_stale_price,
+                                    has_incomparable_price,
+                                    has_spec_conflict,
+                                }
+                                .recommendation_status();
+
+                                candidates.push(Candidate {
+                                    id: build_id(&selection),
+                                    selection,
+                                    key: RankKey::new(
+                                        recommendation_status,
+                                        compatibility,
+                                        psu_adequacy,
+                                        financial,
+                                        total_cents,
+                                    ),
+                                    compatibility,
+                                    psu_adequacy,
+                                    financial_status: financial,
+                                    recommendation_status,
+                                    total_cents,
+                                    unknown_checks,
+                                    has_stale_price,
+                                    has_incomparable_price,
+                                    has_spec_conflict,
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    candidates.sort_unstable_by(|left, right| {
+        left.key
+            .cmp(&right.key)
+            .then_with(|| left.id.cmp(&right.id))
+    });
+    Ok(Search {
+        candidates,
+        rejected,
+        limit_reached,
+    })
+}
+
+fn selected_components<'a>(selection: &Selection<'a>) -> Vec<&'a Component> {
+    let mut selected = vec![
+        selection.cpu,
+        selection.motherboard,
+        selection.ram,
+        selection.storage,
+    ];
+    selected.extend(selection.gpu);
+    selected.extend([selection.cooler, selection.case, selection.psu]);
+    selected
+}
+
+fn powered_components<'a>(selection: &Selection<'a>) -> Vec<&'a Component> {
+    let mut powered = vec![
+        selection.cpu,
+        selection.motherboard,
+        selection.ram,
+        selection.storage,
+    ];
+    powered.extend(selection.gpu);
+    powered.extend([selection.cooler, selection.case]);
+    powered
+}
+
+/// IDs de todos os componentes, na ordem CPU, placa-mãe, RAM, armazenamento, GPU, cooler, gabinete e
+/// fonte.
+fn build_id(selection: &Selection<'_>) -> String {
+    let parts = [
+        Some(selection.cpu),
+        Some(selection.motherboard),
+        Some(selection.ram),
+        Some(selection.storage),
+        selection.gpu,
+        Some(selection.cooler),
+        Some(selection.case),
+        Some(selection.psu),
+    ];
+    let mut id = String::with_capacity(parts.iter().flatten().map(|part| part.id.len() + 1).sum());
+    for part in parts.iter().flatten() {
+        if !id.is_empty() {
+            id.push('|');
+        }
+        id.push_str(&part.id);
+    }
+    id
+}
+
+struct Costs<'a> {
+    total: Option<Money>,
+    known_subtotal: Money,
+    missing: Vec<&'a str>,
+    stale: Vec<&'a str>,
+    incomparable: Vec<&'a str>,
+}
+
+/// O subtotal conhecido inclui só preços na moeda pedida. Preço ausente nunca vale zero no total, e
+/// preços em outras moedas não contam, não são convertidos e aparecem em `incomparable`.
+fn calculate_costs<'a>(
+    catalog: &Catalog,
+    components: &[&'a Component],
+    currency: Currency,
+    now_utc_micros: i64,
+) -> Costs<'a> {
+    let mut subtotal = Money::new(0, currency);
+    let mut missing = Vec::new();
+    let mut stale = Vec::new();
+    let mut incomparable = Vec::new();
+
+    for component in components {
+        let Some(price) = catalog.price_for(&component.id, currency) else {
+            missing.push(component.id.as_str());
+            if catalog.has_price_in_other_currency(&component.id, currency) {
+                incomparable.push(component.id.as_str());
+            }
+            continue;
+        };
+        subtotal = subtotal
+            .checked_add(Money::new(u128::from(price.price_cents), currency))
+            .expect("o preço selecionado está na moeda do subtotal");
+        if catalog.is_price_stale(price, now_utc_micros) {
+            stale.push(component.id.as_str());
+        }
+    }
+
+    Costs {
+        total: missing.is_empty().then_some(subtotal),
+        known_subtotal: subtotal,
+        missing,
+        stale,
+        incomparable,
+    }
+}
+
+/// Monta a configuração completa de um candidato com as regras originais.
+pub fn materialize<'a>(
+    catalog: &Catalog,
+    candidate: &Candidate<'a>,
+    request: &MountRequest,
+    now_utc_micros: i64,
+) -> BuildConfig<'a> {
+    let selection = &candidate.selection;
+    let psu_assessment = evaluate_psu_adequacy(Some(selection.psu), &powered_components(selection));
+
+    let mut checks = vec![
+        RuleCheck::from_compat(
+            "cpu_motherboard",
+            check_cpu_motherboard(Some(selection.cpu), Some(selection.motherboard)),
+        ),
+        RuleCheck::from_compat(
+            "ram",
+            check_ram(Some(selection.motherboard), &[selection.ram]),
+        ),
+        RuleCheck::from_compat(
+            "cooler",
+            check_cooler(Some(selection.cpu), Some(selection.cooler)),
+        ),
+        RuleCheck::from_compat(
+            "case",
+            check_case(Some(selection.motherboard), Some(selection.case)),
+        ),
+    ];
+    if selection.gpu.is_some() {
+        checks.push(RuleCheck::from_compat("gpu", check_gpu(selection.gpu)));
+    }
+    let is_unknown = |check: &&RuleCheck| check.status == CompatStatus::Unknown;
+    let compatibility = if checks.iter().any(|check| is_unknown(&check)) {
+        CompatStatus::Unknown
+    } else {
+        CompatStatus::Confirmed
+    };
+    let compatibility_notes = checks
+        .iter()
+        .filter(is_unknown)
+        .map(|check| check.reason)
+        .collect();
+
+    let selected = selected_components(selection);
+    let costs = calculate_costs(catalog, &selected, request.currency, now_utc_micros);
+    let financial = financial_status(
+        costs.total.map(|total| total.amount_cents),
+        request.budget_cents,
+    );
+    let spec_conflict_component_ids: Vec<&'a str> = selected
+        .iter()
+        .filter(|component| !component.spec_conflicts.is_empty())
+        .map(|component| component.id.as_str())
+        .collect();
+    let recommendation_status = Eligibility {
+        compatibility,
+        psu_adequacy: psu_assessment.adequacy,
+        total_known: costs.total.is_some(),
+        financial_status: financial,
+        has_missing_price: !costs.missing.is_empty(),
+        has_stale_price: !costs.stale.is_empty(),
+        has_incomparable_price: !costs.incomparable.is_empty(),
+        has_spec_conflict: !spec_conflict_component_ids.is_empty(),
+    }
+    .recommendation_status();
+
+    BuildConfig {
+        id: candidate.id.clone(),
+        cpu: selection.cpu,
+        motherboard: selection.motherboard,
+        ram: vec![selection.ram],
+        storage: vec![selection.storage],
+        gpu: selection.gpu,
+        psu: selection.psu,
+        cooler: selection.cooler,
+        case: selection.case,
+        compatibility,
+        compatibility_notes,
+        total: costs.total,
+        currency: request.currency,
+        financial_status: financial,
+        psu_assessment,
+        checks,
+        known_subtotal: costs.known_subtotal,
+        missing_price_component_ids: costs.missing,
+        stale_price_component_ids: costs.stale,
+        incomparable_price_component_ids: costs.incomparable,
+        spec_conflict_component_ids,
+        recommendation_status,
+    }
+}
+
+/// Todas as montagens materializadas, usando o relógio atual.
+pub fn generate<'a>(
+    catalog: &'a Catalog,
+    request: &MountRequest,
+    max_combos: u64,
+) -> Result<GenerationResult<'a>, UnsupportedMountOption> {
+    generate_at(catalog, request, max_combos, now_utc_micros())
+}
+
+/// Todas as montagens materializadas. O caminho HTTP usa [`search_at`] e materializa só a página.
+pub fn generate_at<'a>(
+    catalog: &'a Catalog,
+    request: &MountRequest,
+    max_combos: u64,
+    now_utc_micros: i64,
+) -> Result<GenerationResult<'a>, UnsupportedMountOption> {
+    let found = search_at(catalog, request, max_combos, now_utc_micros)?;
+    Ok(GenerationResult {
+        configs: found
+            .candidates
+            .iter()
+            .map(|candidate| materialize(catalog, candidate, request, now_utc_micros))
+            .collect(),
+        rejected: found.rejected,
+        limit_reached: found.limit_reached,
+    })
+}

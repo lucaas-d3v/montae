@@ -1,0 +1,5 @@
+.image {
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}

@@ -1,0 +1,34 @@
+[package]
+name = "montador-backend"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Backend do Montaê: catálogo e recomendação de montagens de PC"
+publish = false
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+caseless = "0.2.2"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["raw_value"] }
+tokio = { version = "1.54.1", features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
+tower-http = { version = "0.7.1", features = ["catch-panic", "trace"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+
+[dev-dependencies]
+http-body = "1"
+tokio = { version = "1.54.1", features = ["test-util"] }
+tower = { version = "0.5.3", features = ["util"] }
+
+# Declarado aqui para o build não depender da configuração global de quem compila.
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "unwind"
+strip = true
+
+[[bench]]
+name = "engine"
+harness = false

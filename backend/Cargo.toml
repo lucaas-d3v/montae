@@ -1,7 +1,7 @@
 # Workspace do backend. O pacote raiz é a API HTTP (binário `montador-backend`); `crates/core` reúne
 # domínio, catálogo, compatibilidade e motor, sem HTTP nem banco, para ser compartilhado.
 [workspace]
-members = [".", "crates/core"]
+members = [".", "crates/core", "crates/db"]
 resolver = "3"
 
 [workspace.package]
@@ -11,6 +11,8 @@ rust-version = "1.88"
 [workspace.dependencies]
 caseless = "0.2.2"
 serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tokio = "1.54.1"
 
 [package]
 name = "montador-backend"
@@ -24,8 +26,8 @@ publish = false
 montae-core = { path = "crates/core" }
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
 serde.workspace = true
-serde_json = { version = "1.0.154", features = ["raw_value"] }
-tokio = { version = "1.54.1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+serde_json = { workspace = true, features = ["raw_value"] }
+tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 tower-http = { version = "0.7.1", features = ["catch-panic", "trace"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
@@ -38,7 +40,7 @@ e2e-clock = []
 
 [dev-dependencies]
 http-body = "1"
-tokio = { version = "1.54.1", features = ["test-util"] }
+tokio = { workspace = true, features = ["test-util"] }
 tower = { version = "0.5.3", features = ["util"] }
 
 # Declarado aqui para o build não depender da configuração global de quem compila.

@@ -64,6 +64,29 @@ services:
       retries: 5
       start_period: 5s
 
+  # PostgreSQL só para desenvolvimento e testes (M2). Fica fora do `docker compose up` padrão: suba com
+  # `make db-up`. A produção não usa banco até M3, e o banco de produção será um serviço externo (RF-73).
+  # A senha é local, publicada só em 127.0.0.1; não vale para nenhum outro ambiente.
+  postgres:
+    image: postgres:17.6-alpine
+    profiles: ["db"]
+    environment:
+      POSTGRES_USER: montae
+      POSTGRES_PASSWORD: ${MONTAE_DB_PASSWORD:-montae-dev}
+      POSTGRES_DB: montae
+    ports:
+      - "127.0.0.1:${MONTAE_DB_PORT:-55432}:5432"
+    volumes:
+      - montae-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U montae -d montae"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  montae-pgdata:
+
 networks:
   # Sem saída para a internet e sem portas publicadas: só os dois serviços se enxergam.
   montae-private:

@@ -1,4 +1,4 @@
-.PHONY: help install install-back install-py install-front dev run run-b run-b-release run-b-py rollback run-f build build-b test test-py test-f test-e2e lint lint-py compare bench bench-engine audit fixtures check-prices clean
+.PHONY: db-up db-down db-migrate db-import db-export db-test db-prepare db-drill help install install-back install-py install-front dev run run-b run-b-release run-b-py rollback run-f build build-b test test-py test-f test-e2e lint lint-py compare bench bench-engine audit fixtures check-prices clean
 
 help:
 	@echo "Comandos disponíveis:"
@@ -26,6 +26,14 @@ help:
 	@echo "  make bench-engine   - Mede o motor por fase, sem HTTP"
 	@echo "  make audit          - Audita as dependências (requer cargo-audit)"
 	@echo "  make check-prices   - Confere idade e estoque dos preços do catálogo"
+	@echo "  make db-up          - Sobe o PostgreSQL de desenvolvimento (Docker, porta 55432)"
+	@echo "  make db-down        - Para o PostgreSQL de desenvolvimento"
+	@echo "  make db-migrate     - Aplica as migrações em DATABASE_URL"
+	@echo "  make db-import      - Importa data/catalog.json para DATABASE_URL"
+	@echo "  make db-export      - Exporta o catálogo de DATABASE_URL (saída padrão)"
+	@echo "  make db-test        - Testes do banco (exige make db-up)"
+	@echo "  make db-prepare     - Atualiza backend/.sqlx (exige sqlx-cli 0.9.0 e make db-up)"
+	@echo "  make db-drill       - Ensaio de backup e restauração (exige Docker)"
 	@echo "  make fixtures       - Regenera as fixtures douradas a partir do Python"
 	@echo "  make clean          - Limpa arquivos temporários"
 
@@ -43,6 +51,37 @@ install-py:
 install-front:
 	@echo "Instalando dependências do frontend..."
 	cd frontend && npm install
+
+# Banco de desenvolvimento. A senha é local e só vale em 127.0.0.1 (compose.yaml). Os alvos db-* usam
+# DATABASE_URL do ambiente, se houver; sem ela, o banco local. Nenhum outro alvo depende de banco: sem
+# DATABASE_URL, o sqlx compila pelas consultas registradas em backend/.sqlx.
+DEV_DATABASE_URL = postgres://montae:montae-dev@127.0.0.1:55432/montae
+WITH_DB = DATABASE_URL="$${DATABASE_URL:-$(DEV_DATABASE_URL)}"
+MONTAE_DB = $(WITH_DB) cargo run --quiet --manifest-path backend/Cargo.toml -p montae-db --bin montae-db --
+
+db-up:
+	docker compose --profile db up -d --wait postgres
+
+db-down:
+	docker compose --profile db stop postgres
+
+db-migrate:
+	$(MONTAE_DB) migrate
+
+db-import:
+	$(MONTAE_DB) import-catalog data/catalog.json
+
+db-export:
+	$(MONTAE_DB) export-catalog
+
+db-test:
+	$(WITH_DB) cargo test --manifest-path backend/Cargo.toml -p montae-db
+
+db-prepare:
+	cd backend && $(WITH_DB) SQLX_OFFLINE=false cargo sqlx prepare --workspace
+
+db-drill:
+	$(WITH_DB) tools/db/drill.sh
 
 check-prices:
 	cargo run --quiet --manifest-path backend/Cargo.toml --bin montador-backend -- check-prices
@@ -85,8 +124,8 @@ build-b:
 	cargo build --release --manifest-path backend/Cargo.toml --bin montador-backend
 
 test:
-	@echo "Rodando testes do backend..."
-	cargo test --manifest-path backend/Cargo.toml --workspace
+	@echo "Rodando testes do backend (os do banco ficam em make db-test)..."
+	cargo test --manifest-path backend/Cargo.toml --workspace --exclude montae-db
 
 test-py:
 	@echo "Rodando testes do backend Python de referência..."

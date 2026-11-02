@@ -1,0 +1,115 @@
+# Integração contínua do Montaê: formatação, lint, testes, build e E2E contra o backend real.
+#
+# Custo: repositório privado no plano GitHub Free usa a cota inclusa de US$ 12/mês (cerca de 2.000 minutos
+# Linux 2-core). Sem forma de pagamento cadastrada, o uso para ao esgotar a cota, sem cobrança. Para gastar
+# pouco: execuções antigas do mesmo branch são canceladas, as dependências ficam em cache e o E2E só roda
+# depois que backend e frontend passam.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: 1.97.1
+  NODE_VERSION: 22.23.2
+
+jobs:
+  backend:
+    name: Backend (fmt, clippy, testes)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+      - name: Formatação
+        run: cargo fmt --manifest-path backend/Cargo.toml --all --check
+      - name: Clippy
+        run: cargo clippy --manifest-path backend/Cargo.toml --workspace --all-targets --all-features --locked -- -D warnings
+      - name: Testes
+        run: cargo test --manifest-path backend/Cargo.toml --workspace --locked
+      - name: Relógio fixo só com a feature de E2E
+        run: cargo test --manifest-path backend/Cargo.toml --features e2e-clock --test config --locked
+
+  frontend:
+    name: Frontend (lint, tipos, testes, build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    name: E2E (Playwright contra o backend Rust)
+    needs: [backend, frontend]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # O E2E não precisa da otimização máxima de produção; isso encurta a compilação.
+      CARGO_PROFILE_RELEASE_LTO: "false"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+          key: e2e
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Dependências do frontend
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: Cache do navegador do Playwright
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
+      - name: Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Backend de teste (relógio fixo)
+        run: cargo build --release --features e2e-clock --manifest-path backend/Cargo.toml --bin montador-backend --locked
+      - name: E2E
+        working-directory: frontend
+        run: npm run test:e2e
+      - name: Relatório em caso de falha
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-results
+          path: frontend/test-results
+          retention-days: 7

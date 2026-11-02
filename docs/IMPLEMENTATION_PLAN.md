@@ -1,6 +1,6 @@
 # Montaê — Plano de implementação
 
-**Versão:** proposta 1 · **Data:** 01/11/2026 · **Situação:** **aguardando aprovação do proprietário; nenhuma fase foi iniciada.**
+**Versão:** 1.1 · **Data:** 02/11/2026 · **Situação:** **direção aprovada em 02/11/2026. M1 e M2 autorizadas e em execução no branch `feat/m1-m2`; as demais fases aguardam autorização.** Decisões do proprietário: `docs/PRODUCT_SPEC.md`, seção 5.1.
 **Requisitos:** `docs/PRODUCT_SPEC.md`. **Arquitetura:** `docs/ARCHITECTURE.md`. **Evidências do estado atual:** `docs/audit/auditoria-e-plano-arquitetura.md`, com os defeitos A-nn.
 
 Este plano substitui a seção 6 da auditoria (F0 a F12).
@@ -35,6 +35,7 @@ M0 Decisões
 - **Dependências:** nenhuma.
 - **Concluído quando:** C-01, C-02, C-10, C-12 e C-13 respondidas; demais com dono e prazo.
 - **Risco:** C-02 e C-10 definem se haverá preços no site e quanto custará.
+- **Situação (02/11/2026):** **parcial.** C-02, C-10, C-12 e C-13 respondidas. C-01 continua pendente: pela seção 4, ela só trava M4, por isso o proprietário autorizou M1 e M2 sem ela. As demais decisões seguem sem prazo definido.
 
 ### M1 — Continuidade e base de engenharia
 
@@ -45,6 +46,7 @@ M0 Decisões
 - **Dependências:** M0; Docker ligado na máquina.
 - **Concluído quando:** Fase Zero publicada com sua aprovação, `/health` novo em produção; CI verde em fmt, clippy, testes, build e E2E; API sem mudança observável além do aprovado.
 - **Testes:** suíte atual; os 2 E2E hoje ignorados voltam a rodar; imagem de `Dockerfile.render` construída; 429 pelo nginx.
+- **Decisões aplicadas:** C-02 (origem e data da verificação na tela; dado manual vence em 7 dias, por interpretação registrada na seção 5.1 da especificação) e C-12 (exceção 1: GPU e teto, sem mudança de contrato).
 - **Riscos:** o caminho do workspace quebrar o `Dockerfile.render`, que copia pastas uma a uma; poucas recomendações depois da regra de validade.
 
 ### M2 — PostgreSQL e modelo de dados
@@ -55,6 +57,7 @@ M0 Decisões
 - **Dependências:** M1; C-10.
 - **Concluído quando:** ida e volta `catalog.json → banco → catalog.json` preserva a semântica; relatório comparativo Neon × Supabase com medição real, e provedor escolhido; backup restaurado com sucesso.
 - **Testes:** propriedade de ida e volta; restrições (preço > 0, referências, moeda); migração em banco vazio e populado; `cargo sqlx prepare --check`.
+- **Decisões aplicadas:** C-10 (teto de R$ 50/mês; só plano gratuito). A medição real de Neon e Supabase depende de contas que só o proprietário pode criar: em 02/11/2026 ele optou por deixá-la pendente.
 - **Riscos:** `note` tem vendedor e valor à vista em texto livre: o que não for inequívoco fica nulo. Conexão IPv4 a partir do Render.
 
 ### M3 — Publicação incremental
@@ -310,8 +313,8 @@ M0 Decisões
 
 | Antes de | Decisões |
 | --- | --- |
-| **M1** | C-02 (preços atuais), C-12 (exceções à ordem), C-13 (89/90 e roadmap) |
-| **M2** | C-10 (teto de custo) |
+| **M1** | ~~C-02 (preços atuais), C-12 (exceções à ordem), C-13 (89/90 e roadmap)~~ respondidas em 02/11/2026 |
+| **M2** | ~~C-10 (teto de custo)~~ respondida em 02/11/2026 |
 | **M4** | C-01 (significado de "a cada hora"), C-14, C-15 |
 | **M5** | C-03, C-05, C-06 |
 | **M7** | C-07 |
@@ -321,6 +324,8 @@ M0 Decisões
 | **M14** | C-11 |
 
 ## 5. Custos e dependências externas previstos
+
+**Teto (C-10, 02/11/2026):** R$ 50/mês para toda a infraestrutura antes de haver receita, com prioridade para serviços gratuitos. Nenhum serviço pago é contratado sem autorização.
 
 | Item | Quando | Custo | Situação |
 | --- | --- | --- | --- |

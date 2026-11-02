@@ -1,6 +1,6 @@
 # Montaê — Especificação de produto
 
-**Versão:** 1.0 · **Data:** 01/11/2026 · **Situação:** aguardando aprovação do proprietário.
+**Versão:** 1.1 · **Data:** 02/11/2026 · **Situação:** aprovada pelo proprietário em 02/11/2026 como fonte oficial (C-13). As decisões respondidas estão na seção 5.1.
 **Fonte:** `docs/spec-fonte.md`. O texto das decisões abaixo foi copiado dela sem reescrita; o script de geração conferiu cada item.
 **Documentos relacionados:** `docs/ARCHITECTURE.md` (como) · `docs/IMPLEMENTATION_PLAN.md` (fases e matriz de rastreabilidade).
 
@@ -182,12 +182,12 @@ as regras acima.
 
 ## 5. Contradições e decisões pendentes do proprietário
 
-Nenhuma destas foi resolvida nos documentos. Onde a arquitetura precisa de um ponto de partida, ela usa a recomendação **marcada como provisória**.
+**C-02, C-10, C-12 e C-13 foram respondidas em 02/11/2026** (seção 5.1). As demais seguem pendentes. Onde a arquitetura precisa de um ponto de partida para elas, usa a recomendação **marcada como provisória**.
 
 | Id | Decisões | Problema | Recomendação | Trava |
 | --- | --- | --- | --- | --- |
 | **C-01** | RF-01, 75, 76, 77 | **Coleta horária é impossível sempre que uma loja travar.** Com uma loja por vez, uma tentativa de 1 h atrasa todas as seguintes. Quantificado em `ARCHITECTURE.md`, seção 6 | Tratar "1 hora" como frequência-alvo, com atraso medido e alertado. Lojas saudáveis primeiro. RF-77 (2 h) só quando nenhuma loja saudável estiver vencida | M4 |
-| **C-02** | RF-32, 42 | **Nenhuma oferta atual cumpre RF-32.** As 37 ofertas foram observadas em páginas da KaBuM! e da Amazon, sem API ou feed. Cumprir à risca deixa o site **sem nenhum preço válido** até a primeira integração aprovada. RF-42 também impede o administrador de corrigir preço, o que veta a importação manual que propus na auditoria (F5) | Exceção temporária e explícita: manter a coleta manual atual, marcada na tela, até a primeira integração. A alternativa é tirar as recomendações do ar | M1 |
+| **C-02** | RF-32, 42 | **Nenhuma oferta atual cumpre RF-32.** As 37 ofertas foram observadas em páginas da KaBuM! e da Amazon, sem API ou feed. Cumprir à risca deixa o site **sem nenhum preço válido** até a primeira integração aprovada. RF-42 também impede o administrador de corrigir preço, o que veta a importação manual que propus na auditoria (F5) | Exceção temporária e explícita: manter a coleta manual atual, marcada na tela, até a primeira integração. A alternativa é tirar as recomendações do ar | M1 · **respondida em 02/11/2026 (seção 5.1)** |
 | **C-03** | RF-01, 02, 08 | **Fonte com atualização lenta.** Segundo fonte secundária, feeds mudam cerca de 1 vez ao dia. Ler com sucesso a cada hora conta como "verificado", mesmo com o dado de 23 h atrás? | Sim, se a própria fonte estiver saudável, mostrando as duas datas: verificação e atualização da fonte. Definir uma idade máxima do dado da fonte | M5, M8 |
 | **C-04** | RF-03, 04, 33 | **"Alternativa" não está definida.** Vale outra oferta do mesmo componente, outro componente da categoria ou outra montagem? O motor hoje nunca recomenda estoque desconhecido (`build.rs:90`), e o roadmap exige "disponível". Se os feeds não trouxerem estoque, RF-04 decide se haverá recomendação | Por categoria dentro da mesma busca: só usar desconhecido se nenhuma peça compatível da categoria tiver estoque confirmado, sempre com aviso | M11 |
 | **C-05** | RF-17, 18, 19, 41, 42 | **Preço suspeito não tem definição nem saída.** Uma queda real e duradoura fica suspensa para sempre, tentando a cada hora. A revisão pode reativar, mas o administrador não pode corrigir o preço | Limiar calculado pelo sistema. Se a mesma fonte confirmar o mesmo preço por N verificações em horas diferentes, ele vira o novo normal. Sem revisão humana no caso comum | M5 |
@@ -195,12 +195,69 @@ Nenhuma destas foi resolvida nos documentos. Onde a arquitetura precisa de um po
 | **C-07** | RF-33, 84, DA | **Quem preenche as especificações de produtos novos?** Feeds tendem a trazer preço e título, não socket ou TDP. Sem especificação, compatibilidade é desconhecida, e o produto nunca é recomendado. Nenhuma fonte oficial de especificações foi verificada | Produto entra navegável e fora das recomendações. Definir um processo em lotes, com uma fonte verificada e proveniência por campo. **Esta é a maior limitação de autonomia** | M7, M11 |
 | **C-08** | RF-11 a 15, 23 × `ROADMAP.md:360-363` | **O roadmap exclui contas, histórico visual e alertas por e-mail.** A especificação exige acompanhamento individual, mas não define como o usuário se identifica. Haverá dado pessoal e, portanto, LGPD | A especificação prevalece. Login por link enviado ao e-mail, com o mínimo de dados. Atualizar o roadmap | M12 |
 | **C-09** | RF-49/50, 53, 54, 56, 61, 69, 70 | Seis lacunas de segurança: (a) RF-49 "gera" novos códigos, mas RF-50 prevê não renovar: gerar sem o administrador ver pode trancá-lo fora; (b) **perder o aparelho do 2FA** não é "suspeita", e RF-69 impede reconfigurar; (c) RF-56 zera as falhas, mas não diz se zera o nível do bloqueio; (d) quem conhece o usuário pode manter o administrador bloqueado por até 24 h; (e) SMS em RF-61 tem custo; (f) RF-70 não diz o que fazer ao detectar invasão | (a) Só gerar com o administrador logado; (b) permitir reconfigurar ao usar código de recuperação; (c) sim, zera; (d) aceitar, por ser projeto de um administrador, mas alertar; (e) começar por e-mail; (f) encerrar sessões e alertar | M10 |
-| **C-10** | RF-21, 73, DA | **Tráfego pago em infraestrutura gratuita.** Render Free demora cerca de 1 min para acordar, e o clique pago pode desistir antes disso. No Neon, tráfego contínuo mais worker chega a 182 CU-h contra a cota de 100, e esgotar a cota suspende o banco. **Qualquer queda acima de 6 h zera as recomendações** (RF-02). O worker não tem opção grátis confiável em repositório privado | Definir um teto mensal. Worker pago de baixo custo já. Web e banco pagos **antes** do primeiro anúncio | M2, M4 |
+| **C-10** | RF-21, 73, DA | **Tráfego pago em infraestrutura gratuita.** Render Free demora cerca de 1 min para acordar, e o clique pago pode desistir antes disso. No Neon, tráfego contínuo mais worker chega a 182 CU-h contra a cota de 100, e esgotar a cota suspende o banco. **Qualquer queda acima de 6 h zera as recomendações** (RF-02). O worker não tem opção grátis confiável em repositório privado | Definir um teto mensal. Worker pago de baixo custo já. Web e banco pagos **antes** do primeiro anúncio | M2, M4 · **respondida em 02/11/2026 (seção 5.1)** |
 | **C-11** | DA × termos de afiliado | **Marketing pago pode violar os programas.** O perfil da KaBuM! na Awin proíbe "search direto e indireto", e o significado exato não foi confirmado. Comissão de 1,15% a 2,30%, só na mesma sessão. A receita pode não pagar o anúncio | Perguntar ao programa **por escrito** antes de investir, e medir com orçamento pequeno | M14 |
-| **C-12** | RF-71 | **A ordem atrasa correções urgentes.** O motor vem depois da infraestrutura, mas hoje uma oferta esgotada pode zerar o site (`generator.rs:305`). O painel de revisão e o login são interface, mas RF-41 precisa deles cedo | Manter a ordem, com 2 exceções: correção mínima de GPU e de teto em M1; painel administrativo mínimo como parte da infraestrutura | M1 |
-| **C-13** | Fonte × pedido | **89 decisões numeradas, não 90.** Além disso, a especificação contradiz `ROADMAP.md` em validade (7 dias) e escopo | Confirmar que nada se perdeu. A especificação prevalece onde colidir; o restante do roadmap (motor dinâmico, neutralidade, afiliados) continua valendo | M0 |
+| **C-12** | RF-71 | **A ordem atrasa correções urgentes.** O motor vem depois da infraestrutura, mas hoje uma oferta esgotada pode zerar o site (`generator.rs:305`). O painel de revisão e o login são interface, mas RF-41 precisa deles cedo | Manter a ordem, com 2 exceções: correção mínima de GPU e de teto em M1; painel administrativo mínimo como parte da infraestrutura | M1 · **respondida em 02/11/2026 (seção 5.1)** |
+| **C-13** | Fonte × pedido | **89 decisões numeradas, não 90.** Além disso, a especificação contradiz `ROADMAP.md` em validade (7 dias) e escopo | Confirmar que nada se perdeu. A especificação prevalece onde colidir; o restante do roadmap (motor dinâmico, neutralidade, afiliados) continua valendo | M0 · **respondida em 02/11/2026 (seção 5.1)** |
 | **C-14** | RF-37, 80, 81 | **Três falhas rápidas suspendem uma loja inteira.** Com a fila curta, um erro de minutos pode gerar 3 falhas em poucos minutos | Só contar uma falha por rodada e com intervalo mínimo de 15 min | M4 |
 | **C-15** | RF-18, 38, 40, 78, 80 | **Cinco cadências de nova tentativa.** Pela RF-80, uma loja que voltou pode esperar até o dia seguinte para ser notada, atrasando a RF-38 | RF-80 para erro de loja; RF-78 só para tentativa longa, dentro do teto de 24 h; RF-18 e RF-40 para oferta individual | M4 |
+
+### 5.1 Decisões do proprietário (02/11/2026)
+
+O texto de cada decisão foi copiado da mensagem do proprietário sem reescrita. "Como se aplica" registra a leitura usada na implementação. Quando a leitura não está escrita na decisão, ela vem marcada como **interpretação** e pode ser corrigida pelo proprietário.
+
+**C-02 — Preços existentes**
+
+> Manter temporariamente os preços existentes, identificados como dados de coleta manual.
+>
+> Exibir origem e data da última verificação. Dados expirados não podem participar das recomendações.
+>
+> Essa é uma exceção de transição. Não autoriza a manutenção indefinida de coleta manual.
+
+Como se aplica:
+
+- Cada oferta do catálogo registra a origem (`origin: "manual"`). A API e a tela mostram a origem e a data da última verificação.
+- **Interpretação:** "expirado", para dado de coleta manual, é ter mais de **7 dias** desde a verificação. É a validade decidida na revisão da Fase Zero e prevista no `ROADMAP.md` (seção 10). As 6 horas de RF-02 valem para a coleta automática, que ainda não existe; elas entram com M3 e M5.
+- A exceção termina com a primeira integração oficial (M8). Ela não cria rotina permanente.
+
+**C-10 — Orçamento**
+
+> O teto mensal de infraestrutura antes de o produto gerar receita é de **R$ 50**.
+>
+> Esse limite engloba hospedagem, banco, worker, monitoramento e demais serviços operacionais.
+>
+> Regras:
+> - Priorizar serviços gratuitos.
+> - Avaliar limites reais, não apenas preços anunciados.
+> - Não contratar upgrades que ultrapassem o teto.
+> - Não cadastrar serviços pagos ou gerar compromissos financeiros sem autorização.
+> - Se a coleta horária não puder ser garantida dentro do orçamento, apresentar alternativas e seus impactos antes de alterar o requisito.
+
+Como se aplica: toda escolha de serviço registra o custo previsto e a margem até o teto. RF-01 (coleta a cada hora) não muda sem nova decisão.
+
+**C-12 — Correções críticas**
+
+> Autorizadas duas exceções à ordem de desenvolvimento:
+>
+> 1. Correções mínimas e necessárias no motor para impedir recomendações de componentes esgotados ou montagens incorretas.
+> 2. Painel administrativo mínimo para situações excepcionais, incluindo revisão de ofertas suspensas.
+>
+> Não desenvolver um painel operacional que exija acompanhamento cotidiano.
+
+Como se aplica:
+
+- **Exceção 1, em M1:** a correção mínima de GPU e de teto prevista no plano (A-01 e A-02), sem mudar o contrato. As demais correções do motor continuam em M11.
+- **Exceção 2:** o painel mínimo continua em M10. A exceção permite adiantá-lo em relação à experiência do usuário (RF-71), mas ele não entra em M1 nem em M2.
+
+**C-13 — Especificação**
+
+> A cobertura funcional da especificação foi considerada suficiente para seguir.
+>
+> Utilizar `docs/PRODUCT_SPEC.md` como fonte oficial e preservar a rastreabilidade dos requisitos.
+
+Como se aplica: onde o `ROADMAP.md` colidir com esta especificação, vale a especificação. A matriz de rastreabilidade fica em `docs/IMPLEMENTATION_PLAN.md`, seção 3.
+
+**Ainda pendentes:** C-01, C-03 a C-09, C-11, C-14 e C-15. A seção 4 de `docs/IMPLEMENTATION_PLAN.md` mostra qual fase cada uma trava.
 
 ## 6. Precedências delegadas à arquitetura
 

@@ -2,6 +2,8 @@
 
 **Direção aprovada:** produto generalista + motor de recomendações totalmente dinâmico.
 
+> **02/11/2026 — especificação oficial (C-13):** `docs/PRODUCT_SPEC.md` prevalece onde este roadmap colidir com ela: validade das ofertas (RF-02), contas, histórico e alertas ao usuário (RF-10 a 31). O restante deste roadmap continua valendo: motor dinâmico, ranking, diversidade, neutralidade, afiliados e páginas institucionais. Validade: 6 horas após falha da coleta automática (RF-02); o dado de coleta manual, exceção temporária de C-02, vence em 7 dias.
+
 **Objetivo:** transformar o Montaê em uma plataforma confiável para montar, comparar e encontrar componentes de PCs, com monetização inicial por afiliados.
 
 ---
@@ -473,9 +475,9 @@ Esses critérios são metas de produto propostas, não resultados já alcançado
 
 - Quais plataformas serão priorizadas na primeira expansão do catálogo?
 - Quais perfis de uso serão oferecidos na interface?
-- Qual será a fonte autorizada de preços?
-- Quem será responsável por manter os preços atualizados?
-- Qual orçamento mensal poderá ser destinado à hospedagem?
+- ~~Qual será a fonte autorizada de preços?~~ Só API ou feed oficial (RF-32). A coleta manual atual é exceção temporária (C-02, 02/11/2026).
+- ~~Quem será responsável por manter os preços atualizados?~~ Lucas, decidido na revisão da Fase Zero (01/11/2026).
+- ~~Qual orçamento mensal poderá ser destinado à hospedagem?~~ R$ 50/mês para toda a infraestrutura antes de haver receita (C-10, 02/11/2026).
 - O catálogo inicial aceitará marketplace, produtos usados e importados?
 - Qual será a política de ordenação quando houver ofertas equivalentes?
 - Qual será o nível de diversidade exigido entre recomendações?

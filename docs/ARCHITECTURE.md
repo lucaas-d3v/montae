@@ -1,6 +1,6 @@
 # Montaê — Arquitetura
 
-**Versão:** proposta 1 · **Data:** 01/11/2026 · **Situação:** aguardando aprovação; **nada aqui está implementado.**
+**Versão:** 1.1 · **Data:** 02/11/2026 · **Situação:** direção aprovada em 02/11/2026. M1 e M2 estão em execução; o que elas implementam aparece marcado como tal. O restante continua só no papel.
 **Requisitos:** `docs/PRODUCT_SPEC.md` (RF, DA, PT, CA, C, P). **Fases:** `docs/IMPLEMENTATION_PLAN.md`. **Estado atual medido:** `docs/audit/auditoria-e-plano-arquitetura.md`.
 
 **Marcações:** **[E]** fonte externa consultada · **[S]** fonte secundária · **[NC]** não confirmado · **[prov.]** depende de decisão pendente do proprietário.
@@ -186,7 +186,7 @@ O worker é um binário que **roda até não haver loja vencida e sai**. O mesmo
 | **Oracle Always Free** | Grátis; exige cartão **[S]** | Sim | Instância ociosa pode ser recolhida; cotas mudaram **[S, NC]**; manter servidor contraria DA | Plano C |
 | **Render Web Free como worker** | — | Não | Dorme, reinicia; manter acordado é abuso **[E: fórum]** | **Rejeitada** |
 
-**Não existe opção grátis, confiável e privada** que cumpra RF-01, RF-76 e RF-77 ao mesmo tempo. A decisão de custo é do proprietário (C-10).
+**Não existe opção grátis, confiável e privada** que cumpra RF-01, RF-76 e RF-77 ao mesmo tempo. **Teto decidido (C-10, 02/11/2026): R$ 50/mês para toda a infraestrutura, incluindo banco, worker e monitoramento.** A opção de M4 precisa caber nele. Se a coleta a cada hora não couber, as alternativas e seus impactos voltam ao proprietário antes de qualquer mudança em RF-01.
 
 ## 8. Publicação incremental (RF-89, PT-03)
 

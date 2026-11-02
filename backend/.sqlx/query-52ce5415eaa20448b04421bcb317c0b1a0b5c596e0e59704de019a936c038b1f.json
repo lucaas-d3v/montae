@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.component_id, s.key, s.value FROM component_specs s JOIN components c ON c.id = s.component_id WHERE c.status = 'active' ORDER BY s.component_id, s.position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "component_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "component_specs",
+            "name": "component_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "component_specs",
+            "name": "key"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "value",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "component_specs",
+            "name": "value"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "52ce5415eaa20448b04421bcb317c0b1a0b5c596e0e59704de019a936c038b1f"
+}

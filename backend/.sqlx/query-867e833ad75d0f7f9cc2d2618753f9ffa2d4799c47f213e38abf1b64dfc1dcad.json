@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO component_specs (component_id, position, key, value) SELECT * FROM UNNEST($1::text[], $2::int4[], $3::text[], $4::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Int4Array",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "867e833ad75d0f7f9cc2d2618753f9ffa2d4799c47f213e38abf1b64dfc1dcad"
+}

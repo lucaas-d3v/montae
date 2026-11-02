@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO offers AS o (catalog_position, component_id, store_id, price_cents, currency, url,\n                                    affiliate_url, in_stock, shipping_available, shipping_note,\n                                    observed_at, origin, source, note)\n           SELECT * FROM UNNEST($1::int4[], $2::text[], $3::int8[], $4::int8[], $5::text[], $6::text[],\n                                $7::text[], $8::bool[], $9::bool[], $10::text[], $11::timestamptz[],\n                                $12::text[], $13::text[], $14::text[])\n           ON CONFLICT ON CONSTRAINT offers_identity DO UPDATE SET\n               catalog_position = EXCLUDED.catalog_position, price_cents = EXCLUDED.price_cents,\n               currency = EXCLUDED.currency, affiliate_url = EXCLUDED.affiliate_url,\n               in_stock = EXCLUDED.in_stock, shipping_available = EXCLUDED.shipping_available,\n               shipping_note = EXCLUDED.shipping_note, observed_at = EXCLUDED.observed_at,\n               origin = EXCLUDED.origin, source = EXCLUDED.source, note = EXCLUDED.note\n           WHERE (o.catalog_position, o.price_cents, o.currency, o.affiliate_url, o.in_stock,\n                  o.shipping_available, o.shipping_note, o.observed_at, o.origin, o.source, o.note)\n                 IS DISTINCT FROM\n                 (EXCLUDED.catalog_position, EXCLUDED.price_cents, EXCLUDED.currency,\n                  EXCLUDED.affiliate_url, EXCLUDED.in_stock, EXCLUDED.shipping_available,\n                  EXCLUDED.shipping_note, EXCLUDED.observed_at, EXCLUDED.origin, EXCLUDED.source,\n                  EXCLUDED.note)\n           RETURNING (xmax = 0) AS \"inserted!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "inserted!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "TextArray",
+        "Int8Array",
+        "Int8Array",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "BoolArray",
+        "BoolArray",
+        "TextArray",
+        "TimestamptzArray",
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "22a24a03dab83a048ac1132f14458c6e2c543fa4894d371651d05f26e9f38f12"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO catalog_info (singleton, format_version, updated_at) VALUES (TRUE, $1, $2) ON CONFLICT (singleton) DO UPDATE SET format_version = EXCLUDED.format_version, updated_at = EXCLUDED.updated_at WHERE (catalog_info.format_version, catalog_info.updated_at) IS DISTINCT FROM (EXCLUDED.format_version, EXCLUDED.updated_at)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e73eb2c6c55761cfa5b3407e16b330eabfd53be9379076a449d86226948499b1"
+}

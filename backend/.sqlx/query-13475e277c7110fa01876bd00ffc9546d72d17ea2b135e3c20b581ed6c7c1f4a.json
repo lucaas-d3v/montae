@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE components SET status = 'discontinued', catalog_position = NULL, discontinued_at = now(), updated_at = now() WHERE status = 'active' AND NOT (id = ANY($1)) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "components",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "13475e277c7110fa01876bd00ffc9546d72d17ea2b135e3c20b581ed6c7c1f4a"
+}

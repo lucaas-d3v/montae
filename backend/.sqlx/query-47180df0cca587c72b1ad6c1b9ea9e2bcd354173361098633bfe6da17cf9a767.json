@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT format_version, updated_at FROM catalog_info",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "format_version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "catalog_info",
+            "name": "format_version"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "catalog_info",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "47180df0cca587c72b1ad6c1b9ea9e2bcd354173361098633bfe6da17cf9a767"
+}

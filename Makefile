@@ -78,7 +78,7 @@ db-test:
 	$(WITH_DB) cargo test --manifest-path backend/Cargo.toml -p montae-db
 
 db-prepare:
-	cd backend && $(WITH_DB) SQLX_OFFLINE=false cargo sqlx prepare --workspace
+	cd backend && $(WITH_DB) SQLX_OFFLINE=false cargo sqlx prepare --workspace -- --workspace --all-targets
 
 db-drill:
 	$(WITH_DB) tools/db/drill.sh

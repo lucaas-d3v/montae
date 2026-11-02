@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM component_spec_conflicts WHERE component_id = ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "99c7806dd503bd8b632f5948ec6dcb44a539cdcc77026d58499078c2bb6ebb3f"
+}

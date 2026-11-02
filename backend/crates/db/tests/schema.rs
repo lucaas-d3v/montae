@@ -231,7 +231,10 @@ async fn only_active_components_take_a_catalog_position(pool: PgPool) {
     .execute(&pool)
     .await
     .unwrap_err();
-    assert_eq!(violated_constraint(error), "components_position_when_active");
+    assert_eq!(
+        violated_constraint(error),
+        "components_position_when_active"
+    );
 
     sqlx::query(
         "INSERT INTO components (id, component_type, name, platform, status, discontinued_at) \

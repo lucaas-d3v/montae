@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO component_spec_conflicts (component_id, position, description) SELECT * FROM UNNEST($1::text[], $2::int4[], $3::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Int4Array",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "308c46abfca53147784e8d2436e09c30f8fd647ceafdb8eb057d1dbb5aa4a644"
+}

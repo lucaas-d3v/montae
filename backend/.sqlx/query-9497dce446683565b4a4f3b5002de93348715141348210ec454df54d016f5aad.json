@@ -1,0 +1,45 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO components AS c (id, catalog_position, component_type, name, brand, platform,\n                                        socket, notes, image_url, image_source_url, image_verified_at)\n           SELECT * FROM UNNEST($1::text[], $2::int4[], $3::text[], $4::text[], $5::text[], $6::text[],\n                                $7::text[], $8::text[], $9::text[], $10::text[], $11::date[])\n           ON CONFLICT (id) DO UPDATE SET\n               status = 'active', discontinued_at = NULL, catalog_position = EXCLUDED.catalog_position,\n               component_type = EXCLUDED.component_type, name = EXCLUDED.name, brand = EXCLUDED.brand,\n               platform = EXCLUDED.platform, socket = EXCLUDED.socket, notes = EXCLUDED.notes,\n               image_url = EXCLUDED.image_url, image_source_url = EXCLUDED.image_source_url,\n               image_verified_at = EXCLUDED.image_verified_at, updated_at = now()\n           WHERE (c.status, c.catalog_position, c.component_type, c.name, c.brand, c.platform, c.socket,\n                  c.notes, c.image_url, c.image_source_url, c.image_verified_at)\n                 IS DISTINCT FROM\n                 ('active', EXCLUDED.catalog_position, EXCLUDED.component_type, EXCLUDED.name,\n                  EXCLUDED.brand, EXCLUDED.platform, EXCLUDED.socket, EXCLUDED.notes, EXCLUDED.image_url,\n                  EXCLUDED.image_source_url, EXCLUDED.image_verified_at)\n           RETURNING c.id, (xmax = 0) AS \"inserted!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "components",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "inserted!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Int4Array",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "DateArray"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "9497dce446683565b4a4f3b5002de93348715141348210ec454df54d016f5aad"
+}

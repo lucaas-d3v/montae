@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM offers o WHERE NOT EXISTS ( SELECT 1 FROM UNNEST($1::text[], $2::int8[], $3::text[]) AS i(component_id, store_id, url) WHERE i.component_id = o.component_id AND i.store_id = o.store_id AND i.url IS NOT DISTINCT FROM o.url) RETURNING o.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Int8Array",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d7aa9bb79e028b6a68f6d7e83c8e27beab672ad0e221cc121ac4754c09bbbbb8"
+}

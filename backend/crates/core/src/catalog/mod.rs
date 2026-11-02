@@ -1,6 +1,7 @@
 //! Catálogo de componentes e preços em memória.
 
 pub mod loader;
+pub mod writer;
 
 use std::collections::{HashMap, HashSet};
 

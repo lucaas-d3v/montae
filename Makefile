@@ -57,7 +57,7 @@ install-front:
 # DATABASE_URL, o sqlx compila pelas consultas registradas em backend/.sqlx.
 DEV_DATABASE_URL = postgres://montae:montae-dev@127.0.0.1:55432/montae
 WITH_DB = DATABASE_URL="$${DATABASE_URL:-$(DEV_DATABASE_URL)}"
-MONTAE_DB = $(WITH_DB) cargo run --quiet --manifest-path backend/Cargo.toml -p montae-db --bin montae-db --
+MONTAE_DB = $(WITH_DB) SQLX_OFFLINE=true cargo run --quiet --manifest-path backend/Cargo.toml -p montae-db --bin montae-db --
 
 db-up:
 	docker compose --profile db up -d --wait postgres

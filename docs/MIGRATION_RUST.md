@@ -1,7 +1,8 @@
 # Migração Python → Rust
 
-Backend em `backend/` (Rust, axum). O backend Python em `app/` continua no repositório como
-referência e rollback até a remoção descrita abaixo.
+Backend em `backend/` (Rust, axum). **O backend Python em `app/` está congelado desde M1
+(02/11/2026)** no estado do commit `a59bd82`. Ele fica como referência histórica, não recebe as regras novas e deixou
+de ser caminho de reversão e portão de comparação (seção "Python congelado").
 
 ## Evidências de equivalência
 
@@ -81,7 +82,7 @@ simultâneas. Nada foi otimizado além da tradução direta.
 
 ## Substituir o backend
 
-1. `make build-b` e `make compare` (sem divergências é a condição para seguir).
+1. `make build-b` e o CI verde (`make compare` deixou de ser condição: o Python está congelado).
 2. Copie `backend/target/release/montador-backend` e `data/catalog.json` para o destino.
 3. Configure `MONTADOR_CATALOG_PATH`. Sem ela, o binário procura o caminho da árvore em que foi
    compilado.
@@ -94,21 +95,20 @@ Variáveis: `MONTADOR_CATALOG_PATH`, `MONTADOR_HOST` (padrão `127.0.0.1`), `MON
 `8080`, com precedência sobre `PORT`), `PORT`, `MONTADOR_CORS_ORIGINS`, `RUST_LOG` (padrão `info`). Não há
 segredos. Implantação no Render: `docs/DEPLOY_RENDER.md`.
 
-## Rollback
+## Python congelado
 
-Sem persistência, não há dados a restaurar. Pare o binário e suba o anterior com o mesmo catálogo:
+Decisão do plano M1, aprovado em 02/11/2026. O Python não tem as regras de estoque, validade de 7 dias, origem das
+ofertas nem a busca em duas passagens. Por isso:
 
-```bash
-.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8080
-```
+- **Reverter = voltar ao deploy anterior no Render**, não ao Python (`docs/DEPLOY_RENDER.md`);
+- `make compare`, `make bench`, `make fixtures` e `make test-py` continuam disponíveis para consulta, mas não são
+  portão de nada. Divergências novas são esperadas;
+- `tests/test_real_catalog.py` falha desde a Fase Zero, porque exige estoque em todos os preços, e não será corrigido;
+- o CI não roda o Python.
 
-## Remover o Python
+Remover `app/`, `tests/`, `pyproject.toml` e os alvos `*-py`, `compare`, `bench` e `fixtures` do `Makefile` exige
+decisão própria. As fixtures em `backend/tests/fixtures/` continuam protegendo o contrato sem o Python.
 
-Só depois de operar com o Rust em produção. **Antes, faça o commit das alterações pendentes em `app/`
-e `tests/`**: elas ainda não estão no Git e seriam perdidas. Depois disso, remova `app/`, `tests/`,
-`pyproject.toml` e `.venv/`, e os alvos `*-py`, `compare`, `bench` e `fixtures` do `Makefile`. Com isso,
-`tools/compare_backends.py` perde a referência de comparação; as fixtures em `backend/tests/fixtures/`
-continuam protegendo o contrato sem o Python.
 
 ## Manter o OpenAPI
 

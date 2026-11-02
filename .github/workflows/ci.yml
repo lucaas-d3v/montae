@@ -26,9 +26,30 @@ env:
 
 jobs:
   backend:
-    name: Backend (fmt, clippy, testes)
+    name: Backend (fmt, clippy, testes, banco)
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 35
+    services:
+      # Só para os testes: cada teste do banco cria e apaga o próprio banco neste servidor.
+      postgres:
+        image: postgres:17.6-alpine
+        env:
+          POSTGRES_USER: montae
+          POSTGRES_PASSWORD: montae-ci
+          POSTGRES_DB: montae
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U montae -d montae"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://montae:montae-ci@localhost:5432/montae
+      # A compilação usa as consultas registradas em backend/.sqlx; a etapa do sqlx confere se estão em dia.
+      SQLX_OFFLINE: "true"
+      # O pg_dump do runner é mais antigo que o servidor 17: o ensaio usa o da imagem oficial.
+      PG_USE_DOCKER: "1"
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@master
@@ -42,10 +63,21 @@ jobs:
         run: cargo fmt --manifest-path backend/Cargo.toml --all --check
       - name: Clippy
         run: cargo clippy --manifest-path backend/Cargo.toml --workspace --all-targets --all-features --locked -- -D warnings
-      - name: Testes
+      - name: Testes (inclui os do banco)
         run: cargo test --manifest-path backend/Cargo.toml --workspace --locked
       - name: Relógio fixo só com a feature de E2E
         run: cargo test --manifest-path backend/Cargo.toml --features e2e-clock --test config --locked
+      - name: sqlx-cli
+        run: command -v sqlx >/dev/null || cargo install sqlx-cli --version 0.9.0 --locked --no-default-features --features rustls,postgres
+      - name: Consultas de backend/.sqlx em dia com o esquema
+        working-directory: backend
+        env:
+          SQLX_OFFLINE: "false"
+        run: |
+          sqlx migrate run --source crates/db/migrations
+          cargo sqlx prepare --workspace --check -- --workspace --all-targets
+      - name: Ensaio de backup e restauração
+        run: tools/db/drill.sh
 
   frontend:
     name: Frontend (lint, tipos, testes, build)

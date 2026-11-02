@@ -30,7 +30,7 @@ Responde se a aplicação tem produto para servir, e não só se o processo est�
     "expiring_soon": 0,
     "unavailable": 5,
     "availability_unknown": 0,
-    "max_age_days": 30,
+    "max_age_days": 7,
     "oldest_observed_at": "2026-10-25T17:52:00Z"
   }
 }
@@ -44,7 +44,8 @@ Responde se a aplicação tem produto para servir, e não só se o processo est�
 
 Um arquivo de catálogo inválido impede o início do processo, então não chega a esse estado.
 
-`prices.state`: `current`, `expiring` (algum preço vence em até 7 dias), `stale` (algum vencido) ou `none` (sem preços).
+`prices.state`: `current`, `expiring` (algum preço vence em até 2 dias), `stale` (algum vencido) ou `none` (sem preços).
+`prices.max_age_days` é a validade dos preços de coleta manual: 7 dias (decisão C-02, ver "Freshness").
 Um preço com data de observação no futuro conta como vencido. Para alertar, monitore `"state":"current"`.
 
 ## GET /api/v1/catalog/components
@@ -112,14 +113,28 @@ entre título, descrição, especificações e FAQ da mesma página. Uma configu
 que selecione um componente com conflito não é recomendada, mesmo que os demais
 estados estejam confirmados.
 
-O endpoint não expõe os registros individuais de preço nesta etapa. Os preços,
-URLs exatas, disponibilidade, vendedor e `observed_at` ficam em
-`data/catalog.json`. O endpoint não tem paginação.
+Cada componente expõe também os preços:
 
-O snapshot embarcado possui **35 componentes e 35 preços**: 3 CPUs, 8
-placas-mãe, 7 memórias, 8 SSDs, 6 fontes, 1 GPU, 1 cooler e 1 gabinete, em 24
-registros KaBuM! e 11 Amazon Brasil. O teste de integração confere essas
-contagens e a integridade referencial.
+- `prices`: todos os registros de preço do componente, na ordem do catálogo, com
+  `component_id`, `store`, `price_cents`, `currency`, `last_updated_iso8601`
+  (instante da última verificação), `source`, `url`, `in_stock` (`null` =
+  desconhecido), `note` e `origin`;
+- `price_cents`, `price_currency`, `price_store`, `price_source`, `price_url`,
+  `price_updated_at`, `price_in_stock`, `price_note` e `price_origin`: o preço
+  em destaque, que é o primeiro em BRL ou, sem BRL, o primeiro registrado. É o
+  mesmo preço que o motor soma. Todos `null` quando não há preço; dentro de uma
+  configuração, os componentes vêm sem preço.
+
+`origin` (e `price_origin`) diz como o preço foi obtido. Hoje só existe
+`"manual"`: uma pessoa conferiu a oferta na página da loja. É a exceção
+temporária autorizada pela decisão C-02 (02/11/2026), que exige mostrar a
+origem e a data da última verificação. `null` significa origem não informada,
+nunca presumida. Outros valores entram de forma aditiva com a primeira
+integração oficial (RF-32, RF-34).
+
+O endpoint não tem paginação. O catálogo versionado possui 163 componentes e 37
+preços, 26 da KaBuM! e 11 da Amazon Brasil, todos com `origin: "manual"`. O
+teste de integração confere a integridade referencial e a origem.
 
 ## POST /api/v1/mount/recommend
 
@@ -169,6 +184,16 @@ rejeitada (`missing_required:gpu`). O `id` concatena os IDs de todos os
 componentes selecionados na ordem CPU, placa-mãe, RAM, armazenamento, GPU (quando
 presente), cooler, gabinete e fonte.
 
+A busca avalia até 50.000 combinações, em duas passagens (correção mínima
+autorizada em C-12). A primeira só combina peças recomendáveis: preço atual na
+moeda pedida, estoque confirmado e sem conflito de especificação. Assim, o limite
+nunca deixa de fora, pela posição no arquivo, uma CPU ou GPU que poderia ser
+recomendada. A segunda percorre o restante na ordem do arquivo, para
+`review_candidates`. Sem atingir o limite, o resultado é o mesmo de uma
+enumeração única. A resposta `200` ainda não informa se o limite foi atingido; isso
+só aparece em `NO_CONFIG_MATCH` (`limite_atingido`). Expor o corte numa resposta
+`200` muda o contrato e fica para M11.
+
 Uma configuração entra em `configs` somente quando **todos** os critérios
 abaixo são verdadeiros:
 
@@ -180,7 +205,10 @@ abaixo são verdadeiros:
 - nenhum preço desatualizado;
 - nenhum preço apenas em outra moeda (`incomparable_price_component_ids`
   vazio);
-- nenhum conflito de especificação (`spec_conflict_component_ids` vazio).
+- nenhum conflito de especificação (`spec_conflict_component_ids` vazio);
+- nenhuma oferta esgotada na última verificação (`unavailable_component_ids` vazio);
+- nenhuma oferta sem estoque informado (`availability_unknown_component_ids`
+  vazio): desconhecido nunca conta como disponível.
 
 Quando existem configurações geradas mas nenhuma é recomendável, a resposta é
 **`200`** com:
@@ -400,8 +428,7 @@ Exemplo de resposta `200` sem recomendação (pode ocorrer com o catálogo real)
 
 `review_candidates` contém todas as configurações geradas que não entram em
 `configs`, na mesma ordenação determinística. Cada item tem os mesmos campos de
-uma configuração recomendada, mais `review_reasons`. A lista é paginada: o
-snapshot atual gera 8.064 candidatos no orçamento de R$ 1.000,00, retornados em
+uma configuração recomendada, mais `review_reasons`. A lista é paginada, em
 páginas de 20 por padrão e no máximo 100. `configs_pagination` e
 `review_candidates_pagination` são independentes e informam o total completo,
 não apenas o tamanho da página.
@@ -500,9 +527,13 @@ motivos.
 ### Freshness
 
 A freshness é medida contra o **tempo atual**, não contra `updated_at` do
-catálogo. O padrão é 30 dias (`Catalog.max_price_age_days`). Um catálogo antigo
-não faz preços antigos parecerem atuais. Preço desatualizado não entra em
-`configs`, mas permanece visível em `review_candidates` com `stale_price`.
+catálogo. Os preços atuais são de coleta manual e valem **7 dias** desde a
+verificação (`Catalog.max_price_age_days`; decisão C-02 de 02/11/2026: dado
+vencido não participa das recomendações). Um catálogo antigo não faz preços
+antigos parecerem atuais, e uma verificação com data futura conta como vencida.
+Preço desatualizado não entra em `configs`, mas permanece visível em
+`review_candidates` com `stale_price`. As 6 horas de RF-02 valem para a coleta
+automática, que ainda não existe.
 
 ### Formato de `compatibility_checks`
 
@@ -539,8 +570,8 @@ status.
   consumo crítico, a adequação fica `unknown` sem inventar TDP.
 - GPU: exigida quando a CPU não documenta gráficos integrados. A interface deve
   ser PCI Express documentada; ausência do dado é `unknown` e interface não PCI
-  Express é `incompatible`. A GPU é selecionada antes dos demais laços e entra no
-  total e no `id`.
+  Express é `incompatible`. Toda GPU do catálogo é combinada com a CPU, não só a
+  primeira do arquivo, e entra no total e no `id`.
 - Cooler × CPU: sockets normalizados; ausência de dados é `unknown`. Quando ambos
   publicam TDP/capacidade térmica, capacidade abaixo do TDP da CPU é
   `incompatible`.
@@ -635,5 +666,7 @@ limitações do snapshot estão em `README.md` e em `data/catalog.json`. O arqui
 é validado no startup; preços são inteiros em centavos, com URL exata do
 anúncio, loja, moeda, `observed_at` com timezone e fonte técnica em `notes`.
 Divergências de especificação ficam em `spec_conflicts`. Não há atualização
-automática de preços, scraping contínuo, banco de dados, afiliados automáticos
-ou promessa de prontidão comercial.
+automática de preços, scraping, afiliados automáticos ou promessa de prontidão
+comercial. O PostgreSQL de M2 (`backend/crates/db`) recebe e devolve o catálogo
+por `montae-db import-catalog` e `export-catalog`, mas a API ainda lê o arquivo:
+a leitura do banco é M3.

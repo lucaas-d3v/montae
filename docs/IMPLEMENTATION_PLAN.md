@@ -48,6 +48,7 @@ M0 Decisões
 - **Testes:** suíte atual; os 2 E2E hoje ignorados voltam a rodar; imagem de `Dockerfile.render` construída; 429 pelo nginx.
 - **Decisões aplicadas:** C-02 (origem e data da verificação na tela; dado manual vence em 7 dias, por interpretação registrada na seção 5.1 da especificação) e C-12 (exceção 1: GPU e teto, sem mudança de contrato).
 - **Riscos:** o caminho do workspace quebrar o `Dockerfile.render`, que copia pastas uma a uma; poucas recomendações depois da regra de validade.
+- **Situação (02/11/2026):** implementada no branch `feat/m1-m2`, **sem publicação**. Entregue: validade de 7 dias (F-01); origem e data da verificação na API e na tela (C-02); estoque na bancada e nos slots (F-02); busca com todas as GPUs e limite em duas passagens (C-12); workspace `core` + API; relógio de referência nos E2E, com comparação e paginação de volta (93 aprovados, 0 ignorados); imagem do `Dockerfile.render` e 429 validados por `tools/smoke-render-image.sh` (F-03); CI em `.github/workflows/`; documentos atualizados; Python congelado. **Falta para concluir:** publicar a Fase Zero e ver o `/health` novo em produção, o que depende de aprovação e de nova coleta de preços; rodar o CI no GitHub, o que depende de push autorizado.
 
 ### M2 — PostgreSQL e modelo de dados
 
@@ -59,6 +60,7 @@ M0 Decisões
 - **Testes:** propriedade de ida e volta; restrições (preço > 0, referências, moeda); migração em banco vazio e populado; `cargo sqlx prepare --check`.
 - **Decisões aplicadas:** C-10 (teto de R$ 50/mês; só plano gratuito). A medição real de Neon e Supabase depende de contas que só o proprietário pode criar: em 02/11/2026 ele optou por deixá-la pendente.
 - **Riscos:** `note` tem vendedor e valor à vista em texto livre: o que não for inequívoco fica nulo. Conexão IPv4 a partir do Render.
+- **Situação (02/11/2026):** implementada no branch `feat/m1-m2`. Entregue: crate `montae-db` (sqlx 0.9) e migração inicial; `import-catalog` e `export-catalog`, com ida e volta byte a byte do catálogo real, 40 catálogos gerados e idempotência; restrições testadas (preço > 0, moeda, origem, referências, histórico protegido); `.sqlx` com `prepare --check`; PostgreSQL 17 de desenvolvimento no `compose.yaml`; CI com serviço PostgreSQL; backup restaurado com sucesso (`tools/db/drill.sh`); sonda `montae-db probe`; comparativo com escolha provisória (`docs/db/PROVEDOR_BANCO.md`). `note` ficou em texto livre: extrair vendedor não era necessário a M2 e entra com A-10. **Falta para concluir:** medição real de Neon e Supabase e escolha final, que dependem de contas do proprietário.
 
 ### M3 — Publicação incremental
 
@@ -194,13 +196,13 @@ M0 Decisões
 | Req. | Tema | Situação | Evidência atual | Fase | Verificação planejada |
 | --- | --- | --- | --- | --- | --- |
 | RF-01 | Coleta a cada 1 h | ⛔ 🌐 | Manual; `ATUALIZACAO_PRECOS.md` | M4, M8 | `queue_lag` em 30 dias |
-| RF-02 | Reter 6 h e remover | 🔧 | Validade de 30 dias, `catalog/mod.rs:15` | M3, M5, M11 | Clock simulado |
+| RF-02 | Reter 6 h e remover | 🔧 | Coleta manual vence em 7 dias (C-02), `crates/core/src/catalog/mod.rs`; as 6 h da coleta automática ainda não existem | M3, M5, M11 | Clock simulado |
 | RF-03 | Estoque desconhecido explícito | 🟡 | `in_stock: Option`, `price.rs:41`; rótulo ausente, `OfferList.tsx` (F-15) | M5, M13 | Tripla em API e tela |
 | RF-04 | Desconhecido só sem alternativa | 🔧 | Sempre bloqueia, `build.rs:90` | M11 | Casos por C-04 |
 | RF-05 | Menor preço válido entre lojas | 🔧 | Primeiro registro, `catalog/mod.rs:208` | M11 | Propriedade |
 | RF-06 | Principal + alternativas | 🔧 | Lista existe (`OfferList.tsx`); principal errada | M7, M11, M13 | E2E |
 | RF-07 | Frete fora do total e aviso | 🟡 | Total sem frete; sem aviso, sem ocorrência em `frontend/src` | M11, M13 | E2E |
-| RF-08 | Estado e última verificação | 🟡 | `CatalogFreshness.tsx`, por oferta; resumo engana (F-16) | M13 | E2E |
+| RF-08 | Estado e última verificação | 🟡 | Origem e data da verificação em toda tela com preço (C-02); resumo mostra a verificação mais antiga; falta a hora | M13 | E2E |
 | RF-09 | Loja indisponível suspensa | ⛔ | Sem ocorrência | M5 | Tabela de estados |
 | RF-10 | Aviso de estouro de orçamento | ⛔ | Sem contas | M12 | Integração |
 | RF-11 | Eventos configuráveis | ⛔ | Sem ocorrência | M12 | Matriz |
@@ -213,8 +215,8 @@ M0 Decisões
 | RF-18 | Segunda suspeita: 1 h | ⛔ | Sem ocorrência | M5 | Clock simulado |
 | RF-19 | Reativação automática | ⛔ | Sem ocorrência | M5, M12 | Tabela |
 | RF-20 | Resumo do histórico | ⛔ | Sem ocorrência | M6, M13 | API e E2E |
-| RF-21 | Manter indefinidamente | ⛔ | Só Git | M2, M6 | Sem job de exclusão; backup |
-| RF-22 | Descontinuado consultável | ⛔ | Sem ocorrência | M2, M6, M13 | E2E |
+| RF-21 | Manter indefinidamente | 🟡 | Esquema: histórico só acrescentado, sem cascata (`offer_events`, `price_points`); backup ensaiado (`tools/db/drill.sh`); gravação e backup agendado faltam | M2, M6 | Sem job de exclusão; backup |
+| RF-22 | Descontinuado consultável | 🟡 | Importação marca `discontinued` em vez de apagar (`crates/db/src/import.rs`); falta API e tela | M2, M6, M13 | E2E |
 | RF-23 | Histórico público | ⛔ | Sem ocorrência | M6, M13 | Sem autenticação |
 | RF-24 | Gráfico com menor e maior | ⛔ | Sem ocorrência | M13 | E2E |
 | RF-25 | Início em 30 dias | ⛔ | Sem ocorrência | M13 | E2E |
@@ -224,9 +226,9 @@ M0 Decisões
 | RF-29 | Indisponível interrompe linha | ⛔ | Sem ocorrência | M6, M13 | Propriedade e E2E |
 | RF-30 | Retorno retoma linha | ⛔ | Sem ocorrência | M6, M13 | Propriedade e E2E |
 | RF-31 | Retorno com preço diferente notifica | ⛔ | Sem ocorrência | M12 | Matriz |
-| RF-32 | Só API ou feed oficial | 🔧 🌐 | 37 ofertas de páginas, `data/catalog.json` (C-02) | M1, M8 | Registro de termos por loja |
+| RF-32 | Só API ou feed oficial | 🔧 🌐 | Exceção temporária C-02: as 37 ofertas são `origin: manual` e a tela diz isso | M1, M8 | Registro de termos por loja |
 | RF-33 | Campo ausente é desconhecido | 🟡 | Domínio com `Option`; sem integração | M5, M8 | Fixture de formato real |
-| RF-34 | Confiabilidade, origem e campos | ⛔ | Só `source` em texto, `OfferList.tsx:55` | M6, M13 | API e E2E |
+| RF-34 | Confiabilidade, origem e campos | 🟡 | Origem (`manual`) na API e na tela; confiabilidade e campos ausentes faltam | M6, M13 | API e E2E |
 | RF-35 | Classificação híbrida | ⛔ | Sem ocorrência | M6, M10 | Testes |
 | RF-36 | Recalcular a cada hora | ⛔ | Sem ocorrência | M6 | Testes |
 | RF-37 | 3 falhas suspendem loja | ⛔ | Sem ocorrência | M4, M5 | Tabela |
@@ -264,8 +266,8 @@ M0 Decisões
 | RF-69 | Reconfigurar 2FA só com suspeita | ⛔ | Sem ocorrência (C-09) | M10 | Integração |
 | RF-70 | Detecção automática de invasão | ⛔ | Sem ocorrência (C-09) | M10 | Cenários |
 | RF-71 | Ordem: dados, motor, UX | 📋 | Esta matriz segue a ordem; exceções em C-12 | M0 | Revisão |
-| RF-72 | PostgreSQL | ⛔ | Sem ocorrência; catálogo em JSON | M2 | Migrações no CI |
-| RF-73 | Neon ou Supabase | ⛔ 🌐 | Comparação preliminar, `ARCHITECTURE.md` seção 9 | M2 | Relatório medido |
+| RF-72 | PostgreSQL | 🟡 | Esquema, migrações e import/export em `backend/crates/db` (M2); produção lê o arquivo até M3 | M2 | Migrações no CI |
+| RF-73 | Neon ou Supabase | 🟡 🌐 | Comparativo e escolha provisória (Supabase), `docs/db/PROVEDOR_BANCO.md`; medição real pendente | M2 | Relatório medido |
 | RF-74 | Worker separado | ⛔ | Único binário HTTP, `main.rs` | M4 | Processo próprio |
 | RF-75 | Uma loja por vez | ⛔ | Sem ocorrência | M4 | Advisory lock |
 | RF-76 | Limite de 1 h | ⛔ | Sem ocorrência | M4 | Simulador |
@@ -284,19 +286,19 @@ M0 Decisões
 | RF-89 | Publicar cada alteração válida | ⛔ | Catálogo só muda com deploy, `app.rs:43` | M3, M5 | Concorrência |
 | DA | Autonomia sem inventar dados | 🟡 | Regra de dados ✅ (`build.rs:80`, `generator.rs:425`); operação ⛔ | M4 a M15 | M15 |
 | PT-01 | Capacidade horária | ⛔ | Quantificada em `ARCHITECTURE.md` seção 6 | M4 | Simulador |
-| PT-02 | Persistência da fila | ⛔ | Sem ocorrência | M4 | Matar processo |
+| PT-02 | Persistência da fila | 🟡 | Colunas de fila em `stores` e tabela `store_attempts` (M2); uso em M4 | M4 | Matar processo |
 | PT-03 | Publicação sem estado parcial | ⛔ | Sem ocorrência | M3 | Concorrência |
 | PT-04 | 6 h × 3 falhas | ⛔ | Precedência proposta (P-01) | M5 | Tabela |
 | PT-05 | Sem valor fictício | 🟡 | Preço ausente ✅; frete e campos novos a fazer | M5, M11 | Propriedade |
 | PT-06 | Pontuação e limiar | ⛔ | Sem ocorrência | M7 | Conjunto rotulado |
 | PT-07 | Histórico sem confundir preço antigo | ⛔ | Sem ocorrência | M6 | Propriedade |
-| PT-08 | Hospedagem | 🌐 | Avaliada, `ARCHITECTURE.md` seções 7 e 9 | M2, M4 | Medição real |
+| PT-08 | Hospedagem | 🌐 | Avaliada, `ARCHITECTURE.md` seções 7 e 9 e `docs/db/PROVEDOR_BANCO.md`; teto de R$ 50 (C-10) | M2, M4 | Medição real |
 | PT-09 | Integração verificada | 🌐 | Nenhuma confirmada | M8 | Termos arquivados |
 | PT-10 | Observabilidade | 🟡 | `/health` e logs; sem alerta; A-08 | M9 | Falhas simuladas |
 | CA-01 | Atualização sem intervenção | ⛔ 🌐 | Manual | M8, M15 | 30 dias |
 | CA-02 | Loja indisponível não bloqueia | ⛔ | Sem coleta | M4 | Simulador |
 | CA-03 | Falhas transitórias recuperadas | ⛔ | Sem coleta | M4, M5 | Falhas simuladas |
-| CA-04 | Oferta inválida não contamina | 🟡 | Motor recusa esgotada e vencida em 30 dias; A-05, A-06, A-09 | M5, M11 | Propriedade |
+| CA-04 | Oferta inválida não contamina | 🟡 | Motor recusa esgotada, sem estoque e vencida em 7 dias; bancada avisa; A-05 segue | M5, M11 | Propriedade |
 | CA-05 | Preço e histórico preservados | ⛔ | Sem histórico | M6 | Propriedade + backup |
 | CA-06 | Duplicatas com cautela | ⛔ | Sem ocorrência | M7 | Conjunto rotulado |
 | CA-07 | Publicação incremental | ⛔ | Só deploy | M3 | Concorrência |
@@ -305,7 +307,7 @@ M0 Decisões
 | CA-10 | Problemas críticos comunicados | ⛔ | Sem alerta | M9 | Falhas simuladas |
 | CA-11 | Sem operador diário | ⛔ | Rotina semanal manual | M15 | 30 dias |
 
-**Totais das 89 decisões:** 0 corretas · 5 parciais · 5 contradizem o requisito · 78 não implementadas · 1 regra de processo. Dessas, 6 também dependem de serviço externo. **Nenhuma decisão RF está integralmente cumprida hoje.** Os pontos sólidos do código sustentam partes de várias delas.
+**Totais das 89 decisões (atualizado em 02/11/2026, fim de M1 e M2):** 0 corretas · 10 parciais · 5 contradizem o requisito · 73 não implementadas · 1 regra de processo. Dessas, 6 também dependem de serviço externo. **Nenhuma decisão RF está integralmente cumprida hoje.** Os pontos sólidos do código sustentam partes de várias delas.
 
 **O que precisa ser preservado do código atual:** compatibilidade e finanças como estados separados (`build.rs:15-41`), preço ausente diferente de zero (`generator.rs:425`), centavos inteiros, moedas sem mistura (`price.rs:20-23`), ordem determinística (`ranking.rs`), limite de concorrência (`limits.rs`) e catálogo inválido impedindo a subida (`main.rs:39-41`). Esses pontos sustentam partes de RF-03, 04, 33, DA e PT-05.
 

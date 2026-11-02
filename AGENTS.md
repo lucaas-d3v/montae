@@ -2,12 +2,20 @@
 
 ## Contexto
 - Produto: Montaê (montae.site) — plataforma brasileira de montagem e recomendação de PCs.
-- Backend: Rust/axum em `backend/`. Python/FastAPI em `app/` é só referência e rollback (`docs/MIGRATION_RUST.md`). Não alterar contratos sem justificativa.
+- Requisitos: `docs/PRODUCT_SPEC.md` é a fonte oficial (C-13). As decisões do proprietário ficam na seção 5.1; as C-nn
+  pendentes não se resolvem por conta própria. Fases e matriz de rastreabilidade: `docs/IMPLEMENTATION_PLAN.md`.
+- Backend: Rust/axum em `backend/`, um Cargo workspace. A API fica na raiz; `crates/core` reúne domínio, catálogo e
+  motor, sem HTTP nem banco; `crates/db` cuida do PostgreSQL (sqlx 0.9). Python/FastAPI em `app/` está congelado desde
+  M1: é só referência histórica (`docs/MIGRATION_RUST.md`). Não alterar contratos sem justificativa.
 - Contrato de API: `docs/API_CONTRACT.md` é a fonte da verdade. Não inventar campos/estados.
-- Dados: catálogo real em `data/catalog.json` (snapshot versionável); preços BRL reais.
+- Dados: catálogo real em `data/catalog.json` (snapshot versionável); preços BRL reais, de coleta manual
+  (`"origin": "manual"`, exceção de C-02), válidos por 7 dias. Banco: até M3, a API não lê o PostgreSQL.
 
 ## Comandos
-- Backend: `make run-b` | `make test` | `make lint` | `make compare`.
+- Backend: `make run-b` | `make test` | `make lint` | `make check-prices`.
+- Banco: `make db-up` | `make db-test` | `make db-import` | `make db-export` | `make db-drill` | `make db-probe` |
+  `make db-prepare` (atualiza `backend/.sqlx` depois de mudar consulta ou migração).
+- Imagem do Render: `tools/smoke-render-image.sh` (exige Docker).
 - Frontend: `cd frontend && npm run dev` | `build` | `lint` | `preview` | `test` | `test:e2e`.
 - Frontend pela raiz: `make run-f` | `make dev` | `make test-f` | `make test-e2e`.
 
@@ -36,5 +44,8 @@
 - Acessibilidade e performance desde o início; sem dependências desnecessárias.
 
 ## Validação
-- Frontend: `npm run build`, `npm run lint`, `npm test`, `npm run test:e2e` (contra o backend Rust real).
-- Backend: `make test` / `make lint` (não alterar enquanto front-end amadurecer).
+- Frontend: `npm run build`, `npm run lint`, `npm test`, `npm run test:e2e` (contra o backend Rust real, com relógio
+  fixo no `updated_at` do catálogo).
+- Backend: `make test`, `make lint` e, com o banco local, `make db-test`.
+- CI: `.github/workflows/ci.yml` e `image.yml`. Nada é publicado sem aprovação do proprietário (`docs/DEPLOY_RENDER.md`).
+- Custo: teto de R$ 50/mês para toda a infraestrutura (C-10); nenhum serviço pago sem autorização.

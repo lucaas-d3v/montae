@@ -56,7 +56,7 @@ A especificação invalidou partes do que propus antes:
  React + nginx (mesma imagem)                  Vigia externo: worker parado, fila atrasada
 ```
 
-**Código:** Cargo workspace com `core` (domínio, compatibilidade, motor), `db`, `api`, `worker`. A API não carrega adapters; o worker não carrega axum.
+**Código:** Cargo workspace com `core` (domínio, compatibilidade, motor), `db`, `api`, `worker`. A API não carrega adapters; o worker não carrega axum. **Implementado em M1 e M2:** `backend/crates/core` (`montae-core`), `backend/crates/db` (`montae-db`) e a API no pacote raiz do workspace; o worker entra em M4.
 
 ## 4. Modelo de dados
 
@@ -77,6 +77,8 @@ Dinheiro em `BIGINT` de centavos; tempo em `TIMESTAMPTZ`, com `now()` do banco c
 | `audit_log`, `audit_archive` | ação e data; 90 dias + 90 dias arquivados | RF-43 a 45 |
 | `users`, `watches`, `notification_prefs`, `notifications`, `push_subscriptions` | acompanhamento; **dependem de C-08** | RF-10 a 15, 31 |
 | `outbox` | envio depois do commit, com chave de deduplicação | RF-10, 57, PT-10 |
+
+**Implementado em M2** (`backend/crates/db/migrations`): `catalog_info`, `components` (com `status` e posição no catálogo), `component_specs`, `component_spec_conflicts`, `stores` (com as colunas de fila), `store_attempts`, `offers` (com `origin`), `offer_events` e `price_points`. Diferença em relação à tabela acima: as especificações ficam em linhas (`component_specs`), não em `specs JSONB`. A ordem das specs aparece nas respostas da API, e JSONB não a preserva; uma linha por campo também comporta a proveniência por campo. `listings`, `catalog_changes`, `review_items`, `admin_*`, `audit_log`, `users` e `outbox` ficam para as fases que os usam.
 
 **Volume do histórico:** com 5.000 ofertas e 6% de alteração diária (medido entre 25/10 e 01/11), são cerca de 300 mudanças/dia e, no máximo, 2 pontos por oferta/dia: cerca de **40 MB/ano** com índices. **Retenção indefinida (RF-21) cabe por anos em 500 MB ou 1 GB,** mas o conjunto das outras tabelas precisa de acompanhamento e alerta aos 70% da cota.
 
@@ -222,6 +224,8 @@ O worker é um binário que **roda até não haver loja vencida e sai**. O mesmo
 | Sempre ligado | 182 CU-h | **Estoura** |
 
 **Leitura preliminar [prov.]:** Neon tem mais espaço; o risco é a cota de computação, que ao esgotar **para o banco**. Supabase tem menos espaço, sem cota de computação publicada no plano gratuito, então parece mais adequado a uma API com tráfego. **A decisão fica para M2,** com teste real: latência fria, conexões a partir do Render, consumo em 72 h de coleta simulada e restauração de backup.
+
+**Comparativo e escolha provisória (Supabase Free), com os limites oficiais de 02/11/2026:** `docs/db/PROVEDOR_BANCO.md`. A medição real depende de contas do proprietário.
 
 **Backup:** nenhum dos dois planos oferece retenção longa. `pg_dump` diário, cifrado, guardado fora do provedor, com restauração ensaiada. Sem isso, a retenção indefinida de RF-21 é só uma intenção.
 

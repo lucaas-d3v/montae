@@ -1,5 +1,7 @@
 # Montaê — Pendências fora do frontend
 
+Atualizado em 02/11/2026, ao fim de M1 e M2 (`docs/IMPLEMENTATION_PLAN.md`).
+
 Registradas na reconstrução do frontend (2026-10-31). O frontend funciona corretamente sem nenhuma delas:
 onde falta suporte, a interface diz isso em vez de simular o recurso.
 
@@ -7,13 +9,16 @@ onde falta suporte, a interface diz isso em vez de simular o recurso.
 | --- | --- | --- | --- |
 | B1 | Expor `limit_reached` e `generated_total` na resposta 200 de `POST /mount/recommend`. Hoje `limit_reached` só aparece no texto de `NO_CONFIG_MATCH`. | O usuário não sabe quando a busca foi truncada. "Como funciona" cita o limite de forma estática. | Avisar nos resultados que a busca parou no limite. |
 | B2 | Suporte real a `must_use_existing`. Hoje responde `422 UNSUPPORTED_OPTION`. | Montagem por peças não é avaliada: a interface mostra "Compatibilidade não verificada. O motor ainda não avalia montagens manuais." | `postRecommend` já aceita `mustUseExisting`, e o erro já é tratado. Falta ligar a ponte da página de peças. |
-| B3 | Revisar o limite de 50.000 combinações e a ordem de avaliação. | O limite termina dentro da segunda CPU do arquivo: das 106 CPUs do catálogo, só as duas primeiras são avaliadas, e a ordem do JSON decide o resultado. Medido em 2026-10-31: a R$ 3.000 as 15 recomendadas usam a primeira CPU; a R$ 10.000 as 912 recomendadas se dividem entre as duas. | Nenhuma mudança necessária. |
+| B3 | ~~Revisar o limite de 50.000 combinações e a ordem de avaliação.~~ **Resolvido em M1 (C-12):** a busca percorre primeiro só peças recomendáveis, então o limite não decide pela ordem do arquivo quais CPUs e GPUs entram. Fica para M11 expor o corte na resposta 200 (A-03, B1). | Nenhum para recomendações; `review_candidates` continua limitado. | Nenhuma mudança necessária. |
 | B4 | Concluída: `MONTADOR_CORS_ORIGINS` acrescenta origens às de desenvolvimento. Ver `docs/DEPLOY_RENDER.md`. | Nenhum. | Definir `VITE_API_BASE` no build. |
-| B5 | Manter os preços atualizados: rotina em `docs/process/ATUALIZACAO_PRECOS.md`. KaBuM! recoletada em 2026-11-01; os 11 preços da Amazon seguem de 2026-10-25 e vencem em 2026-11-24. **Falta nomear o responsável.** | Sem nova coleta, as recomendações param quando os preços da KaBuM! vencerem, em 2026-12-01. | Nenhuma mudança necessária. |
+| B5 | Manter os preços atualizados: rotina em `docs/process/ATUALIZACAO_PRECOS.md`, **responsável Lucas**. Validade de 7 dias (C-02). A KaBuM! foi verificada em 01/11/2026 e vence em 08/11/2026; os 11 preços da Amazon, de 25/10/2026, venceram em 01/11/2026. | Sem nova coleta, as recomendações param em 08/11/2026. | Nenhuma mudança necessária. |
 | B8 | Corrigir as fontes falsas do catálogo: dos 23 componentes com a frase "produto comercial verificável", 19 apontam para outro produto (teclado, geladeira, action figure) e 1 para outra variante. Nenhum tem preço. | A página do componente exibe esses links como origem, e as especificações não têm fonte válida. | Nenhuma mudança necessária. |
-| B9 | Motor só usa a primeira GPU do arquivo (BE-02). `gpu-pcyes-rx550-4gb-edge` foi posta antes da `gpu-rx550-4gb`, esgotada, como medida provisória. Tratar na fase dois do `docs/ROADMAP.md`. | Uma GPU esgotada no topo do arquivo zera as recomendações. | Nenhuma mudança necessária. |
+| B9 | ~~Motor só usa a primeira GPU do arquivo (BE-02).~~ **Resolvido em M1 (C-12):** toda GPU é combinada com CPUs sem gráficos integrados. | Nenhum. | Nenhuma mudança necessária. |
 | B6 | Autorização ou licença das fotos comerciais. | As fotos foram movidas de `frontend/public/` para `assets/product-images-unlicensed/` e não entram no build. A interface usa ilustrações por categoria. | Com autorização comprovada, seguir o `README.md` dessa pasta. |
-| B7 | Corrigir a documentação defasada. `README.md` e `docs/API_CONTRACT.md` dizem "35 componentes", e o catálogo tem 161. O contrato não documenta os campos `price_*` e `prices` do catálogo. `README.md` ainda diz que não há frontend. | Risco de decisão errada por quem lê só a documentação. O frontend lê os números da API. | Nenhuma mudança necessária. |
+| B7 | ~~Corrigir a documentação defasada.~~ **Resolvido em M1:** contrato, README, deploy e rotina de preços refletem o catálogo de 163 componentes, a origem das ofertas e a validade de 7 dias. | Nenhum. | Nenhuma mudança necessária. |
+| B10 | Regra de armazenamento × placa-mãe (A-11): SSD NVMe exige slot M.2 NVMe documentado. Previsto para M11. | **Risco latente:** hoje nenhum SSD NVMe tem preço válido. Se a Amazon for recoletada, o motor pode chamar de compatível um NVMe numa placa sem M.2 NVMe. A rotina de preços avisa. | Nenhuma mudança necessária. |
+| B11 | Medição real de Neon × Supabase e escolha final do provedor (RF-73). Depende de contas que só o proprietário cria: `docs/db/PROVEDOR_BANCO.md`. | Nenhum até M3: produção não usa banco. | Nenhuma mudança necessária. |
+| B12 | O CI (`.github/workflows/`) nunca rodou no GitHub: foi validado com actionlint e pela execução local dos mesmos comandos. Depende de enviar o branch, com autorização. | Sem CI no remoto, publicar continua sem portão automático. | Nenhuma mudança necessária. |
 
 ## Observações encontradas durante o trabalho
 

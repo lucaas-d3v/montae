@@ -1,4 +1,4 @@
-.PHONY: db-up db-down db-migrate db-import db-export db-test db-prepare db-drill help install install-back install-py install-front dev run run-b run-b-release run-b-py rollback run-f build build-b test test-py test-f test-e2e lint lint-py compare bench bench-engine audit fixtures check-prices clean
+.PHONY: db-up db-down db-migrate db-import db-export db-test db-prepare db-drill db-probe help install install-back install-py install-front dev run run-b run-b-release run-b-py rollback run-f build build-b test test-py test-f test-e2e lint lint-py compare bench bench-engine audit fixtures check-prices clean
 
 help:
 	@echo "Comandos disponíveis:"
@@ -34,6 +34,7 @@ help:
 	@echo "  make db-test        - Testes do banco (exige make db-up)"
 	@echo "  make db-prepare     - Atualiza backend/.sqlx (exige sqlx-cli 0.9.0 e make db-up)"
 	@echo "  make db-drill       - Ensaio de backup e restauração (exige Docker)"
+	@echo "  make db-probe       - Mede o banco de DATABASE_URL (grava nele; veja docs/db/PROVEDOR_BANCO.md)"
 	@echo "  make fixtures       - Regenera as fixtures douradas a partir do Python"
 	@echo "  make clean          - Limpa arquivos temporários"
 
@@ -79,6 +80,9 @@ db-test:
 
 db-prepare:
 	cd backend && $(WITH_DB) SQLX_OFFLINE=false cargo sqlx prepare --workspace -- --workspace --all-targets
+
+db-probe:
+	$(MONTAE_DB) probe data/catalog.json
 
 db-drill:
 	$(WITH_DB) tools/db/drill.sh

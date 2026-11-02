@@ -60,6 +60,7 @@ export function Component() {
 
         <h2 id="precos">Preços</h2>
         <p>Os preços são registros feitos no catálogo, cada um com loja, URL exata do anúncio, data de observação e fonte. Não há cotação em tempo real, sincronização automática nem conversão de moeda.</p>
+        <p>Hoje todos os preços vêm de coleta manual: uma pessoa conferiu cada oferta na página da loja. É uma exceção temporária, até a primeira integração com uma API ou um feed oficial de loja. Por isso, cada preço mostra a origem e a data da última verificação.</p>
         <p>Um preço fica desatualizado depois de {windowText}, contados da observação até hoje. Ele continua visível, mas uma configuração com preço desatualizado não é recomendada.</p>
         <p>Quando falta preço, o custo fica indeterminado: o total não é calculado e só o subtotal conhecido aparece. Na bancada, a soma é marcada como incompleta.</p>
 

@@ -46,16 +46,23 @@ export interface BuildSubtotal {
   missingCount: number
   filledCount: number
   complete: boolean
+  /** Peças com preço cuja oferta estava esgotada na última verificação; entram na soma, com aviso. */
+  unavailableCount: number
+  /** Peças com preço sem estoque informado; desconhecido não vale como disponível. */
+  unknownStockCount: number
 }
 
 export function computeSubtotal(resolved: readonly ResolvedSlot[]): BuildSubtotal {
   const filled = resolved.filter((entry) => entry.componentId !== null)
   const priced = filled.flatMap((entry) => (entry.priceCents === null ? [] : [entry.priceCents]))
+  const pricedStock = filled.filter((entry) => entry.priceCents !== null).map((entry) => entry.component?.price_in_stock ?? null)
   return {
     knownCents: sumCents(priced),
     pricedCount: priced.length,
     missingCount: filled.length - priced.length,
     filledCount: filled.length,
     complete: filled.length > 0 && priced.length === filled.length,
+    unavailableCount: pricedStock.filter((stock) => stock === false).length,
+    unknownStockCount: pricedStock.filter((stock) => stock === null).length,
   }
 }

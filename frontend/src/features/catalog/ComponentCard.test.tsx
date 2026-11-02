@@ -21,6 +21,7 @@ const priced = makeComponent({
   price_store: 'KaBuM!',
   price_updated_at: '2026-10-25T16:47:22Z',
   price_in_stock: true,
+  price_origin: 'manual',
 })
 
 function renderCard(component: ComponentOut, now = NOW) {
@@ -39,7 +40,7 @@ describe('ComponentCard', () => {
     expect(screen.getByText('105 W', { exact: false })).toBeTruthy()
     expect(screen.getByText('R$ 699,99')).toBeTruthy()
     expect(screen.getByText(/KaBuM!/)).toBeTruthy()
-    expect(screen.getByText(/observado em 25\/10\/2026/)).toBeTruthy()
+    expect(screen.getByText(/coleta manual, verificado em 25\/10\/2026/)).toBeTruthy()
     expect(screen.getByText('Preço registrado')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Ação' })).toBeTruthy()
   })
@@ -96,13 +97,18 @@ describe('OfferList', () => {
     origin: 'manual' as const,
   }
 
+  it('mostra a origem e a data da verificação (C-02)', () => {
+    render(<OfferList offers={[offer]} maxAgeDays={30} now={NOW} />)
+    expect(screen.getByText(/^Coleta manual · verificado em 25\/10\/2026/)).toBeTruthy()
+  })
+
   it('mostra loja, preço, data, nota e a URL exata, avisando da saída', () => {
     render(<OfferList offers={[offer]} maxAgeDays={30} now={NOW} />)
     const link = screen.getByRole('link', { name: 'Ver na loja KaBuM!' })
     expect(link.getAttribute('href')).toBe(offer.url)
     expect(link.getAttribute('rel')).toBe('noopener noreferrer sponsored')
     expect(screen.getByText('R$ 699,99')).toBeTruthy()
-    expect(screen.getByText(/Observado em 25\/10\/2026 \(há 5 dias\)/)).toBeTruthy()
+    expect(screen.getByText(/Coleta manual · verificado em 25\/10\/2026 \(há 5 dias\)/)).toBeTruthy()
     expect(screen.getByText(offer.note)).toBeTruthy()
     expect(screen.getByText(/você sai do Montaê/)).toBeTruthy()
   })

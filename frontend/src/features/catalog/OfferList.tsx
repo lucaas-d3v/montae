@@ -1,8 +1,9 @@
 import type { PriceOut } from '../../api/dto'
 import { Badge } from '../../components/ui/Badge'
 import { ExternalLink } from '../../components/ui/ExternalLink'
-import { daysSince, formatDateBR, formatDaysAgo } from '../../lib/dates'
+import { daysSince, formatDaysAgo } from '../../lib/dates'
 import { PRICE_STATE_LABELS, formatMoney, offerPrice, priceStateOf } from './price'
+import { provenanceText } from './provenance'
 import styles from './OfferList.module.css'
 
 interface OfferListProps {
@@ -48,7 +49,7 @@ export function OfferList({ offers, maxAgeDays, now }: OfferListProps) {
                 {stock ? <Badge tone={offer.in_stock ? 'neutral' : 'error'}>{stock}</Badge> : null}
               </div>
               <p className={styles.meta}>
-                Observado em {formatDateBR(offer.last_updated_iso8601)}
+                {provenanceText(offer.origin, offer.last_updated_iso8601)}
                 {days !== null ? ` (${formatDaysAgo(days)})` : ''}
               </p>
               {offer.note ? <p className={styles.note}>{offer.note}</p> : null}

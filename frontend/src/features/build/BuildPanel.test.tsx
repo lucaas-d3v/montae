@@ -9,12 +9,14 @@ import { MANUAL_NOTICE } from './manualNotice'
 
 const CATALOG: CatalogResponse = {
   components: [
-    makeComponent({ id: 'cpu-a', name: 'CPU Alfa', price_cents: 69_999, price_currency: 'BRL', price_store: 'KaBuM!', price_updated_at: '2026-10-25T16:47:22Z' }),
+    makeComponent({ id: 'cpu-a', name: 'CPU Alfa', price_cents: 69_999, price_currency: 'BRL', price_store: 'KaBuM!', price_updated_at: '2026-10-25T16:47:22Z', price_in_stock: true, price_origin: 'manual' }),
     makeComponent({ id: 'ram-a', component_type: 'ram', name: 'RAM Sem Preço', specs: { ram_type: 'DDR4' } }),
     makeComponent({ id: 'mb-a', component_type: 'motherboard', name: 'Placa Conflito', price_cents: 31_200, price_currency: 'BRL', spec_conflicts: ['Título diverge.'] }),
     makeComponent({ id: 'psu-a', component_type: 'psu', name: 'Fonte Alfa', price_cents: 19_711, price_currency: 'BRL' }),
+    makeComponent({ id: 'gpu-esgotada', component_type: 'gpu', name: 'GPU Esgotada', price_cents: 62_111, price_currency: 'BRL', price_store: 'KaBuM!', price_in_stock: false, price_origin: 'manual', price_updated_at: '2026-10-25T16:47:22Z' }),
+    makeComponent({ id: 'case-sem-estoque', component_type: 'case', name: 'Gabinete Sem Estoque', price_cents: 15_554, price_currency: 'BRL', price_store: 'KaBuM!', price_in_stock: null, price_origin: 'manual', price_updated_at: '2026-10-25T16:47:22Z' }),
   ],
-  catalog: { state: 'loaded', format_version: 1, updated_at: null, component_count: 4, price_count: 3, max_price_age_days: 36_500, explanation: null },
+  catalog: { state: 'loaded', format_version: 1, updated_at: null, component_count: 6, price_count: 5, max_price_age_days: 36_500, explanation: null },
   explanation: null,
 }
 
@@ -45,6 +47,20 @@ describe('BuildPanel', () => {
     expect(screen.getByText('Sobra no orçamento')).toBeTruthy()
     expect(screen.getByText('+R$ 102,90')).toBeTruthy()
     expect(screen.getByText(/Não é cotação garantida/)).toBeTruthy()
+  })
+
+  it('mostra a origem e a data da verificação do preço (C-02)', async () => {
+    renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-a' } } })
+    expect(await screen.findByText('Coleta manual · verificado em 25/10/2026')).toBeTruthy()
+  })
+
+  it('peça esgotada nunca aparece como comprável, e o subtotal avisa', async () => {
+    renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-a', gpu: 'gpu-esgotada', case: 'case-sem-estoque' } } })
+    await screen.findByRole('link', { name: 'GPU Esgotada' })
+    expect(screen.getByText('Indisponível')).toBeTruthy()
+    expect(screen.getByText('Estoque não informado')).toBeTruthy()
+    expect(screen.getByText(/Inclui 1 peça indisponível na última verificação/)).toBeTruthy()
+    expect(screen.getByText(/Inclui 1 peça sem estoque informado/)).toBeTruthy()
   })
 
   it('peça sem preço: estado próprio e subtotal incompleto', async () => {

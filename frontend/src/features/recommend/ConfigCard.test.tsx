@@ -70,6 +70,26 @@ describe('ConfigCard', () => {
     expect(screen.getByText('R$ 2.814,84')).toBeTruthy()
   })
 
+  it('cada peça diz se estava indisponível ou sem estoque informado', () => {
+    const [cpuId, boardId] = [recommended.cpu.id, recommended.motherboard.id]
+    const changed = new Map(byId)
+    changed.set(cpuId, { ...(byId.get(cpuId) as ComponentOut), price_in_stock: false })
+    changed.set(boardId, { ...(byId.get(boardId) as ComponentOut), price_in_stock: null })
+    setup(recommended, { catalogById: changed })
+    const slots = screen.getByRole('list', { name: 'Componentes da configuração' })
+    expect(within(slots).getByText('Indisponível na última verificação')).toBeTruthy()
+    expect(within(slots).getByText('Estoque não informado')).toBeTruthy()
+  })
+
+  it('cada preço mostra a origem e a data da verificação (C-02)', () => {
+    const cpuId = recommended.cpu.id
+    const changed = new Map(byId)
+    changed.set(cpuId, { ...(byId.get(cpuId) as ComponentOut), price_origin: 'manual', price_updated_at: '2026-11-01T13:45:17Z' })
+    setup(recommended, { catalogById: changed })
+    const slots = screen.getByRole('list', { name: 'Componentes da configuração' })
+    expect(within(slots).getByText(/coleta manual, verificado em 01\/11\/2026/)).toBeTruthy()
+  })
+
   it('estimativa nunca aparece como evidência confirmada', () => {
     setup(recommended)
     expect(screen.queryByText('Fonte confirmada')).toBeNull()
@@ -156,6 +176,17 @@ describe('Por que esta configuração?', () => {
     const link = screen.getByRole('link', { name: `Ver na loja KaBuM!: ${recommended.cpu.name}` })
     expect(link.getAttribute('href')).toBe(byId.get(recommended.cpu.id)?.prices[0]?.url)
     expect(link.getAttribute('rel')).toContain('sponsored')
+  })
+
+  it('em "Onde comprar", cada oferta mostra a origem e a data da verificação (C-02)', async () => {
+    const cpuId = recommended.cpu.id
+    const changed = new Map(byId)
+    changed.set(cpuId, { ...(byId.get(cpuId) as ComponentOut), price_origin: 'manual', price_updated_at: '2026-11-01T13:45:17Z' })
+    setup(recommended, { expanded: true, catalogById: changed })
+    const toggle = screen.getByRole('button', { name: 'Onde comprar' })
+    await userEvent.click(toggle)
+    const offers = document.getElementById(toggle.getAttribute('aria-controls') ?? '') as HTMLElement
+    expect(within(offers).getByText(/KaBuM! · coleta manual, verificado em 01\/11\/2026/)).toBeTruthy()
   })
 })
 

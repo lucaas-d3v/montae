@@ -1,7 +1,7 @@
 import type { ComponentOut } from '../../api/dto'
 import { Badge } from '../../components/ui/Badge'
-import { formatDateBR } from '../../lib/dates'
 import { PRICE_STATE_LABELS, componentPrice, formatMoney, priceStateOf } from './price'
+import { provenanceInline } from './provenance'
 import styles from './PriceTag.module.css'
 
 interface PriceTagProps {
@@ -10,7 +10,7 @@ interface PriceTagProps {
   now?: Date
 }
 
-/** Preço em destaque com loja, data de observação e estado. Sem preço, diz exatamente isso. */
+/** Preço em destaque com loja, origem, data da verificação e estado. Sem preço, diz exatamente isso. */
 export function PriceTag({ component, maxAgeDays, now }: PriceTagProps) {
   const price = componentPrice(component)
   if (!price) {
@@ -27,7 +27,10 @@ export function PriceTag({ component, maxAgeDays, now }: PriceTagProps) {
       <p className={`${styles.amount} num`}>{formatMoney(price.cents, price.currency)}</p>
       <p className={styles.meta}>
         {price.store ? <span>{price.store}</span> : null}
-        {price.observedIso ? <span> · observado em {formatDateBR(price.observedIso)}</span> : null}
+        <span>
+          {price.store ? ' · ' : ''}
+          {provenanceInline(component.price_origin, price.observedIso)}
+        </span>
       </p>
       <Badge tone={stateLabel.tone}>{stateLabel.label}</Badge>
     </div>

@@ -3,6 +3,7 @@ import type { BuildConfigOut, ComponentOut } from '../../api/dto'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { formatMoney } from '../catalog/price'
+import { provenanceInline } from '../catalog/provenance'
 import { configSlotRows } from './configHelpers'
 import styles from './ConfigSlots.module.css'
 
@@ -36,12 +37,15 @@ export function ConfigSlots({ config, catalogById }: ConfigSlotsProps) {
                           <>
                             {formatMoney(entry.price_cents, entry.price_currency)}
                             {entry.price_store ? ` · ${entry.price_store}` : ''}
+                            {` · ${provenanceInline(entry.price_origin, entry.price_updated_at)}`}
                           </>
                         ) : (
                           'Sem preço registrado.'
                         )}
                       </p>
                     ) : null}
+                    {entry && entry.price_cents !== null && entry.price_in_stock === false ? <p className={styles.stock}>Indisponível na última verificação</p> : null}
+                    {entry && entry.price_cents !== null && entry.price_in_stock === null ? <p className={styles.stock}>Estoque não informado</p> : null}
                   </div>
                 )
               })

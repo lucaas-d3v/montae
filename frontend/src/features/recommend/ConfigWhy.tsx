@@ -6,9 +6,9 @@ import { Disclosure } from '../../components/ui/Disclosure'
 import { ExternalLink } from '../../components/ui/ExternalLink'
 import { Icon } from '../../components/ui/Icon'
 import { StatusPill } from '../../components/ui/StatusPill'
-import { formatDateBR } from '../../lib/dates'
 import { BASIS_LABELS, CATEGORY_LABELS, COMPAT_LABELS, FINANCIAL_LABELS, PSU_LABELS, checkText, reviewReasonLabel, ruleLabel } from '../../lib/labels'
-import { formatMoney } from '../catalog/price'
+import { componentPrice, formatMoney } from '../catalog/price'
+import { provenanceInline } from '../catalog/provenance'
 import { configComponentIds } from './configHelpers'
 import styles from './ConfigWhy.module.css'
 
@@ -246,22 +246,24 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
     <div>
       <ul className={styles.offers}>
         {entries.map((component) => {
-          const offer = component.prices[0]
+          // A oferta em destaque é a que o backend escolheu (`price_*`), a mesma que o motor soma.
+          const price = componentPrice(component)
           return (
             <li key={component.id} className={styles.offer}>
               <div className={styles.offerInfo}>
                 <span className={styles.estimateType}>{CATEGORY_LABELS[component.component_type]}</span>
                 <span className={styles.offerName}>{component.name}</span>
-                {offer ? (
+                {price ? (
                   <span className={`${styles.note} num`}>
-                    {formatMoney(offer.price_cents, offer.currency)} · {offer.store} · observado em {formatDateBR(offer.last_updated_iso8601)}
+                    {formatMoney(price.cents, price.currency)}
+                    {price.store ? ` · ${price.store}` : ''} · {provenanceInline(component.price_origin, price.observedIso)}
                   </span>
                 ) : (
                   <span className={styles.note}>Sem preço registrado.</span>
                 )}
               </div>
-              {offer?.url ? (
-                <ExternalLink href={offer.url} sponsored aria-label={`Ver na loja ${offer.store}: ${component.name}`}>
+              {price?.url ? (
+                <ExternalLink href={price.url} sponsored aria-label={`Ver na loja ${price.store ?? ''}: ${component.name}`}>
                   Ver na loja
                 </ExternalLink>
               ) : null}

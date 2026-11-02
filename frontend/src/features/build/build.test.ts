@@ -132,7 +132,17 @@ describe('slots e subtotal', () => {
 
   it('soma em centavos inteiros e marca como completo', () => {
     const subtotal = computeSubtotal(resolveSlots({ cpu: 'cpu-a', motherboard: 'mb-a' }, byId))
-    expect(subtotal).toEqual({ knownCents: 101_199, pricedCount: 2, missingCount: 0, filledCount: 2, complete: true })
+    // As duas peças vêm sem estoque informado: entram na soma, contadas à parte.
+    expect(subtotal).toEqual({ knownCents: 101_199, pricedCount: 2, missingCount: 0, filledCount: 2, complete: true, unavailableCount: 0, unknownStockCount: 2 })
+  })
+
+  it('conta à parte as peças esgotadas e as sem estoque informado', () => {
+    const soldOut = makeComponent({ id: 'gpu-x', component_type: 'gpu', price_cents: 50_000, price_currency: 'BRL', price_in_stock: false })
+    const inStock = makeComponent({ id: 'cpu-x', price_cents: 69_999, price_currency: 'BRL', price_in_stock: true })
+    const index = new Map<string, ComponentOut>([soldOut, inStock, noPrice].map((component) => [component.id, component]))
+    const subtotal = computeSubtotal(resolveSlots({ cpu: 'cpu-x', gpu: 'gpu-x', ram: 'ram-a' }, index))
+    // Peça sem preço não conta como estoque desconhecido: ela nem entra na soma.
+    expect(subtotal).toMatchObject({ knownCents: 119_999, unavailableCount: 1, unknownStockCount: 0, missingCount: 1 })
   })
 
   it('peça sem preço torna o subtotal incompleto', () => {

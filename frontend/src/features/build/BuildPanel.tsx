@@ -10,6 +10,7 @@ import { CATEGORY_LABELS } from '../../lib/labels'
 import { formatBRL, formatSignedBRL } from '../../lib/money'
 import { useCatalog } from '../catalog/catalogStore'
 import { formatMoney, isPriceStale } from '../catalog/price'
+import { provenanceText } from '../catalog/provenance'
 import { MANUAL_NOTICE } from './manualNotice'
 import { computeSubtotal, resolveSlots, type ResolvedSlot } from './subtotal'
 import { useBuildAnnouncement, useBuildBudget, useBuildDispatch, useBuildOrigin, useBuildSlots, useCanUndo } from './useBuild'
@@ -38,6 +39,8 @@ function SlotRow({ entry, index, catalogLoading, maxAgeDays }: { entry: Resolved
           </>
         ) : null}
         {entry.state === 'no_price' ? <Badge>Sem preço</Badge> : null}
+        {entry.priceCents !== null && component?.price_in_stock === false ? <Badge tone="error">Indisponível</Badge> : null}
+        {entry.priceCents !== null && component && component.price_in_stock === null ? <Badge tone="warning">Estoque não informado</Badge> : null}
         {entry.state === 'insufficient' && !catalogLoading ? <Badge tone="warning">Dados insuficientes</Badge> : null}
         {entry.state !== 'empty' ? (
           <span className={styles.slotActions}>
@@ -74,6 +77,9 @@ function SlotRow({ entry, index, catalogLoading, maxAgeDays }: { entry: Resolved
                 {component.price_store ? ` · ${component.price_store}` : ''}
                 {maxAgeDays !== null && isPriceStale(component.price_updated_at, maxAgeDays) ? ' · desatualizado' : ''}
               </span>
+            ) : null}
+            {component && component.price_cents !== null ? (
+              <span className={styles.slotMeta}>{provenanceText(component.price_origin, component.price_updated_at)}</span>
             ) : null}
           </div>
         </div>
@@ -185,6 +191,16 @@ export function BuildPanel() {
         {hasParts && !subtotal.complete ? (
           <p className={styles.incomplete}>
             <Icon name="alert" size={14} /> Subtotal incompleto: {subtotal.missingCount} {subtotal.missingCount === 1 ? 'peça sem preço registrado' : 'peças sem preço registrado'}.
+          </p>
+        ) : null}
+        {subtotal.unavailableCount > 0 ? (
+          <p className={styles.incomplete}>
+            <Icon name="alert" size={14} /> Inclui {subtotal.unavailableCount} {subtotal.unavailableCount === 1 ? 'peça indisponível' : 'peças indisponíveis'} na última verificação.
+          </p>
+        ) : null}
+        {subtotal.unknownStockCount > 0 ? (
+          <p className={styles.incomplete}>
+            <Icon name="alert" size={14} /> Inclui {subtotal.unknownStockCount} {subtotal.unknownStockCount === 1 ? 'peça sem estoque informado' : 'peças sem estoque informado'}.
           </p>
         ) : null}
         <p className={styles.fineprint}>Soma dos preços registrados no catálogo, em reais. Não é cotação garantida.</p>

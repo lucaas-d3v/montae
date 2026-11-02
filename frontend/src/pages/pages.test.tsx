@@ -411,6 +411,14 @@ describe('Início e Como funciona', () => {
     expect(await screen.findByText(new RegExp(`depois de ${catalogFixture.catalog.max_price_age_days} dias`))).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Limitações atuais' })).toBeTruthy()
   })
+
+  it('como funciona explica a coleta manual como exceção temporária (C-02)', async () => {
+    stubApi()
+    renderRoute(<MethodPage />, { path: '/como-funciona' })
+    expect(await screen.findByText(/coleta manual/)).toBeTruthy()
+    expect(screen.getByText(/exceção temporária/)).toBeTruthy()
+    expect(screen.getByText(/data da última verificação/)).toBeTruthy()
+  })
 })
 
 describe('Rotas', () => {

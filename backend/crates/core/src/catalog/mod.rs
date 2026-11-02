@@ -12,9 +12,13 @@ use crate::domain::price::{PriceRecord, parse_utc_micros};
 use crate::py::datetime::from_iso_format;
 
 pub const MICROS_PER_DAY: i64 = 86_400_000_000;
-pub const DEFAULT_MAX_PRICE_AGE_DAYS: u32 = 30;
-/// Antecedência com que um preço prestes a vencer passa a ser sinalizado.
-pub const PRICE_EXPIRY_WARNING_DAYS: i64 = 7;
+/// Validade de um preço de coleta manual, contada da verificação. Decisão C-02 (02/11/2026): dado
+/// vencido não entra em recomendação. As 6 horas de RF-02 valem para a coleta automática, que ainda
+/// não existe.
+pub const DEFAULT_MAX_PRICE_AGE_DAYS: u32 = 7;
+/// Antecedência com que um preço prestes a vencer passa a ser sinalizado. Com a janela de 7 dias, um
+/// aviso maior deixaria todo preço sempre "a vencer".
+pub const PRICE_EXPIRY_WARNING_DAYS: i64 = 2;
 
 /// Situação dos preços do catálogo, da pior condição encontrada para a melhor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

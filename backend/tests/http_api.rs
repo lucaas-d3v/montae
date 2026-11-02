@@ -18,7 +18,7 @@ use montador_backend::api::cors::AllowedOrigins;
 use montador_backend::api::{build_app, build_app_with_origins};
 use montador_backend::catalog::{Catalog, CatalogParts};
 use montador_backend::domain::component::Component;
-use montador_backend::domain::enums::{ComponentType, Currency, Platform};
+use montador_backend::domain::enums::{ComponentType, Currency, OfferOrigin, Platform};
 use serde_json::{Value, json};
 
 fn client() -> Router {
@@ -132,6 +132,27 @@ async fn catalog_endpoint_exposes_prices_and_prefers_brl() {
     let ram = &body["components"][1];
     assert_eq!(ram["price_cents"], 300);
     assert_eq!(ram["price_currency"], "EUR");
+}
+
+#[tokio::test]
+async fn catalog_endpoint_exposes_the_origin_of_each_offer() {
+    let mut manual = make_price_in("cpu1", 200, Currency::Brl);
+    manual.origin = Some(OfferOrigin::Manual);
+    let app = build_app(make_catalog(
+        vec![
+            make_component("cpu1", ComponentType::Cpu),
+            make_component("ram1", ComponentType::Ram),
+        ],
+        vec![manual, make_price_in("ram1", 300, Currency::Brl)],
+    ));
+    let body = get(&app, "/api/v1/catalog/components").await.json();
+    let cpu = &body["components"][0];
+    assert_eq!(cpu["price_origin"], "manual");
+    assert_eq!(cpu["prices"][0]["origin"], "manual");
+    // Sem registro de origem, a API diz que ela é desconhecida, sem presumir.
+    let ram = &body["components"][1];
+    assert!(ram["price_origin"].is_null());
+    assert!(ram["prices"][0]["origin"].is_null());
 }
 
 #[tokio::test]

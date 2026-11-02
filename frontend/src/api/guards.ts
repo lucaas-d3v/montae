@@ -8,6 +8,7 @@ import {
   COMPONENT_TYPES,
   CURRENCIES,
   FINANCIAL_STATUSES,
+  OFFER_ORIGINS,
   PLATFORMS,
   POWER_VALUE_BASES,
   PSU_ADEQUACIES,
@@ -133,6 +134,7 @@ function optEnumOf<T extends string>(values: readonly T[]) {
 const componentType = enumOf(COMPONENT_TYPES)
 const platform = enumOf(PLATFORMS)
 const currency = enumOf(CURRENCIES)
+const optOrigin = optEnumOf(OFFER_ORIGINS)
 const optCurrency = optEnumOf(CURRENCIES)
 const compatStatus = enumOf(COMPAT_STATUSES)
 const psuAdequacy = enumOf(PSU_ADEQUACIES)
@@ -168,6 +170,7 @@ export function parsePrice(value: unknown, path = 'price'): PriceOut {
     url: optStr(o, 'url', path),
     in_stock: optBool(o, 'in_stock', path),
     note: optStr(o, 'note', path),
+    origin: optOrigin(o, 'origin', path),
   }
 }
 
@@ -194,6 +197,7 @@ export function parseComponent(value: unknown, path = 'component'): ComponentOut
     price_updated_at: optStr(o, 'price_updated_at', path),
     price_in_stock: optBool(o, 'price_in_stock', path),
     price_note: optStr(o, 'price_note', path),
+    price_origin: optOrigin(o, 'price_origin', path),
     prices: Array.isArray(o['prices']) ? arr(o, 'prices', path, parsePrice) : [],
   }
 }

@@ -34,6 +34,10 @@ export interface HealthResponse {
   status: string
 }
 
+/** Como o preço foi obtido. `manual`: observado por uma pessoa na página da loja (exceção C-02). */
+export const OFFER_ORIGINS = ['manual'] as const
+export type OfferOrigin = (typeof OFFER_ORIGINS)[number]
+
 export interface PriceOut {
   component_id: string
   store: string
@@ -44,6 +48,8 @@ export interface PriceOut {
   url: string | null
   in_stock: boolean | null
   note: string | null
+  /** `null` quando o catálogo não informa a origem, ou quando o backend de rollback não envia o campo. */
+  origin: OfferOrigin | null
 }
 
 export interface ComponentOut {
@@ -68,6 +74,7 @@ export interface ComponentOut {
   price_updated_at: string | null
   price_in_stock: boolean | null
   price_note: string | null
+  price_origin: OfferOrigin | null
   prices: PriceOut[]
 }
 

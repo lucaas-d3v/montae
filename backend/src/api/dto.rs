@@ -7,8 +7,8 @@ use crate::catalog::{Catalog, PriceReport, PriceState};
 use crate::domain::compat::RuleCheck;
 use crate::domain::component::{Component, Specs};
 use crate::domain::enums::{
-    CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, Platform, PsuAdequacy,
-    RecommendationStatus,
+    CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, OfferOrigin, Platform,
+    PsuAdequacy, RecommendationStatus,
 };
 use crate::domain::power::PowerAssessment;
 use crate::domain::price::PriceRecord;
@@ -59,6 +59,8 @@ pub struct PriceOut<'a> {
     url: Option<&'a str>,
     in_stock: Option<bool>,
     note: Option<&'a str>,
+    /// Como o preço foi obtido (C-02); `null` quando o catálogo não informa.
+    origin: Option<OfferOrigin>,
 }
 
 impl<'a> From<&'a PriceRecord> for PriceOut<'a> {
@@ -73,6 +75,7 @@ impl<'a> From<&'a PriceRecord> for PriceOut<'a> {
             url: price.url.as_deref(),
             in_stock: price.in_stock,
             note: price.note.as_deref(),
+            origin: price.origin,
         }
     }
 }
@@ -99,6 +102,7 @@ pub struct ComponentOut<'a> {
     price_updated_at: Option<&'a str>,
     price_in_stock: Option<bool>,
     price_note: Option<&'a str>,
+    price_origin: Option<OfferOrigin>,
     prices: Vec<PriceOut<'a>>,
 }
 
@@ -126,6 +130,7 @@ impl<'a> ComponentOut<'a> {
             price_updated_at: None,
             price_in_stock: None,
             price_note: None,
+            price_origin: None,
             prices: Vec::new(),
         }
     }
@@ -150,6 +155,7 @@ impl<'a> ComponentOut<'a> {
             out.price_updated_at = Some(&price.last_updated_iso8601);
             out.price_in_stock = price.in_stock;
             out.price_note = price.note.as_deref();
+            out.price_origin = price.origin;
         }
         out
     }

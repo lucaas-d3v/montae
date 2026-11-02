@@ -22,6 +22,7 @@ export function makeComponent(overrides: Partial<ComponentOut> = {}): ComponentO
     price_updated_at: null,
     price_in_stock: null,
     price_note: null,
+    price_origin: null,
     prices: [],
     ...overrides,
   }

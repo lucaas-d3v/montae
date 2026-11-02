@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::{LoadOutcome, load_catalog, load_catalog_or_unavailable};
-use montador_backend::domain::enums::{CatalogState, Currency, Platform};
+use montador_backend::domain::enums::{CatalogState, Currency, OfferOrigin, Platform};
 use serde_json::{Value, json};
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
@@ -267,4 +267,27 @@ fn a_price_of_zero_is_rejected() {
     let mut payload = valid_payload();
     payload["prices"][0]["price_cents"] = json!(0);
     assert_rejected(&payload, "price_cents must be positive");
+}
+
+// ---- Origem da oferta (C-02, 02/11/2026)
+
+#[test]
+fn a_price_records_its_manual_origin() {
+    let mut payload = valid_payload();
+    payload["prices"][0]["origin"] = json!("manual");
+    let catalog = load(&payload).unwrap();
+    assert_eq!(catalog.prices[0].origin, Some(OfferOrigin::Manual));
+}
+
+#[test]
+fn a_price_without_origin_keeps_it_unknown() {
+    let catalog = load(&valid_payload()).unwrap();
+    assert_eq!(catalog.prices[0].origin, None);
+}
+
+#[test]
+fn an_unsupported_origin_is_rejected() {
+    let mut payload = valid_payload();
+    payload["prices"][0]["origin"] = json!("scraping");
+    assert_rejected(&payload, "origin");
 }

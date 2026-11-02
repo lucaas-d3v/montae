@@ -1,4 +1,4 @@
-use super::enums::Currency;
+use super::enums::{Currency, OfferOrigin};
 use crate::py::datetime::from_iso_format;
 use crate::py::text::is_blank;
 
@@ -42,6 +42,8 @@ pub struct PriceRecord {
     pub shipping_available: Option<bool>,
     pub shipping_note: Option<String>,
     pub note: Option<String>,
+    /// Origem do registro; `None` quando o catálogo não informa, sem presumir.
+    pub origin: Option<OfferOrigin>,
     /// Instante de observação em UTC, calculado na construção. `None` significa não avaliável.
     observed_utc_micros: Option<i64>,
 }
@@ -70,6 +72,7 @@ impl PriceRecord {
             shipping_available: None,
             shipping_note: None,
             note: None,
+            origin: None,
             observed_utc_micros,
         }
     }

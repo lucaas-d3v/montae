@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use super::{Catalog, CatalogParts};
 use crate::domain::component::{Component, Specs};
-use crate::domain::enums::{CatalogState, ComponentType, Currency, Platform};
+use crate::domain::enums::{CatalogState, ComponentType, Currency, OfferOrigin, Platform};
 use crate::domain::price::{PriceRecord, parse_utc_micros};
 use crate::py::datetime::{from_iso_format, is_canonical_date};
 use crate::py::json::{JsonError, PyValue, loads_str};
@@ -41,6 +41,7 @@ const PRICE_KEYS: &[&str] = &[
     "shipping_available",
     "shipping_note",
     "observed_at",
+    "origin",
     "source",
     "note",
 ];
@@ -373,6 +374,19 @@ fn parse_price(
     let shipping_available = optional_bool(data, "shipping_available", context)?;
     let shipping_note = optional_string(data, "shipping_note", context)?;
     let note = optional_string(data, "note", context)?;
+    let origin = match lookup(data, "origin") {
+        None | Some(PyValue::Null) => None,
+        Some(PyValue::Str(value)) => match OfferOrigin::parse(value) {
+            Some(origin) => Some(origin),
+            None => {
+                return fail(format!(
+                    "{context}.origin must be one of: {}",
+                    allowed_values(OfferOrigin::ALL, OfferOrigin::as_str)
+                ));
+            }
+        },
+        Some(_) => return fail(format!("{context}.origin must be a string or null")),
+    };
 
     let mut record = PriceRecord::new(
         component_id,
@@ -388,6 +402,7 @@ fn parse_price(
     record.shipping_available = shipping_available;
     record.shipping_note = shipping_note;
     record.note = note;
+    record.origin = origin;
     if let Err(error) = record.validate() {
         return fail(format!("{context} is invalid: {error}"));
     }

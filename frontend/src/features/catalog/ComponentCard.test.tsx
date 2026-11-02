@@ -93,6 +93,7 @@ describe('OfferList', () => {
     url: 'https://www.kabum.com.br/produto/998284/x',
     in_stock: null,
     note: 'Vendedor no marketplace: AM2L.',
+    origin: 'manual' as const,
   }
 
   it('mostra loja, preço, data, nota e a URL exata, avisando da saída', () => {

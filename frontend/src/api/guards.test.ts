@@ -124,3 +124,36 @@ describe('disponibilidade das ofertas', () => {
     expect(() => parseRecommendResponse(raw)).toThrow(GuardError)
   })
 })
+
+describe('origem das ofertas (C-02)', () => {
+  type RawCatalog = { components: Array<Record<string, unknown> & { prices: Array<Record<string, unknown>> }> }
+  const withPrice = () => {
+    const raw = clone(catalog) as unknown as RawCatalog
+    const index = raw.components.findIndex((component) => component.prices.length > 0)
+    return { raw, component: raw.components[index] as RawCatalog['components'][number], index }
+  }
+
+  it('lê a origem manual da oferta e do preço em destaque', () => {
+    const { raw, component, index } = withPrice()
+    component['price_origin'] = 'manual'
+    ;(component.prices[0] as Record<string, unknown>)['origin'] = 'manual'
+    const parsed = parseCatalogResponse(raw).components[index]
+    expect(parsed?.price_origin).toBe('manual')
+    expect(parsed?.prices[0]?.origin).toBe('manual')
+  })
+
+  it('trata a ausência como origem desconhecida, para o backend de rollback', () => {
+    const { raw, component, index } = withPrice()
+    delete component['price_origin']
+    delete (component.prices[0] as Record<string, unknown>)['origin']
+    const parsed = parseCatalogResponse(raw).components[index]
+    expect(parsed?.price_origin).toBeNull()
+    expect(parsed?.prices[0]?.origin).toBeNull()
+  })
+
+  it('recusa uma origem fora do contrato', () => {
+    const { raw, component } = withPrice()
+    ;(component.prices[0] as Record<string, unknown>)['origin'] = 'scraping'
+    expect(() => parseCatalogResponse(raw)).toThrow(GuardError)
+  })
+})

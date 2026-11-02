@@ -12,7 +12,7 @@ use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::config::default_catalog_path;
 use montador_backend::domain::enums::{
-    CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, PsuAdequacy,
+    CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, OfferOrigin, PsuAdequacy,
     RecommendationStatus,
 };
 use montador_backend::domain::mount::MountRequest;
@@ -44,6 +44,13 @@ fn shipped_catalog_is_valid_and_references_only_existing_components() {
         assert!(price.in_stock.is_some(), "{}", price.component_id);
         assert!(!price.source.is_empty());
         assert!(catalog.component_by_id(&price.component_id).is_some());
+        // C-02: todo preço atual é de coleta manual e precisa dizer isso.
+        assert_eq!(
+            price.origin,
+            Some(OfferOrigin::Manual),
+            "{}",
+            price.component_id
+        );
     }
     for (component_type, minimum) in [
         (ComponentType::Cpu, 106),

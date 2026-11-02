@@ -30,6 +30,12 @@ tower-http = { version = "0.7.1", features = ["catch-panic", "trace"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 
+[features]
+# Só para os testes E2E: lê MONTADOR_REFERENCE_TIME e congela o relógio da API nesse instante, para que a
+# validade dos preços do catálogo versionado não dependa da data do teste. Nunca ative em produção; os
+# Dockerfiles compilam sem ela.
+e2e-clock = []
+
 [dev-dependencies]
 http-body = "1"
 tokio = { version = "1.54.1", features = ["test-util"] }

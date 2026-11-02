@@ -21,11 +21,11 @@ use super::cors::{AllowedOrigins, cors};
 use super::dto::{CatalogResponse, HealthResponse, PriceHealthOut};
 use super::errors::{ApiError, json_response};
 use super::limits::SearchLimiter;
-use super::recommend::recommend;
+use super::recommend::recommend_at;
 use super::validation::validate_recommend;
 use crate::catalog::{Catalog, PriceState};
+use crate::clock::Clock;
 use crate::domain::enums::CatalogState;
-use crate::py::datetime::now_utc_micros;
 use crate::py::text::percent_decode;
 
 /// Limite do corpo de requisição. Um pedido válido tem poucas dezenas de bytes.
@@ -42,6 +42,8 @@ const OAUTH2_REDIRECT_HTML: &[u8] = include_bytes!("../../assets/oauth2-redirect
 pub struct AppState {
     pub catalog: Arc<Catalog>,
     pub search_limiter: SearchLimiter,
+    /// Relógio que julga a validade dos preços; o do sistema, fora dos testes E2E.
+    pub clock: Clock,
 }
 
 #[derive(Clone, Copy)]
@@ -106,9 +108,20 @@ pub fn build_app_with_limiter(
     origins: AllowedOrigins,
     search_limiter: SearchLimiter,
 ) -> Router {
+    build_app_with_clock(catalog, origins, search_limiter, Clock::System)
+}
+
+/// Constrói a aplicação com um relógio próprio para julgar a validade dos preços.
+pub fn build_app_with_clock(
+    catalog: Catalog,
+    origins: AllowedOrigins,
+    search_limiter: SearchLimiter,
+    clock: Clock,
+) -> Router {
     let state = AppState {
         catalog: Arc::new(catalog),
         search_limiter,
+        clock,
     };
     apply_layers_with_origins(Router::new().fallback(dispatch).with_state(state), origins)
 }
@@ -188,7 +201,7 @@ async fn dispatch(State(state): State<AppState>, request: Request<Body>) -> Resp
         return ApiError::method_not_allowed(route.allow_header()).into_response();
     }
     match route {
-        Route::Health => health(&state.catalog),
+        Route::Health => health(&state.catalog, state.clock.now_utc_micros()),
         Route::Catalog => json(&CatalogResponse::from(state.catalog.as_ref())),
         Route::Recommend => recommend_handler(state, request)
             .await
@@ -213,8 +226,8 @@ async fn dispatch(State(state): State<AppState>, request: Request<Body>) -> Resp
 /// Sem catálogo não há produto: 503, para a plataforma não tratar o serviço como saudável. Com preços
 /// vencidos, o catálogo continua navegável, e reiniciar não ajuda: 200 com `degraded`, para quem
 /// monitora agir.
-fn health(catalog: &Catalog) -> Response {
-    let report = catalog.price_report(now_utc_micros());
+fn health(catalog: &Catalog, now_utc_micros: i64) -> Response {
+    let report = catalog.price_report(now_utc_micros);
     let (code, status) = if catalog.state != CatalogState::Loaded {
         (StatusCode::SERVICE_UNAVAILABLE, "unavailable")
     } else if matches!(report.state(), PriceState::Stale | PriceState::NoPrices) {
@@ -264,7 +277,8 @@ async fn recommend_handler(state: AppState, request: Request<Body>) -> Result<Re
     // A vaga acompanha a thread: se o cliente desistir, a busca continua e segue contando no limite.
     let task = tokio::task::spawn_blocking(move || {
         let _permit = permit;
-        recommend(&state.catalog, &mount_request, &pagination)
+        let now = state.clock.now_utc_micros();
+        recommend_at(&state.catalog, &mount_request, &pagination, now)
     })
     .await;
     match task {

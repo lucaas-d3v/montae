@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures.ts'
 import { collectPageErrors, count, realCatalog, realRecommend } from './helpers.ts'
 
 test.describe('Montagem por orçamento', () => {
@@ -73,13 +73,13 @@ test.describe('Montagem por orçamento', () => {
   })
 
   test('compara duas configurações no navegador, sem chamar /mount/compare', async ({ page, request }) => {
-    const real = await realRecommend(request, 300_000)
-    test.skip(real.configs.length < 3, 'o catálogo atual não tem recomendações suficientes')
+    const real = await realRecommend(request, 500_000)
+    expect(real.configs.length, 'o catálogo de referência precisa de 3 recomendações').toBeGreaterThanOrEqual(3)
     let compareCalled = false
     page.on('request', (r) => {
       if (r.url().includes('/mount/compare')) compareCalled = true
     })
-    await page.goto('/montar/orcamento?orcamento=300000')
+    await page.goto('/montar/orcamento?orcamento=500000')
     await page.getByRole('button', { name: 'Comparar: Opção 1', exact: true }).click()
     await page.getByRole('button', { name: 'Comparar: Opção 2', exact: true }).click()
     const compare = page.getByRole('region', { name: 'Comparação de configurações' })
@@ -93,9 +93,9 @@ test.describe('Montagem por orçamento', () => {
   })
 
   test('a paginação é independente e fica na URL', async ({ page, request }) => {
-    const real = await realRecommend(request, 300_000)
-    test.skip(real.configs_pagination.total <= 10, 'há só uma página de recomendadas')
-    await page.goto('/montar/orcamento?orcamento=300000')
+    const real = await realRecommend(request, 500_000)
+    expect(real.configs_pagination.total, 'o catálogo de referência precisa de mais de uma página').toBeGreaterThan(10)
+    await page.goto('/montar/orcamento?orcamento=500000')
     const recommended = page.getByRole('region', { name: /Recomendadas/ })
     await recommended.getByRole('button', { name: 'Próxima' }).click()
     await expect(page).toHaveURL(/config_page=2/)
@@ -119,7 +119,7 @@ test.describe('Montagem por orçamento', () => {
 
   test('leva a configuração para a bancada, com desfazer', async ({ page, request }) => {
     const real = await realRecommend(request, 300_000)
-    test.skip(real.configs.length === 0, 'sem recomendações no catálogo atual')
+    expect(real.configs.length, 'o catálogo de referência precisa de recomendação').toBeGreaterThan(0)
     await page.goto('/montar/orcamento?orcamento=300000')
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
     await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).click()
@@ -155,6 +155,8 @@ test.describe('Catálogo', () => {
     await expect(store).toHaveAttribute('target', '_blank')
     await expect(store).toHaveAttribute('rel', 'noopener noreferrer sponsored')
     await expect(page.getByText(/você sai do Montaê/)).toBeVisible()
+    // C-02: a oferta diz que é de coleta manual e quando foi verificada.
+    await expect(page.getByText(/^Coleta manual · verificado em \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible()
     await expect(page.getByRole('img', { name: /Ilustração da categoria/ })).toHaveAttribute('src', /fallback-cpu\.svg$/)
     expect(errors).toEqual([])
   })
@@ -228,6 +230,19 @@ test.describe('Bancada', () => {
     await bench.getByRole('button', { name: 'Desfazer' }).click()
     await expect(bench.getByText('1/8 slots')).toBeVisible()
     expect(errors).toEqual([])
+  })
+
+  test('peça esgotada aparece como indisponível, e o subtotal avisa', async ({ page, request }) => {
+    const { components } = await realCatalog(request)
+    const soldOut = components.find((component) => component.price_cents !== null && component.price_in_stock === false)
+    if (!soldOut) throw new Error('o catálogo de referência precisa de uma oferta esgotada')
+    await page.goto(`/montar/pecas?tipo=${soldOut.component_type}&preco=com`)
+    await page.getByRole('button', { name: `Adicionar à bancada: ${soldOut.name}`, exact: true }).click()
+    const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
+    await expect(bench.getByRole('link', { name: soldOut.name })).toBeVisible()
+    await expect(bench.getByText('Indisponível', { exact: true })).toBeVisible()
+    await expect(bench.getByText(/Inclui 1 peça indisponível na última verificação/)).toBeVisible()
+    await expect(bench.getByText(/^Coleta manual · verificado em/)).toBeVisible()
   })
 
   test('peça sem preço deixa o subtotal incompleto', async ({ page }) => {

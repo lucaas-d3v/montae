@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures.ts'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { APP_WITHOUT_CATALOG, collectPageErrors, expectNoHorizontalOverflow } from './helpers.ts'
@@ -34,6 +35,9 @@ const SCREENS: Screen[] = [
 ]
 
 async function checkAxe(page: Page): Promise<void> {
+  // Sempre na mesma posição: no meio da rolagem, o cabeçalho fixo cobre parte de um link e o target-size passa a
+  // depender de onde o clique anterior deixou a página.
+  await page.evaluate(() => window.scrollTo(0, 0))
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   const summary = results.violations.map((violation) => `${violation.id} (${violation.impact}): ${violation.nodes.map((node) => node.target.join(' ')).slice(0, 3).join(' | ')}`)
   expect(summary).toEqual([])
@@ -68,7 +72,7 @@ for (const width of WIDTHS) {
     })
 
     test('comparação e bancada preenchida', async ({ page }) => {
-      await page.goto('/montar/orcamento?orcamento=300000')
+      await page.goto('/montar/orcamento?orcamento=500000')
       await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).click()
       await page.getByRole('button', { name: 'Comparar: Opção 1', exact: true }).click()
       await page.getByRole('button', { name: 'Comparar: Opção 2', exact: true }).click()

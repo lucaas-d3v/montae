@@ -21,7 +21,7 @@ export interface RecommendSummary {
   explanation: string | null
 }
 
-/** Consulta o backend real: as contagens variam com a data dos preços, então nada é fixado no teste. */
+/** Consulta o backend de teste, no mesmo instante de referência da tela; nenhuma contagem é fixada no teste. */
 export async function realRecommend(request: APIRequestContext, budgetCents: number, pageSize = 10): Promise<RecommendSummary> {
   const response = await request.post(`${BACKEND}/api/v1/mount/recommend?config_page_size=${pageSize}&review_page_size=${pageSize}`, { data: { budget_cents: budgetCents } })
   expect(response.ok()).toBe(true)
@@ -33,7 +33,8 @@ export interface RealComponent {
   name: string
   component_type: string
   price_cents: number | null
-  prices: Array<{ store: string; url: string | null; price_cents: number }>
+  price_in_stock: boolean | null
+  prices: Array<{ store: string; url: string | null; price_cents: number; in_stock: boolean | null; origin: string | null }>
 }
 
 export async function realCatalog(request: APIRequestContext): Promise<{ components: RealComponent[]; catalog: { component_count: number; max_price_age_days: number } }> {

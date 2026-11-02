@@ -12,8 +12,9 @@ use axum::http::{StatusCode, header};
 use common::{RECOMMEND, Reply, Standard, get, make_catalog, post_json, standard};
 use montador_backend::api::cors::AllowedOrigins;
 use montador_backend::api::limits::SearchLimiter;
-use montador_backend::api::{build_app, build_app_with_limiter};
+use montador_backend::api::{build_app, build_app_with_clock, build_app_with_limiter};
 use montador_backend::catalog::{Catalog, CatalogParts, PriceState};
+use montador_backend::clock::Clock;
 use montador_backend::domain::enums::RecommendationStatus;
 use montador_backend::domain::mount::MountRequest;
 use montador_backend::domain::price::{PriceRecord, parse_utc_micros};
@@ -238,6 +239,29 @@ fn an_offer_older_than_seven_days_is_never_recommended() {
 async fn health_publishes_the_seven_day_window() {
     let reply = get(&build_app(catalog_with_default_window()), "/health").await;
     assert_eq!(reply.json()["prices"]["max_age_days"], 7);
+}
+
+#[tokio::test]
+async fn a_fixed_clock_judges_freshness_at_that_instant() {
+    // No relógio do sistema, os preços de OBSERVED já venceram; no relógio fixo, têm um dia.
+    let app = build_app_with_clock(
+        catalog_with_default_window(),
+        AllowedOrigins::default(),
+        SearchLimiter::default(),
+        Clock::Fixed(observed_micros() + DAY_MICROS),
+    );
+    let health = get(&app, "/health").await.json();
+    assert_eq!(health["status"], "ok");
+    assert_eq!(health["prices"]["state"], "current");
+    let body = post_json(&app, RECOMMEND, json!({"budget_cents": 1_000_000}))
+        .await
+        .json();
+    assert_eq!(body["configs"].as_array().unwrap().len(), 1);
+
+    let real = get(&build_app(catalog_with_default_window()), "/health")
+        .await
+        .json();
+    assert_eq!(real["prices"]["state"], "stale");
 }
 
 #[test]

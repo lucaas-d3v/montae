@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures.ts'
 import { expectNoHorizontalOverflow } from './helpers.ts'
 
 test.describe('Celular (360 px)', () => {

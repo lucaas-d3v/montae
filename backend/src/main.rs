@@ -1,12 +1,12 @@
 use std::process::ExitCode;
 
-use montador_backend::api::build_app_with_limiter;
+use montador_backend::api::build_app_with_clock;
 use montador_backend::api::limits::SearchLimiter;
 use montador_backend::catalog::PriceState;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::check_prices;
+use montador_backend::clock::Clock;
 use montador_backend::config::Config;
-use montador_backend::py::datetime::now_utc_micros;
 use tracing_subscriber::EnvFilter;
 
 fn main() -> ExitCode {
@@ -46,7 +46,13 @@ async fn run() -> Result<(), String> {
         prices = catalog.prices.len(),
         "catálogo carregado"
     );
-    let prices = catalog.price_report(now_utc_micros());
+    if let Clock::Fixed(at) = config.clock {
+        tracing::warn!(
+            reference_time_utc_micros = at,
+            "relógio fixo de teste E2E: a validade dos preços não acompanha a data real"
+        );
+    }
+    let prices = catalog.price_report(config.clock.now_utc_micros());
     if prices.state() != PriceState::Current {
         tracing::warn!(
             state = ?prices.state(),
@@ -74,10 +80,11 @@ async fn run() -> Result<(), String> {
 
     axum::serve(
         listener,
-        build_app_with_limiter(
+        build_app_with_clock(
             catalog,
             config.cors_origins,
             SearchLimiter::with_capacity(config.max_concurrent_searches),
+            config.clock,
         ),
     )
     .with_graceful_shutdown(shutdown_signal())

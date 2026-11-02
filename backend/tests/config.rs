@@ -1,6 +1,9 @@
 //! Configuração por ambiente.
 
+use montador_backend::clock::Clock;
 use montador_backend::config::{Config, default_catalog_path};
+#[cfg(feature = "e2e-clock")]
+use montador_backend::domain::price::parse_utc_micros;
 
 fn config(entries: &[(&str, &str)]) -> Result<Config, String> {
     Config::from_lookup(|name| {
@@ -104,4 +107,26 @@ fn invalid_concurrent_searches_are_rejected() {
             "{error}"
         );
     }
+}
+
+// ---- Relógio de referência, só para E2E
+
+#[cfg(not(feature = "e2e-clock"))]
+#[test]
+fn production_builds_ignore_the_reference_time() {
+    // Produção nunca congela o relógio: sem a feature `e2e-clock`, a variável não tem efeito.
+    let parsed = config(&[("MONTADOR_REFERENCE_TIME", "2026-11-01T13:52:45Z")]).unwrap();
+    assert_eq!(parsed.clock, Clock::System);
+}
+
+#[cfg(feature = "e2e-clock")]
+#[test]
+fn end_to_end_builds_read_a_fixed_reference_time() {
+    let parsed = config(&[("MONTADOR_REFERENCE_TIME", "2026-11-01T13:52:45Z")]).unwrap();
+    assert_eq!(
+        parsed.clock,
+        Clock::Fixed(parse_utc_micros("2026-11-01T13:52:45Z").unwrap())
+    );
+    assert!(config(&[("MONTADOR_REFERENCE_TIME", "ontem")]).is_err());
+    assert_eq!(config(&[]).unwrap().clock, Clock::System);
 }

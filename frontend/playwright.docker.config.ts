@@ -7,7 +7,13 @@ import base from './playwright.config.ts'
  * "catálogo indisponível" depende da instância sem catálogo.
  */
 const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${process.env.MONTAE_HTTP_PORT ?? '8088'}`
-const webServers = Array.isArray(base.webServer) ? base.webServer : []
+// A imagem do Docker é a de produção, com o relógio real: os backends locais e o navegador também usam o real.
+delete process.env.E2E_REFERENCE_TIME
+const webServers = (Array.isArray(base.webServer) ? base.webServer : []).map((server) => {
+  const env = { ...server.env }
+  delete env.MONTADOR_REFERENCE_TIME
+  return { ...server, env }
+})
 
 export default defineConfig({
   ...base,

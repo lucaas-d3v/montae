@@ -7,6 +7,7 @@
 
 pub mod api;
 pub mod check_prices;
+pub mod clock;
 pub mod config;
 
 pub use montae_core::{catalog, compatibility, domain, mounting, py};

@@ -1,15 +1,29 @@
+# Workspace do backend. O pacote raiz é a API HTTP (binário `montador-backend`); `crates/core` reúne
+# domínio, catálogo, compatibilidade e motor, sem HTTP nem banco, para ser compartilhado.
+[workspace]
+members = [".", "crates/core"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.88"
+
+[workspace.dependencies]
+caseless = "0.2.2"
+serde = { version = "1.0.229", features = ["derive"] }
+
 [package]
 name = "montador-backend"
 version = "0.1.0"
-edition = "2024"
-rust-version = "1.88"
+edition.workspace = true
+rust-version.workspace = true
 description = "Backend do Montaê: catálogo e recomendação de montagens de PC"
 publish = false
 
 [dependencies]
+montae-core = { path = "crates/core" }
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
-caseless = "0.2.2"
-serde = { version = "1.0.229", features = ["derive"] }
+serde.workspace = true
 serde_json = { version = "1.0.154", features = ["raw_value"] }
 tokio = { version = "1.54.1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 tower-http = { version = "0.7.1", features = ["catch-panic", "trace"] }

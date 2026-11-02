@@ -5,7 +5,7 @@ import { defineConfig, devices } from '@playwright/test'
  * para um arquivo inexistente, para exercitar o estado "catálogo indisponível" sem mock.
  * Rode com `npm run test:e2e`, que gera o build de produção antes.
  */
-const backendCommand = 'cargo run --release --manifest-path ../backend/Cargo.toml'
+const backendCommand = 'cargo run --release --manifest-path ../backend/Cargo.toml --bin montador-backend'
 const previewCommand = (port: number) => `npx vite preview --host 127.0.0.1 --port ${port} --strictPort`
 
 export default defineConfig({

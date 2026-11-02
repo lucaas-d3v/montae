@@ -7,6 +7,7 @@ COPY backend/Cargo.toml backend/Cargo.lock ./
 COPY backend/assets ./assets
 COPY backend/benches ./benches
 COPY backend/src ./src
+COPY backend/crates ./crates
 RUN cargo build --release --locked --bin montador-backend
 
 FROM debian:bookworm-slim

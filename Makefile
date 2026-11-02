@@ -45,11 +45,11 @@ install-front:
 	cd frontend && npm install
 
 check-prices:
-	cargo run --quiet --manifest-path backend/Cargo.toml -- check-prices
+	cargo run --quiet --manifest-path backend/Cargo.toml --bin montador-backend -- check-prices
 
 run-b:
 	@echo "Iniciando backend em http://127.0.0.1:8080..."
-	cargo run --manifest-path backend/Cargo.toml
+	cargo run --manifest-path backend/Cargo.toml --bin montador-backend
 
 run-b-release: build-b
 	backend/target/release/montador-backend
@@ -72,7 +72,7 @@ dev:
 	@echo "Backend: http://127.0.0.1:8080"
 	@echo "Frontend: http://localhost:5173"
 	@trap 'kill 0' EXIT; \
-	cargo run --manifest-path backend/Cargo.toml & \
+	cargo run --manifest-path backend/Cargo.toml --bin montador-backend & \
 	(cd frontend && npm run dev) & \
 	wait
 
@@ -82,11 +82,11 @@ build:
 
 build-b:
 	@echo "Fazendo build de release do backend..."
-	cargo build --release --manifest-path backend/Cargo.toml
+	cargo build --release --manifest-path backend/Cargo.toml --bin montador-backend
 
 test:
 	@echo "Rodando testes do backend..."
-	cargo test --manifest-path backend/Cargo.toml
+	cargo test --manifest-path backend/Cargo.toml --workspace
 
 test-py:
 	@echo "Rodando testes do backend Python de referência..."
@@ -102,8 +102,8 @@ test-e2e:
 
 lint:
 	@echo "Lint do backend..."
-	cargo fmt --manifest-path backend/Cargo.toml --check
-	cargo clippy --manifest-path backend/Cargo.toml --all-targets --all-features -- -D warnings
+	cargo fmt --manifest-path backend/Cargo.toml --all --check
+	cargo clippy --manifest-path backend/Cargo.toml --workspace --all-targets --all-features -- -D warnings
 	@echo "Lint do frontend..."
 	cd frontend && npm run lint
 

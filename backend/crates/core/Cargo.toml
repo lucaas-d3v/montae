@@ -1,0 +1,11 @@
+[package]
+name = "montae-core"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+description = "Domínio, compatibilidade e motor de recomendação do Montaê, sem HTTP nem banco de dados"
+publish = false
+
+[dependencies]
+caseless.workspace = true
+serde.workspace = true

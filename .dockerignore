@@ -5,6 +5,7 @@
 !backend/assets/
 !backend/benches/
 !backend/src/
+!backend/crates/
 !data/catalog.json
 !deploy/render-start.sh
 !frontend/

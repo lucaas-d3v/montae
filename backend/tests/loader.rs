@@ -261,3 +261,10 @@ fn prices_cannot_exist_without_components() {
     payload["components"] = json!([]);
     assert_rejected(&payload, "references unknown component");
 }
+
+#[test]
+fn a_price_of_zero_is_rejected() {
+    let mut payload = valid_payload();
+    payload["prices"][0]["price_cents"] = json!(0);
+    assert_rejected(&payload, "price_cents must be positive");
+}

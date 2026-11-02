@@ -56,7 +56,7 @@ async fn health_endpoint() {
     let response = get(&client(), "/health").await;
     assert_eq!(response.status, StatusCode::OK);
     assert_eq!(response.headers[header::CONTENT_TYPE], "application/json");
-    assert_eq!(response.json(), json!({"status": "ok"}));
+    assert_eq!(response.json()["status"], "ok");
 }
 
 #[tokio::test]

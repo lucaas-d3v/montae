@@ -33,6 +33,8 @@ pub struct BuildConfig<'a> {
     pub known_subtotal: Money,
     pub missing_price_component_ids: Vec<&'a str>,
     pub stale_price_component_ids: Vec<&'a str>,
+    pub unavailable_component_ids: Vec<&'a str>,
+    pub availability_unknown_component_ids: Vec<&'a str>,
     pub incomparable_price_component_ids: Vec<&'a str>,
     pub spec_conflict_component_ids: Vec<&'a str>,
     pub recommendation_status: RecommendationStatus,
@@ -67,6 +69,8 @@ pub struct Eligibility {
     pub financial_status: FinancialStatus,
     pub has_missing_price: bool,
     pub has_stale_price: bool,
+    pub has_unavailable_offer: bool,
+    pub has_unknown_availability: bool,
     pub has_incomparable_price: bool,
     pub has_spec_conflict: bool,
 }
@@ -82,6 +86,8 @@ impl Eligibility {
             && self.financial_status == FinancialStatus::WithinBudget
             && !self.has_missing_price
             && !self.has_stale_price
+            && !self.has_unavailable_offer
+            && !self.has_unknown_availability
             && !self.has_incomparable_price
             && !self.has_spec_conflict;
         if eligible {

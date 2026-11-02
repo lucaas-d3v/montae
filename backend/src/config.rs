@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::api::cors::AllowedOrigins;
+use crate::api::limits::DEFAULT_MAX_CONCURRENT_SEARCHES;
 
 const DEFAULT_HOST: &str = "127.0.0.1";
 const DEFAULT_PORT: u16 = 8080;
@@ -14,10 +15,12 @@ pub struct Config {
     pub host: String,
     pub port: u16,
     pub cors_origins: AllowedOrigins,
+    pub max_concurrent_searches: usize,
 }
 
 impl Config {
-    /// Lê `MONTADOR_CATALOG_PATH`, `MONTADOR_HOST`, `MONTADOR_PORT`, `PORT` e `MONTADOR_CORS_ORIGINS`.
+    /// Lê `MONTADOR_CATALOG_PATH`, `MONTADOR_HOST`, `MONTADOR_PORT`, `PORT`, `MONTADOR_CORS_ORIGINS` e
+    /// `MONTADOR_MAX_CONCURRENT_SEARCHES`.
     /// Valores vazios valem como ausentes. `MONTADOR_PORT` tem precedência sobre `PORT`, a variável
     /// definida por plataformas como o Render.
     pub fn from_lookup(lookup: impl Fn(&str) -> Option<String>) -> Result<Self, String> {
@@ -35,12 +38,23 @@ impl Config {
             None => AllowedOrigins::default(),
             Some(raw) => AllowedOrigins::parse(&raw)?,
         };
+        let max_concurrent_searches = match value("MONTADOR_MAX_CONCURRENT_SEARCHES") {
+            None => DEFAULT_MAX_CONCURRENT_SEARCHES,
+            Some(raw) => raw
+                .parse()
+                .ok()
+                .filter(|&searches: &usize| searches > 0)
+                .ok_or_else(|| {
+                    format!("MONTADOR_MAX_CONCURRENT_SEARCHES deve ser maior que zero: {raw:?}")
+                })?,
+        };
         Ok(Self {
             catalog_path: value("MONTADOR_CATALOG_PATH")
                 .map_or_else(default_catalog_path, PathBuf::from),
             host: value("MONTADOR_HOST").unwrap_or_else(|| DEFAULT_HOST.to_owned()),
             port,
             cors_origins,
+            max_concurrent_searches,
         })
     }
 

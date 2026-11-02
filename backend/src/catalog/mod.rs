@@ -4,13 +4,53 @@ pub mod loader;
 
 use std::collections::{HashMap, HashSet};
 
+use serde::Serialize;
+
 use crate::domain::component::Component;
 use crate::domain::enums::{CatalogState, ComponentType, Currency};
 use crate::domain::price::{PriceRecord, parse_utc_micros};
 use crate::py::datetime::from_iso_format;
 
-const MICROS_PER_DAY: i64 = 86_400_000_000;
+pub const MICROS_PER_DAY: i64 = 86_400_000_000;
 pub const DEFAULT_MAX_PRICE_AGE_DAYS: u32 = 30;
+/// Antecedência com que um preço prestes a vencer passa a ser sinalizado.
+pub const PRICE_EXPIRY_WARNING_DAYS: i64 = 7;
+
+/// Situação dos preços do catálogo, da pior condição encontrada para a melhor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PriceState {
+    Current,
+    Expiring,
+    Stale,
+    #[serde(rename = "none")]
+    NoPrices,
+}
+
+/// Contagens de idade e disponibilidade de todos os registros de preço em um instante.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PriceReport<'a> {
+    pub total: usize,
+    pub stale: usize,
+    pub expiring_soon: usize,
+    pub unavailable: usize,
+    pub availability_unknown: usize,
+    pub oldest_observed_at: Option<&'a str>,
+}
+
+impl PriceReport<'_> {
+    pub const fn state(&self) -> PriceState {
+        if self.total == 0 {
+            PriceState::NoPrices
+        } else if self.stale > 0 {
+            PriceState::Stale
+        } else if self.expiring_soon > 0 {
+            PriceState::Expiring
+        } else {
+            PriceState::Current
+        }
+    }
+}
 
 /// Dados de entrada de um catálogo; `Catalog::new` os valida.
 #[derive(Debug, Clone)]
@@ -180,11 +220,54 @@ impl Catalog {
     /// Se o preço está fora da janela de freshness em relação ao instante `now_utc_micros`.
     ///
     /// A referência é o tempo atual, não o `updated_at` do catálogo: um catálogo antigo não pode
-    /// fazer preços antigos parecerem atuais. Datas inválidas são não avaliáveis, não vencidas.
+    /// fazer preços antigos parecerem atuais. Uma observação no futuro é erro de dados e não comprova
+    /// nada, então também não vale como atual. Datas inválidas são não avaliáveis, não vencidas.
     pub fn is_price_stale(&self, price: &PriceRecord, now_utc_micros: i64) -> bool {
         price.observed_utc_micros().is_some_and(|observed| {
-            now_utc_micros - observed > i64::from(self.max_price_age_days) * MICROS_PER_DAY
+            observed > now_utc_micros
+                || self.price_time_left(price, now_utc_micros).unwrap_or(0) < 0
         })
+    }
+
+    /// Microssegundos até o preço sair da janela; negativo depois disso. `None` se a data é inválida.
+    pub fn price_time_left(&self, price: &PriceRecord, now_utc_micros: i64) -> Option<i64> {
+        price.observed_utc_micros().map(|observed| {
+            observed + i64::from(self.max_price_age_days) * MICROS_PER_DAY - now_utc_micros
+        })
+    }
+
+    /// Resume idade e disponibilidade de todos os preços no instante `now_utc_micros`.
+    pub fn price_report(&self, now_utc_micros: i64) -> PriceReport<'_> {
+        let mut report = PriceReport {
+            total: self.prices.len(),
+            stale: 0,
+            expiring_soon: 0,
+            unavailable: 0,
+            availability_unknown: 0,
+            oldest_observed_at: self
+                .prices
+                .iter()
+                .filter_map(|price| Some((price.observed_utc_micros()?, price)))
+                .min_by_key(|(observed, _)| *observed)
+                .map(|(_, price)| price.last_updated_iso8601.as_str()),
+        };
+        let warning = PRICE_EXPIRY_WARNING_DAYS * MICROS_PER_DAY;
+        for price in &self.prices {
+            if self.is_price_stale(price, now_utc_micros) {
+                report.stale += 1;
+            } else if self
+                .price_time_left(price, now_utc_micros)
+                .is_some_and(|left| left <= warning)
+            {
+                report.expiring_soon += 1;
+            }
+            match price.in_stock {
+                Some(true) => {}
+                Some(false) => report.unavailable += 1,
+                None => report.availability_unknown += 1,
+            }
+        }
+        report
     }
 }
 

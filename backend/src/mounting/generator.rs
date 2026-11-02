@@ -71,6 +71,8 @@ pub struct Candidate<'a> {
     pub total_cents: Option<u128>,
     pub unknown_checks: u8,
     pub has_stale_price: bool,
+    pub has_unavailable_offer: bool,
+    pub has_unknown_availability: bool,
     pub has_incomparable_price: bool,
     pub has_spec_conflict: bool,
 }
@@ -105,6 +107,11 @@ impl Candidate<'_> {
             FinancialStatus::WithinBudget => {}
         }
         add("stale_price", u64::from(self.has_stale_price));
+        add("unavailable_offer", u64::from(self.has_unavailable_offer));
+        add(
+            "availability_unknown",
+            u64::from(self.has_unknown_availability),
+        );
         add("incomparable_price", u64::from(self.has_incomparable_price));
         add("spec_conflict", u64::from(self.has_spec_conflict));
         let has_reason = before.0
@@ -112,6 +119,8 @@ impl Candidate<'_> {
             || before.1 == PsuAdequacy::Insufficient
             || before.2 != FinancialStatus::WithinBudget
             || self.has_stale_price
+            || self.has_unavailable_offer
+            || self.has_unknown_availability
             || self.has_incomparable_price
             || self.has_spec_conflict;
         add("not_recommended", u64::from(!has_reason));
@@ -134,6 +143,8 @@ struct Part<'a> {
     cents: u64,
     price_missing: bool,
     stale: bool,
+    unavailable: bool,
+    availability_unknown: bool,
     incomparable: bool,
     conflict: bool,
 }
@@ -154,6 +165,8 @@ impl<'a> Part<'a> {
             cents: price.map_or(0, |price| price.price_cents),
             price_missing: price.is_none(),
             stale: price.is_some_and(|price| catalog.is_price_stale(price, now)),
+            unavailable: price.is_some_and(|price| price.in_stock == Some(false)),
+            availability_unknown: price.is_some_and(|price| price.in_stock.is_none()),
             incomparable: price.is_none()
                 && catalog.has_price_in_other_currency(&component.id, currency),
             conflict: !component.spec_conflicts.is_empty(),
@@ -393,6 +406,8 @@ pub fn search_at<'a>(
                                 let mut known_cents: u128 = 0;
                                 let mut price_missing = false;
                                 let mut has_stale_price = false;
+                                let mut has_unavailable_offer = false;
+                                let mut has_unknown_availability = false;
                                 let mut has_incomparable_price = false;
                                 let mut has_spec_conflict = false;
                                 for part in [cpu, board, ram, storage, cooler, case, psu]
@@ -402,6 +417,8 @@ pub fn search_at<'a>(
                                     known_cents += u128::from(part.cents);
                                     price_missing |= part.price_missing;
                                     has_stale_price |= part.stale;
+                                    has_unavailable_offer |= part.unavailable;
+                                    has_unknown_availability |= part.availability_unknown;
                                     has_incomparable_price |= part.incomparable;
                                     has_spec_conflict |= part.conflict;
                                 }
@@ -414,6 +431,8 @@ pub fn search_at<'a>(
                                     financial_status: financial,
                                     has_missing_price: price_missing,
                                     has_stale_price,
+                                    has_unavailable_offer,
+                                    has_unknown_availability,
                                     has_incomparable_price,
                                     has_spec_conflict,
                                 }
@@ -436,6 +455,8 @@ pub fn search_at<'a>(
                                     total_cents,
                                     unknown_checks,
                                     has_stale_price,
+                                    has_unavailable_offer,
+                                    has_unknown_availability,
                                     has_incomparable_price,
                                     has_spec_conflict,
                                 });
@@ -511,6 +532,8 @@ struct Costs<'a> {
     known_subtotal: Money,
     missing: Vec<&'a str>,
     stale: Vec<&'a str>,
+    unavailable: Vec<&'a str>,
+    availability_unknown: Vec<&'a str>,
     incomparable: Vec<&'a str>,
 }
 
@@ -525,6 +548,8 @@ fn calculate_costs<'a>(
     let mut subtotal = Money::new(0, currency);
     let mut missing = Vec::new();
     let mut stale = Vec::new();
+    let mut unavailable = Vec::new();
+    let mut availability_unknown = Vec::new();
     let mut incomparable = Vec::new();
 
     for component in components {
@@ -541,6 +566,11 @@ fn calculate_costs<'a>(
         if catalog.is_price_stale(price, now_utc_micros) {
             stale.push(component.id.as_str());
         }
+        match price.in_stock {
+            Some(true) => {}
+            Some(false) => unavailable.push(component.id.as_str()),
+            None => availability_unknown.push(component.id.as_str()),
+        }
     }
 
     Costs {
@@ -548,6 +578,8 @@ fn calculate_costs<'a>(
         known_subtotal: subtotal,
         missing,
         stale,
+        unavailable,
+        availability_unknown,
         incomparable,
     }
 }
@@ -613,6 +645,8 @@ pub fn materialize<'a>(
         financial_status: financial,
         has_missing_price: !costs.missing.is_empty(),
         has_stale_price: !costs.stale.is_empty(),
+        has_unavailable_offer: !costs.unavailable.is_empty(),
+        has_unknown_availability: !costs.availability_unknown.is_empty(),
         has_incomparable_price: !costs.incomparable.is_empty(),
         has_spec_conflict: !spec_conflict_component_ids.is_empty(),
     }
@@ -638,6 +672,8 @@ pub fn materialize<'a>(
         known_subtotal: costs.known_subtotal,
         missing_price_component_ids: costs.missing,
         stale_price_component_ids: costs.stale,
+        unavailable_component_ids: costs.unavailable,
+        availability_unknown_component_ids: costs.availability_unknown,
         incomparable_price_component_ids: costs.incomparable,
         spec_conflict_component_ids,
         recommendation_status,

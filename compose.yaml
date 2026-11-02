@@ -30,7 +30,7 @@ services:
         - >-
           exec 3<>/dev/tcp/127.0.0.1/10000 &&
           printf 'GET /health HTTP/1.0\r\n\r\n' >&3 &&
-          grep -q '"status":"ok"' <&3
+          grep -Eq '"status":"(ok|degraded)"' <&3
       interval: 10s
       timeout: 3s
       retries: 5

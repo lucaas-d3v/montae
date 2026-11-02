@@ -4,6 +4,7 @@
 
 pub mod api;
 pub mod catalog;
+pub mod check_prices;
 pub mod compatibility;
 pub mod config;
 pub mod domain;

@@ -84,3 +84,10 @@ describe('fallbacks', () => {
     expect(specValue('interface', 'PCIe 3.0 x16')).toBe('PCIe 3.0 x16')
   })
 })
+
+describe('motivos de disponibilidade', () => {
+  it('têm título próprio em português', () => {
+    expect(reviewReasonLabel('unavailable_offer').title).toBe('Oferta indisponível')
+    expect(reviewReasonLabel('availability_unknown').title).toBe('Disponibilidade não informada')
+  })
+})

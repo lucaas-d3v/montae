@@ -10,7 +10,8 @@ function EngineStatus() {
   useEffect(() => {
     const controller = new AbortController()
     getHealth(controller.signal)
-      .then((health) => setState(health.status === 'ok' ? 'online' : 'offline'))
+      // `degraded` é preço vencido: o motor responde, e a própria tela explica o preço.
+      .then((health) => setState(health.status === 'ok' || health.status === 'degraded' ? 'online' : 'offline'))
       .catch(() => {
         if (!controller.signal.aborted) setState('offline')
       })

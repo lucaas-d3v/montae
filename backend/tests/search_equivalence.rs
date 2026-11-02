@@ -59,6 +59,14 @@ fn assert_equivalent(catalog: &Catalog, request: &MountRequest, max_combos: u64)
             !config.stale_price_component_ids.is_empty()
         );
         assert_eq!(
+            candidate.has_unavailable_offer,
+            !config.unavailable_component_ids.is_empty()
+        );
+        assert_eq!(
+            candidate.has_unknown_availability,
+            !config.availability_unknown_component_ids.is_empty()
+        );
+        assert_eq!(
             candidate.has_incomparable_price,
             !config.incomparable_price_component_ids.is_empty()
         );
@@ -217,4 +225,15 @@ fn search_limit_counts_the_same_combinations() {
     let found = search_at(&catalog, &MountRequest::new(1), 1, NOW).unwrap();
     assert_eq!(found.candidates.len(), 1);
     assert!(!found.limit_reached);
+}
+
+#[test]
+fn availability_states_agree() {
+    let (components, mut prices) = Standard::default().parts();
+    prices[0].in_stock = Some(false);
+    prices[1].in_stock = None;
+    let catalog = common::make_catalog(components, prices);
+    for request in requests() {
+        assert_equivalent(&catalog, &request, 0);
+    }
 }

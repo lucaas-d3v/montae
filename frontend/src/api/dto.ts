@@ -142,6 +142,8 @@ export interface BuildConfigOut {
   currency: Currency
   missing_price_component_ids: string[]
   stale_price_component_ids: string[]
+  unavailable_component_ids: string[]
+  availability_unknown_component_ids: string[]
   incomparable_price_component_ids: string[]
   spec_conflict_component_ids: string[]
   power_missing_component_ids: string[]

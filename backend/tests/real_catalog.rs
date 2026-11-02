@@ -40,7 +40,8 @@ fn shipped_catalog_is_valid_and_references_only_existing_components() {
         assert!(price.url.as_deref().unwrap().starts_with("https://"));
         assert!(!price.affiliate());
         assert!(price.price_cents > 0);
-        assert_eq!(price.in_stock, Some(true));
+        // Uma coleta sempre registra o estoque observado: nunca fica desconhecido.
+        assert!(price.in_stock.is_some(), "{}", price.component_id);
         assert!(!price.source.is_empty());
         assert!(catalog.component_by_id(&price.component_id).is_some());
     }
@@ -128,6 +129,8 @@ fn shipped_catalog_recommends_real_configs_at_3000() {
         assert_eq!(config.financial_status, FinancialStatus::WithinBudget);
         assert!(config.missing_price_component_ids.is_empty());
         assert!(config.stale_price_component_ids.is_empty());
+        assert!(config.unavailable_component_ids.is_empty());
+        assert!(config.availability_unknown_component_ids.is_empty());
         assert!(config.spec_conflict_component_ids.is_empty());
         assert!(config.total.unwrap().amount_cents <= 300_000);
     }

@@ -42,6 +42,13 @@ Cada item é um caso em que o Rust difere do Python de propósito ou por limita�
    `OverflowError` (500) ao avaliar a freshness no Python; aqui é apenas um preço vencido.
 10. **Header `server: uvicorn`**: não é enviado.
 11. **`--reload`**: `cargo run` não recarrega sozinho.
+12. **Continuidade operacional (fase zero do `docs/ROADMAP.md`)**: mudanças feitas só no Rust, que é o backend em produção.
+    `/health` traz o estado do catálogo e dos preços e responde 503 sem catálogo; `POST /mount/recommend` manda para revisão
+    ofertas indisponíveis ou sem estoque registrado e acrescenta `unavailable_component_ids` e
+    `availability_unknown_component_ids`; pode responder `503 SERVICE_BUSY`; preço zero impede a carga do catálogo; data de
+    observação futura conta como vencida. `tools/compare_backends.py` classifica esses casos e usa estoque disponível nos
+    catálogos comparados. O frontend aceita a ausência dos campos novos, então o rollback continua funcionando, mas sem
+    essas proteções.
 
 Não migrados por não terem uso fora de testes: `PriceSnapshot` e `score_by_price`. Este último vinha
 depois do total na chave de ordenação e, sendo função só do total, nunca desempatava nada.

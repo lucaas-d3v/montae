@@ -195,6 +195,8 @@ export const REVIEW_REASON_LABELS: Record<string, { title: string; tone: Tone }>
   over_budget: { title: 'Acima do orçamento', tone: 'warning' },
   cost_indeterminate: { title: 'Custo indeterminado', tone: 'info' },
   stale_price: { title: 'Preço desatualizado', tone: 'warning' },
+  unavailable_offer: { title: 'Oferta indisponível', tone: 'warning' },
+  availability_unknown: { title: 'Disponibilidade não informada', tone: 'info' },
   incomparable_price: { title: 'Preço em outra moeda', tone: 'info' },
   spec_conflict: { title: 'Conflito de especificação', tone: 'warning' },
   not_recommended: { title: 'Não recomendada', tone: 'neutral' },

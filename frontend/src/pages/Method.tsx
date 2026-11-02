@@ -25,6 +25,7 @@ export function Component() {
           <li>fonte adequada pela estimativa ou confirmada;</li>
           <li>total conhecido e dentro do orçamento, que é inclusivo;</li>
           <li>todas as peças com preço em reais e dentro da validade;</li>
+          <li>todas as ofertas disponíveis na última observação; estoque indisponível ou sem informação não é recomendado;</li>
           <li>nenhum conflito de especificação registrado.</li>
         </ul>
         <p>O que não cumpre algum critério vai para Em revisão, com os motivos dados pelo motor. Dentro de cada lista, as configurações seguem uma ordem determinística, com o menor total primeiro.</p>

@@ -3,7 +3,7 @@
 use serde::Serialize;
 use serde_json::value::RawValue;
 
-use crate::catalog::Catalog;
+use crate::catalog::{Catalog, PriceReport, PriceState};
 use crate::domain::compat::RuleCheck;
 use crate::domain::component::{Component, Specs};
 use crate::domain::enums::{
@@ -15,8 +15,37 @@ use crate::domain::price::PriceRecord;
 use crate::mounting::build::BuildConfig;
 
 #[derive(Serialize)]
-pub struct HealthResponse {
+pub struct HealthResponse<'a> {
     pub status: &'static str,
+    pub catalog_state: CatalogState,
+    pub prices: PriceHealthOut<'a>,
+}
+
+#[derive(Serialize)]
+pub struct PriceHealthOut<'a> {
+    state: PriceState,
+    total: usize,
+    stale: usize,
+    expiring_soon: usize,
+    unavailable: usize,
+    availability_unknown: usize,
+    max_age_days: u32,
+    oldest_observed_at: Option<&'a str>,
+}
+
+impl<'a> PriceHealthOut<'a> {
+    pub const fn new(report: &PriceReport<'a>, max_age_days: u32) -> Self {
+        Self {
+            state: report.state(),
+            total: report.total,
+            stale: report.stale,
+            expiring_soon: report.expiring_soon,
+            unavailable: report.unavailable,
+            availability_unknown: report.availability_unknown,
+            max_age_days,
+            oldest_observed_at: report.oldest_observed_at,
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -189,6 +218,8 @@ pub struct BuildConfigOut<'a> {
     currency: Currency,
     missing_price_component_ids: &'a [&'a str],
     stale_price_component_ids: &'a [&'a str],
+    unavailable_component_ids: &'a [&'a str],
+    availability_unknown_component_ids: &'a [&'a str],
     incomparable_price_component_ids: &'a [&'a str],
     spec_conflict_component_ids: &'a [&'a str],
     power_missing_component_ids: &'a [&'a str],
@@ -224,6 +255,8 @@ impl<'a> From<&'a BuildConfig<'a>> for BuildConfigOut<'a> {
             currency: config.currency,
             missing_price_component_ids: &config.missing_price_component_ids,
             stale_price_component_ids: &config.stale_price_component_ids,
+            unavailable_component_ids: &config.unavailable_component_ids,
+            availability_unknown_component_ids: &config.availability_unknown_component_ids,
             incomparable_price_component_ids: &config.incomparable_price_component_ids,
             spec_conflict_component_ids: &config.spec_conflict_component_ids,
             power_missing_component_ids: config.power_missing_component_ids(),

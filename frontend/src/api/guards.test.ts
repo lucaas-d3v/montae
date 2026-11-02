@@ -94,3 +94,33 @@ describe('respostas fora do contrato viram erro controlado', () => {
     expect(parseApiErrorBody('texto')).toBeNull()
   })
 })
+
+describe('disponibilidade das ofertas', () => {
+  const config = () => clone(recommend) as { configs: Array<Record<string, unknown>> }
+
+  it('lê as listas enviadas pelo backend', () => {
+    const raw = config()
+    const first = raw.configs[0] as Record<string, unknown>
+    first['unavailable_component_ids'] = ['cpu-a']
+    first['availability_unknown_component_ids'] = ['ram-b']
+    const parsed = parseRecommendResponse(raw).configs[0]
+    expect(parsed?.unavailable_component_ids).toEqual(['cpu-a'])
+    expect(parsed?.availability_unknown_component_ids).toEqual(['ram-b'])
+  })
+
+  it('assume listas vazias quando o backend de rollback não envia os campos', () => {
+    const raw = config()
+    const first = raw.configs[0] as Record<string, unknown>
+    delete first['unavailable_component_ids']
+    delete first['availability_unknown_component_ids']
+    const parsed = parseRecommendResponse(raw).configs[0]
+    expect(parsed?.unavailable_component_ids).toEqual([])
+    expect(parsed?.availability_unknown_component_ids).toEqual([])
+  })
+
+  it('recusa um valor que não é lista', () => {
+    const raw = config()
+    ;(raw.configs[0] as Record<string, unknown>)['unavailable_component_ids'] = 'cpu-a'
+    expect(() => parseRecommendResponse(raw)).toThrow(GuardError)
+  })
+})

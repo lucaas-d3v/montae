@@ -1,4 +1,4 @@
-.PHONY: help install install-back install-py install-front dev run run-b run-b-release run-b-py rollback run-f build build-b test test-py test-f test-e2e lint lint-py compare bench bench-engine audit fixtures clean
+.PHONY: help install install-back install-py install-front dev run run-b run-b-release run-b-py rollback run-f build build-b test test-py test-f test-e2e lint lint-py compare bench bench-engine audit fixtures check-prices clean
 
 help:
 	@echo "Comandos disponíveis:"
@@ -25,6 +25,7 @@ help:
 	@echo "  make bench          - Mede o desempenho HTTP dos dois backends"
 	@echo "  make bench-engine   - Mede o motor por fase, sem HTTP"
 	@echo "  make audit          - Audita as dependências (requer cargo-audit)"
+	@echo "  make check-prices   - Confere idade e estoque dos preços do catálogo"
 	@echo "  make fixtures       - Regenera as fixtures douradas a partir do Python"
 	@echo "  make clean          - Limpa arquivos temporários"
 
@@ -42,6 +43,9 @@ install-py:
 install-front:
 	@echo "Instalando dependências do frontend..."
 	cd frontend && npm install
+
+check-prices:
+	cargo run --quiet --manifest-path backend/Cargo.toml -- check-prices
 
 run-b:
 	@echo "Iniciando backend em http://127.0.0.1:8080..."

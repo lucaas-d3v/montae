@@ -47,7 +47,8 @@ export default defineConfig({
     {
       name: 'backend-sem-catalogo',
       command: backendCommand,
-      url: 'http://127.0.0.1:18081/health',
+      // Sem catálogo, /health responde 503 de propósito; o catálogo continua respondendo 200 com o estado.
+      url: 'http://127.0.0.1:18081/api/v1/catalog/components',
       env: { MONTADOR_PORT: '18081', MONTADOR_CATALOG_PATH: '/nonexistent/montae-e2e/catalog.json', RUST_LOG: 'warn' },
       reuseExistingServer: true,
       timeout: 300_000,

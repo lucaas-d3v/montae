@@ -11,6 +11,8 @@ interface Screen {
   name: string
   url: string
   ready: (page: Page) => Promise<void>
+  /** Erro que a tela provoca de propósito; qualquer outro reprova o teste. */
+  expectedError?: RegExp
 }
 
 const heading = (page: Page, name: RegExp | string) => expect(page.getByRole('heading', { name }).first()).toBeVisible()
@@ -27,7 +29,8 @@ const SCREENS: Screen[] = [
   { name: 'detalhe-conflito', url: '/catalogo/mb-machinist-pr9-x99', ready: (page) => heading(page, 'Ofertas registradas') },
   { name: 'como-funciona', url: '/como-funciona', ready: (page) => heading(page, 'Limitações atuais') },
   { name: 'nao-encontrada', url: '/nao-existe', ready: (page) => heading(page, 'Esta página não existe') },
-  { name: 'catalogo-indisponivel', url: `${APP_WITHOUT_CATALOG}/catalogo`, ready: (page) => heading(page, 'Catálogo indisponível') },
+  // Sem catálogo, /health responde 503 de propósito, e o navegador registra isso no console.
+  { name: 'catalogo-indisponivel', url: `${APP_WITHOUT_CATALOG}/catalogo`, ready: (page) => heading(page, 'Catálogo indisponível'), expectedError: /^console: Failed to load resource: .*503/ },
 ]
 
 async function checkAxe(page: Page): Promise<void> {
@@ -50,7 +53,7 @@ for (const width of WIDTHS) {
         mkdirSync(join(OUT, String(width)), { recursive: true })
         await page.screenshot({ path: join(OUT, String(width), `${screen.name}.png`), fullPage: false })
         // Só requisições esperadas falham (404 do catálogo inexistente não existe; rede não deve falhar).
-        expect(errors).toEqual([])
+        expect(errors.filter((error) => !screen.expectedError?.test(error))).toEqual([])
       })
     }
 

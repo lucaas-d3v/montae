@@ -24,8 +24,9 @@ make install-py       # opcional: backend Python de referência
 O catálogo real fica em `data/catalog.json` e é carregado no startup. Ele é um
 snapshot versionável, não um banco de dados e não é atualizado automaticamente.
 
-O snapshot atual contém **161 componentes e 35 preços**, observados em
-**2026-10-25T16:47–20:00Z**. Cada preço é de um componente diferente, então 126 componentes estão sem preço:
+O snapshot atual contém **163 componentes e 37 preços**. Os 26 preços da KaBuM! foram observados em
+**2026-11-01**, e os 11 da Amazon Brasil, em **2026-10-25**. Cada preço é de um componente diferente, então 126
+componentes estão sem preço:
 
 | Categoria | Componentes | Com preço |
 | --- | --- | --- |
@@ -34,15 +35,14 @@ O snapshot atual contém **161 componentes e 35 preços**, observados em
 | Placas-mãe | 13 | 8 |
 | Módulos de memória | 12 | 7 |
 | Fontes | 8 | 6 |
-| Gabinetes | 3 | 1 |
-| Placas de vídeo | 3 | 1 |
+| Gabinetes | 4 | 2 |
+| Placas de vídeo | 4 | 2 |
 | Coolers | 2 | 1 |
 
-Todos os preços são do mercado brasileiro, em BRL: 24 registros do marketplace
-KaBuM! e 11 da Amazon Brasil. O preço regular/principal exibido é o valor usado
-no total; valor à vista/PIX, vendedor do marketplace, disponibilidade e tributos
-de importação ficam na nota do registro de preço. Cada registro tem URL exata,
-loja, `observed_at` e fonte. Não há links de afiliado inventados.
+Todos os preços são do mercado brasileiro, em BRL. O preço regular/principal exibido é o valor usado
+no total; valor à vista/PIX, vendedor do marketplace e tributos de importação ficam na nota do registro de preço.
+Cada registro tem URL exata, loja, `observed_at`, fonte e estoque observado. Não há links de afiliado inventados.
+A rotina de atualização está em `docs/process/ATUALIZACAO_PRECOS.md`; `make check-prices` confere idade e estoque.
 
 As especificações técnicas vêm da página de produto observada. Para os
 processadores, TDP, socket, suporte a memória e ausência de gráficos integrados
@@ -139,8 +139,13 @@ todos os preços.
 
 O motor compara a data de observação do preço com o **tempo atual**, não com o
 `updated_at` do arquivo. O catálogo usa uma janela padrão de 30 dias. Preços
-mais antigos continuam visíveis em `review_candidates` com o motivo
-`stale_price`, mas não entram em `configs` como recomendação.
+mais antigos, ou com data no futuro, continuam visíveis em `review_candidates` com o motivo
+`stale_price`, mas não entram em `configs` como recomendação. Ofertas indisponíveis ou
+sem estoque registrado também ficam em revisão, com `unavailable_offer` ou
+`availability_unknown`.
+
+`GET /health` informa o estado dos preços e `make check-prices` lista o que venceu, o que
+vence em até 7 dias e o que está sem estoque.
 
 Se o arquivo for antigo, a aplicação continua funcionando e explica que os
 preços precisam ser revisados; ela não transforma preço antigo em preço atual.
@@ -172,6 +177,7 @@ make build-b              # binário em backend/target/release/montador-backend
 | `MONTADOR_PORT` | `8080` | Porta de escuta; tem precedência sobre `PORT` |
 | `PORT` | não definida | Porta definida pela plataforma de implantação |
 | `MONTADOR_CORS_ORIGINS` | vazia | Origens adicionais, exatas e separadas por vírgula; as locais valem sempre |
+| `MONTADOR_MAX_CONCURRENT_SEARCHES` | `4` | Buscas de recomendação simultâneas; o excedente espera em fila curta ou recebe 503 |
 | `RUST_LOG` | `info` | Nível de log |
 
 Implantação no Render: `docs/DEPLOY_RENDER.md`. API e frontend em containers, com Docker Compose:
@@ -299,22 +305,15 @@ A adequação da fonte usa uma regra documentada, não uma medição:
 
 ## Resultado com o catálogo real
 
-Com os 35 componentes e 35 preços deste snapshot, existem **8.064 combinações**
-geradas (3 CPUs × 8 placas-mãe × 7 RAMs × 8 SSDs × 6 fontes × 1 GPU × 1 cooler ×
-1 gabinete). Com a janela de freshness de 30 dias:
+Medido em 2026-11-01, com o limite atual de 50.000 combinações:
 
-- **R$ 1.000,00 e R$ 2.000,00: nenhuma recomendação confirmada.** As 8.064
-  configurações ficam acima do orçamento. A configuração mais barata gerada custa
-  **R$ 2.676,57** e inclui GPU, cooler e gabinete. O bloqueio é o piso de preços
-  verificados, não falta de dados de potência. Para recomendar nesses orçamentos
-  seria necessário um anúncio verificado mais barato ou aceitar explicitamente
-  peças usadas/kit; nada disso é inventado pelo motor.
-- **R$ 2.800,00: 7 configurações recomendadas** (8.057 em revisão).
-- **R$ 3.000,00: 87 configurações recomendadas** (7.977 em revisão).
+- **Até R$ 2.900,00: nenhuma recomendação.** O motor só chega à primeira CPU do arquivo,
+  e as peças mais baratas alcançadas somam **R$ 2.989,98**.
+- **R$ 3.000,00: 2 configurações recomendadas**, a partir de R$ 2.989,98.
+- **R$ 5.000,00 ou mais: 360 configurações recomendadas.** A primeira é a mesma de R$ 3.000,00.
 
-Essas contagens são determinísticas para este snapshot e esta data de
-observação. Elas diminuem quando os preços envelhecem além da janela de
-freshness, e não devem ser tratadas como promessa permanente.
+Essas contagens mudam a cada coleta e não são promessa permanente. A comparação de
+configurações por objetivo depende da fase dois de `docs/ROADMAP.md`.
 
 ## Regras de compatibilidade
 
@@ -353,7 +352,8 @@ freshness, e não devem ser tratadas como promessa permanente.
   `data/catalog.json`.
 - Não há persistência, histórico, integração com lojas, scraping contínuo,
   afiliados automáticos ou frontend.
-- `in_stock` é registrado, mas não é usado para escolher entre preços.
+- Vale a primeira oferta de cada componente, mesmo que outra tenha estoque; a multiplicidade de ofertas é da fase um de
+  `docs/ROADMAP.md`.
 - A compatibilidade ainda não valida dimensões físicas de GPU/cooler, altura de
   RAM, canais de memória, interfaces de armazenamento nem potência de pico
   transitória.

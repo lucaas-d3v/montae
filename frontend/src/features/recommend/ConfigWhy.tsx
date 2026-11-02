@@ -59,6 +59,12 @@ export function ReviewReasons({ reasons, catalogById }: { reasons: readonly Revi
   )
 }
 
+function availabilityText(config: BuildConfigOut): string {
+  if (config.unavailable_component_ids.length > 0) return 'Há oferta indisponível na última observação'
+  if (config.availability_unknown_component_ids.length > 0) return 'Há oferta sem informação de estoque'
+  return 'Ofertas disponíveis na última observação'
+}
+
 /** Critérios do contrato lidos dos campos da resposta; quem decide a recomendação é o motor. */
 function CriteriaList({ config }: { config: BuildConfigOut }) {
   const criteria = [
@@ -66,6 +72,7 @@ function CriteriaList({ config }: { config: BuildConfigOut }) {
     { ok: config.psu_adequacy === 'adequate_by_model' || config.psu_adequacy === 'confirmed', text: PSU_LABELS[config.psu_adequacy].label },
     { ok: config.financial_status === 'within_budget', text: FINANCIAL_LABELS[config.financial_status].label },
     { ok: config.stale_price_component_ids.length === 0, text: config.stale_price_component_ids.length === 0 ? 'Preços dentro da janela de validade' : 'Há preço desatualizado' },
+    { ok: config.unavailable_component_ids.length === 0 && config.availability_unknown_component_ids.length === 0, text: availabilityText(config) },
     {
       ok: config.missing_price_component_ids.length === 0 && config.incomparable_price_component_ids.length === 0,
       text: config.missing_price_component_ids.length === 0 ? 'Todas as peças têm preço em BRL' : 'Falta preço em BRL para alguma peça',
@@ -206,6 +213,8 @@ function DataAlerts({ config, catalogById }: { config: BuildConfigOut; catalogBy
   const groups = [
     { title: 'Sem preço na moeda', ids: config.missing_price_component_ids },
     { title: 'Preço desatualizado', ids: config.stale_price_component_ids },
+    { title: 'Oferta indisponível', ids: config.unavailable_component_ids },
+    { title: 'Disponibilidade não informada', ids: config.availability_unknown_component_ids },
     { title: 'Preço apenas em outra moeda', ids: config.incomparable_price_component_ids },
     { title: 'Conflito de especificação', ids: config.spec_conflict_component_ids },
     { title: 'Sem consumo publicado', ids: config.power_missing_component_ids },

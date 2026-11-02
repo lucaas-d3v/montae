@@ -27,6 +27,25 @@ function setup(config: BuildConfigOut, overrides: Partial<Parameters<typeof Conf
 }
 
 describe('ConfigCard', () => {
+  it('confirma a disponibilidade quando nenhuma oferta tem problema', () => {
+    setup(recommended, { expanded: true })
+    expect(screen.getByText('Ofertas disponíveis na última observação')).toBeTruthy()
+  })
+
+  it('nunca apresenta oferta indisponível como disponível', () => {
+    setup({ ...candidate, unavailable_component_ids: [candidate.cpu.id] }, { expanded: true })
+    expect(screen.queryByText('Ofertas disponíveis na última observação')).toBeNull()
+    expect(screen.getByText('Há oferta indisponível na última observação')).toBeTruthy()
+    expect(screen.getByText('Oferta indisponível')).toBeTruthy()
+  })
+
+  it('não trata estoque desconhecido como disponível', () => {
+    setup({ ...candidate, availability_unknown_component_ids: [candidate.cpu.id] }, { expanded: true })
+    expect(screen.queryByText('Ofertas disponíveis na última observação')).toBeNull()
+    expect(screen.getByText('Há oferta sem informação de estoque')).toBeTruthy()
+    expect(screen.getByText('Disponibilidade não informada')).toBeTruthy()
+  })
+
   it('identifica a opção, o total e a diferença para o orçamento', () => {
     setup(recommended)
     expect(screen.getByRole('article', { name: 'Opção 1' })).toBeTruthy()

@@ -215,6 +215,22 @@ function describeHttp(failure: Extract<ApiFailure, { kind: 'http' }>): FailureDe
         fieldErrors: {},
         technical,
       }
+    case 'SERVICE_BUSY':
+      return {
+        title: 'O motor está ocupado agora',
+        description: 'Muitas consultas estão em andamento. Tente novamente em alguns segundos.',
+        action: 'retry',
+        fieldErrors: {},
+        technical: null,
+      }
+    case 'RATE_LIMITED':
+      return {
+        title: 'Muitas consultas seguidas',
+        description: 'Aguarde alguns segundos e tente novamente.',
+        action: 'retry',
+        fieldErrors: {},
+        technical: null,
+      }
     case 'PAYLOAD_TOO_LARGE':
       return {
         title: 'Pedido grande demais',

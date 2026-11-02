@@ -16,8 +16,9 @@ o catálogo (`data/catalog.json`) está fora de `backend/`.
    curl -s http://127.0.0.1:10000/api/v1/catalog/components | head -c 300
    ```
 
-   O log precisa mostrar `catálogo carregado` com `state="loaded"`. Um catálogo ausente não derruba a API e `/health`
-   continua respondendo 200, então confira o estado do catálogo, não só o health check.
+   O log precisa mostrar `catálogo carregado` com `state="loaded"`. Sem catálogo, a API continua no ar para explicar o
+   problema, mas `/health` responde 503: o Render não considera o deploy saudável e mantém a versão anterior. Com preços
+   vencidos, `/health` responde 200 com `"status":"degraded"`. Veja `docs/process/ATUALIZACAO_PRECOS.md`.
 
 ## Criar o serviço
 
@@ -108,5 +109,7 @@ erro de resposta inesperada. As fotos de produto sem licença ficam em
 - A instância dorme após 15 minutos sem tráfego e leva cerca de um minuto para voltar. Os prazos do frontend são de 15 s
   no catálogo e 30 s na recomendação, então o primeiro acesso depois disso pode mostrar erro de tempo esgotado, com o
   botão "Tentar novamente".
-- A memória é suficiente: o pico medido foi de 82 MB com 4 recomendações simultâneas. A CPU do plano é bem menor que a da
-  máquina de medição, então as recomendações serão mais lentas que os cerca de 60 ms medidos.
+- A memória fica limitada pelo teto de buscas simultâneas (`MONTADOR_MAX_CONCURRENT_SEARCHES`, padrão 4): em uma máquina
+  local, o pico foi de 84 MB com 128 pedidos e 104 MB com 256; o excedente recebe 503. Sem o teto, 128 pedidos chegavam a
+  1.550 MB. A CPU do plano é bem menor que a da máquina de medição, então as recomendações serão mais lentas e a fila
+  mais usada; isso ainda não foi medido no Render.

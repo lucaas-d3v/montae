@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "updated_at": "2026-10-25T20:00:00Z",
+  "updated_at": "2026-11-01T13:52:45Z",
   "components": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",
@@ -655,6 +655,39 @@
       "image_url": "/img/products/case-zalman-zm-t2-plus.jpg",
       "image_source_url": "https://www.kabum.com.br/produto/52044/gabinete-zalman-atx-mini-tower-sem-fonte-zm-t2-plus-black",
       "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "case-husky-dome-100",
+      "component_type": "case",
+      "name": "Gabinete Gamer Husky Dome 100 Mid Tower sem Fans Preto - HGN100PT",
+      "brand": "Husky",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "form_factor": "ATX, Micro-ATX, Mini-ITX"
+      },
+      "notes": "Suporte a placas ATX, Micro-ATX e Mini-ITX, placa de vídeo de até 305 mm e cooler de até 175 mm conforme a ficha da página do produto. Fonte técnica: https://www.kabum.com.br/produto/609385/gabinete-gamer-husky-dome-100-mid-tower-atx-lateral-e-frontal-em-vidro-sem-fans-preto-hgn100pt",
+      "image_url": null,
+      "image_source_url": null,
+      "image_verified_at": null
+    },
+    {
+      "id": "gpu-pcyes-rx550-4gb-edge",
+      "component_type": "gpu",
+      "name": "Placa de Vídeo PCYES RX 550 4GB GDDR5 128 Bits Projeto Edge - PVEX5504GBDF",
+      "brand": "PCYES",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "interface": "PCIe 3.0 x8",
+        "memory_gb": "4",
+        "memory_type": "GDDR5",
+        "power_draw_watts": "50"
+      },
+      "notes": "Barramento, memória, alimentação típica de 50 W e fonte recomendada de 400 W conforme a ficha da página do produto. Fonte técnica: https://www.kabum.com.br/produto/538966/placa-de-video-gpu-rx-550-4gb-gddr5-128-bits-projeto-edge-pvex5504gbdf",
+      "image_url": null,
+      "image_source_url": null,
+      "image_verified_at": null
     },
     {
       "id": "gpu-rx550-4gb",
@@ -3358,7 +3391,7 @@
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/998284/processador-intel-xeon-e5-2650-v4-30mb-cache-2-20-ghz-socket-2011-3-12-core-oem",
       "in_stock": true,
-      "observed_at": "2026-10-25T16:47:22Z",
+      "observed_at": "2026-11-01T13:45:17Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 594,99; vendedor no marketplace: AM2L INFORMATICA."
     },
@@ -3369,9 +3402,9 @@
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/918732/placa-mae-e5-mr9a-pro-machinist-intel-xeon-v3-e-v4",
       "in_stock": true,
-      "observed_at": "2026-10-25T16:47:25Z",
+      "observed_at": "2026-11-01T13:45:20Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 897,00; vendedor no marketplace: CAFOE SHOP."
+      "note": "Preço regular registrado; vendedor no marketplace: CAFOE SHOP."
     },
     {
       "component_id": "mb-machinist-pr9-x99",
@@ -3380,9 +3413,9 @@
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/918731/placa-mae-machinist-pr9-x99-micro-atx-black-green-xeon",
       "in_stock": true,
-      "observed_at": "2026-10-25T16:47:28Z",
+      "observed_at": "2026-11-01T13:45:24Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 529,00; vendedor no marketplace: CAFOE SHOP."
+      "note": "Preço regular registrado; vendedor no marketplace: CAFOE SHOP."
     },
     {
       "component_id": "mb-oracyn-vortex-plus-x99",
@@ -3391,9 +3424,9 @@
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/1064500/placa-mae-x99-oracyn-vortex-plus-ddr4-tpm-2-0-2-5g-raid",
       "in_stock": true,
-      "observed_at": "2026-10-25T16:47:31Z",
+      "observed_at": "2026-11-01T13:45:27Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 899,90; vendedor no marketplace: ORACYN IMPORT AND EXPORT LTDA."
+      "note": "Preço regular registrado; vendedor no marketplace: ORACYN IMPORT AND EXPORT LTDA."
     },
     {
       "component_id": "mb-aitek-delta-x99",
@@ -3402,31 +3435,31 @@
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/1074822/placa-mae-x99-lga-2011-3-ddr4-xeon-micro-atx-slot-m-2-eficiente",
       "in_stock": true,
-      "observed_at": "2026-10-25T16:47:33Z",
+      "observed_at": "2026-11-01T13:45:30Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 285,00; vendedor no marketplace: CELLFY."
+      "note": "Preço regular registrado; vendedor no marketplace: CELLFY."
     },
     {
       "component_id": "ram-kingston-kvr32n22s8-16",
       "store": "KaBuM!",
-      "price_cents": 84747,
+      "price_cents": 85052,
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/1008157/memoria-kingston-16gb-ddr4-3200mhz-pc4-25600-288-pin-1-2v-cl22-udimm-kvr32n22s8-16",
       "in_stock": true,
-      "observed_at": "2026-10-25T16:47:36Z",
+      "observed_at": "2026-11-01T13:45:33Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 737,30; vendedor no marketplace: Kometa."
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 739,95; vendedor no marketplace: Kometa."
     },
     {
       "component_id": "ram-sgmax-sgm16gl2666cl21d",
       "store": "KaBuM!",
-      "price_cents": 86390,
+      "price_cents": 84736,
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/942052/memoria-16gb-ddr4-2666-cl-21-1-2v-desktop-udimm-sgm16gl2666cl21d-sgmax",
       "in_stock": true,
-      "observed_at": "2026-10-25T16:47:38Z",
+      "observed_at": "2026-11-01T13:45:42Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 768,87; vendedor no marketplace: LOTUS COMÉRCIO."
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 762,62; vendedor no marketplace: SGMAX TECNOLOGIA E COMERCIO."
     },
     {
       "component_id": "ram-sgmax-sgm8gl2666l21d",
@@ -3434,21 +3467,21 @@
       "price_cents": 36438,
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/903780/memoria-8gb-ddr4-2666-cl-21-1-2v-desktop-udimm-sgm8gl2666l21d-sgmax",
-      "in_stock": true,
-      "observed_at": "2026-10-25T16:47:41Z",
-      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 324,30; vendedor no marketplace: LOTUS COMÉRCIO."
+      "in_stock": false,
+      "observed_at": "2026-11-01T13:45:45Z",
+      "source": "KaBuM! - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 324,30; produto indisponível na observação, com o último preço exibido pela página."
     },
     {
       "component_id": "ram-kingston-kvr32n22s8-8",
       "store": "KaBuM!",
-      "price_cents": 45545,
+      "price_cents": 44112,
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/1064822/memoria-kingston-ddr4-8gb-3200mhz-pc4-25600-cl22-1-2v-288-pin-dimm-kvr32n22s8-8",
       "in_stock": true,
-      "observed_at": "2026-10-25T16:47:44Z",
+      "observed_at": "2026-11-01T13:45:48Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 396,24; vendedor no marketplace: Kometa."
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 383,77; vendedor no marketplace: Kometa."
     },
     {
       "component_id": "ram-atermiter-22-01-16gb-ecc-reg",
@@ -3457,20 +3490,20 @@
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/987283/memoria-ram-desktop-ddr4-16gb-2400mhz-atermiter-ecc-server-only",
       "in_stock": true,
-      "observed_at": "2026-10-25T16:47:47Z",
+      "observed_at": "2026-11-01T13:45:51Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 1.099,99; vendedor no marketplace: SOBRALTECH."
+      "note": "Preço regular registrado; vendedor no marketplace: SOBRALTECH."
     },
     {
       "component_id": "ssd-sandisk-sdssda-480g-g26",
       "store": "KaBuM!",
-      "price_cents": 46959,
+      "price_cents": 57900,
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/212496/ssd-480gb-sandisk-sata-iii-2-5-leitura-535-mb-s-e-gravacao-445-mb-s-sdssda-480g-g26",
       "in_stock": true,
-      "observed_at": "2026-10-25T16:47:50Z",
+      "observed_at": "2026-11-01T13:45:55Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 422,63; vendedor no marketplace: Hadesinfo."
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 521,10; vendedor no marketplace: Hadesinfo."
     },
     {
       "component_id": "ssd-sgmax-sgm480st",
@@ -3478,10 +3511,10 @@
       "price_cents": 44520,
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/903750/ssd-480gb-2-5-sata-3-560mbs-leit-520mbs-grav-sgm480st-sgmax",
-      "in_stock": true,
-      "observed_at": "2026-10-25T16:47:52Z",
+      "in_stock": false,
+      "observed_at": "2026-11-01T13:45:58Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 396,23; vendedor no marketplace: LOTUS COMÉRCIO."
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 396,23; vendedor no marketplace: COMPULINK; produto indisponível na observação, com o último preço exibido pela página."
     },
     {
       "component_id": "ssd-kingston-sa400s37-480g",
@@ -3490,42 +3523,42 @@
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/85198/ssd-kingston-a400-480gb-sata-iii-2-5-leitura-500mb-s-gravacao-450mb-s-preto-sa400s37-480g",
       "in_stock": true,
-      "observed_at": "2026-10-25T16:47:55Z",
-      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 659,99; vendedor no marketplace: KaBuM!."
+      "observed_at": "2026-11-01T13:46:01Z",
+      "source": "KaBuM! - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 659,99."
     },
     {
       "component_id": "ssd-wd-green-wds240g3g0a",
       "store": "KaBuM!",
-      "price_cents": 30290,
+      "price_cents": 30190,
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/1032925/ssd-wd-green-240gb-2-5-7mm-sata-3-wds240g3g0a",
       "in_stock": true,
-      "observed_at": "2026-10-25T16:47:58Z",
+      "observed_at": "2026-11-01T13:46:04Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 287,75; vendedor no marketplace: Novo Market."
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 286,80; vendedor no marketplace: Novo Market."
     },
     {
       "component_id": "psu-duex-dx-500fse-plus",
       "store": "KaBuM!",
-      "price_cents": 19711,
+      "price_cents": 23518,
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/286389/fonte-duex-dx-500fse-500w-80-plus-bronze-pfc-ativo-com-cabo",
       "in_stock": true,
-      "observed_at": "2026-10-25T16:48:00Z",
+      "observed_at": "2026-11-01T13:46:07Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 187,25; vendedor no marketplace: Cavuca."
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 199,90; vendedor no marketplace: LevelUp Shop."
     },
     {
       "component_id": "psu-msi-mag-a600dn",
       "store": "KaBuM!",
-      "price_cents": 34116,
+      "price_cents": 30587,
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/369655/fonte-msi-mag-a600dn-600w-80-plus-white-pfc-ativo-com-cabo-preto-306-7zp6b22-809",
       "in_stock": true,
-      "observed_at": "2026-10-25T16:48:08Z",
-      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 289,99; vendedor no marketplace: KaBuM!."
+      "observed_at": "2026-11-01T13:46:11Z",
+      "source": "KaBuM! - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 259,99."
     },
     {
       "component_id": "psu-corsair-cx650",
@@ -3534,20 +3567,20 @@
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/516056/fonte-corsair-cx-series-cx650-650w-80-plus-bronze-com-cabo-preto-cp-9020278-br",
       "in_stock": true,
-      "observed_at": "2026-10-25T16:48:11Z",
-      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 359,99; vendedor no marketplace: KaBuM!."
+      "observed_at": "2026-11-01T13:46:14Z",
+      "source": "KaBuM! - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 359,99."
     },
     {
       "component_id": "psu-gigabyte-p650g-pg5",
       "store": "KaBuM!",
-      "price_cents": 31110,
+      "price_cents": 32221,
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/907600/fonte-gigabyte-p650g-pg5-650w-80-plus-gold-pfc-ativo-preto-28200-p65g5-1cbrr",
       "in_stock": true,
-      "observed_at": "2026-10-25T16:48:13Z",
-      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 279,99; vendedor no marketplace: KaBuM!."
+      "observed_at": "2026-11-01T13:46:18Z",
+      "source": "KaBuM! - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 289,99."
     },
     {
       "component_id": "cpu-intel-xeon-e5-2620-v3",
@@ -3677,9 +3710,9 @@
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/1003839/placa-mae-micro-atx-x99-lga-2011-v3-processador-intel-xeon-e5-ddr4-2666mhz-nvme-m-2-desempenho",
       "in_stock": true,
-      "observed_at": "2026-10-25T17:52:00Z",
+      "observed_at": "2026-11-01T13:46:21Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; vendedor no marketplace: CELLFY."
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 274,56; vendedor no marketplace: CELLFY."
     },
     {
       "component_id": "ssd-s3-plus-s3ssdc120",
@@ -3687,32 +3720,32 @@
       "price_cents": 16900,
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/310833/ssd-s3-s3ssdc120-120gb-sata-leitura-550mb-s-gravacao-500mb-s-preto",
-      "in_stock": true,
-      "observed_at": "2026-10-25T17:52:00Z",
+      "in_stock": false,
+      "observed_at": "2026-11-01T13:46:24Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; vendedor no marketplace: 3 R."
+      "note": "Preço regular registrado; vendedor no marketplace: 3 R; produto indisponível na observação, com o último preço exibido pela página."
     },
     {
       "component_id": "ssd-prodrive-prosata301-240g",
       "store": "KaBuM!",
-      "price_cents": 26087,
+      "price_cents": 25714,
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/575478/ssd-240gb-prodrive-sata-iii-6gb-s-2-5-prosata301-240g",
       "in_stock": true,
-      "observed_at": "2026-10-25T17:52:00Z",
+      "observed_at": "2026-11-01T13:46:27Z",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; vendedor no marketplace: Cavuca."
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 244,28; vendedor no marketplace: Cavuca."
     },
     {
       "component_id": "cooler-redragon-rind-cc-1054",
       "store": "KaBuM!",
-      "price_cents": 25090,
+      "price_cents": 26790,
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/471811/air-cooler-redragon-rind-preto-cc-1054-rgb-120mm",
       "in_stock": true,
-      "observed_at": "2026-10-25T20:00:00Z",
-      "source": "KaBuM! - página do produto (preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 235,85."
+      "observed_at": "2026-11-01T13:46:31Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 257,18; vendedor no marketplace: GIGANTEC."
     },
     {
       "component_id": "case-zalman-zm-t2-plus",
@@ -3720,10 +3753,10 @@
       "price_cents": 15490,
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/52044/gabinete-zalman-atx-mini-tower-sem-fonte-zm-t2-plus-black",
-      "in_stock": true,
-      "observed_at": "2026-10-25T20:00:00Z",
+      "in_stock": false,
+      "observed_at": "2026-11-01T13:46:34Z",
       "source": "KaBuM! - página do produto (preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 131,66."
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 131,66; produto indisponível na observação, com o último preço exibido pela página."
     },
     {
       "component_id": "gpu-rx550-4gb",
@@ -3731,10 +3764,32 @@
       "price_cents": 66656,
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/191118/placa-de-video-afox-rx-550-amd-radeon-4gb-gddr5-128-bits-afrx550-4096d5h4-v5",
+      "in_stock": false,
+      "observed_at": "2026-11-01T13:46:37Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 599,90; vendedor no marketplace: Net Alfa Computadores; produto indisponível na observação, com o último preço exibido pela página."
+    },
+    {
+      "component_id": "gpu-pcyes-rx550-4gb-edge",
+      "store": "KaBuM!",
+      "price_cents": 62111,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/538966/placa-de-video-gpu-rx-550-4gb-gddr5-128-bits-projeto-edge-pvex5504gbdf",
       "in_stock": true,
-      "observed_at": "2026-10-25T20:00:00Z",
+      "observed_at": "2026-11-01T13:52:45Z",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 559,00; vendedor no marketplace: HD Store Oficial."
+    },
+    {
+      "component_id": "case-husky-dome-100",
+      "store": "KaBuM!",
+      "price_cents": 15554,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/609385/gabinete-gamer-husky-dome-100-mid-tower-atx-lateral-e-frontal-em-vidro-sem-fans-preto-hgn100pt",
+      "in_stock": true,
+      "observed_at": "2026-11-01T13:51:48Z",
       "source": "KaBuM! - página do produto (preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 599,90."
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 139,99."
     }
   ]
 }

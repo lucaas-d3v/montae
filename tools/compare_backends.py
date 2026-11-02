@@ -28,7 +28,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 RUST_BIN = ROOT / "backend" / "target" / "release" / "montador-backend"
@@ -85,8 +85,9 @@ class Server:
             if self.process.poll() is not None:
                 raise RuntimeError(f"{kind} terminou: {self.process.stderr.read().decode()}")
             try:
+                # Sem catálogo, o /health do Rust responde 503: o servidor já está no ar.
                 status, _, _ = request(self.port, "GET", "/health")
-                if status == 200:
+                if status in (200, 503):
                     break
             except OSError:
                 pass
@@ -137,7 +138,8 @@ def component(id_, type_, **extra):
     return {"id": id_, "component_type": type_, "name": extra.pop("name", id_), **extra}
 
 
-def price(id_, cents, *, currency="BRL", observed=None, **extra):
+def price(id_, cents, *, currency="BRL", observed=None, in_stock=True, **extra):
+    """Disponível por padrão: só o Rust usa o estoque na elegibilidade (docs/MIGRATION_RUST.md)."""
     return {
         "component_id": id_,
         "store": "Loja ção",
@@ -145,6 +147,7 @@ def price(id_, cents, *, currency="BRL", observed=None, **extra):
         "currency": currency,
         "observed_at": observed or FRESH,
         "source": "teste",
+        "in_stock": in_stock,
         **extra,
     }
 
@@ -263,7 +266,7 @@ def mixed_catalog():
         price("cpu-desconhecida", 123_456_789_012),
         price("cpu-am4", 60_000),
         price("cpu-200w", 150_000),
-        price("mb-ok", 80_000, in_stock=False),
+        price("mb-ok", 80_000),
         price("mb-conflito", 75_000),
         price("mb-sem-ram", 40_000),
         price("mb-itx", 41_000),
@@ -286,7 +289,8 @@ def mixed_catalog():
         price("case-atx", 15_000),
         price("case-itx", 11_000),
         price("case-sem", 12_000),
-        price("outro", 1, currency="EUR", url="http://example.test/o"),
+        # Fora das montagens: exercita a serialização de `in_stock: false` nos dois backends.
+        price("outro", 1, currency="EUR", url="http://example.test/o", in_stock=False),
     ]
     return catalog_doc(components, prices)
 
@@ -407,8 +411,12 @@ def scenarios(tmp: Path):
         c for c in without_psu["components"] if c["component_type"] != "psu"
     ]
     without_psu["prices"] = [p for p in without_psu["prices"] if p["component_id"] != "psu1"]
+    # Só o Rust usa o estoque na elegibilidade; o resto do catálogo real segue comparável.
+    real = json.loads((ROOT / "data" / "catalog.json").read_text(encoding="utf-8"))
+    for record in real["prices"]:
+        record["in_stock"] = True
     return {
-        "real": str(ROOT / "data" / "catalog.json"),
+        "real": write("real", real),
         "mixed": write("mixed", mixed_catalog()),
         "empty": write("empty", catalog_doc([], [])),
         "missing": str(tmp / "nao-existe.json"),
@@ -866,6 +874,28 @@ def real_cases():
 # ------------------------------------------------------------------------------------- comparação
 
 
+RUST_ONLY_FIELDS = {"unavailable_component_ids", "availability_unknown_component_ids"}
+
+
+def without_rust_only_fields(value):
+    if isinstance(value, dict):
+        return {
+            key: without_rust_only_fields(item)
+            for key, item in value.items()
+            if key not in RUST_ONLY_FIELDS
+        }
+    if isinstance(value, list):
+        return [without_rust_only_fields(item) for item in value]
+    return value
+
+
+def json_or_none(data):
+    try:
+        return json.loads(data)
+    except ValueError:
+        return None
+
+
 def known_deviation(case, py, rs):
     """Divergências documentadas em docs/MIGRATION_RUST.md."""
 
@@ -873,6 +903,20 @@ def known_deviation(case, py, rs):
     # Surrogato isolado: sem representação em `String`; o Python responde 500 ao ecoar o valor.
     if py[0] == 500 and rs[0] == 422 and b"\\ud" in body.lower():
         return "surrogato isolado"
+    path = unquote(case[1]).split("?", 1)[0]
+    if path == "/openapi.json":
+        return "openapi do contrato da fase zero"
+    rust_json = json_or_none(rs[2])
+    if path == "/health" and isinstance(rust_json, dict) and "catalog_state" in rust_json:
+        return "health com estado do catálogo e dos preços"
+    # Campos só acrescentados: o resto da resposta continua igual ao do Python.
+    if (
+        py[0] == rs[0]
+        and rust_json is not None
+        and rust_json != json_or_none(py[2])
+        and without_rust_only_fields(rust_json) == json_or_none(py[2])
+    ):
+        return "campos de disponibilidade"
     return None
 
 

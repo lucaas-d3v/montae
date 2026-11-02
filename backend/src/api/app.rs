@@ -18,11 +18,14 @@ use tower_http::trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer};
 use tracing::Level;
 
 use super::cors::{AllowedOrigins, cors};
-use super::dto::{CatalogResponse, HealthResponse};
+use super::dto::{CatalogResponse, HealthResponse, PriceHealthOut};
 use super::errors::{ApiError, json_response};
+use super::limits::SearchLimiter;
 use super::recommend::recommend;
 use super::validation::validate_recommend;
-use crate::catalog::Catalog;
+use crate::catalog::{Catalog, PriceState};
+use crate::domain::enums::CatalogState;
+use crate::py::datetime::now_utc_micros;
 use crate::py::text::percent_decode;
 
 /// Limite do corpo de requisição. Um pedido válido tem poucas dezenas de bytes.
@@ -38,6 +41,7 @@ const OAUTH2_REDIRECT_HTML: &[u8] = include_bytes!("../../assets/oauth2-redirect
 #[derive(Clone)]
 pub struct AppState {
     pub catalog: Arc<Catalog>,
+    pub search_limiter: SearchLimiter,
 }
 
 #[derive(Clone, Copy)]
@@ -93,8 +97,18 @@ pub fn build_app(catalog: Catalog) -> Router {
 
 /// Constrói a aplicação. A captura de panic fica fora do CORS, como o `ServerErrorMiddleware`.
 pub fn build_app_with_origins(catalog: Catalog, origins: AllowedOrigins) -> Router {
+    build_app_with_limiter(catalog, origins, SearchLimiter::default())
+}
+
+/// Constrói a aplicação com um limite próprio de buscas simultâneas.
+pub fn build_app_with_limiter(
+    catalog: Catalog,
+    origins: AllowedOrigins,
+    search_limiter: SearchLimiter,
+) -> Router {
     let state = AppState {
         catalog: Arc::new(catalog),
+        search_limiter,
     };
     apply_layers_with_origins(Router::new().fallback(dispatch).with_state(state), origins)
 }
@@ -174,7 +188,7 @@ async fn dispatch(State(state): State<AppState>, request: Request<Body>) -> Resp
         return ApiError::method_not_allowed(route.allow_header()).into_response();
     }
     match route {
-        Route::Health => json(&HealthResponse { status: "ok" }),
+        Route::Health => health(&state.catalog),
         Route::Catalog => json(&CatalogResponse::from(state.catalog.as_ref())),
         Route::Recommend => recommend_handler(state, request)
             .await
@@ -194,6 +208,27 @@ async fn dispatch(State(state): State<AppState>, request: Request<Body>) -> Resp
         Route::Redoc => asset(REDOC_HTML, "text/html; charset=utf-8"),
         Route::OAuth2Redirect => asset(OAUTH2_REDIRECT_HTML, "text/html; charset=utf-8"),
     }
+}
+
+/// Sem catálogo não há produto: 503, para a plataforma não tratar o serviço como saudável. Com preços
+/// vencidos, o catálogo continua navegável, e reiniciar não ajuda: 200 com `degraded`, para quem
+/// monitora agir.
+fn health(catalog: &Catalog) -> Response {
+    let report = catalog.price_report(now_utc_micros());
+    let (code, status) = if catalog.state != CatalogState::Loaded {
+        (StatusCode::SERVICE_UNAVAILABLE, "unavailable")
+    } else if matches!(report.state(), PriceState::Stale | PriceState::NoPrices) {
+        (StatusCode::OK, "degraded")
+    } else {
+        (StatusCode::OK, "ok")
+    };
+    let body = serde_json::to_vec(&HealthResponse {
+        status,
+        catalog_state: catalog.state,
+        prices: PriceHealthOut::new(&report, catalog.max_price_age_days),
+    })
+    .expect("as respostas são sempre serializáveis");
+    json_response(code, body)
 }
 
 fn json<T: serde::Serialize>(value: &T) -> Response {
@@ -218,10 +253,20 @@ async fn recommend_handler(state: AppState, request: Request<Body>) -> Result<Re
 
     let query = parts.uri.query().unwrap_or_default();
     let (mount_request, pagination) = validate_recommend(query, &parts.headers, &body)?;
+    // Quem espera na fila não precisa manter o corpo, que pode ter até 1 MiB.
+    drop(body);
 
-    let task =
-        tokio::task::spawn_blocking(move || recommend(&state.catalog, &mount_request, &pagination))
-            .await;
+    let permit = state
+        .search_limiter
+        .acquire()
+        .await
+        .ok_or_else(ApiError::service_busy)?;
+    // A vaga acompanha a thread: se o cliente desistir, a busca continua e segue contando no limite.
+    let task = tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        recommend(&state.catalog, &mount_request, &pagination)
+    })
+    .await;
     match task {
         Ok(result) => result.map(|body| json_response(StatusCode::OK, body)),
         Err(error) => std::panic::resume_unwind(error.into_panic()),

@@ -87,3 +87,21 @@ fn cors_origins_are_normalized_and_invalid_values_stop_the_startup() {
         assert!(result.is_err(), "{invalid} deveria ser recusada");
     }
 }
+
+#[test]
+fn concurrent_searches_have_a_default_and_can_be_configured() {
+    assert_eq!(config(&[]).unwrap().max_concurrent_searches, 4);
+    let parsed = config(&[("MONTADOR_MAX_CONCURRENT_SEARCHES", "2")]).unwrap();
+    assert_eq!(parsed.max_concurrent_searches, 2);
+}
+
+#[test]
+fn invalid_concurrent_searches_are_rejected() {
+    for value in ["0", "-1", "muitas"] {
+        let error = config(&[("MONTADOR_MAX_CONCURRENT_SEARCHES", value)]).unwrap_err();
+        assert!(
+            error.contains("MONTADOR_MAX_CONCURRENT_SEARCHES"),
+            "{error}"
+        );
+    }
+}

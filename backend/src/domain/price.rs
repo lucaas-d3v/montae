@@ -94,6 +94,10 @@ impl PriceRecord {
                 return Err(format!("price {field} must be a non-empty string"));
             }
         }
+        // Um zero seria somado como preço real, e não como preço ausente.
+        if self.price_cents == 0 {
+            return Err("price_cents must be positive".to_owned());
+        }
         if self.affiliate_url.is_some() && self.affiliate_url == self.url {
             return Err(
                 "affiliate_url must be a distinct affiliate link, not the listing url".to_owned(),

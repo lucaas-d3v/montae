@@ -106,6 +106,11 @@ function strArray(o: Obj, key: string, path: string): string[] {
   })
 }
 
+/** Campo que o backend de rollback em Python não envia: ausente vale lista vazia, tipo errado é erro. */
+function optStrArray(o: Obj, key: string, path: string): string[] {
+  return o[key] === undefined ? [] : strArray(o, key, path)
+}
+
 function enumOf<T extends string>(values: readonly T[]) {
   return (o: Obj, key: string, path: string): T => {
     const v = o[key]
@@ -283,6 +288,8 @@ export function parseBuildConfig(value: unknown, path = 'config'): BuildConfigOu
     currency: currency(o, 'currency', path),
     missing_price_component_ids: strArray(o, 'missing_price_component_ids', path),
     stale_price_component_ids: strArray(o, 'stale_price_component_ids', path),
+    unavailable_component_ids: optStrArray(o, 'unavailable_component_ids', path),
+    availability_unknown_component_ids: optStrArray(o, 'availability_unknown_component_ids', path),
     incomparable_price_component_ids: strArray(o, 'incomparable_price_component_ids', path),
     spec_conflict_component_ids: strArray(o, 'spec_conflict_component_ids', path),
     power_missing_component_ids: strArray(o, 'power_missing_component_ids', path),

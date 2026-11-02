@@ -1,12 +1,24 @@
 use std::process::ExitCode;
 
-use montador_backend::api::build_app_with_origins;
+use montador_backend::api::build_app_with_limiter;
+use montador_backend::api::limits::SearchLimiter;
+use montador_backend::catalog::PriceState;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
+use montador_backend::check_prices;
 use montador_backend::config::Config;
+use montador_backend::py::datetime::now_utc_micros;
 use tracing_subscriber::EnvFilter;
 
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().map(String::as_str) == Some("check-prices") {
+        return check_prices::run(&args[1..]);
+    }
+    serve()
+}
+
 #[tokio::main]
-async fn main() -> ExitCode {
+async fn serve() -> ExitCode {
     tracing_subscriber::fmt()
         .with_env_filter(
             EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
@@ -34,6 +46,16 @@ async fn run() -> Result<(), String> {
         prices = catalog.prices.len(),
         "catálogo carregado"
     );
+    let prices = catalog.price_report(now_utc_micros());
+    if prices.state() != PriceState::Current {
+        tracing::warn!(
+            state = ?prices.state(),
+            stale = prices.stale,
+            expiring_soon = prices.expiring_soon,
+            oldest = prices.oldest_observed_at,
+            "preços exigem atualização; veja docs/process/ATUALIZACAO_PRECOS.md"
+        );
+    }
 
     tracing::info!(
         origins = ?config.cors_origins.configured(),
@@ -52,7 +74,11 @@ async fn run() -> Result<(), String> {
 
     axum::serve(
         listener,
-        build_app_with_origins(catalog, config.cors_origins),
+        build_app_with_limiter(
+            catalog,
+            config.cors_origins,
+            SearchLimiter::with_capacity(config.max_concurrent_searches),
+        ),
     )
     .with_graceful_shutdown(shutdown_signal())
     .await

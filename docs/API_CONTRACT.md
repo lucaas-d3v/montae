@@ -17,11 +17,35 @@ confirmação inventada.
 
 ## GET /health
 
-Response `200`:
+Responde se a aplicação tem produto para servir, e não só se o processo está vivo.
 
 ```json
-{ "status": "ok" }
+{
+  "status": "ok",
+  "catalog_state": "loaded",
+  "prices": {
+    "state": "current",
+    "total": 37,
+    "stale": 0,
+    "expiring_soon": 0,
+    "unavailable": 5,
+    "availability_unknown": 0,
+    "max_age_days": 30,
+    "oldest_observed_at": "2026-10-25T17:52:00Z"
+  }
+}
 ```
+
+| HTTP | `status` | Quando | Motivo |
+| --- | --- | --- | --- |
+| `200` | `ok` | Catálogo carregado e nenhum preço vencido | |
+| `200` | `degraded` | Catálogo carregado, com preço vencido ou sem nenhum preço | O catálogo segue navegável; reiniciar não resolve, quem monitora precisa agir |
+| `503` | `unavailable` | Catálogo ausente ou vazio (`catalog_state`) | Sem produto a servir: a plataforma não deve considerar o serviço saudável |
+
+Um arquivo de catálogo inválido impede o início do processo, então não chega a esse estado.
+
+`prices.state`: `current`, `expiring` (algum preço vence em até 7 dias), `stale` (algum vencido) ou `none` (sem preços).
+Um preço com data de observação no futuro conta como vencido. Para alertar, monitore `"state":"current"`.
 
 ## GET /api/v1/catalog/components
 
@@ -394,6 +418,10 @@ não apenas o tamanho da página.
   moeda; não há conversão.
 - `spec_conflict_component_ids`: componentes com conflito de especificação
   registrado no catálogo.
+- `unavailable_component_ids`: componentes cuja oferta selecionada estava
+  indisponível na última observação.
+- `availability_unknown_component_ids`: componentes cuja oferta selecionada não
+  registra estoque.
 - `financial_status`:
   - `within_budget`: total conhecido e `total_price_cents <= budget_cents`;
   - `over_budget`: total conhecido e `total_price_cents > budget_cents`;
@@ -455,6 +483,10 @@ nominal, sem inventar eficiência ou picos transitórios.
   componentes afetados.
 - `stale_price`: preço fora da janela de freshness; `component_ids` lista os
   componentes.
+- `unavailable_offer`: a oferta estava indisponível na última observação
+  (`in_stock: false`); `component_ids` lista os componentes.
+- `availability_unknown`: o estoque não foi registrado (`in_stock` ausente);
+  `component_ids` lista os componentes. Desconhecido nunca conta como disponível.
 - `incomparable_price`: há preço apenas em outra moeda; não houve conversão.
 - `spec_conflict`: um componente selecionado tem divergência de especificação
   registrada.
@@ -555,6 +587,14 @@ Response `501`:
   "details": "A comparação exige configurações armazenadas; não há persistência nesta etapa."
 }
 ```
+
+## Limites de carga
+
+- `POST /api/v1/mount/recommend` executa no máximo `MONTADOR_MAX_CONCURRENT_SEARCHES` buscas ao mesmo tempo (padrão 4),
+  com fila de 8 pedidos por busca e espera de até 10 s. Acima disso, responde `503` com `error_code` `SERVICE_BUSY` e
+  `Retry-After: 5`. Pedidos inválidos são recusados antes de entrar na fila; catálogo e saúde não passam pelo limite.
+- O Nginx limita a recomendação a 2 pedidos por segundo por cliente, com rajada de 10. Acima disso, responde `429` com
+  `error_code` `RATE_LIMITED`, no formato de erro abaixo.
 
 ## Limites de transporte
 

@@ -225,6 +225,28 @@ pub fn review_reasons(config: &BuildConfig<'_>) -> Vec<ReviewReasonOut> {
             owned(&config.stale_price_component_ids),
         );
     }
+    if !config.unavailable_component_ids.is_empty() {
+        push(
+            "unavailable_offer",
+            format!(
+                "Oferta indisponível na última observação para: {}.",
+                config.unavailable_component_ids.join(", ")
+            ),
+            None,
+            owned(&config.unavailable_component_ids),
+        );
+    }
+    if !config.availability_unknown_component_ids.is_empty() {
+        push(
+            "availability_unknown",
+            format!(
+                "Disponibilidade não informada para: {}.",
+                config.availability_unknown_component_ids.join(", ")
+            ),
+            None,
+            owned(&config.availability_unknown_component_ids),
+        );
+    }
     if !config.incomparable_price_component_ids.is_empty() {
         push(
             "incomparable_price",

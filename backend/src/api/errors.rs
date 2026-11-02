@@ -10,6 +10,7 @@ pub struct ApiError {
     pub message: &'static str,
     pub details: Option<String>,
     pub allow: Option<&'static str>,
+    pub retry_after: Option<&'static str>,
 }
 
 #[derive(Serialize)]
@@ -32,6 +33,7 @@ impl ApiError {
             message,
             details,
             allow: None,
+            retry_after: None,
         }
     }
 
@@ -83,6 +85,19 @@ impl ApiError {
         )
     }
 
+    /// Todas as vagas de busca seguem ocupadas. O corpo não traz detalhes internos de capacidade.
+    pub fn service_busy() -> Self {
+        Self {
+            retry_after: Some("5"),
+            ..Self::new(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "SERVICE_BUSY",
+                "O motor está ocupado agora. Tente novamente em alguns segundos.",
+                None,
+            )
+        }
+    }
+
     pub fn request_timeout() -> Self {
         Self::new(
             StatusCode::REQUEST_TIMEOUT,
@@ -116,6 +131,11 @@ impl IntoResponse for ApiError {
             response
                 .headers_mut()
                 .insert(header::ALLOW, HeaderValue::from_static(allow));
+        }
+        if let Some(seconds) = self.retry_after {
+            response
+                .headers_mut()
+                .insert(header::RETRY_AFTER, HeaderValue::from_static(seconds));
         }
         response
     }

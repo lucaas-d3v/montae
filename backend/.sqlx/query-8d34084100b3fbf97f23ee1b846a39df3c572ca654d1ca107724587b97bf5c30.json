@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT format_version, updated_at FROM catalog_info",
+  "query": "SELECT format_version, updated_at, revision FROM catalog_info",
   "describe": {
     "columns": [
       {
@@ -24,6 +24,17 @@
             "name": "updated_at"
           }
         }
+      },
+      {
+        "ordinal": 2,
+        "name": "revision",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "catalog_info",
+            "name": "revision"
+          }
+        }
       }
     ],
     "parameters": {
@@ -31,8 +42,9 @@
     },
     "nullable": [
       false,
+      false,
       false
     ]
   },
-  "hash": "47180df0cca587c72b1ad6c1b9ea9e2bcd354173361098633bfe6da17cf9a767"
+  "hash": "8d34084100b3fbf97f23ee1b846a39df3c572ca654d1ca107724587b97bf5c30"
 }

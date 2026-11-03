@@ -1,0 +1,78 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO offers (component_id, store_id, url, catalog_position, price_cents, currency,\n                                       in_stock, observed_at, last_checked_at, affiliate_url,\n                                       shipping_available, shipping_note, origin, source, note)\n                   SELECT * FROM UNNEST($1::text[], $2::int8[], $3::text[], $4::int4[], $5::int8[],\n                                        $6::text[], $7::bool[], $8::timestamptz[], $9::timestamptz[],\n                                        $10::text[], $11::bool[], $12::text[], $13::text[], $14::text[],\n                                        $15::text[])\n                   RETURNING id, component_id, store_id, url",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "component_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "component_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "store_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "store_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "url"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Int8Array",
+        "TextArray",
+        "Int4Array",
+        "Int8Array",
+        "TextArray",
+        "BoolArray",
+        "TimestamptzArray",
+        "TimestamptzArray",
+        "TextArray",
+        "BoolArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "6a7a09f518f509a85396d93da4492d53271035df4d286ffedab55c433742284b"
+}

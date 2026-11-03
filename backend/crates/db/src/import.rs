@@ -1,11 +1,24 @@
-//! Importação do catálogo (`data/catalog.json`) para o banco, numa transação só.
+//! Importação do catálogo (`data/catalog.json`) para o banco, numa transação só: ou tudo entra, ou nada
+//! muda.
 //!
-//! O banco passa a refletir o arquivo, e importar o mesmo arquivo de novo não muda nenhuma linha.
-//! Nada é apagado por engano:
+//! Componentes, especificações e lojas passam a refletir o arquivo. Cada oferta do arquivo é uma
+//! **observação** feita no seu `observed_at` e passa pelas regras do ciclo de vida
+//! (`montae_core::lifecycle::offer::observe`), as mesmas da coleta automática futura:
+//!
+//! - preço igual não grava ponto; mudança grava evento e ponto do dia (RF-27, RF-28);
+//! - esgotar interrompe a linha, voltar a retoma (RF-29, RF-30);
+//! - preço suspeito suspende a oferta até ser confirmado (RF-17 a RF-19; limiar provisório de C-05);
+//! - observação igual ou mais antiga que a registrada não muda nada: importar o mesmo arquivo de novo, ou
+//!   um arquivo exportado antes, é seguro. Mesmo instante com outro preço ou estoque é conflito e recusa a
+//!   importação inteira: corrigir um dado exige nova verificação (RF-42);
+//! - data no futuro recusa a importação.
+//!
+//! Nada é apagado:
 //!
 //! - componente que saiu do arquivo vira `discontinued` e continua consultável (RF-22);
-//! - oferta que saiu do arquivo só é removida se não tiver histórico (RF-21). Se tiver, a importação
-//!   inteira é recusada e nada muda;
+//! - oferta publicada que saiu do arquivo vira `removed`, com o histórico intacto (RF-21, RF-22). Oferta
+//!   suspensa ou aguardando validação que não está no arquivo fica como está: um arquivo exportado não a
+//!   traz, e reimportá-lo não deve tirá-la do catálogo;
 //! - lojas nunca são removidas.
 //!
 //! Cada tabela é gravada com uma única instrução (`UNNEST`), para a importação ser rápida também contra um
@@ -16,10 +29,14 @@ use std::collections::{HashMap, HashSet};
 use montae_core::catalog::Catalog;
 use montae_core::domain::enums::CatalogState;
 use montae_core::domain::price::parse_utc_micros;
+use montae_core::lifecycle::offer::{
+    Observation, ObservationKind, effective_status, observe, restore, withdraw,
+};
 use sqlx::PgPool;
 use time::{Date, OffsetDateTime};
 
-use crate::{DbError, instant, parse_date};
+use crate::offers::{NewOffer, OfferDetails, OfferRecord, OfferRef, OfferRow, Writes, load_stores};
+use crate::{DbError, instant, micros, parse_date};
 
 /// O que a importação fez. Uma linha conta como alterada quando qualquer campo dela, ou suas
 /// especificações, mudou.
@@ -32,11 +49,20 @@ pub struct ImportReport {
     pub offers_inserted: u64,
     pub offers_updated: u64,
     pub offers_unchanged: u64,
+    /// Ofertas publicadas que saíram do arquivo: viraram `removed`, com o histórico preservado.
     pub offers_removed: u64,
+    /// Ofertas que estavam fora do catálogo e voltaram com o arquivo.
+    pub offers_restored: u64,
+    /// Observações com preço suspeito: a oferta fica suspensa até a confirmação (RF-17).
+    pub offers_suspected: u64,
+    /// Suspeitas encerradas: preço normalizado ou confirmado (RF-19).
+    pub offers_resolved: u64,
+    /// Observações mais antigas que a registrada no banco, ignoradas.
+    pub offers_older: u64,
     pub stores_created: u64,
+    pub events_written: u64,
+    pub price_points_written: u64,
 }
-
-const HISTORY_CONSTRAINTS: [&str; 2] = ["offer_events_offer_id_fkey", "price_points_offer_id_fkey"];
 
 fn invalid(message: impl Into<String>) -> DbError {
     DbError::Catalog(message.into())
@@ -118,9 +144,8 @@ pub async fn import_catalog(pool: &PgPool, catalog: &Catalog) -> Result<ImportRe
         incoming_conflicts.insert(&component.id, component.spec_conflicts.clone());
     }
 
-    // Colunas das ofertas. Componente, loja e URL identificam a oferta entre importações.
-    let offer_count = catalog.prices.len();
-    let mut identities = HashSet::with_capacity(offer_count);
+    // Componente, loja e URL identificam a oferta entre importações.
+    let mut identities = HashSet::with_capacity(catalog.prices.len());
     for price in &catalog.prices {
         if !identities.insert((&price.component_id, &price.store, &price.url)) {
             return Err(invalid(format!(
@@ -138,13 +163,22 @@ pub async fn import_catalog(pool: &PgPool, catalog: &Catalog) -> Result<ImportRe
 
     let mut report = ImportReport::default();
     let mut tx = pool.begin().await?;
+    // Relógio do banco, o mesmo de toda a transação: data no futuro é medida contra ele.
+    let now = micros(
+        sqlx::query_scalar!(r#"SELECT now() AS "now!""#)
+            .fetch_one(&mut *tx)
+            .await?,
+    );
 
+    // `updated_at` é a verificação mais recente: um arquivo mais antigo não a faz voltar. A data faz parte
+    // do catálogo publicado, então mudá-la também move a revisão.
     sqlx::query!(
-        "INSERT INTO catalog_info (singleton, format_version, updated_at) VALUES (TRUE, $1, $2) \
+        "INSERT INTO catalog_info AS i (singleton, format_version, updated_at) VALUES (TRUE, $1, $2) \
          ON CONFLICT (singleton) DO UPDATE \
-         SET format_version = EXCLUDED.format_version, updated_at = EXCLUDED.updated_at \
-         WHERE (catalog_info.format_version, catalog_info.updated_at) \
-               IS DISTINCT FROM (EXCLUDED.format_version, EXCLUDED.updated_at)",
+         SET format_version = EXCLUDED.format_version, \
+             updated_at = GREATEST(i.updated_at, EXCLUDED.updated_at), revision = i.revision + 1 \
+         WHERE (i.format_version, i.updated_at) \
+               IS DISTINCT FROM (EXCLUDED.format_version, GREATEST(i.updated_at, EXCLUDED.updated_at))",
         format_version,
         updated_at,
     )
@@ -318,119 +352,174 @@ pub async fn import_catalog(pool: &PgPool, catalog: &Catalog) -> Result<ImportRe
     .fetch_all(&mut *tx)
     .await?
     .len() as u64;
-    let store_ids: HashMap<String, i64> = sqlx::query!(
-        "SELECT id, name FROM stores WHERE name = ANY($1)",
-        &store_names
+    let stores = load_stores(&mut tx).await?;
+    let store_ids: HashMap<&str, i64> = stores
+        .iter()
+        .map(|(id, (name, _))| (name.as_str(), *id))
+        .collect();
+
+    // Ofertas: todas travadas até o fim da transação, para nenhuma gravação concorrente se intercalar.
+    let existing: Vec<OfferRow> = sqlx::query_as!(
+        OfferRecord,
+        "SELECT id, component_id, store_id, url, catalog_position, price_cents, currency, in_stock, \
+         observed_at, last_checked_at, removed_at, suspect_price_cents, suspect_since, \
+         suspect_checked_at, suspect_confirmations, affiliate_url, shipping_available, shipping_note, \
+         origin, source, note \
+         FROM offers ORDER BY catalog_position NULLS LAST, id FOR UPDATE"
     )
     .fetch_all(&mut *tx)
     .await?
     .into_iter()
-    .map(|row| (row.name, row.id))
-    .collect();
+    .map(OfferRow::try_from)
+    .collect::<Result<_, _>>()?;
+    let by_identity: HashMap<(&str, i64, Option<&str>), usize> = existing
+        .iter()
+        .enumerate()
+        .map(|(index, row)| {
+            (
+                (row.component_id.as_str(), row.store_id, row.url.as_deref()),
+                index,
+            )
+        })
+        .collect();
 
-    let mut offer_positions = Vec::with_capacity(offer_count);
-    let mut offer_components = Vec::with_capacity(offer_count);
-    let mut offer_stores = Vec::with_capacity(offer_count);
-    let mut cents = Vec::with_capacity(offer_count);
-    let mut currencies = Vec::with_capacity(offer_count);
-    let mut urls = Vec::with_capacity(offer_count);
-    let mut affiliate_urls = Vec::with_capacity(offer_count);
-    let mut stock = Vec::with_capacity(offer_count);
-    let mut shipping = Vec::with_capacity(offer_count);
-    let mut shipping_notes = Vec::with_capacity(offer_count);
-    let mut observed = Vec::with_capacity(offer_count);
-    let mut origins = Vec::with_capacity(offer_count);
-    let mut sources = Vec::with_capacity(offer_count);
-    let mut offer_notes = Vec::with_capacity(offer_count);
+    let mut writes = Writes::default();
+    let mut in_file: HashSet<usize> = HashSet::with_capacity(catalog.prices.len());
+    let mut updates: Vec<OfferRow> = Vec::new();
     for (index, price) in catalog.prices.iter().enumerate() {
-        offer_positions.push(position(index)?);
-        offer_components.push(price.component_id.clone());
-        offer_stores.push(store_ids[&price.store]);
-        cents.push(
-            i64::try_from(price.price_cents)
-                .map_err(|_| invalid(format!("preço grande demais em {}", price.component_id)))?,
+        let store_id = store_ids[price.store.as_str()];
+        let describe = || format!("oferta de {} em {}", price.component_id, price.store);
+        let observation = Observation {
+            price_cents: price.price_cents,
+            currency: price.currency,
+            in_stock: price.in_stock,
+            observed_at: price
+                .observed_utc_micros()
+                .ok_or_else(|| invalid(format!("observed_at inválida na {}", describe())))?,
+        };
+        let details = OfferDetails {
+            affiliate_url: price.affiliate_url.clone(),
+            shipping_available: price.shipping_available,
+            shipping_note: price.shipping_note.clone(),
+            origin: price.origin.map(|origin| origin.as_str().to_owned()),
+            source: price.source.clone(),
+            note: price.note.clone(),
+        };
+        let found = by_identity
+            .get(&(price.component_id.as_str(), store_id, price.url.as_deref()))
+            .copied();
+        let current = found.map(|position| &existing[position]);
+        let mut outcome =
+            observe(current.map(|row| &row.state), &observation, now).map_err(|error| {
+                DbError::Observation {
+                    offer: describe(),
+                    error,
+                }
+            })?;
+        // Estar no arquivo é estar no catálogo: uma oferta que tinha saído volta agora, mesmo que a
+        // verificação do arquivo não seja nova (os dados aceitos continuam os do banco).
+        if let Some(back) = restore(&outcome.state, now) {
+            outcome.state = back.state;
+            outcome.events.extend(back.events);
+            outcome.price_point = outcome.price_point.or(back.price_point);
+        }
+        match outcome.kind {
+            ObservationKind::Suspected => report.offers_suspected += 1,
+            ObservationKind::Resolved => report.offers_resolved += 1,
+            ObservationKind::Older => report.offers_older += 1,
+            _ => {}
+        }
+        let Some(row) = current else {
+            let reference = OfferRef::New(writes.inserts.len());
+            writes.inserts.push(NewOffer {
+                component_id: price.component_id.clone(),
+                store_id,
+                url: price.url.clone(),
+                position: position(index)?,
+                state: outcome.state,
+                details,
+            });
+            writes
+                .events
+                .extend(outcome.events.iter().map(|event| (reference, *event)));
+            writes
+                .points
+                .extend(outcome.price_point.map(|point| (reference, point)));
+            report.offers_inserted += 1;
+            continue;
+        };
+        in_file.insert(found.expect("existente"));
+        if row.state.removed_at.is_some() && outcome.state.removed_at.is_none() {
+            report.offers_restored += 1;
+        }
+        // Os dados descritivos acompanham a observação aceita. Observação mais antiga ou suspeita não os
+        // muda; a mesma observação repetida pode corrigir só a descrição (vendedor, nota, frete).
+        let keep_details = matches!(
+            outcome.kind,
+            ObservationKind::Older | ObservationKind::Suspected
         );
-        currencies.push(price.currency.as_str().to_owned());
-        urls.push(price.url.clone());
-        affiliate_urls.push(price.affiliate_url.clone());
-        stock.push(price.in_stock);
-        shipping.push(price.shipping_available);
-        shipping_notes.push(price.shipping_note.clone());
-        observed.push(timestamp(
-            &price.last_updated_iso8601,
-            &format!("observed_at de {}", price.component_id),
-        )?);
-        origins.push(price.origin.map(|origin| origin.as_str().to_owned()));
-        sources.push(price.source.clone());
-        offer_notes.push(price.note.clone());
+        let next = OfferRow {
+            position: Some(position(index)?),
+            state: outcome.state,
+            details: if keep_details {
+                row.details.clone()
+            } else {
+                details
+            },
+            ..row.clone()
+        };
+        let reference = OfferRef::Existing(row.id);
+        writes
+            .events
+            .extend(outcome.events.iter().map(|event| (reference, *event)));
+        writes
+            .points
+            .extend(outcome.price_point.map(|point| (reference, point)));
+        if next == *row {
+            report.offers_unchanged += 1;
+        } else {
+            report.offers_updated += 1;
+            updates.push(next);
+        }
     }
 
-    let offers = sqlx::query!(
-        r#"INSERT INTO offers AS o (catalog_position, component_id, store_id, price_cents, currency, url,
-                                    affiliate_url, in_stock, shipping_available, shipping_note,
-                                    observed_at, origin, source, note)
-           SELECT * FROM UNNEST($1::int4[], $2::text[], $3::int8[], $4::int8[], $5::text[], $6::text[],
-                                $7::text[], $8::bool[], $9::bool[], $10::text[], $11::timestamptz[],
-                                $12::text[], $13::text[], $14::text[])
-           ON CONFLICT ON CONSTRAINT offers_identity DO UPDATE SET
-               catalog_position = EXCLUDED.catalog_position, price_cents = EXCLUDED.price_cents,
-               currency = EXCLUDED.currency, affiliate_url = EXCLUDED.affiliate_url,
-               in_stock = EXCLUDED.in_stock, shipping_available = EXCLUDED.shipping_available,
-               shipping_note = EXCLUDED.shipping_note, observed_at = EXCLUDED.observed_at,
-               origin = EXCLUDED.origin, source = EXCLUDED.source, note = EXCLUDED.note
-           WHERE (o.catalog_position, o.price_cents, o.currency, o.affiliate_url, o.in_stock,
-                  o.shipping_available, o.shipping_note, o.observed_at, o.origin, o.source, o.note)
-                 IS DISTINCT FROM
-                 (EXCLUDED.catalog_position, EXCLUDED.price_cents, EXCLUDED.currency,
-                  EXCLUDED.affiliate_url, EXCLUDED.in_stock, EXCLUDED.shipping_available,
-                  EXCLUDED.shipping_note, EXCLUDED.observed_at, EXCLUDED.origin, EXCLUDED.source,
-                  EXCLUDED.note)
-           RETURNING (xmax = 0) AS "inserted!""#,
-        &offer_positions,
-        &offer_components,
-        &offer_stores,
-        &cents,
-        &currencies,
-        &urls as &[Option<String>],
-        &affiliate_urls as &[Option<String>],
-        &stock as &[Option<bool>],
-        &shipping as &[Option<bool>],
-        &shipping_notes as &[Option<String>],
-        &observed,
-        &origins as &[Option<String>],
-        &sources,
-        &offer_notes as &[Option<String>],
-    )
-    .fetch_all(&mut *tx)
-    .await?;
-    report.offers_inserted = offers.iter().filter(|row| row.inserted).count() as u64;
-    report.offers_updated = offers.len() as u64 - report.offers_inserted;
-    report.offers_unchanged = offer_count as u64 - offers.len() as u64;
-
-    let removed = sqlx::query_scalar!(
-        "DELETE FROM offers o WHERE NOT EXISTS ( \
-             SELECT 1 FROM UNNEST($1::text[], $2::int8[], $3::text[]) AS i(component_id, store_id, url) \
-             WHERE i.component_id = o.component_id AND i.store_id = o.store_id \
-               AND i.url IS NOT DISTINCT FROM o.url) \
-         RETURNING o.id",
-        &offer_components,
-        &offer_stores,
-        &urls as &[Option<String>],
-    )
-    .fetch_all(&mut *tx)
-    .await
-    .map_err(|error| {
-        let constraint = error.as_database_error().and_then(|error| error.constraint());
-        if constraint.is_some_and(|name| HISTORY_CONSTRAINTS.contains(&name)) {
-            invalid(
-                "uma oferta que saiu do arquivo tem histórico, e a importação não apaga histórico \
-                 (RF-21); nada foi alterado",
-            )
-        } else {
-            DbError::Sqlx(error)
+    // Ofertas fora do arquivo, na ordem em que estavam.
+    let mut next_position = catalog.prices.len();
+    for (index, row) in existing.iter().enumerate() {
+        if in_file.contains(&index) || row.state.removed_at.is_some() {
+            continue;
         }
-    })?;
-    report.offers_removed = removed.len() as u64;
+        let (_, store) = &stores[&row.store_id];
+        if effective_status(&row.state, store).is_published() {
+            let outcome = withdraw(&row.state, now).expect("oferta publicada está no catálogo");
+            writes.events.extend(
+                outcome
+                    .events
+                    .iter()
+                    .map(|event| (OfferRef::Existing(row.id), *event)),
+            );
+            updates.push(OfferRow {
+                position: None,
+                state: outcome.state,
+                ..row.clone()
+            });
+            report.offers_removed += 1;
+        } else {
+            // Suspensa ou aguardando validação: continua no catálogo, depois das ofertas do arquivo.
+            let kept = OfferRow {
+                position: Some(position(next_position)?),
+                ..row.clone()
+            };
+            next_position += 1;
+            if kept != *row {
+                updates.push(kept);
+            }
+        }
+    }
+    writes.updates = updates;
+    let history = writes.apply(&mut tx).await?;
+    report.events_written = history.events;
+    report.price_points_written = history.price_points;
 
     tx.commit().await?;
     Ok(report)

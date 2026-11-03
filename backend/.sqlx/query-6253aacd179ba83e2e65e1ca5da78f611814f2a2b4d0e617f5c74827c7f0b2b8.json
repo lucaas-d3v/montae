@@ -1,40 +1,38 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, name FROM stores WHERE name = ANY($1)",
+  "query": "SELECT id, status FROM components",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
         "name": "id",
-        "type_info": "Int8",
+        "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "stores",
+            "table": "components",
             "name": "id"
           }
         }
       },
       {
         "ordinal": 1,
-        "name": "name",
+        "name": "status",
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "stores",
-            "name": "name"
+            "table": "components",
+            "name": "status"
           }
         }
       }
     ],
     "parameters": {
-      "Left": [
-        "TextArray"
-      ]
+      "Left": []
     },
     "nullable": [
       false,
       false
     ]
   },
-  "hash": "bfe4372050638eadcf7bca3166831c24ce50cf23d39fd0c808e06076f30f597a"
+  "hash": "6253aacd179ba83e2e65e1ca5da78f611814f2a2b4d0e617f5c74827c7f0b2b8"
 }

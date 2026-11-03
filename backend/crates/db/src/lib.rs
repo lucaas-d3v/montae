@@ -1,9 +1,14 @@
-//! PostgreSQL do Montaê (RF-72): esquema, migrações, importação e exportação do catálogo.
+//! PostgreSQL do Montaê (RF-72): esquema, migrações, catálogo publicado, ciclo de vida das ofertas,
+//! histórico de preços, importação e exportação do catálogo.
 //!
-//! Até M3 a API não lê daqui: a produção continua servindo `data/catalog.json`.
+//! As regras ficam em `montae_core`: este crate só lê os fatos gravados, chama as funções puras do núcleo e
+//! grava o resultado em transações. Com `DATABASE_URL`, a API publica o que [`published`] lê daqui; sem
+//! ela, a API segue lendo `data/catalog.json`.
 
-use sqlx::PgPool;
 use sqlx::migrate::{MigrateError, Migrator};
+
+/// Pool de conexões, para quem usa este crate não depender do sqlx diretamente.
+pub use sqlx::PgPool;
 
 /// Migrações versionadas em `migrations/`, embutidas no binário.
 pub static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
@@ -13,11 +18,20 @@ pub async fn migrate(pool: &PgPool) -> Result<(), MigrateError> {
     MIGRATOR.run(pool).await
 }
 
+pub mod connect;
 pub mod export;
+pub mod history;
 pub mod import;
+pub mod lifecycle;
 pub mod probe;
+pub mod published;
+pub mod schema;
+
+mod offers;
 
 use std::fmt;
+
+use montae_core::lifecycle::offer::ObservationError;
 
 /// Falha ao ler ou gravar o catálogo no banco.
 #[derive(Debug)]
@@ -26,6 +40,11 @@ pub enum DbError {
     Migrate(MigrateError),
     /// O conteúdo não pode ser importado ou exportado como pedido; a mensagem explica.
     Catalog(String),
+    /// Uma observação não pode ser aplicada à oferta; nada foi gravado.
+    Observation {
+        offer: String,
+        error: ObservationError,
+    },
 }
 
 impl fmt::Display for DbError {
@@ -34,6 +53,7 @@ impl fmt::Display for DbError {
             Self::Sqlx(error) => write!(formatter, "erro do banco: {error}"),
             Self::Migrate(error) => write!(formatter, "erro de migração: {error}"),
             Self::Catalog(message) => formatter.write_str(message),
+            Self::Observation { offer, error } => write!(formatter, "{offer}: {error}"),
         }
     }
 }
@@ -54,9 +74,18 @@ impl From<MigrateError> for DbError {
 
 use time::{Date, Month, OffsetDateTime, UtcOffset};
 
+/// Fuso do dia civil dos pontos de preço (P-04): o primeiro e o último preço de cada dia são os do dia de
+/// São Paulo, calculados pelo PostgreSQL com a base de fusos dele.
+pub const HISTORY_TIME_ZONE: &str = "America/Sao_Paulo";
+
 /// Instante a partir de microssegundos UTC, como o núcleo calcula as datas do catálogo.
 pub(crate) fn instant(micros: i64) -> Option<OffsetDateTime> {
     OffsetDateTime::from_unix_timestamp_nanos(i128::from(micros) * 1_000).ok()
+}
+
+/// Microssegundos UTC de um instante do banco, que tem essa mesma precisão.
+pub(crate) fn micros(at: OffsetDateTime) -> i64 {
+    i64::try_from(at.unix_timestamp_nanos() / 1_000).expect("instante do PostgreSQL cabe em i64")
 }
 
 /// Instante em UTC no formato do catálogo: `2026-11-01T13:45:17Z`, com microssegundos só quando houver.

@@ -2,8 +2,7 @@
 name = "montae-db"
 version = "0.1.0"
 edition.workspace = true
-# sqlx 0.9 exige Rust 1.94.
-rust-version = "1.94"
+rust-version.workspace = true
 description = "PostgreSQL do Montaê: esquema, migrações, importação e exportação do catálogo, sonda e backup"
 publish = false
 

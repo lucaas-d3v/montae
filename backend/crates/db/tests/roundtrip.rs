@@ -153,36 +153,61 @@ async fn a_component_left_out_is_discontinued_never_deleted(pool: PgPool) {
     assert_eq!((status.as_str(), position), ("discontinued", None));
     assert_same_semantics(&export_catalog(&pool).await.unwrap(), &smaller);
 
-    // Voltar ao arquivo reativa o mesmo componente.
+    // Voltar ao arquivo reativa o mesmo componente e a mesma oferta.
     let report = import_catalog(&pool, &catalog).await.unwrap();
     assert_eq!(report.components_updated, 163);
+    assert_eq!(report.offers_restored, 1);
     assert_same_semantics(&export_catalog(&pool).await.unwrap(), &catalog);
 }
 
 #[sqlx::test(migrator = "MIGRATOR")]
-async fn an_offer_with_history_cannot_leave_through_the_import(pool: PgPool) {
+async fn an_offer_that_leaves_the_file_is_removed_and_keeps_its_history(pool: PgPool) {
     let catalog = real_catalog();
     import_catalog(&pool, &catalog).await.unwrap();
     let first = &catalog.prices[0];
-    sqlx::query(
-        "INSERT INTO offer_events (offer_id, kind, price_cents, occurred_at) \
-         SELECT id, 'price_changed', price_cents, observed_at FROM offers WHERE component_id = $1",
+    let history_before: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM price_points p JOIN offers o ON o.id = p.offer_id \
+                            WHERE o.component_id = $1",
     )
     .bind(&first.component_id)
-    .execute(&pool)
+    .fetch_one(&pool)
     .await
     .unwrap();
-    let before = table_digest(&pool).await;
+    assert_eq!(history_before, 1);
 
     let without = rebuild(
         &catalog,
         catalog.components.clone(),
         catalog.prices[1..].to_vec(),
     );
-    let error = import_catalog(&pool, &without).await.unwrap_err();
-    assert!(error.to_string().contains("histórico"), "{error}");
-    // A transação inteira volta: nada mudou.
-    assert_eq!(table_digest(&pool).await, before);
+    let report = import_catalog(&pool, &without).await.unwrap();
+    assert_eq!(report.offers_removed, 1);
+    // A oferta continua no banco, fora do catálogo publicado, com o histórico e um evento de saída.
+    let (removed_at, position): (Option<time::OffsetDateTime>, Option<i32>) =
+        sqlx::query_as("SELECT removed_at, catalog_position FROM offers WHERE component_id = $1")
+            .bind(&first.component_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert!(removed_at.is_some());
+    assert_eq!(position, None);
+    let kinds: Vec<String> = sqlx::query_scalar(
+        "SELECT e.kind FROM offer_events e JOIN offers o ON o.id = e.offer_id WHERE o.component_id = $1",
+    )
+    .bind(&first.component_id)
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(kinds, ["removed"]);
+    assert_same_semantics(&export_catalog(&pool).await.unwrap(), &without);
+
+    // Voltar ao arquivo traz a mesma oferta de volta, sem apagar nada.
+    let report = import_catalog(&pool, &catalog).await.unwrap();
+    assert_eq!(report.offers_restored, 1);
+    assert_eq!(
+        to_canonical_json(&export_catalog(&pool).await.unwrap()),
+        to_canonical_json(&catalog)
+    );
 }
 
 #[sqlx::test(migrator = "MIGRATOR")]
@@ -258,6 +283,7 @@ async fn table_digest(pool: &PgPool) -> Vec<String> {
         "stores",
         "offers",
         "offer_events",
+        "price_points",
     ] {
         // Nomes de tabela fixos, desta lista: nada vem de fora do teste.
         let rows: Option<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
@@ -401,7 +427,12 @@ fn generated_catalog(seed: u64) -> Catalog {
         components,
         prices,
         format_version: Some(1),
-        updated_at: Some(format!("2026-11-0{}T12:00:00-03:00", 1 + rng.below(8))),
+        // A data do catálogo é a verificação mais recente e não volta no tempo: cresce com a semente.
+        updated_at: Some(format!(
+            "2026-11-01T{:02}:{:02}:00-03:00",
+            seed / 60,
+            seed % 60
+        )),
         ..CatalogParts::default()
     })
     .unwrap()

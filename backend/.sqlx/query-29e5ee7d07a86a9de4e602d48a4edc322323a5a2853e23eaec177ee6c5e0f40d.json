@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO price_points AS p (offer_id, day, first_price_cents, first_at, last_price_cents, last_at) SELECT n.offer_id, (n.at AT TIME ZONE 'America/Sao_Paulo')::date, n.price_cents, n.at, n.price_cents, n.at FROM UNNEST($1::int8[], $2::int8[], $3::timestamptz[]) AS n(offer_id, price_cents, at) ON CONFLICT (offer_id, day) DO UPDATE SET last_price_cents = EXCLUDED.last_price_cents, last_at = EXCLUDED.last_at WHERE p.last_at <= EXCLUDED.last_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8Array",
+        "Int8Array",
+        "TimestamptzArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "29e5ee7d07a86a9de4e602d48a4edc322323a5a2853e23eaec177ee6c5e0f40d"
+}

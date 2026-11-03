@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE stores SET status = $2, consecutive_failures = $3, suspended_at = $4, revalidation_cutoff = $5, last_success_at = $6 WHERE id = $1 AND (status, consecutive_failures, suspended_at, revalidation_cutoff, last_success_at) IS DISTINCT FROM ($2, $3, $4, $5, $6)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Int4",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c0c0c3642c0252acf05e31727436313a2e694733aed9da422cfd2aab339b0881"
+}

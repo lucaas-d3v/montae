@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE store_attempts SET finished_at = now(), outcome = $2, offers_read = $3, offers_updated = $4, error_kind = $5, error_detail = $6 WHERE id = $1 AND outcome = 'running' RETURNING store_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "store_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "store_attempts",
+            "name": "store_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Int4",
+        "Int4",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a8932cdaadd38e101fea2b3059b5bc9bfa9c71020fbd1407717c86a8ef666402"
+}

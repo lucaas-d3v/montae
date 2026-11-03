@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE offers AS o SET\n                       catalog_position = u.catalog_position, price_cents = u.price_cents,\n                       in_stock = u.in_stock, observed_at = u.observed_at,\n                       last_checked_at = u.last_checked_at, removed_at = u.removed_at,\n                       suspect_price_cents = u.suspect_price_cents, suspect_since = u.suspect_since,\n                       suspect_checked_at = u.suspect_checked_at,\n                       suspect_confirmations = u.suspect_confirmations, affiliate_url = u.affiliate_url,\n                       shipping_available = u.shipping_available, shipping_note = u.shipping_note,\n                       origin = u.origin, source = u.source, note = u.note\n                   FROM UNNEST($1::int8[], $2::int4[], $3::int8[], $4::bool[], $5::timestamptz[],\n                               $6::timestamptz[], $7::timestamptz[], $8::int8[], $9::timestamptz[],\n                               $10::timestamptz[], $11::int4[], $12::text[], $13::bool[], $14::text[],\n                               $15::text[], $16::text[], $17::text[])\n                        AS u(id, catalog_position, price_cents, in_stock, observed_at, last_checked_at,\n                             removed_at, suspect_price_cents, suspect_since, suspect_checked_at,\n                             suspect_confirmations, affiliate_url, shipping_available, shipping_note,\n                             origin, source, note)\n                   WHERE o.id = u.id\n                     AND (o.catalog_position, o.price_cents, o.in_stock, o.observed_at, o.last_checked_at,\n                          o.removed_at, o.suspect_price_cents, o.suspect_since, o.suspect_checked_at,\n                          o.suspect_confirmations, o.affiliate_url, o.shipping_available, o.shipping_note,\n                          o.origin, o.source, o.note)\n                         IS DISTINCT FROM\n                         (u.catalog_position, u.price_cents, u.in_stock, u.observed_at, u.last_checked_at,\n                          u.removed_at, u.suspect_price_cents, u.suspect_since, u.suspect_checked_at,\n                          u.suspect_confirmations, u.affiliate_url, u.shipping_available, u.shipping_note,\n                          u.origin, u.source, u.note)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8Array",
+        "Int4Array",
+        "Int8Array",
+        "BoolArray",
+        "TimestamptzArray",
+        "TimestamptzArray",
+        "TimestamptzArray",
+        "Int8Array",
+        "TimestamptzArray",
+        "TimestamptzArray",
+        "Int4Array",
+        "TextArray",
+        "BoolArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8dbe22f5e8e69d893fda05b82f1b125338467a639c39736a8707d4ea19e7e14d"
+}

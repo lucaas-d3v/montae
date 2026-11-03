@@ -1,0 +1,268 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, component_id, store_id, url, catalog_position, price_cents, currency, in_stock, observed_at, last_checked_at, removed_at, suspect_price_cents, suspect_since, suspect_checked_at, suspect_confirmations, affiliate_url, shipping_available, shipping_note, origin, source, note FROM offers WHERE id = $1 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "component_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "component_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "store_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "store_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "url"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "catalog_position",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "catalog_position"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "price_cents",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "price_cents"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "in_stock",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "in_stock"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "observed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "observed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "last_checked_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "last_checked_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "removed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "removed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "suspect_price_cents",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "suspect_price_cents"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "suspect_since",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "suspect_since"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "suspect_checked_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "suspect_checked_at"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "suspect_confirmations",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "suspect_confirmations"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "affiliate_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "affiliate_url"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "shipping_available",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "shipping_available"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "shipping_note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "shipping_note"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "origin",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "origin"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "source",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "source"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "offers",
+            "name": "note"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "d7f1dc6f99bba867c23907b23c14250902f9fa3c2b992d8afb74c456ca15227d"
+}

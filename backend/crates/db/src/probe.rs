@@ -11,9 +11,11 @@ use montae_core::catalog::writer::to_canonical_json;
 use sqlx::postgres::PgPoolOptions;
 use sqlx::{ConnectOptions, PgPool};
 
+use crate::connect::options_from_url;
 use crate::export::export_catalog;
 use crate::import::import_catalog;
 use crate::migrate;
+use crate::published::{current_revision, load_published};
 
 /// Quantas consultas mínimas medem a latência.
 pub const PING_SAMPLES: usize = 20;
@@ -29,6 +31,10 @@ pub struct Measurements {
     pub migrate: Duration,
     pub import: Duration,
     pub export: Duration,
+    /// Carga do catálogo publicado, o que a API faz ao subir e a cada revisão nova (M3).
+    pub published_load: Duration,
+    /// Consulta da revisão, o que a API faz a cada 60 s enquanto há tráfego.
+    pub revision_check: Duration,
     pub round_trip_identical: bool,
     pub database_bytes: i64,
 }
@@ -71,6 +77,8 @@ pub fn report(measured: &Measurements) -> String {
          | Migrações | {} |\n\
          | Importação do catálogo | {} |\n\
          | Exportação do catálogo | {} |\n\
+         | Carga do catálogo publicado (API) | {} |\n\
+         | Consulta da revisão (API, a cada 60 s) | {} |\n\
          | Ida e volta | {} |\n\
          | Tamanho do banco | {:.1} MB |\n",
         measured.provider_host,
@@ -84,6 +92,8 @@ pub fn report(measured: &Measurements) -> String {
         millis(measured.migrate),
         millis(measured.import),
         millis(measured.export),
+        millis(measured.published_load),
+        millis(measured.revision_check),
         if measured.round_trip_identical {
             "idêntica ao arquivo"
         } else {
@@ -137,6 +147,14 @@ async fn measure(
     let exported = export_catalog(pool).await.map_err(|error| fail(&error))?;
     let export = started.elapsed();
 
+    let started = Instant::now();
+    load_published(pool).await.map_err(|error| fail(&error))?;
+    let published_load = started.elapsed();
+
+    let started = Instant::now();
+    current_revision(pool).await.map_err(|error| fail(&error))?;
+    let revision_check = started.elapsed();
+
     let database_bytes: i64 = sqlx::query_scalar("SELECT pg_database_size(current_database())")
         .fetch_one(pool)
         .await
@@ -151,6 +169,8 @@ async fn measure(
         migrate,
         import,
         export,
+        published_load,
+        revision_check,
         round_trip_identical: to_canonical_json(&exported) == file,
         database_bytes,
     })
@@ -158,9 +178,7 @@ async fn measure(
 
 /// Executa a sonda e imprime o relatório.
 pub async fn run(url: &str, catalog_path: &str) -> Result<(), String> {
-    let options: sqlx::postgres::PgConnectOptions = url
-        .parse()
-        .map_err(|_| "DATABASE_URL não é uma URL do PostgreSQL válida".to_owned())?;
+    let options = options_from_url(url, "montae-probe")?;
     let provider_host = provider_of(options.get_host());
     let started = Instant::now();
     let pool = PgPoolOptions::new()
@@ -227,6 +245,8 @@ mod tests {
             migrate: ms(120),
             import: ms(300),
             export: ms(90),
+            published_load: ms(70),
+            revision_check: ms(4),
             round_trip_identical: true,
             database_bytes: 9_000_000,
         });
@@ -235,6 +255,8 @@ mod tests {
             "| Versão do PostgreSQL | 17.6 |",
             "| Primeira conexão | 850.0 ms |",
             "p50 3.0 ms · p95 40.0 ms · máx. 40.0 ms",
+            "| Carga do catálogo publicado (API) | 70.0 ms |",
+            "| Consulta da revisão (API, a cada 60 s) | 4.0 ms |",
             "| Ida e volta | idêntica ao arquivo |",
             "| Tamanho do banco | 9.0 MB |",
         ] {

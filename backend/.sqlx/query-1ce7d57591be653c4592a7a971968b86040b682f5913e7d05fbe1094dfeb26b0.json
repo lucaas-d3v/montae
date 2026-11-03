@@ -1,0 +1,98 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, name, status, consecutive_failures, suspended_at, revalidation_cutoff, last_success_at FROM stores",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "stores",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "stores",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "stores",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "consecutive_failures",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "stores",
+            "name": "consecutive_failures"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "suspended_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "stores",
+            "name": "suspended_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "revalidation_cutoff",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "stores",
+            "name": "revalidation_cutoff"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "last_success_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "stores",
+            "name": "last_success_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "1ce7d57591be653c4592a7a971968b86040b682f5913e7d05fbe1094dfeb26b0"
+}

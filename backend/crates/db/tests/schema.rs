@@ -54,8 +54,9 @@ impl Default for Offer<'_> {
 async fn insert_offer(pool: &PgPool, offer: Offer<'_>) -> Result<i64, sqlx::Error> {
     sqlx::query_scalar(
         "INSERT INTO offers (catalog_position, component_id, store_id, price_cents, currency, \
-         url, observed_at, origin, source) \
-         VALUES (0, $1, $2, $3, $4, 'https://loja.example/cpu-a', now(), $5, 'página do produto') \
+         url, observed_at, last_checked_at, origin, source) \
+         VALUES (0, $1, $2, $3, $4, 'https://loja.example/cpu-a', now(), now(), $5, \
+                 'página do produto') \
          RETURNING id",
     )
     .bind(offer.component_id)

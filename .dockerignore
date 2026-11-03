@@ -2,6 +2,7 @@
 *
 !backend/Cargo.toml
 !backend/Cargo.lock
+!backend/.sqlx/
 !backend/assets/
 !backend/benches/
 !backend/src/

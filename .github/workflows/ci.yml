@@ -65,6 +65,8 @@ jobs:
         run: cargo clippy --manifest-path backend/Cargo.toml --workspace --all-targets --all-features --locked -- -D warnings
       - name: Testes (inclui os do banco)
         run: cargo test --manifest-path backend/Cargo.toml --workspace --locked
+      - name: API lendo o banco (M3)
+        run: cargo test --manifest-path backend/Cargo.toml -p montador-backend --features db-tests --test db_mode --locked
       - name: Relógio fixo só com a feature de E2E
         run: cargo test --manifest-path backend/Cargo.toml --features e2e-clock --test config --locked
       - name: sqlx-cli

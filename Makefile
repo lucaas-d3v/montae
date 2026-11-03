@@ -1,4 +1,4 @@
-.PHONY: db-up db-down db-migrate db-import db-export db-test db-prepare db-drill db-probe help install install-back install-py install-front dev run run-b run-b-release run-b-py rollback run-f build build-b test test-py test-f test-e2e lint lint-py compare bench bench-engine audit fixtures check-prices clean
+.PHONY: db-up db-down db-migrate db-check db-import db-export db-test db-prepare db-drill db-probe run-b-db help install install-back install-py install-front dev run run-b run-b-release run-b-py rollback run-f build build-b test test-py test-f test-e2e lint lint-py compare bench bench-engine audit fixtures check-prices clean
 
 help:
 	@echo "Comandos disponíveis:"
@@ -7,7 +7,8 @@ help:
 	@echo "  make install-py     - Instala o backend Python de referência (.venv)"
 	@echo "  make install-front  - Instala dependências do frontend"
 	@echo "  make run            - Roda backend Rust e frontend juntos"
-	@echo "  make run-b          - Roda apenas o backend Rust"
+	@echo "  make run-b          - Roda apenas o backend Rust (catálogo do arquivo)"
+	@echo "  make run-b-db       - Roda o backend Rust lendo o catálogo do banco (DATABASE_URL ou o local)"
 	@echo "  make run-b-release  - Roda o backend Rust otimizado"
 	@echo "  make run-b-py       - Roda o backend Python com recarga automática"
 	@echo "  make rollback       - Roda o backend Python, como em produção antes da migração"
@@ -29,9 +30,10 @@ help:
 	@echo "  make db-up          - Sobe o PostgreSQL de desenvolvimento (Docker, porta 55432)"
 	@echo "  make db-down        - Para o PostgreSQL de desenvolvimento"
 	@echo "  make db-migrate     - Aplica as migrações em DATABASE_URL"
+	@echo "  make db-check       - Confere se DATABASE_URL tem as migrações deste binário (não grava)"
 	@echo "  make db-import      - Importa data/catalog.json para DATABASE_URL"
 	@echo "  make db-export      - Exporta o catálogo de DATABASE_URL (saída padrão)"
-	@echo "  make db-test        - Testes do banco (exige make db-up)"
+	@echo "  make db-test        - Testes do banco e da API lendo o banco (exige make db-up)"
 	@echo "  make db-prepare     - Atualiza backend/.sqlx (exige sqlx-cli 0.9.0 e make db-up)"
 	@echo "  make db-drill       - Ensaio de backup e restauração (exige Docker)"
 	@echo "  make db-probe       - Mede o banco de DATABASE_URL (grava nele; veja docs/db/PROVEDOR_BANCO.md)"
@@ -69,6 +71,9 @@ db-down:
 db-migrate:
 	$(MONTAE_DB) migrate
 
+db-check:
+	$(MONTAE_DB) check-schema
+
 db-import:
 	$(MONTAE_DB) import-catalog data/catalog.json
 
@@ -77,6 +82,7 @@ db-export:
 
 db-test:
 	$(WITH_DB) cargo test --manifest-path backend/Cargo.toml -p montae-db
+	$(WITH_DB) SQLX_OFFLINE=true cargo test --manifest-path backend/Cargo.toml -p montador-backend --features db-tests --test db_mode
 
 db-prepare:
 	cd backend && $(WITH_DB) SQLX_OFFLINE=false cargo sqlx prepare --workspace -- --workspace --all-targets
@@ -93,6 +99,11 @@ check-prices:
 run-b:
 	@echo "Iniciando backend em http://127.0.0.1:8080..."
 	cargo run --manifest-path backend/Cargo.toml --bin montador-backend
+
+# O banco precisa estar migrado e com catálogo (make db-up db-import). A API não migra nem importa.
+run-b-db:
+	@echo "Iniciando backend em http://127.0.0.1:8080, com o catálogo do banco..."
+	$(WITH_DB) SQLX_OFFLINE=true cargo run --manifest-path backend/Cargo.toml --bin montador-backend
 
 run-b-release: build-b
 	backend/target/release/montador-backend

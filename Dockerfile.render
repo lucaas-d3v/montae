@@ -9,6 +9,10 @@ COPY backend/assets ./assets
 COPY backend/benches ./benches
 COPY backend/src ./src
 COPY backend/crates ./crates
+# A API embute as consultas do banco (montae-db), verificadas no build pelo cache em backend/.sqlx: o build
+# não precisa de banco nem de DATABASE_URL.
+COPY backend/.sqlx ./.sqlx
+ENV SQLX_OFFLINE=true
 RUN cargo build --release --locked --bin montador-backend
 
 FROM node:22.23.2-alpine AS web

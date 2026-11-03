@@ -11,9 +11,32 @@ confirmação inventada.
 | Método | Path | Situação |
 | --- | --- | --- |
 | GET | `/health` | Implementado |
-| GET | `/api/v1/catalog/components` | Implementado; lê o catálogo local |
+| GET | `/api/v1/catalog/components` | Implementado; lê o arquivo ou o banco (ver "Fonte do catálogo") |
+| GET | `/api/v1/catalog/components/{component_id}/price-history` | Implementado (M3); exige o banco |
 | POST | `/api/v1/mount/recommend` | Implementado |
 | POST | `/api/v1/mount/compare` | `501 NOT_IMPLEMENTED` |
+
+## Fonte do catálogo
+
+A mesma API serve o catálogo de uma de duas fontes, conforme a configuração:
+
+- **Arquivo** (sem `DATABASE_URL`): `data/catalog.json`, carregado na subida. É a produção atual.
+- **Banco** (com `DATABASE_URL`, M3): o catálogo publicado no PostgreSQL. A API o mantém em memória e só recarrega
+  quando a revisão do catálogo muda. Com tráfego, confere a revisão a cada 60 s (`MONTADOR_DB_REFRESH_SECONDS`): uma
+  mudança gravada no banco aparece nas respostas em até esse intervalo, sem reiniciar. Sem tráfego, não consulta o
+  banco. Cada resposta usa um único instantâneo do catálogo: nunca mistura dois estados.
+
+No modo banco, **só ofertas publicadas** (`active`) aparecem em `prices` e chegam ao motor. Oferta suspensa (preço
+suspeito, loja suspensa), aguardando validação ou fora do catálogo fica de fora: ela nunca aparece como válida nem como
+disponível. A validade pelo tempo e o estoque continuam como abaixo: uma oferta publicada pode estar vencida ou
+esgotada, e o motor a trata como tal. A situação de cada oferta aparece no histórico de preços.
+
+`catalog_version` (aditivo) identifica a revisão servida em `/health`, no catálogo, na recomendação e no histórico. É
+`null` no modo arquivo. Se mudar entre duas páginas da recomendação, a paginação deve recomeçar.
+
+Se o banco cair, a API segue com o último catálogo carregado, e a validade dos preços continua sendo julgada pelo
+relógio. Se o banco nunca respondeu desde a subida, o catálogo fica `unavailable`: a API não recorre ao arquivo, que
+poderia contradizer o que o banco já suspendeu.
 
 ## GET /health
 
@@ -32,6 +55,13 @@ Responde se a aplicação tem produto para servir, e não só se o processo est�
     "availability_unknown": 0,
     "max_age_days": 7,
     "oldest_observed_at": "2026-10-25T17:52:00Z"
+  },
+  "source": "database",
+  "catalog_version": 8,
+  "database": {
+    "state": "ready",
+    "last_refresh_at": "2026-11-03T02:55:17.240084Z",
+    "refresh_seconds": 60
   }
 }
 ```
@@ -39,8 +69,15 @@ Responde se a aplicação tem produto para servir, e não só se o processo est�
 | HTTP | `status` | Quando | Motivo |
 | --- | --- | --- | --- |
 | `200` | `ok` | Catálogo carregado e nenhum preço vencido | |
-| `200` | `degraded` | Catálogo carregado, com preço vencido ou sem nenhum preço | O catálogo segue navegável; reiniciar não resolve, quem monitora precisa agir |
-| `503` | `unavailable` | Catálogo ausente ou vazio (`catalog_state`) | Sem produto a servir: a plataforma não deve considerar o serviço saudável |
+| `200` | `degraded` | Catálogo carregado, com preço vencido ou sem nenhum preço; ou, no modo banco, a última verificação do banco falhou | O catálogo segue navegável; reiniciar não resolve, quem monitora precisa agir |
+| `503` | `unavailable` | Catálogo ausente ou vazio (`catalog_state`); no modo banco, também antes da primeira carga | Sem produto a servir: a plataforma não deve considerar o serviço saudável |
+
+Campos aditivos de M3: `source` (`file` ou `database`), `catalog_version` (revisão servida; `null` no modo arquivo e
+antes da primeira carga) e `database` (`null` no modo arquivo). `database.state` é `starting` (ainda não respondeu),
+`ready`, `unavailable` (a última verificação falhou; o último catálogo continua no ar) ou `schema_outdated` (o banco não
+tem as migrações deste binário e não é lido). **`/health` nunca consulta o banco**: responde do que está em memória,
+para o health check da plataforma não manter o banco acordado. Nenhum campo expõe endereço, usuário ou mensagem
+interna do banco.
 
 Um arquivo de catálogo inválido impede o início do processo, então não chega a esse estado.
 
@@ -135,6 +172,82 @@ integração oficial (RF-32, RF-34).
 O endpoint não tem paginação. O catálogo versionado possui 163 componentes e 37
 preços, 26 da KaBuM! e 11 da Amazon Brasil, todos com `origin: "manual"`. O
 teste de integração confere a integridade referencial e a origem.
+
+A resposta traz também `catalog_version` (aditivo; ver "Fonte do catálogo").
+
+## GET /api/v1/catalog/components/{component_id}/price-history
+
+Histórico público de preços de um componente, sem conta (RF-23), para o gráfico (RF-20, RF-24 a RF-30). Vale para
+componente ativo e para descontinuado (RF-22). Exige o modo banco.
+
+Query params:
+
+- `period`: `7d`, `30d` (padrão, RF-25), `90d` ou `all` (RF-26);
+- `currency`: `BRL` (padrão), `USD` ou `EUR`. Só entram ofertas na moeda pedida; nada é convertido nem somado entre
+  moedas.
+
+Outros parâmetros são ignorados. Valor inválido: `422 VALIDATION_ERROR`.
+
+Response `200`:
+
+```json
+{
+  "component_id": "cpu-intel-xeon-e5-2650-v4",
+  "component_status": "active",
+  "currency": "BRL",
+  "period": "all",
+  "from": null,
+  "to": "2026-11-03T02:55:21.744129Z",
+  "lowest_price_cents": 64999,
+  "lowest_price_at": "2026-11-02T12:00:00Z",
+  "highest_price_cents": 69999,
+  "highest_price_at": "2026-11-01T13:45:17Z",
+  "lowest_series": [
+    { "at": "2026-11-01T13:45:17Z", "price_cents": 69999 },
+    { "at": "2026-11-02T12:00:00Z", "price_cents": 64999 },
+    { "at": "2026-11-03T02:55:21.744129Z", "price_cents": 64999 }
+  ],
+  "offers": [
+    {
+      "store": "KaBuM!",
+      "url": "https://www.kabum.com.br/produto/998284/...",
+      "status": "active",
+      "status_reason": null,
+      "last_verified_at": "2026-11-02T12:00:00Z",
+      "points": [
+        { "at": "2026-11-01T13:45:17Z", "price_cents": 69999 },
+        { "at": "2026-11-02T12:00:00Z", "price_cents": 64999 },
+        { "at": "2026-11-03T02:55:21.744129Z", "price_cents": 64999 }
+      ]
+    }
+  ],
+  "catalog_version": 8
+}
+```
+
+Regras das séries:
+
+- O histórico guarda um ponto só quando o preço muda (RF-27) e, num mesmo dia civil de `America/Sao_Paulo`, só o
+  primeiro e o último preço (RF-28, P-04). Todas as mudanças ficam também nos eventos do banco.
+- `price_cents: null` interrompe a linha: oferta esgotada (RF-29) ou fora do catálogo. A linha recomeça no preço de
+  retorno (RF-30). Estoque desconhecido não interrompe a linha e continua desconhecido.
+- Preço suspeito nunca entra na linha; só entra quando confirmado (P-03).
+- Cada linha termina onde o dado termina: em `to` (agora), se a oferta está ativa e dentro da validade; senão, na
+  última verificação aceita (`last_verified_at`). Nada é estendido além do que foi verificado.
+- No início do período, a linha começa no preço que estava em vigor em `from`, se havia dado verificado.
+- `lowest_series` é o menor preço entre as ofertas com linha em cada instante: a linha principal do gráfico (P-03).
+  `lowest_price_cents` e `highest_price_cents` são o menor e o maior valor dela no período, com o primeiro instante em
+  que ocorreram; `null` sem dado no período.
+- `offers` traz cada oferta do componente na moeda pedida, inclusive as que saíram do catálogo, com a situação
+  efetiva: `active`, `pending_validation` (a loja voltou depois de suspensa e a oferta aguarda verificação),
+  `suspended` ou `removed`. `status_reason`: `store_suspended`, `suspect_price`, `store_recovering` ou `withdrawn`.
+
+O histórico de um componente fica em memória enquanto a revisão do catálogo não muda: visitas repetidas não voltam ao
+banco.
+
+Erros: `404 NOT_FOUND` ("Componente não encontrado.") para id que o catálogo nunca teve; `422 VALIDATION_ERROR`
+para `period` ou `currency` inválidos; `503 HISTORY_UNAVAILABLE` no modo arquivo, antes da primeira carga do banco ou
+quando o banco não responde e o histórico não está em memória. Só `GET`.
 
 ## POST /api/v1/mount/recommend
 
@@ -581,6 +694,8 @@ status.
   rejeição interna. Dados ausentes rebaixam para revisão, não viram
   incompatibilidade.
 
+A resposta `200` traz também `catalog_version` (aditivo), a revisão do catálogo usado na busca.
+
 ## Erros de recommend
 
 `422 NO_CONFIG_MATCH` para zero configurações geradas:
@@ -657,6 +772,9 @@ Códigos usados:
 - `METHOD_NOT_ALLOWED`
 - `BAD_REQUEST`
 - `PAYLOAD_TOO_LARGE`
+- `SERVICE_BUSY`
+- `RATE_LIMITED` (Nginx)
+- `HISTORY_UNAVAILABLE`
 - `HTTP_<status>` para outros erros HTTP encaminhados pelo framework.
 
 ## Catálogo e dados
@@ -667,6 +785,7 @@ limitações do snapshot estão em `README.md` e em `data/catalog.json`. O arqui
 anúncio, loja, moeda, `observed_at` com timezone e fonte técnica em `notes`.
 Divergências de especificação ficam em `spec_conflicts`. Não há atualização
 automática de preços, scraping, afiliados automáticos ou promessa de prontidão
-comercial. O PostgreSQL de M2 (`backend/crates/db`) recebe e devolve o catálogo
-por `montae-db import-catalog` e `export-catalog`, mas a API ainda lê o arquivo:
-a leitura do banco é M3.
+comercial. No modo banco, a coleta manual entra por `montae-db import-catalog`,
+que aplica as regras do ciclo de vida (preço suspeito, indisponibilidade,
+histórico) e publica sem novo deploy; `export-catalog` devolve o catálogo
+publicado no formato do arquivo. A produção atual ainda serve o arquivo.

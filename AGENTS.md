@@ -9,12 +9,15 @@
   M1: é só referência histórica (`docs/MIGRATION_RUST.md`). Não alterar contratos sem justificativa.
 - Contrato de API: `docs/API_CONTRACT.md` é a fonte da verdade. Não inventar campos/estados.
 - Dados: catálogo real em `data/catalog.json` (snapshot versionável); preços BRL reais, de coleta manual
-  (`"origin": "manual"`, exceção de C-02), válidos por 7 dias. Banco: até M3, a API não lê o PostgreSQL.
+  (`"origin": "manual"`, exceção de C-02), válidos por 7 dias. Banco: com `DATABASE_URL`, a API lê o catálogo
+  publicado do PostgreSQL (M3, só no branch); sem ela, o arquivo. Produção ainda serve o arquivo. Regras de oferta, loja
+  e histórico ficam em `montae_core::lifecycle`; operação do banco em `docs/db/OPERACAO_BANCO.md`.
 
 ## Comandos
 - Backend: `make run-b` | `make test` | `make lint` | `make check-prices`.
 - Banco: `make db-up` | `make db-test` | `make db-import` | `make db-export` | `make db-drill` | `make db-probe` |
-  `make db-prepare` (atualiza `backend/.sqlx` depois de mudar consulta ou migração).
+  `make db-check` | `make run-b-db` (API lendo o banco) | `make db-prepare` (atualiza `backend/.sqlx` depois de mudar
+  consulta ou migração). Migração aplicada é imutável: mudança de esquema é migração nova, só de acréscimo.
 - Imagem do Render: `tools/smoke-render-image.sh` (exige Docker).
 - Frontend: `cd frontend && npm run dev` | `build` | `lint` | `preview` | `test` | `test:e2e`.
 - Frontend pela raiz: `make run-f` | `make dev` | `make test-f` | `make test-e2e`.

@@ -36,6 +36,34 @@ Pelo menos a cada 7 dias, idealmente quando `make check-prices` avisar (2 dias a
    aprovação do proprietário e o CI verde (`docs/DEPLOY_RENDER.md`).
 7. Confira `GET /health` no endereço público.
 
+### Com o banco (M3, quando a produção usar `DATABASE_URL`)
+
+Os passos 1 a 5 são os mesmos. No lugar dos passos 6 e 7, a coleta entra direto no banco, **sem novo deploy**:
+
+```bash
+DATABASE_URL='<produção>' make db-import
+```
+
+A API publica a mudança na próxima verificação com tráfego (até 60 s). A importação aplica as regras do ciclo de vida
+(`montae_core::lifecycle`) e grava o histórico:
+
+- preço igual não gera ponto; preço novo gera evento e ponto do dia;
+- `in_stock: false` interrompe a linha do gráfico; a volta a retoma;
+- oferta que saiu do arquivo vira `removed`, com o histórico preservado; voltar ao arquivo a traz de volta;
+- `observed_at` igual ou mais antigo que o registrado no banco não muda nada; repetir a importação é seguro;
+- **mesmo `observed_at` com outro preço ou estoque recusa a importação inteira.** Correção exige nova verificação, com
+  a data dela (RF-42);
+- `observed_at` no futuro recusa a importação inteira.
+
+**Preço suspeito (limiar provisório, C-05 pendente):** queda de 50% ou mais, ou alta de 100% ou mais, em relação ao
+último preço aceito da mesma oferta. A importação avisa, a oferta sai do catálogo publicado e das recomendações, e o
+preço anterior continua registrado. Se o preço estiver certo, confirme com **mais duas verificações do mesmo preço, com
+pelo menos 1 hora entre elas**, cada uma com o seu `observed_at` (RF-18). Na terceira, ele vira o novo normal. Uma
+verificação com preço normal também encerra a suspeita.
+
+Continue versionando `data/catalog.json` como registro da coleta. Para conferir o que o banco publica:
+`DATABASE_URL='<produção>' make db-export`.
+
 **Regras de coleta:** use só o que a loja permite. Nunca contorne bloqueio, CAPTCHA ou `robots.txt`. Não automatize a
 Amazon sem decidir antes o uso da API oficial: as políticas do Programa de Associados restringem a exibição de preço
 obtido fora dela. Não invente especificação: se a página não publica, deixe o campo ausente.

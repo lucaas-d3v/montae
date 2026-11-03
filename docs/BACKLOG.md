@@ -1,6 +1,6 @@
 # Montaê — Pendências fora do frontend
 
-Atualizado em 02/11/2026, ao fim de M1 e M2 (`docs/IMPLEMENTATION_PLAN.md`).
+Atualizado em 02/11/2026, com M3 no branch (`docs/IMPLEMENTATION_PLAN.md`).
 
 Registradas na reconstrução do frontend (2026-10-31). O frontend funciona corretamente sem nenhuma delas:
 onde falta suporte, a interface diz isso em vez de simular o recurso.
@@ -17,8 +17,14 @@ onde falta suporte, a interface diz isso em vez de simular o recurso.
 | B6 | Autorização ou licença das fotos comerciais. | As fotos foram movidas de `frontend/public/` para `assets/product-images-unlicensed/` e não entram no build. A interface usa ilustrações por categoria. | Com autorização comprovada, seguir o `README.md` dessa pasta. |
 | B7 | ~~Corrigir a documentação defasada.~~ **Resolvido em M1:** contrato, README, deploy e rotina de preços refletem o catálogo de 163 componentes, a origem das ofertas e a validade de 7 dias. | Nenhum. | Nenhuma mudança necessária. |
 | B10 | Regra de armazenamento × placa-mãe (A-11): SSD NVMe exige slot M.2 NVMe documentado. Previsto para M11. | **Risco latente:** hoje nenhum SSD NVMe tem preço válido. Se a Amazon for recoletada, o motor pode chamar de compatível um NVMe numa placa sem M.2 NVMe. A rotina de preços avisa. | Nenhuma mudança necessária. |
-| B11 | Medição real de Neon × Supabase e escolha final do provedor (RF-73). Depende de contas que só o proprietário cria: `docs/db/PROVEDOR_BANCO.md`. | Nenhum até M3: produção não usa banco. | Nenhuma mudança necessária. |
+| B11 | Medição real de Neon × Supabase e escolha final do provedor (RF-73). Recomendação atual: Supabase Free. Depende de contas que só o proprietário cria: `docs/db/PROVEDOR_BANCO.md`, seção 5. | A produção não usa banco enquanto não houver provedor. | Nenhuma mudança necessária. |
 | B12 | O CI (`.github/workflows/`) nunca rodou no GitHub: foi validado com actionlint e pela execução local dos mesmos comandos. Depende de enviar o branch, com autorização. | Sem CI no remoto, publicar continua sem portão automático. | Nenhuma mudança necessária. |
+| B13 | Mostrar oferta suspensa, aguardando validação ou fora do catálogo com aviso (RF-81, RF-82). Hoje a API não publica essas ofertas, e a situação de cada uma só aparece no histórico (`status`, `status_reason`). | Nenhuma oferta inválida aparece como válida; o usuário só não vê o aviso. | Ler a situação da API (M13) e mostrar o aviso na lista de ofertas. |
+| B14 | Gráfico do histórico de preços (RF-20, RF-24 a RF-26, RF-29, RF-30). A API está pronta: `GET /api/v1/catalog/components/{id}/price-history`. | Histórico só pela API. | Gráfico com filtros 7, 30, 90 dias e tudo, começando em 30, com a linha interrompida onde `price_cents` é `null` (M13). Avaliar se a dependência de gráfico se justifica. |
+| B15 | Leitura incremental do catálogo pela API: hoje cada revisão nova recarrega o catálogo inteiro. | Nenhum com 163 componentes (cerca de 144 KB por carga). Com 5.000, o egress chegaria perto da cota de 5 GB/mês (`ARCHITECTURE.md`, seção 4). | Nenhuma mudança necessária. |
+| B16 | Backup diário agendado, cifrado e fora do provedor, com alerta (M9). Procedimento pronto e ensaiado: `docs/db/OPERACAO_BANCO.md`, seção 5. Depende de o proprietário escolher onde guardar e cadastrar a credencial. | Sem ele, RF-21 depende de backup manual; no Supabase, ele também evita a pausa por inatividade. | Nenhuma mudança necessária. |
+| B17 | Avisos ao usuário sobre preço suspeito, reativação e volta com preço diferente (RF-17, RF-19, RF-31). Os eventos já são gravados (`offer_events`). | Sem contas nem notificações (M12, C-08). | Central de notificações (M12). |
+| B18 | Confirmar o limiar provisório de preço suspeito (C-05): queda de 50% ou alta de 100%; 3 verificações iguais, com 1 h entre elas, viram o novo normal. | Uma queda real de 50% exige duas verificações a mais antes de voltar às recomendações. | Nenhuma mudança necessária. |
 
 ## Observações encontradas durante o trabalho
 

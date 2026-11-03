@@ -1,6 +1,6 @@
 # Montaê — Arquitetura
 
-**Versão:** 1.1 · **Data:** 02/11/2026 · **Situação:** direção aprovada em 02/11/2026. M1 e M2 estão em execução; o que elas implementam aparece marcado como tal. O restante continua só no papel.
+**Versão:** 1.2 · **Data:** 02/11/2026 · **Situação:** direção aprovada em 02/11/2026. M1 e M2 implementadas; M3 implementada no branch `feat/m1-m2`, com a base de M5 e M6 (ciclo de vida das ofertas e histórico), **sem publicação**. O que está implementado aparece marcado como tal; o restante continua só no papel.
 **Requisitos:** `docs/PRODUCT_SPEC.md` (RF, DA, PT, CA, C, P). **Fases:** `docs/IMPLEMENTATION_PLAN.md`. **Estado atual medido:** `docs/audit/auditoria-e-plano-arquitetura.md`.
 
 **Marcações:** **[E]** fonte externa consultada · **[S]** fonte secundária · **[NC]** não confirmado · **[prov.]** depende de decisão pendente do proprietário.
@@ -56,7 +56,7 @@ A especificação invalidou partes do que propus antes:
  React + nginx (mesma imagem)                  Vigia externo: worker parado, fila atrasada
 ```
 
-**Código:** Cargo workspace com `core` (domínio, compatibilidade, motor), `db`, `api`, `worker`. A API não carrega adapters; o worker não carrega axum. **Implementado em M1 e M2:** `backend/crates/core` (`montae-core`), `backend/crates/db` (`montae-db`) e a API no pacote raiz do workspace; o worker entra em M4.
+**Código:** Cargo workspace com `core` (domínio, compatibilidade, motor), `db`, `api`, `worker`. A API não carrega adapters; o worker não carrega axum. **Implementado em M1 e M2:** `backend/crates/core` (`montae-core`), `backend/crates/db` (`montae-db`) e a API no pacote raiz do workspace; o worker entra em M4. **Implementado em M3:** a API lê o catálogo do banco quando há `DATABASE_URL` (`backend/src/source.rs`); as regras de oferta, loja e histórico são funções puras em `montae_core::lifecycle`, e `montae-db` só lê fatos, chama essas funções e grava o resultado.
 
 ## 4. Modelo de dados
 
@@ -80,6 +80,14 @@ Dinheiro em `BIGINT` de centavos; tempo em `TIMESTAMPTZ`, com `now()` do banco c
 
 **Implementado em M2** (`backend/crates/db/migrations`): `catalog_info`, `components` (com `status` e posição no catálogo), `component_specs`, `component_spec_conflicts`, `stores` (com as colunas de fila), `store_attempts`, `offers` (com `origin`), `offer_events` e `price_points`. Diferença em relação à tabela acima: as especificações ficam em linhas (`component_specs`), não em `specs JSONB`. A ordem das specs aparece nas respostas da API, e JSONB não a preserva; uma linha por campo também comporta a proveniência por campo. `listings`, `catalog_changes`, `review_items`, `admin_*`, `audit_log`, `users` e `outbox` ficam para as fases que os usam.
 
+**Implementado em M3** (`migrations/20261102200000_ciclo_de_vida_e_historico.sql`, só acréscimos):
+
+- `offers`: `last_checked_at` (última observação aplicada, para idempotência), `removed_at` (saída do catálogo, sem apagar), preço suspeito à espera de confirmação (`suspect_*`). `observed_at` continua sendo a última verificação **aceita**.
+- `stores`: `suspended_at` e `revalidation_cutoff` (RF-37 a RF-40).
+- `offer_events`: tipos `availability_unknown`, `removed` e `restored`; evento único por oferta, instante e tipo.
+- `catalog_info.revision`: número que toda escrita nas tabelas publicadas incrementa, por gatilho, na mesma transação. **Substitui `catalog_changes`** nesta fase: a API compara a revisão e recarrega o catálogo publicado inteiro quando ela muda. Com 163 componentes, cada carga transfere cerca de 144 KB; com o worker de hora em hora, até 24 cargas por dia. Com 5.000 componentes, isso chegaria a 4,3 GB/mês de egress, perto da cota de 5 GB: **antes de o catálogo crescer, a leitura passa a ser incremental**, por oferta alterada.
+- Proteções no banco, valendo para qualquer código: moeda da oferta fixa, histórico só acrescentado (sem `UPDATE`, `DELETE` ou `TRUNCATE`; no ponto do dia, só o último preço avança). Lista completa em `docs/db/OPERACAO_BANCO.md`.
+
 **Volume do histórico:** com 5.000 ofertas e 6% de alteração diária (medido entre 25/10 e 01/11), são cerca de 300 mudanças/dia e, no máximo, 2 pontos por oferta/dia: cerca de **40 MB/ano** com índices. **Retenção indefinida (RF-21) cabe por anos em 500 MB ou 1 GB,** mas o conjunto das outras tabelas precisa de acompanhamento e alerta aos 70% da cota.
 
 ## 5. Máquinas de estado
@@ -94,6 +102,20 @@ ACTIVE ──falha 1──► DEGRADED ──falha 2──► DEGRADED ──fal
 ```
 
 ### Oferta (situação, independente do estoque)
+
+**Implementado em M3** (`montae_core::lifecycle::offer`), com uma diferença em relação à tabela abaixo: só a saída do catálogo e a suspeita de preço são gravadas na oferta. As demais situações são **derivadas**, sempre pela mesma função (`effective_status`), a partir da oferta, da loja e do relógio:
+
+| Situação efetiva | Como surge | Publicada? |
+| --- | --- | --- |
+| `active` | Nenhuma regra abaixo se aplica. Validade (`stale`) e estoque seguem com o motor, pelo relógio | Sim |
+| `suspended` · `store_suspended` | Loja em `SUSPENDED` | Não |
+| `suspended` · `suspect_price` | Preço suspeito sem confirmação | Não |
+| `pending_validation` · `store_recovering` | Loja em `RECOVERING` e oferta verificada antes da suspensão | Não |
+| `removed` · `withdrawn` | Oferta fora do catálogo | Não; só o histórico |
+
+`retained` e `stale` não são gravados: a idade da última verificação aceita decide, a cada busca, e uma oferta vence sozinha mesmo sem worker. `review` (RF-41) fica para M10, com C-06. A loja segue `ACTIVE → DEGRADED → SUSPENDED → RECOVERING` (`montae_core::lifecycle::store`), e o banco grava cada tentativa (`montae_db::lifecycle`), pronto para o worker de M4.
+
+Tabela original, mantida como referência:
 
 | Estado | Entra em recomendação? | Visível? | Saída |
 | --- | --- | --- | --- |
@@ -202,6 +224,8 @@ O worker é um binário que **roda até não haver loja vencida e sai**. O mesmo
 
 **Fallback de arquivo:** sem `DATABASE_URL`, tudo segue por `data/catalog.json`, preservando a operação atual até a virada.
 
+**Implementado em M3:** itens 2 a 6; no item 2, a transação grava oferta, eventos, ponto do dia e revisão (o `outbox` entra em M9). A publicação usa `catalog_info.revision` no lugar de `catalog_changes` (seção 4). A API espera até 20 s pela primeira carga antes de abrir a porta; sem resposta, sobe com o catálogo `unavailable` e tenta de novo a cada 10 s. Ela nunca migra o banco: confere as migrações aplicadas e recusa um banco desatualizado. Oferta não publicada não chega à API nem ao motor (RF-17, RF-39, RF-81); mostrá-la com aviso fica para M13. O item 1 (pré-validação do lote) e o item 7 (oferta principal pela menor válida) continuam para M5 e M11.
+
 ## 9. Banco: como escolher (RF-73)
 
 | Critério | Neon Free **[E]** | Supabase Free **[E]** |
@@ -238,6 +262,8 @@ O worker é um binário que **roda até não haver loja vencida e sai**. O mesmo
 - Preço suspeito não entra na linha até ser confirmado.
 - Produto descontinuado continua consultável; a oferta antiga nunca aparece como atual (RF-22, PT-07).
 - Consulta pública, sem conta (RF-23). Por ser pública e pesada, usa agregado e cache, sem acordar o banco a cada visita.
+
+**Implementado em M3:** gravação (importação e `record_observation`), consulta (`GET /api/v1/catalog/components/{id}/price-history`) e séries do gráfico (`montae_core::lifecycle::history::build`), com o dia civil de São Paulo calculado pelo PostgreSQL. O histórico de um componente fica em memória por revisão do catálogo. O gráfico na tela é M13.
 
 ### Deduplicação (RF-84 a 88, PT-06)
 

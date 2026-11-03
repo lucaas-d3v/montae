@@ -36,7 +36,8 @@ Em New > Blueprint, escolha o repositório. O Render lê o `render.yaml`:
 | Health check | `/health` |
 
 Nenhuma variável é necessária: o `Dockerfile.render` define `MONTADOR_CATALOG_PATH`, `MONTADOR_HOST=127.0.0.1`,
-`MONTADOR_PORT=8081` e `RUST_LOG=info`. **Não defina `DATABASE_URL` antes de M3:** a API ainda não lê o banco.
+`MONTADOR_PORT=8081` e `RUST_LOG=info`. Sem `DATABASE_URL`, a API serve o catálogo do arquivo da imagem, como hoje. Para
+ler o banco, veja "Catálogo pelo banco (M3)" abaixo.
 `MONTADOR_REFERENCE_TIME` não tem efeito em produção. Ela só existe no binário de teste E2E, compilado com a feature
 `e2e-clock`, que as imagens não ativam.
 
@@ -54,6 +55,33 @@ O `render.yaml` não define `autoDeploy`. Confira no painel se o deploy automát
 Um catálogo inválido impede o processo de iniciar, e o deploy falha. Com os dados de 02/11/2026, `/health` responde
 `degraded`: as 11 ofertas da Amazon passaram de 7 dias.
 
+## Catálogo pelo banco (M3)
+
+O binário já sabe ler o PostgreSQL; a produção ainda não usa banco. **Ligar exige aprovação do proprietário** e, antes:
+
+1. provedor escolhido e medido com a sonda (`docs/db/PROVEDOR_BANCO.md`);
+2. banco migrado, conferido e com o catálogo importado (`docs/db/OPERACAO_BANCO.md`, seções 2 e 3);
+3. backup diário agendado (`docs/db/OPERACAO_BANCO.md`, seção 5).
+
+Depois, no painel do serviço, em Environment, cadastrar `DATABASE_URL` como variável secreta, com `sslmode=require`
+(no Supabase, o pooler em modo sessão, porta 5432). Não coloque a URL no `render.yaml`. O deploy que se segue sobe a API
+lendo o banco; confira:
+
+```bash
+curl https://montae.onrender.com/health
+# "source":"database", "catalog_version":<número>, "database":{"state":"ready",...}
+```
+
+**Ordem em toda publicação com migração nova:** migrar o banco primeiro (`make db-migrate`), depois publicar o binário.
+As migrações só acrescentam, então o binário em produção continua funcionando no esquema novo. Um binário novo num
+banco sem as migrações dele não lê o banco (`"state":"schema_outdated"`) e o `/health` responde 503: o Render recusa
+essa versão e mantém a anterior.
+
+**Voltar ao arquivo:** apagar `DATABASE_URL` no painel e reiniciar. O catálogo volta a ser o da imagem, que pode estar
+mais antigo que o banco; a validade de 7 dias continua tirando das recomendações o que venceu.
+
+Com o banco, atualizar preços não exige deploy (`docs/process/ATUALIZACAO_PRECOS.md`).
+
 ## Depois do deploy
 
 ```bash
@@ -61,7 +89,7 @@ curl https://montae.onrender.com/health
 curl -s https://montae.onrender.com/api/v1/catalog/components | head -c 300
 ```
 
-O catálogo faz parte da imagem: atualizar preços exige novo commit e novo deploy, até M3.
+Sem `DATABASE_URL`, o catálogo faz parte da imagem: atualizar preços exige novo commit e novo deploy.
 
 **Monitoramento:** não aponte um monitor que acesse o site a cada poucos minutos. Isso mantém a instância gratuita
 sempre acordada, o que o Render trata como abuso. O alerta automático é M9. Até lá, confira `/health` ao publicar e

@@ -8,5 +8,6 @@
 pub mod catalog;
 pub mod compatibility;
 pub mod domain;
+pub mod lifecycle;
 pub mod mounting;
 pub mod py;

@@ -115,3 +115,42 @@ impl PriceRecord {
 pub fn parse_utc_micros(value: &str) -> Option<i64> {
     from_iso_format(&value.replace('Z', "+00:00"))?.utc_micros()
 }
+
+/// Instante UTC no formato do catálogo: `2026-11-01T13:45:17Z`, com microssegundos só quando houver. É o
+/// inverso de [`parse_utc_micros`] para qualquer instante representável.
+pub fn format_utc_micros(micros: i64) -> String {
+    let seconds = micros.div_euclid(1_000_000);
+    let fraction = micros.rem_euclid(1_000_000);
+    let (year, month, day) = civil_from_days(seconds.div_euclid(86_400));
+    let second_of_day = seconds.rem_euclid(86_400);
+    let base = format!(
+        "{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}",
+        second_of_day / 3_600,
+        second_of_day % 3_600 / 60,
+        second_of_day % 60
+    );
+    if fraction == 0 {
+        format!("{base}Z")
+    } else {
+        format!("{base}.{fraction:06}Z")
+    }
+}
+
+/// Data do calendário gregoriano a partir dos dias desde 1970-01-01 (algoritmo de Howard Hinnant).
+const fn civil_from_days(days: i64) -> (i64, i64, i64) {
+    let shifted = days + 719_468;
+    let era = shifted.div_euclid(146_097);
+    let day_of_era = shifted.rem_euclid(146_097);
+    let year_of_era =
+        (day_of_era - day_of_era / 1_460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
+    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
+    let month_index = (5 * day_of_year + 2) / 153;
+    let day = day_of_year - (153 * month_index + 2) / 5 + 1;
+    let month = if month_index < 10 {
+        month_index + 3
+    } else {
+        month_index - 9
+    };
+    let year = year_of_era + era * 400 + if month <= 2 { 1 } else { 0 };
+    (year, month, day)
+}

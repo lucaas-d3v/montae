@@ -21,6 +21,7 @@ macro_rules! string_enum {
         }
     };
 }
+pub(crate) use string_enum;
 
 string_enum!(ComponentType {
     Cpu => "cpu",

@@ -46,6 +46,16 @@ impl ApiError {
         )
     }
 
+    /// Componente que o catálogo nunca teve. O código é o mesmo de rota inexistente.
+    pub const fn component_not_found() -> Self {
+        Self::new(
+            StatusCode::NOT_FOUND,
+            "NOT_FOUND",
+            "Componente não encontrado.",
+            None,
+        )
+    }
+
     pub fn method_not_allowed(allow: &'static str) -> Self {
         Self {
             allow: Some(allow),

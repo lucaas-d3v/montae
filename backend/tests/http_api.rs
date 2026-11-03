@@ -502,6 +502,10 @@ async fn openapi_matches_the_routes_actually_served() {
         documented,
         [
             ("GET", "/api/v1/catalog/components"),
+            (
+                "GET",
+                "/api/v1/catalog/components/{component_id}/price-history"
+            ),
             ("GET", "/health"),
             ("POST", "/api/v1/mount/compare"),
             ("POST", "/api/v1/mount/recommend"),

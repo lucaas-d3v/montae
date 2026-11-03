@@ -4,7 +4,6 @@
 //! é a do Starlette: path percent-decoded, `HEAD` só nas rotas de documentação, 405 com `Allow`
 //! específico da rota e redirecionamento 307 de barra final. O `Router` entra para os middlewares.
 
-use std::sync::Arc;
 use std::time::Duration;
 
 use axum::Router;
@@ -18,15 +17,18 @@ use tower_http::trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer};
 use tracing::Level;
 
 use super::cors::{AllowedOrigins, cors};
-use super::dto::{CatalogResponse, HealthResponse, PriceHealthOut};
+use super::dto::{CatalogResponse, DatabaseHealthOut, HealthResponse, PriceHealthOut};
 use super::errors::{ApiError, json_response};
+use super::history::{component_in_path, price_history};
 use super::limits::SearchLimiter;
-use super::recommend::recommend_at;
+use super::recommend::recommend_versioned;
 use super::validation::validate_recommend;
 use crate::catalog::{Catalog, PriceState};
 use crate::clock::Clock;
 use crate::domain::enums::CatalogState;
+use crate::domain::price::format_utc_micros;
 use crate::py::text::percent_decode;
+use crate::source::{CatalogSource, DatabaseState};
 
 /// Limite do corpo de requisição. Um pedido válido tem poucas dezenas de bytes.
 pub const MAX_BODY_BYTES: usize = 1024 * 1024;
@@ -40,7 +42,8 @@ const OAUTH2_REDIRECT_HTML: &[u8] = include_bytes!("../../assets/oauth2-redirect
 
 #[derive(Clone)]
 pub struct AppState {
-    pub catalog: Arc<Catalog>,
+    /// Arquivo ou banco; cada requisição usa um único instantâneo dele.
+    pub source: CatalogSource,
     pub search_limiter: SearchLimiter,
     /// Relógio que julga a validade dos preços; o do sistema, fora dos testes E2E.
     pub clock: Clock,
@@ -52,6 +55,7 @@ enum Route {
     Catalog,
     Recommend,
     Compare,
+    PriceHistory,
     OpenApi,
     Docs,
     Redoc,
@@ -69,13 +73,14 @@ impl Route {
             "/docs" => Self::Docs,
             "/redoc" => Self::Redoc,
             "/docs/oauth2-redirect" => Self::OAuth2Redirect,
+            _ if component_in_path(path).is_some() => Self::PriceHistory,
             _ => return None,
         })
     }
 
     fn allows(self, method: &Method) -> bool {
         match self {
-            Self::Health | Self::Catalog => method == Method::GET,
+            Self::Health | Self::Catalog | Self::PriceHistory => method == Method::GET,
             Self::Recommend | Self::Compare => method == Method::POST,
             Self::OpenApi | Self::Docs | Self::Redoc | Self::OAuth2Redirect => {
                 method == Method::GET || method == Method::HEAD
@@ -85,7 +90,7 @@ impl Route {
 
     const fn allow_header(self) -> &'static str {
         match self {
-            Self::Health | Self::Catalog => "GET",
+            Self::Health | Self::Catalog | Self::PriceHistory => "GET",
             Self::Recommend | Self::Compare => "POST",
             Self::OpenApi | Self::Docs | Self::Redoc | Self::OAuth2Redirect => "GET, HEAD",
         }
@@ -118,8 +123,18 @@ pub fn build_app_with_clock(
     search_limiter: SearchLimiter,
     clock: Clock,
 ) -> Router {
+    build_app_with_source(CatalogSource::file(catalog), origins, search_limiter, clock)
+}
+
+/// Constrói a aplicação sobre uma fonte de catálogo: arquivo ou banco.
+pub fn build_app_with_source(
+    source: CatalogSource,
+    origins: AllowedOrigins,
+    search_limiter: SearchLimiter,
+    clock: Clock,
+) -> Router {
     let state = AppState {
-        catalog: Arc::new(catalog),
+        source,
         search_limiter,
         clock,
     };
@@ -201,11 +216,29 @@ async fn dispatch(State(state): State<AppState>, request: Request<Body>) -> Resp
         return ApiError::method_not_allowed(route.allow_header()).into_response();
     }
     match route {
-        Route::Health => health(&state.catalog, state.clock.now_utc_micros()),
-        Route::Catalog => json(&CatalogResponse::from(state.catalog.as_ref())),
+        Route::Health => health(&state, state.clock.now_utc_micros()),
+        Route::Catalog => {
+            state.source.mark_traffic();
+            let snapshot = state.source.snapshot();
+            json(&CatalogResponse::versioned(
+                &snapshot.catalog,
+                snapshot.version,
+            ))
+        }
         Route::Recommend => recommend_handler(state, request)
             .await
             .unwrap_or_else(IntoResponse::into_response),
+        Route::PriceHistory => {
+            let component = component_in_path(&path).expect("rota resolvida pelo caminho");
+            price_history(
+                &state.source,
+                component,
+                request.uri().query().unwrap_or_default(),
+                state.clock.now_utc_micros(),
+            )
+            .await
+            .unwrap_or_else(IntoResponse::into_response)
+        }
         Route::Compare => ApiError::new(
             StatusCode::NOT_IMPLEMENTED,
             "NOT_IMPLEMENTED",
@@ -225,12 +258,21 @@ async fn dispatch(State(state): State<AppState>, request: Request<Body>) -> Resp
 
 /// Sem catálogo não há produto: 503, para a plataforma não tratar o serviço como saudável. Com preços
 /// vencidos, o catálogo continua navegável, e reiniciar não ajuda: 200 com `degraded`, para quem
-/// monitora agir.
-fn health(catalog: &Catalog, now_utc_micros: i64) -> Response {
+/// monitora agir. Com o banco, a última verificação falha também é `degraded`: o catálogo em memória
+/// continua no ar, mas mudanças novas não chegam.
+///
+/// Só lê o que está em memória: nunca consulta o banco, para o health check da plataforma não manter
+/// o banco acordado.
+fn health(state: &AppState, now_utc_micros: i64) -> Response {
+    let snapshot = state.source.snapshot();
+    let catalog: &Catalog = &snapshot.catalog;
     let report = catalog.price_report(now_utc_micros);
+    let database = state.source.database().map(|database| database.status());
+    let database_failing = database.is_some_and(|status| status.state != DatabaseState::Ready);
     let (code, status) = if catalog.state != CatalogState::Loaded {
         (StatusCode::SERVICE_UNAVAILABLE, "unavailable")
-    } else if matches!(report.state(), PriceState::Stale | PriceState::NoPrices) {
+    } else if matches!(report.state(), PriceState::Stale | PriceState::NoPrices) || database_failing
+    {
         (StatusCode::OK, "degraded")
     } else {
         (StatusCode::OK, "ok")
@@ -239,6 +281,13 @@ fn health(catalog: &Catalog, now_utc_micros: i64) -> Response {
         status,
         catalog_state: catalog.state,
         prices: PriceHealthOut::new(&report, catalog.max_price_age_days),
+        source: state.source.kind(),
+        catalog_version: snapshot.version,
+        database: database.map(|status| DatabaseHealthOut {
+            state: status.state.as_str(),
+            last_refresh_at: status.last_refresh_at.map(format_utc_micros),
+            refresh_seconds: status.refresh_every.as_secs(),
+        }),
     })
     .expect("as respostas são sempre serializáveis");
     json_response(code, body)
@@ -269,16 +318,25 @@ async fn recommend_handler(state: AppState, request: Request<Body>) -> Result<Re
     // Quem espera na fila não precisa manter o corpo, que pode ter até 1 MiB.
     drop(body);
 
+    state.source.mark_traffic();
     let permit = state
         .search_limiter
         .acquire()
         .await
         .ok_or_else(ApiError::service_busy)?;
+    // Um único instantâneo do começo ao fim: a busca nunca mistura dois estados do catálogo.
+    let snapshot = state.source.snapshot();
     // A vaga acompanha a thread: se o cliente desistir, a busca continua e segue contando no limite.
     let task = tokio::task::spawn_blocking(move || {
         let _permit = permit;
         let now = state.clock.now_utc_micros();
-        recommend_at(&state.catalog, &mount_request, &pagination, now)
+        recommend_versioned(
+            &snapshot.catalog,
+            snapshot.version,
+            &mount_request,
+            &pagination,
+            now,
+        )
     })
     .await;
     match task {

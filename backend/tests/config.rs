@@ -130,3 +130,53 @@ fn end_to_end_builds_read_a_fixed_reference_time() {
     assert!(config(&[("MONTADOR_REFERENCE_TIME", "ontem")]).is_err());
     assert_eq!(config(&[]).unwrap().clock, Clock::System);
 }
+
+#[test]
+fn without_database_url_the_catalog_comes_from_the_file() {
+    assert_eq!(config(&[]).unwrap().database, None);
+    assert_eq!(config(&[("DATABASE_URL", "")]).unwrap().database, None);
+}
+
+#[test]
+fn the_database_settings_are_read_and_bounded() {
+    let parsed = config(&[("DATABASE_URL", "postgres://u:segredo@localhost/montae")])
+        .unwrap()
+        .database
+        .unwrap();
+    assert_eq!(parsed.url.expose(), "postgres://u:segredo@localhost/montae");
+    assert_eq!(parsed.refresh_every, std::time::Duration::from_secs(60));
+    assert_eq!(parsed.max_connections, 2);
+    // A senha nunca aparece em Debug, nem dentro da configuração inteira.
+    let printed = format!(
+        "{:?}",
+        config(&[("DATABASE_URL", "postgres://u:segredo@localhost/montae")])
+    );
+    assert!(!printed.contains("segredo"), "{printed}");
+
+    let tuned = config(&[
+        ("DATABASE_URL", "postgres://localhost/montae"),
+        ("MONTADOR_DB_REFRESH_SECONDS", "300"),
+        ("MONTADOR_DB_MAX_CONNECTIONS", "4"),
+    ])
+    .unwrap()
+    .database
+    .unwrap();
+    assert_eq!(tuned.refresh_every, std::time::Duration::from_secs(300));
+    assert_eq!(tuned.max_connections, 4);
+    for (name, value) in [
+        ("MONTADOR_DB_REFRESH_SECONDS", "4"),
+        ("MONTADOR_DB_REFRESH_SECONDS", "3601"),
+        ("MONTADOR_DB_REFRESH_SECONDS", "x"),
+        ("MONTADOR_DB_MAX_CONNECTIONS", "0"),
+        ("MONTADOR_DB_MAX_CONNECTIONS", "17"),
+    ] {
+        assert!(
+            config(&[
+                ("DATABASE_URL", "postgres://localhost/montae"),
+                (name, value)
+            ])
+            .is_err(),
+            "{name}={value}"
+        );
+    }
+}

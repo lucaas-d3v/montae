@@ -100,6 +100,10 @@ async fn health_is_ok_with_catalog_and_current_prices() {
                 "max_age_days": 36_500,
                 "oldest_observed_at": "2024-01-01T00:00:00Z",
             },
+            // Campos aditivos de M3: no modo arquivo não há revisão nem banco.
+            "source": "file",
+            "catalog_version": null,
+            "database": null,
         })
     );
 }

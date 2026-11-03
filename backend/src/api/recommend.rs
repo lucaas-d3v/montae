@@ -378,6 +378,18 @@ pub fn recommend_at(
     pagination: &Pagination,
     now_utc_micros: i64,
 ) -> Result<Vec<u8>, ApiError> {
+    recommend_versioned(catalog, None, request, pagination, now_utc_micros)
+}
+
+/// Como [`recommend_at`], informando a revisão do catálogo usado (`catalog_version`): se ela mudar entre
+/// duas páginas, a paginação deve recomeçar.
+pub fn recommend_versioned(
+    catalog: &Catalog,
+    catalog_version: Option<i64>,
+    request: &MountRequest,
+    pagination: &Pagination,
+    now_utc_micros: i64,
+) -> Result<Vec<u8>, ApiError> {
     let found = search_at(catalog, request, DEFAULT_MAX_COMBOS, now_utc_micros).map_err(
         |UnsupportedMountOption(message)| {
             ApiError::new(
@@ -441,6 +453,7 @@ pub fn recommend_at(
             .collect(),
         review_candidates_pagination,
         explanation,
+        catalog_version,
     };
     Ok(serde_json::to_vec(&response).expect("a resposta é sempre serializável"))
 }

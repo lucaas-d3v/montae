@@ -19,6 +19,20 @@ pub struct HealthResponse<'a> {
     pub status: &'static str,
     pub catalog_state: CatalogState,
     pub prices: PriceHealthOut<'a>,
+    /// `file` ou `database`.
+    pub source: &'static str,
+    /// Revisão do catálogo servido; `null` no modo arquivo e antes da primeira carga do banco.
+    pub catalog_version: Option<i64>,
+    /// Situação da leitura do banco; `null` no modo arquivo.
+    pub database: Option<DatabaseHealthOut>,
+}
+
+/// O que `/health` mostra do banco, sem endereço, usuário nem mensagem interna.
+#[derive(Serialize)]
+pub struct DatabaseHealthOut {
+    pub state: &'static str,
+    pub last_refresh_at: Option<String>,
+    pub refresh_seconds: u64,
 }
 
 #[derive(Serialize)]
@@ -177,11 +191,23 @@ pub struct CatalogResponse<'a> {
     components: Vec<ComponentOut<'a>>,
     catalog: CatalogInfoOut<'a>,
     explanation: Option<&'a str>,
+    /// Revisão do catálogo servido; `null` no modo arquivo.
+    catalog_version: Option<i64>,
+}
+
+impl<'a> CatalogResponse<'a> {
+    pub fn versioned(catalog: &'a Catalog, catalog_version: Option<i64>) -> Self {
+        Self {
+            catalog_version,
+            ..Self::from(catalog)
+        }
+    }
 }
 
 impl<'a> From<&'a Catalog> for CatalogResponse<'a> {
     fn from(catalog: &'a Catalog) -> Self {
         Self {
+            catalog_version: None,
             components: catalog
                 .components
                 .iter()
@@ -303,4 +329,6 @@ pub struct MountRecommendResponse<'a> {
     pub review_candidates: Vec<ReviewCandidateOut<'a>>,
     pub review_candidates_pagination: PageInfoOut,
     pub explanation: Option<String>,
+    /// Revisão do catálogo usado na busca; `null` no modo arquivo.
+    pub catalog_version: Option<i64>,
 }

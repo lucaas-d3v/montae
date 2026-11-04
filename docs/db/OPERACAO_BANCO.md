@@ -26,6 +26,9 @@ postgres://postgres.<ref>:<senha>@aws-0-<região>.pooler.supabase.com:5432/postg
 postgres://<usuário>:<senha>@ep-<nome>.<região>.aws.neon.tech/<banco>?sslmode=require
 ```
 
+**Worker de coleta:** use a conexão direta ou o modo sessão do pooler. A trava global do worker é de sessão e não
+funciona pelo pooler em modo transação (`docs/process/WORKER.md`).
+
 **Onde guardar:** no Render, como variável secreta do serviço, no painel. Nunca no `render.yaml`, no Git ou em
 issue. Localmente, em `.env.providers` (ignorado pelo Git).
 
@@ -78,7 +81,9 @@ Valem para qualquer código que grave, inclusive SQL manual:
 | Oferta com histórico não é apagada | Chaves estrangeiras `ON DELETE RESTRICT`; a saída do catálogo é `removed_at` |
 | Mesmo evento não se repete | `UNIQUE (offer_id, occurred_at, kind)` |
 | Suspeita completa ou ausente | `offers_suspect_complete` |
-| Toda mudança publicada move a revisão | Gatilhos de instrução nas tabelas publicadas, na mesma transação |
+| Toda mudança publicada move a revisão | Gatilhos de instrução nas tabelas publicadas, na mesma transação; em `stores`, só nome, situação e revalidação, não a fila |
+| Uma loja, uma tentativa em andamento | Índice único `store_attempts_one_running` |
+| Origem da oferta conhecida | `offers_origin_known`: `manual`, `api` ou `feed` |
 
 ## 5. Backup e recuperação
 

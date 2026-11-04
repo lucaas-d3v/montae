@@ -1,6 +1,6 @@
 # Montaê — Pendências fora do frontend
 
-Atualizado em 02/11/2026, com M3 no branch (`docs/IMPLEMENTATION_PLAN.md`).
+Atualizado em 04/11/2026, com M3 e M4 no branch (`docs/IMPLEMENTATION_PLAN.md`).
 
 Registradas na reconstrução do frontend (2026-10-31). O frontend funciona corretamente sem nenhuma delas:
 onde falta suporte, a interface diz isso em vez de simular o recurso.
@@ -24,7 +24,11 @@ onde falta suporte, a interface diz isso em vez de simular o recurso.
 | B15 | Leitura incremental do catálogo pela API: hoje cada revisão nova recarrega o catálogo inteiro. | Nenhum com 163 componentes (cerca de 144 KB por carga). Com 5.000, o egress chegaria perto da cota de 5 GB/mês (`ARCHITECTURE.md`, seção 4). | Nenhuma mudança necessária. |
 | B16 | Backup diário agendado, cifrado e fora do provedor, com alerta (M9). Procedimento pronto e ensaiado: `docs/db/OPERACAO_BANCO.md`, seção 5. Depende de o proprietário escolher onde guardar e cadastrar a credencial. | Sem ele, RF-21 depende de backup manual; no Supabase, ele também evita a pausa por inatividade. | Nenhuma mudança necessária. |
 | B17 | Avisos ao usuário sobre preço suspeito, reativação e volta com preço diferente (RF-17, RF-19, RF-31). Os eventos já são gravados (`offer_events`). | Sem contas nem notificações (M12, C-08). | Central de notificações (M12). |
-| B18 | Confirmar o limiar provisório de preço suspeito (C-05): queda de 50% ou alta de 100%; 3 verificações iguais, com 1 h entre elas, viram o novo normal. | Uma queda real de 50% exige duas verificações a mais antes de voltar às recomendações. | Nenhuma mudança necessária. |
+| B18 | Confirmar o limiar provisório de preço suspeito (C-05): queda de 50% ou alta de 100%; 3 verificações iguais, com 1 h entre elas, viram o novo normal. Configurável no worker (`MONTAE_SUSPECT_*`); cada suspeita guarda o preço de referência para medir falsos positivos. | Uma queda real de 50% exige duas verificações a mais antes de voltar às recomendações. | Nenhuma mudança necessária. |
+| B19 | Validade de preço calculada também no frontend: `summarizePrices` usa `max_price_age_days` (7 dias) para todo preço. Um preço de API ou feed oficial vale 6 horas (RF-02). | Nenhum hoje: todo preço é de coleta manual. Com a primeira fonte oficial, a tela poderia chamar de atual um preço que o motor já considera vencido. | Ler a validade de cada oferta da API, sem recalcular a regra (M13). |
+| B20 | Primeira fonte oficial de preços (M8). Nenhuma loja tem API ou feed verificado; candidatas: Amazon (Creators API), KaBuM! (feed da Awin, a confirmar) e Terabyte (API da Lomadee, a confirmar). Ver `docs/fontes/FONTES_E_AFILIADOS.md`. | Sem ela, o worker não coleta nada, e a coleta manual de C-02 continua. | Nenhuma mudança necessária. |
+| B21 | Agendador do worker: Render Cron Job a cada hora (mínimo de US$ 1/mês), quando houver fonte. Contratação depende do proprietário. | Nenhum enquanto não houver fonte. | Nenhuma mudança necessária. |
+| B22 | Mídia paga × programas de afiliados: a KaBuM! proíbe mídia paga em buscador, e a Amazon não comissiona compras vindas de anúncio pago ou impulsionado desde 14/04/2026 (C-11). | Afeta o plano de aquisição da diretriz de autonomia. | Nenhuma mudança necessária. |
 
 ## Observações encontradas durante o trabalho
 

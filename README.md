@@ -30,6 +30,10 @@ PostgreSQL em vez do arquivo (M3): a coleta entra por `make db-import`, que grav
 sem reiniciar. Para rodar assim localmente: `make db-up db-import run-b-db`. A produção ainda serve o arquivo; operação
 do banco em `docs/db/OPERACAO_BANCO.md`.
 
+O worker de coleta (`make worker-run`, M4) processa as lojas uma por vez a partir de uma fila no PostgreSQL. **Nenhuma
+fonte oficial está autorizada**, então ele não coleta nada: `docs/process/WORKER.md` e
+`docs/fontes/FONTES_E_AFILIADOS.md`.
+
 O snapshot atual contém **163 componentes e 37 preços**. Os 26 preços da KaBuM! foram observados em
 **2026-11-01**, e os 11 da Amazon Brasil, em **2026-10-25**. Cada preço é de um componente diferente, então 126
 componentes estão sem preço:
@@ -164,7 +168,7 @@ preços precisam ser revisados; ela não transforma preço antigo em preço atua
 make test       # cargo test do workspace, menos os testes do banco
 make lint       # cargo fmt --check, cargo clippy -D warnings e lint do frontend
 make db-up      # PostgreSQL 17 local, em Docker (porta 55432)
-make db-test    # testes do banco e da API lendo o banco: esquema, ciclo de vida, histórico, publicação
+make db-test    # testes do banco, do worker e da API lendo o banco: esquema, ciclo de vida, histórico, fila
 make db-drill   # ensaio de backup e restauração: todas as tabelas, linha a linha
 make test-f     # Vitest
 make test-e2e   # Playwright contra o backend Rust real, com relógio de referência

@@ -1,6 +1,6 @@
 # Montaê — Plano de implementação
 
-**Versão:** 1.2 · **Data:** 02/11/2026 · **Situação:** **direção aprovada em 02/11/2026. M1 e M2 implementadas no branch `feat/m1-m2`; M3 implementada no mesmo branch, com a base de M5 e M6 pedida pelo proprietário (ciclo de vida das ofertas e histórico), sem publicação. As demais fases aguardam autorização.** Decisões do proprietário: `docs/PRODUCT_SPEC.md`, seção 5.1.
+**Versão:** 1.3 · **Data:** 04/11/2026 · **Situação:** **direção aprovada em 02/11/2026. M1, M2, M3 (com a base de M5 e M6) e M4 implementadas no branch `feat/m1-m2`, a pedido do proprietário, sem publicação e sem coleta real: nenhuma fonte oficial está autorizada. As demais fases aguardam autorização.** Decisões do proprietário: `docs/PRODUCT_SPEC.md`, seção 5.1.
 **Requisitos:** `docs/PRODUCT_SPEC.md`. **Arquitetura:** `docs/ARCHITECTURE.md`. **Evidências do estado atual:** `docs/audit/auditoria-e-plano-arquitetura.md`, com os defeitos A-nn.
 
 Este plano substitui a seção 6 da auditoria (F0 a F12).
@@ -82,6 +82,7 @@ M0 Decisões
 - **Concluído quando:** simulador cumpre RF-75 a 80 com clock simulado; matar o processo em qualquer ponto não perde nem duplica; loja travada não bloqueia as demais além de 1 h; agendador real roda 7 dias contra fonte de teste **fora do catálogo** com `queue_lag` medido.
 - **Testes:** injeção de falhas; lease expirado; segundo processo sai sem agir; cada linha de RF-76 a 80 como caso de teste.
 - **Riscos:** limite de duração do agendador; custo real; timeout de inatividade mal calibrado.
+- **Situação (04/11/2026):** **implementada no branch `feat/m1-m2`, sem implantação e sem coleta real.** Entregue: crate e binário `montae-worker` (`run`, `serve`, `status`, `adapters`, `assign`); fila persistente na tabela `stores` (migração `20261103120000`), com aquisição atômica por `FOR UPDATE SKIP LOCKED`, lease renovável, trava global por `pg_try_advisory_lock` e índice único contra duas tentativas em andamento; tentativa abandonada recuperada como `interrupted`, sem contar como falha da loja; agenda e limites como função pura (`lifecycle/schedule.rs`); busca em thread própria, cancelada no limite; validação de origem, identidade, preço e moeda antes de gravar (`lifecycle/collect.rs`); cada observação numa transação, publicada sem esperar as outras lojas; auditoria por item (`collection_issues`) e situação do worker (`worker_status`). Testes: 22 de worker contra o PostgreSQL, 3 do binário e 10 de regras no núcleo. Decisões provisórias usadas: **C-01** (limite estendido só com até duas lojas problemáticas e nenhuma saudável esperando), **C-14** (15 min entre falhas contadas) e **C-15** (backoff de 2 h a 24 h); "próximo dia" de RF-80 como 24 horas. **Falta para concluir:** fonte oficial autorizada (M8), escolha e contratação do agendador (`docs/process/WORKER.md`, seção 7) e os 7 dias de execução real contra fonte de teste com `queue_lag` medido. Auditoria de fontes e afiliados: `docs/fontes/FONTES_E_AFILIADOS.md`.
 
 ### M5 — Estados de oferta e loja
 
@@ -198,8 +199,8 @@ M0 Decisões
 
 | Req. | Tema | Situação | Evidência atual | Fase | Verificação planejada |
 | --- | --- | --- | --- | --- | --- |
-| RF-01 | Coleta a cada 1 h | ⛔ 🌐 | Manual; `ATUALIZACAO_PRECOS.md` | M4, M8 | `queue_lag` em 30 dias |
-| RF-02 | Reter 6 h e remover | 🔧 | Coleta manual vence em 7 dias (C-02), julgado pelo relógio a cada busca também no modo banco (`crates/core/src/catalog/mod.rs`); as 6 h da coleta automática ainda não existem | M3, M5, M11 | Clock simulado |
+| RF-01 | Coleta a cada 1 h | 🟡 🌐 | O worker agenda cada loja de hora em hora (`lifecycle/schedule.rs`, `crates/worker`), testado com adaptadores de teste; nenhuma fonte oficial autorizada, nada implantado | M4, M8 | `queue_lag` em 30 dias |
+| RF-02 | Reter 6 h e remover | 🟡 | Preço de API ou feed oficial vence 6 h depois da última verificação aceita, pelo relógio da busca (`Catalog::validity_micros`); coleta manual segue com 7 dias (C-02). Nenhuma fonte oficial ativa | M3, M5, M11 | Clock simulado |
 | RF-03 | Estoque desconhecido explícito | 🟡 | `in_stock: Option`, `price.rs:41`; rótulo ausente, `OfferList.tsx` (F-15) | M5, M13 | Tripla em API e tela |
 | RF-04 | Desconhecido só sem alternativa | 🔧 | Sempre bloqueia, `build.rs:90` | M11 | Casos por C-04 |
 | RF-05 | Menor preço válido entre lojas | 🔧 | Primeiro registro, `catalog/mod.rs:208` | M11 | Propriedade |
@@ -234,10 +235,10 @@ M0 Decisões
 | RF-34 | Confiabilidade, origem e campos | 🟡 | Origem (`manual`) na API e na tela; confiabilidade e campos ausentes faltam | M6, M13 | API e E2E |
 | RF-35 | Classificação híbrida | ⛔ | Sem ocorrência | M6, M10 | Testes |
 | RF-36 | Recalcular a cada hora | ⛔ | Sem ocorrência | M6 | Testes |
-| RF-37 | 3 falhas suspendem loja | 🟡 | `after_attempt` e `finish_attempt`: a 3ª falha seguida suspende; testado com tentativas simuladas; sem worker (M4); C-14 pendente | M4, M5 | Tabela |
-| RF-38 | Reativação automática da loja | 🟡 | Sucesso depois da suspensão abre a recuperação sozinho; sem worker | M5 | Tabela |
-| RF-39 | Validar oferta a oferta | 🟡 | Oferta verificada antes da suspensão fica `pending_validation` até nova verificação; testado no banco | M5 | Tabela |
-| RF-40 | Reativar aprovadas; pendentes por hora | 🟡 | Validadas voltam na hora; a loja volta a ativa quando nada está pendente; tentar de hora em hora é do worker (M4) | M4, M5 | Clock simulado |
+| RF-37 | 3 falhas suspendem loja | ✅ | A 3ª falha seguida do worker suspende a loja e tira as ofertas do catálogo publicado; testado de ponta a ponta (`crates/worker/tests/worker.rs`). As falhas contadas ficam a 15 min no mínimo (C-14, provisório) | M4, M5 | Tabela |
+| RF-38 | Reativação automática da loja | ✅ | A primeira coleta bem-sucedida depois da suspensão põe a loja em recuperação, sem ação humana; testado de ponta a ponta | M5 | Tabela |
+| RF-39 | Validar oferta a oferta | ✅ | Só a oferta confirmada pela fonte volta; as demais ficam `pending_validation`; testado com a fonte confirmando 10 de 26 | M5 | Tabela |
+| RF-40 | Reativar aprovadas; pendentes por hora | ✅ | Aprovadas voltam na hora; a loja em recuperação é coletada de hora em hora até nada ficar pendente; testado | M4, M5 | Clock simulado |
 | RF-41 | 3 falhas da oferta: revisão | ⛔ | Sem ocorrência | M5, M10 | Tabela |
 | RF-42 | Admin não corrige preço | ⛔ | Não há painel; hoje a correção é no JSON | M10 | Ausência de rota; teste |
 | RF-43 | Registrar ações | ⛔ | Sem ocorrência | M10 | Integração |
@@ -271,16 +272,16 @@ M0 Decisões
 | RF-71 | Ordem: dados, motor, UX | 📋 | Esta matriz segue a ordem; exceções em C-12 | M0 | Revisão |
 | RF-72 | PostgreSQL | 🟡 | Com `DATABASE_URL`, a API lê o catálogo publicado do banco (M3), testado também na imagem de produção; a produção ainda serve o arquivo | M2, M3 | Migrações no CI |
 | RF-73 | Neon ou Supabase | 🟡 🌐 | Comparativo refeito com os limites oficiais de 02/11/2026 e o uso real da API; recomendação Supabase Free (`docs/db/PROVEDOR_BANCO.md`); medição real pendente: contas do proprietário | M2 | Relatório medido |
-| RF-74 | Worker separado | ⛔ | Único binário HTTP, `main.rs` | M4 | Processo próprio |
-| RF-75 | Uma loja por vez | ⛔ | Sem ocorrência | M4 | Advisory lock |
-| RF-76 | Limite de 1 h | ⛔ | Sem ocorrência | M4 | Simulador |
-| RF-77 | Até 2 h no fim da fila | ⛔ | Sem ocorrência | M4 | Simulador |
-| RF-78 | Nova tentativa dinâmica | ⛔ | Sem ocorrência | M4 | Simulador |
-| RF-79 | Registrar execução | 🟡 | `start_attempt` e `finish_attempt` gravam resultado, duração e contagens em `store_attempts`; sem worker | M4 | Integração |
-| RF-80 | Fim da fila, 2 h, 3 tentativas | ⛔ | Sem ocorrência | M4 | Simulador |
+| RF-74 | Worker separado | 🟡 | `montae-worker`, crate e binário próprios, sem axum (`backend/crates/worker`); não implantado: sem fonte autorizada não há o que coletar | M4 | Processo próprio |
+| RF-75 | Uma loja por vez | ✅ | Trava global no PostgreSQL (`pg_try_advisory_lock`) e lease por loja com `FOR UPDATE SKIP LOCKED`; índice único impede duas tentativas em andamento; testado com dois workers concorrentes | M4 | Advisory lock |
+| RF-76 | Limite de 1 h | ✅ | A busca roda em thread própria e é cancelada no limite; a loja vai para o fim da fila; testado com fonte que trava e fonte que prende a thread | M4 | Simulador |
+| RF-77 | Até 2 h no fim da fila | 🟡 | Limite estendido só para loja problemática, com no máximo duas na fila e nenhuma saudável esperando (C-01, provisório); testado | M4 | Simulador |
+| RF-78 | Nova tentativa dinâmica | 🟡 | Depois do limite estendido: 2 h, 4 h, 8 h, 16 h, até 24 h (C-15, provisório); testado | M4 | Simulador |
+| RF-79 | Registrar execução | ✅ | Cada tentativa grava resultado, duração, limite, lidas, verificadas, atualizadas, recusadas, suspeitas, reativadas, não encontradas e sem correspondência, com motivo por item em `collection_issues` | M4 | Integração |
+| RF-80 | Fim da fila, 2 h, 3 tentativas | 🟡 | Falha com fila: 15 min (fim da fila; C-14, provisório); sozinha: 2 h; da 3ª falha em diante: 24 h ("próximo dia", interpretação provisória); testado | M4 | Simulador |
 | RF-81 | Suspender, visível com aviso | 🟡 | Suspensão imediata: as ofertas da loja saem do catálogo publicado e das recomendações; mostrá-las com aviso é M13 | M5, M13 | Tabela e E2E |
 | RF-82 | Último preço como desatualizado | 🟡 | O último preço fica no banco e no histórico; a API não o publica como atual; rótulo de vencido em `BuildPanel.tsx:75`; mostrar a oferta suspensa como desatualizada: M13 | M5, M13 | E2E |
-| RF-83 | Atualizar tudo ao voltar | 🟡 | Toda observação aceita atualiza preço, estoque e data, mesmo sem mudança; sem worker | M5 | Integração |
+| RF-83 | Atualizar tudo ao voltar | ✅ | O worker pede à fonte todas as ofertas da loja, e toda observação aceita atualiza preço, estoque e verificação, mesmo sem mudança; testado | M5 | Integração |
 | RF-84 | Correspondência com alta confiança | ⛔ | Sem ocorrência | M7 | Conjunto rotulado |
 | RF-85 | Incerto fica separado | ⛔ | Sem ocorrência | M7 | Conjunto rotulado |
 | RF-86 | Duplicatas na mesma loja | ⛔ | Sem ocorrência | M7 | Conjunto rotulado |
@@ -288,29 +289,29 @@ M0 Decisões
 | RF-88 | Desempate pelo mais barato | ⛔ | Sem ocorrência | M7 | Unitário |
 | RF-89 | Publicar cada alteração válida | 🟡 | Cada gravação é uma transação que move a revisão; a API a publica na próxima verificação com tráfego (até 60 s), sem reiniciar; testado também na imagem de produção (4 s com intervalo de 5 s). Produção ainda no arquivo; worker: M4 | M3, M5 | Concorrência |
 | DA | Autonomia sem inventar dados | 🟡 | Regra de dados ✅ (`build.rs:80`, `generator.rs:425`); operação ⛔ | M4 a M15 | M15 |
-| PT-01 | Capacidade horária | ⛔ | Quantificada em `ARCHITECTURE.md` seção 6 | M4 | Simulador |
-| PT-02 | Persistência da fila | 🟡 | Colunas de fila, situação da loja e tentativas gravadas no banco (M2, M3); uso em M4 | M4 | Matar processo |
+| PT-01 | Capacidade horária | 🟡 | Quantificada em `ARCHITECTURE.md` seção 6; fila prioriza lojas saudáveis; atraso medido em `montae-worker status`; sem medição com fonte real | M4 | Simulador |
+| PT-02 | Persistência da fila | ✅ | Fila, lease, tentativas e situação do worker no PostgreSQL; worker morto no meio da coleta é recuperado pelo lease, testado | M4 | Matar processo |
 | PT-03 | Publicação sem estado parcial | ✅ | Transação por gravação; cada resposta usa um único instantâneo; 100 buscas concorrentes durante mudanças sem resposta mista (`tests/db_mode.rs`) | M3 | Concorrência |
 | PT-04 | 6 h × 3 falhas | ✅ | Precedência de P-01 implementada em `effective_status` e testada caso a caso; validade sempre pelo relógio | M5 | Tabela |
 | PT-05 | Sem valor fictício | 🟡 | Preço ausente ✅; estoque desconhecido preservado no ciclo de vida e no histórico; frete e campos novos a fazer | M5, M11 | Propriedade |
 | PT-06 | Pontuação e limiar | ⛔ | Sem ocorrência | M7 | Conjunto rotulado |
 | PT-07 | Histórico sem confundir preço antigo | ✅ | Histórico por oferta, separado do preço atual; a série nunca passa da última verificação aceita; descontinuado consultável | M6 | Propriedade |
-| PT-08 | Hospedagem | 🌐 | Avaliada, `ARCHITECTURE.md` seções 7 e 9 e `docs/db/PROVEDOR_BANCO.md`; teto de R$ 50 (C-10) | M2, M4 | Medição real |
-| PT-09 | Integração verificada | 🌐 | Nenhuma confirmada | M8 | Termos arquivados |
-| PT-10 | Observabilidade | 🟡 | `/health` e logs; sem alerta; A-08 | M9 | Falhas simuladas |
+| PT-08 | Hospedagem | 🌐 | Banco: Supabase Free recomendado (`docs/db/PROVEDOR_BANCO.md`); worker: Render Cron Job recomendado, mínimo de US$ 1/mês (`docs/process/WORKER.md`); nada contratado | M2, M4 | Medição real |
+| PT-09 | Integração verificada | 🌐 | Nenhuma confirmada; auditoria das lojas e programas em `docs/fontes/FONTES_E_AFILIADOS.md`; o binário não tem adaptador autorizado | M8 | Termos arquivados |
+| PT-10 | Observabilidade | 🟡 | `/health`, logs estruturados do worker, `worker_status` e `montae-worker status` (sai com 1 com fila atrasada ou worker parado); alerta automático é M9 | M9 | Falhas simuladas |
 | CA-01 | Atualização sem intervenção | ⛔ 🌐 | Manual | M8, M15 | 30 dias |
-| CA-02 | Loja indisponível não bloqueia | ⛔ | Sem coleta | M4 | Simulador |
-| CA-03 | Falhas transitórias recuperadas | ⛔ | Sem coleta | M4, M5 | Falhas simuladas |
+| CA-02 | Loja indisponível não bloqueia | 🟡 | Comprovado em teste: loja que falha ou trava não segura a seguinte; sem coleta real | M4 | Simulador |
+| CA-03 | Falhas transitórias recuperadas | 🟡 | Comprovado em teste: novas tentativas pela agenda, volta da loja e recuperação de tentativa abandonada; sem coleta real | M4, M5 | Falhas simuladas |
 | CA-04 | Oferta inválida não contamina | 🟡 | Motor recusa esgotada, sem estoque e vencida em 7 dias; oferta suspensa, pendente ou removida não chega ao motor; bancada avisa; A-05 segue | M5, M11 | Propriedade |
 | CA-05 | Preço e histórico preservados | 🟡 | Histórico gravado e protegido no banco; backup ensaiado linha a linha; backup agendado falta | M6, M9 | Propriedade + backup |
 | CA-06 | Duplicatas com cautela | ⛔ | Sem ocorrência | M7 | Conjunto rotulado |
 | CA-07 | Publicação incremental | 🟡 | Publicação pela revisão, sem deploy (testado); produção ainda no arquivo | M3 | Concorrência |
-| CA-08 | Worker recupera estado | ⛔ | Sem worker | M4 | Matar processo |
+| CA-08 | Worker recupera estado | 🟡 | Comprovado em teste: estado no banco, tentativa abandonada recuperada pelo lease; sem worker em produção | M4 | Matar processo |
 | CA-09 | Acompanhar e configurar | ⛔ | Sem ocorrência | M12 | E2E |
 | CA-10 | Problemas críticos comunicados | ⛔ | Sem alerta | M9 | Falhas simuladas |
 | CA-11 | Sem operador diário | ⛔ | Rotina semanal manual | M15 | 30 dias |
 
-**Totais das 89 decisões (atualizado em 02/11/2026, M3 no branch):** 2 corretas · 30 parciais · 5 contradizem o requisito · 51 não implementadas · 1 regra de processo. Dessas, 6 também dependem de serviço externo. **As 2 corretas (RF-27 e RF-28) são regras de gravação do histórico; nenhuma decisão de operação está integralmente cumprida em produção**, que ainda serve o arquivo.
+**Totais das 89 decisões (atualizado em 04/11/2026, M4 no branch):** 10 corretas · 30 parciais · 4 contradizem o requisito · 44 não implementadas · 1 regra de processo. Dessas, 6 também dependem de serviço externo. **As corretas são regras de gravação e de processamento comprovadas em teste; nenhuma decisão de operação está cumprida em produção**, que ainda serve o arquivo, e nenhuma coleta automática real está ativa.
 
 **O que precisa ser preservado do código atual:** compatibilidade e finanças como estados separados (`build.rs:15-41`), preço ausente diferente de zero (`generator.rs:425`), centavos inteiros, moedas sem mistura (`price.rs:20-23`), ordem determinística (`ranking.rs`), limite de concorrência (`limits.rs`) e catálogo inválido impedindo a subida (`main.rs:39-41`). Esses pontos sustentam partes de RF-03, 04, 33, DA e PT-05.
 

@@ -1,6 +1,6 @@
 # Montaê — Arquitetura
 
-**Versão:** 1.2 · **Data:** 02/11/2026 · **Situação:** direção aprovada em 02/11/2026. M1 e M2 implementadas; M3 implementada no branch `feat/m1-m2`, com a base de M5 e M6 (ciclo de vida das ofertas e histórico), **sem publicação**. O que está implementado aparece marcado como tal; o restante continua só no papel.
+**Versão:** 1.3 · **Data:** 04/11/2026 · **Situação:** direção aprovada em 02/11/2026. M1 e M2 implementadas; M3 (com a base de M5 e M6) e M4 implementadas no branch `feat/m1-m2`, **sem publicação e sem coleta real**: nenhuma fonte oficial está autorizada. O que está implementado aparece marcado como tal; o restante continua só no papel.
 **Requisitos:** `docs/PRODUCT_SPEC.md` (RF, DA, PT, CA, C, P). **Fases:** `docs/IMPLEMENTATION_PLAN.md`. **Estado atual medido:** `docs/audit/auditoria-e-plano-arquitetura.md`.
 
 **Marcações:** **[E]** fonte externa consultada · **[S]** fonte secundária · **[NC]** não confirmado · **[prov.]** depende de decisão pendente do proprietário.
@@ -209,6 +209,10 @@ O worker é um binário que **roda até não haver loja vencida e sai**. O mesmo
 | **GitHub Actions, repo público** | Grátis **[E]** | Até 6 h | Código exposto; termos restringem uso não relacionado **[E]**; desativa após 60 dias sem atividade **[E]**; atrasos | Só se aceitar abrir o código |
 | **Oracle Always Free** | Grátis; exige cartão **[S]** | Sim | Instância ociosa pode ser recolhida; cotas mudaram **[S, NC]**; manter servidor contraria DA | Plano C |
 | **Render Web Free como worker** | — | Não | Dorme, reinicia; manter acordado é abuso **[E: fórum]** | **Rejeitada** |
+
+**Implementado em M4** (`backend/crates/worker`, `montae_db::queue`, `montae_core::lifecycle::schedule`): a fila é a tabela `stores`, como acima; a trava global é `pg_try_advisory_lock` numa conexão fora do pool; cada busca roda numa thread própria e é cancelada no limite (1 h, ou 2 h com até duas lojas problemáticas e nenhuma saudável esperando); a agenda segue RF-01 e RF-76 a RF-80, com C-01, C-14 e C-15 provisórios. Operação, custos e limitações: `docs/process/WORKER.md`. **O registro de adaptadores de produção está vazio**: a auditoria das fontes (`docs/fontes/FONTES_E_AFILIADOS.md`) não encontrou nenhuma API ou feed oficial já utilizável.
+
+Atualização de 04/11/2026 da documentação do Render: cron job com cobrança por segundo, **mínimo de US$ 1/mês**, no máximo uma execução ativa por vez e interrupção após 12 h **[E]**. Isso confirma o Render Cron Job como opção recomendada, cerca de R$ 6/mês quando houver fonte.
 
 **Não existe opção grátis, confiável e privada** que cumpra RF-01, RF-76 e RF-77 ao mesmo tempo. **Teto decidido (C-10, 02/11/2026): R$ 50/mês para toda a infraestrutura, incluindo banco, worker e monitoramento.** A opção de M4 precisa caber nele. Se a coleta a cada hora não couber, as alternativas e seus impactos voltam ao proprietário antes de qualquer mudança em RF-01.
 

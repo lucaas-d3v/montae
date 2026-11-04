@@ -18,6 +18,9 @@
 - Banco: `make db-up` | `make db-test` | `make db-import` | `make db-export` | `make db-drill` | `make db-probe` |
   `make db-check` | `make run-b-db` (API lendo o banco) | `make db-prepare` (atualiza `backend/.sqlx` depois de mudar
   consulta ou migração). Migração aplicada é imutável: mudança de esquema é migração nova, só de acréscimo.
+- Worker de coleta (M4, `backend/crates/worker`): `make worker-run` | `make worker-serve` | `make worker-status`. Nenhuma
+  fonte está autorizada: não registrar adaptador sem API ou feed oficial, termos e credencial (`docs/process/WORKER.md`,
+  `docs/fontes/FONTES_E_AFILIADOS.md`). Adaptadores de teste ficam só nos testes.
 - Imagem do Render: `tools/smoke-render-image.sh` (exige Docker).
 - Frontend: `cd frontend && npm run dev` | `build` | `lint` | `preview` | `test` | `test:e2e`.
 - Frontend pela raiz: `make run-f` | `make dev` | `make test-f` | `make test-e2e`.

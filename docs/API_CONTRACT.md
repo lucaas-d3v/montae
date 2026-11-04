@@ -162,12 +162,16 @@ Cada componente expõe também os preços:
   mesmo preço que o motor soma. Todos `null` quando não há preço; dentro de uma
   configuração, os componentes vêm sem preço.
 
-`origin` (e `price_origin`) diz como o preço foi obtido. Hoje só existe
-`"manual"`: uma pessoa conferiu a oferta na página da loja. É a exceção
-temporária autorizada pela decisão C-02 (02/11/2026), que exige mostrar a
-origem e a data da última verificação. `null` significa origem não informada,
-nunca presumida. Outros valores entram de forma aditiva com a primeira
-integração oficial (RF-32, RF-34).
+`origin` (e `price_origin`) diz como o preço foi obtido:
+
+- `"manual"`: uma pessoa conferiu a oferta na página da loja. É a exceção
+  temporária autorizada pela decisão C-02 (02/11/2026), que exige mostrar a
+  origem e a data da última verificação. Vale 7 dias;
+- `"api"` e `"feed"` (aditivos, M4): lidos de API ou feed oficial da loja pelo
+  worker de coleta (RF-32, RF-34). Valem 6 horas desde a última verificação
+  aceita (RF-02). **Nenhuma fonte oficial está ativa:** hoje todas as ofertas
+  são `"manual"`;
+- `null`: origem não informada, nunca presumida.
 
 O endpoint não tem paginação. O catálogo versionado possui 163 componentes e 37
 preços, 26 da KaBuM! e 11 da Amazon Brasil, todos com `origin: "manual"`. O
@@ -640,13 +644,15 @@ motivos.
 ### Freshness
 
 A freshness é medida contra o **tempo atual**, não contra `updated_at` do
-catálogo. Os preços atuais são de coleta manual e valem **7 dias** desde a
-verificação (`Catalog.max_price_age_days`; decisão C-02 de 02/11/2026: dado
-vencido não participa das recomendações). Um catálogo antigo não faz preços
-antigos parecerem atuais, e uma verificação com data futura conta como vencida.
-Preço desatualizado não entra em `configs`, mas permanece visível em
-`review_candidates` com `stale_price`. As 6 horas de RF-02 valem para a coleta
-automática, que ainda não existe.
+catálogo, e depende da origem do preço. Coleta manual e origem não informada
+valem **7 dias** desde a verificação (`Catalog.max_price_age_days`; decisão
+C-02 de 02/11/2026: dado vencido não participa das recomendações). API e feed
+oficiais valem **6 horas** (RF-02). Um catálogo antigo não faz preços antigos
+parecerem atuais, e uma verificação com data futura conta como vencida. Preço
+desatualizado não entra em `configs`, mas permanece visível em
+`review_candidates` com `stale_price`. `max_price_age_days` (no catálogo e em
+`/health`) continua sendo a validade da coleta manual. Hoje todos os preços
+são de coleta manual.
 
 ### Formato de `compatibility_checks`
 

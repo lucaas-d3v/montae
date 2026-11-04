@@ -53,7 +53,9 @@ A API publica a mudança na próxima verificação com tráfego (até 60 s). A i
 - `observed_at` igual ou mais antigo que o registrado no banco não muda nada; repetir a importação é seguro;
 - **mesmo `observed_at` com outro preço ou estoque recusa a importação inteira.** Correção exige nova verificação, com
   a data dela (RF-42);
-- `observed_at` no futuro recusa a importação inteira.
+- `observed_at` no futuro recusa a importação inteira;
+- `origin` diferente de `"manual"` numa verificação nova recusa a importação: preço de API ou feed oficial só entra pelo
+  worker de coleta (`docs/process/WORKER.md`).
 
 **Preço suspeito (limiar provisório, C-05 pendente):** queda de 50% ou mais, ou alta de 100% ou mais, em relação ao
 último preço aceito da mesma oferta. A importação avisa, a oferta sai do catálogo publicado e das recomendações, e o

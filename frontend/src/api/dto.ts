@@ -34,8 +34,11 @@ export interface HealthResponse {
   status: string
 }
 
-/** Como o preço foi obtido. `manual`: observado por uma pessoa na página da loja (exceção C-02). */
-export const OFFER_ORIGINS = ['manual'] as const
+/**
+ * Como o preço foi obtido. `manual`: observado por uma pessoa na página da loja (exceção C-02). `api` e `feed`:
+ * lido de API ou feed oficial da loja pelo worker de coleta (RF-32, RF-34); nenhuma fonte oficial está ativa.
+ */
+export const OFFER_ORIGINS = ['manual', 'api', 'feed'] as const
 export type OfferOrigin = (typeof OFFER_ORIGINS)[number]
 
 export interface PriceOut {

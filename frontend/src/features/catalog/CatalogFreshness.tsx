@@ -8,11 +8,21 @@ import styles from './CatalogFreshness.module.css'
 function originStatement(data: CatalogResponse): string {
   const priced = data.components.filter((component) => component.price_cents !== null)
   const manual = priced.filter((component) => component.price_origin === 'manual').length
+  const official = priced.filter((component) => component.price_origin === 'api' || component.price_origin === 'feed').length
+  const unknown = priced.length - manual - official
   if (priced.length > 0 && manual === priced.length) {
     return 'Todos os preços são de coleta manual: uma pessoa conferiu cada um na página da loja.'
   }
-  if (manual > 0) {
-    return `${manual} de ${priced.length} preços são de coleta manual; os demais estão com origem não informada.`
+  if (priced.length > 0 && official === priced.length) {
+    return 'Todos os preços vêm de API ou feed oficial das lojas.'
+  }
+  if (manual > 0 || official > 0) {
+    const parts = [
+      manual > 0 ? `${manual} de coleta manual` : null,
+      official > 0 ? `${official} de API ou feed oficial` : null,
+      unknown > 0 ? `${unknown} com origem não informada` : null,
+    ].filter((part): part is string => part !== null)
+    return `Dos ${priced.length} preços, ${parts.join(', ')}.`
   }
   return 'Preços com origem não informada.'
 }

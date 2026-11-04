@@ -28,6 +28,19 @@ describe('CatalogFreshness', () => {
     expect(screen.getByText('Verificação mais antiga').nextElementSibling?.textContent).toBe('25/10/2026')
   })
 
+  it('separa preço manual de preço de fonte oficial, sem chamar nenhum de origem não informada', () => {
+    const priced = data.components.filter((component) => component.price_cents !== null)
+    const mixed = {
+      ...data,
+      components: data.components.map((component) =>
+        component.price_cents === null ? component : { ...component, price_origin: component === priced[0] ? ('feed' as const) : ('manual' as const) },
+      ),
+    }
+    render(<CatalogFreshness data={mixed} now={new Date('2026-10-31T12:00:00Z')} />)
+    expect(screen.getByText(new RegExp(`Dos ${priced.length} preços, ${priced.length - 1} de coleta manual, 1 de API ou feed oficial\\.`))).toBeTruthy()
+    expect(screen.queryByText(/origem não informada/)).toBeNull()
+  })
+
   it('não presume a origem quando a API não a informa', () => {
     render(<CatalogFreshness data={data} now={new Date('2026-10-31T12:00:00Z')} />)
     expect(screen.getByText(/origem não informada/)).toBeTruthy()

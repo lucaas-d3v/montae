@@ -13,6 +13,11 @@ describe('procedência do preço (C-02)', () => {
     expect(provenanceText(null, VERIFIED)).toBe('Origem não informada · verificado em 01/11/2026')
   })
 
+  it('identifica API e feed oficiais', () => {
+    expect(provenanceText('feed', VERIFIED)).toBe('Feed oficial da loja · verificado em 01/11/2026')
+    expect(provenanceInline('api', VERIFIED)).toBe('api oficial da loja, verificado em 01/11/2026')
+  })
+
   it('sem data, mostra só a origem', () => {
     expect(provenanceText('manual', null)).toBe('Coleta manual')
   })

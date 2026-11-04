@@ -4,10 +4,12 @@ import { formatDateBR } from '../../lib/dates'
 /**
  * Origem do preço, como a API informa. Hoje todo preço é de coleta manual: uma pessoa conferiu a página
  * da loja. É a exceção temporária autorizada pela decisão C-02, que exige mostrar a origem e a data da
- * última verificação sempre que o preço aparece.
+ * última verificação sempre que o preço aparece. API e feed oficiais entram com a primeira integração.
  */
 export const ORIGIN_LABELS: Record<OfferOrigin, string> = {
   manual: 'Coleta manual',
+  api: 'API oficial da loja',
+  feed: 'Feed oficial da loja',
 }
 
 const UNKNOWN_ORIGIN = 'Origem não informada'

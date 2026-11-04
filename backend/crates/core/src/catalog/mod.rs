@@ -101,6 +101,8 @@ pub struct Catalog {
     pub explanation: Option<String>,
     pub max_price_age_days: u32,
     prices_by_component: HashMap<String, Vec<usize>>,
+    /// Validade de exibição por fonte oficial, da política comercial; sem entrada, vale a da origem.
+    source_validity: HashMap<String, i64>,
 }
 
 impl Catalog {
@@ -167,7 +169,27 @@ impl Catalog {
             explanation,
             max_price_age_days,
             prices_by_component,
+            source_validity: HashMap::new(),
         })
+    }
+
+    /// Mantém só os preços aceitos por `keep`, na mesma ordem. Devolve quantos saíram.
+    pub fn retain_prices(&mut self, mut keep: impl FnMut(&PriceRecord) -> bool) -> usize {
+        let before = self.prices.len();
+        self.prices.retain(|price| keep(price));
+        self.prices_by_component.clear();
+        for (index, price) in self.prices.iter().enumerate() {
+            self.prices_by_component
+                .entry(price.component_id.clone())
+                .or_default()
+                .push(index);
+        }
+        before - self.prices.len()
+    }
+
+    /// Validade de exibição por fonte, em microssegundos (`CommercialPolicy::display_validity`).
+    pub fn set_source_validity(&mut self, validity: HashMap<String, i64>) {
+        self.source_validity = validity;
     }
 
     pub fn empty(explanation: Option<&str>) -> Self {
@@ -250,11 +272,25 @@ impl Catalog {
         }
     }
 
+    /// Validade do preço: a da fonte, quando a política comercial a define; senão, a da origem.
+    pub fn validity_of(&self, price: &PriceRecord) -> i64 {
+        self.source_override(price)
+            .unwrap_or_else(|| self.validity_micros(price.origin))
+    }
+
+    fn source_override(&self, price: &PriceRecord) -> Option<i64> {
+        price
+            .source_key
+            .as_deref()
+            .and_then(|key| self.source_validity.get(key))
+            .copied()
+    }
+
     /// Microssegundos até o preço sair da janela; negativo depois disso. `None` se a data é inválida.
     pub fn price_time_left(&self, price: &PriceRecord, now_utc_micros: i64) -> Option<i64> {
         price
             .observed_utc_micros()
-            .map(|observed| observed + self.validity_micros(price.origin) - now_utc_micros)
+            .map(|observed| observed + self.validity_of(price) - now_utc_micros)
     }
 
     /// Resume idade e disponibilidade de todos os preços no instante `now_utc_micros`.
@@ -273,11 +309,15 @@ impl Catalog {
                 .map(|(_, price)| price.last_updated_iso8601.as_str()),
         };
         for price in &self.prices {
-            let warning = if price.origin.is_some_and(OfferOrigin::is_official) {
+            let standard = if price.origin.is_some_and(OfferOrigin::is_official) {
                 OFFICIAL_EXPIRY_WARNING_MICROS
             } else {
                 PRICE_EXPIRY_WARNING_DAYS * MICROS_PER_DAY
             };
+            // Validade curta da fonte (Amazon: 1 hora) pede aviso proporcional, senão tudo estaria "a vencer".
+            let warning = self
+                .source_override(price)
+                .map_or(standard, |validity| standard.min(validity / 4));
             if self.is_price_stale(price, now_utc_micros) {
                 report.stale += 1;
             } else if self

@@ -21,8 +21,6 @@
 //! nova verificação trouxer preço normal, ou quando o mesmo preço for confirmado em
 //! [`SUSPECT_CONFIRMATIONS`] verificações com pelo menos 1 hora entre elas (RF-18, RF-19).
 
-use serde::Serialize;
-
 use super::MICROS_PER_HOUR;
 use super::store::{StoreState, StoreStatus};
 use crate::domain::enums::{Currency, string_enum};

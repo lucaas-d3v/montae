@@ -44,6 +44,9 @@ pub struct PriceRecord {
     pub note: Option<String>,
     /// Origem do registro; `None` quando o catálogo não informa, sem presumir.
     pub origin: Option<OfferOrigin>,
+    /// Fonte de dados da política comercial que produziu o registro. Vem do banco; no arquivo, a coleta
+    /// manual fica implícita.
+    pub source_key: Option<String>,
     /// Instante de observação em UTC, calculado na construção. `None` significa não avaliável.
     observed_utc_micros: Option<i64>,
 }
@@ -73,6 +76,7 @@ impl PriceRecord {
             shipping_note: None,
             note: None,
             origin: None,
+            source_key: None,
             observed_utc_micros,
         }
     }

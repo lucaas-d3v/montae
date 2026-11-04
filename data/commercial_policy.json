@@ -1,0 +1,399 @@
+{
+  "format_version": 1,
+  "reviewed_at": "2026-11-04",
+  "stores": [
+    { "name": "KaBuM!", "hosts": ["www.kabum.com.br"] },
+    { "name": "Amazon Brasil", "hosts": ["www.amazon.com.br"] },
+    { "name": "Terabyte", "hosts": ["www.terabyteshop.com.br"] },
+    { "name": "Pichau", "hosts": ["www.pichau.com.br"] },
+    { "name": "Mercado Livre", "hosts": ["www.mercadolivre.com.br", "produto.mercadolivre.com.br"] },
+    { "name": "Magazine Luiza", "hosts": ["www.magazineluiza.com.br"] }
+  ],
+  "sources": [
+    {
+      "key": "manual",
+      "name": "Coleta manual do Montaê",
+      "origin": "manual",
+      "status": "active",
+      "stores": ["KaBuM!", "Amazon Brasil"],
+      "rules": {
+        "cache_hours": 168,
+        "price_storage": "unlimited",
+        "metadata_storage": "unlimited",
+        "public_display": "allowed",
+        "price_history": "allowed",
+        "image_storage": "forbidden",
+        "refresh_hours": null,
+        "attribution": null,
+        "redistribution": "allowed"
+      },
+      "evidence": [
+        {
+          "reference": "docs/PRODUCT_SPEC.md, seção 5.1",
+          "consulted_at": "2026-11-02",
+          "excerpt": "C-02: preços manuais temporários, com origem e data visíveis; vencido fora (decisão do proprietário, seção 5.1 da especificação).",
+          "certainty": "confirmed"
+        }
+      ],
+      "notes": "Observação própria, feita por uma pessoa na página pública da loja, exceção temporária de C-02. Fotos de produto nunca são guardadas sem autorização (B6). Risco em aberto: segundo o resumo do buscador, as Condições de Uso da Amazon.com.br excluem da autorização a obtenção ou uso de listas de produtos, descrições ou preços; a página oficial não abriu para leitura (docs/fontes/FONTES_E_AFILIADOS.md)."
+    },
+    {
+      "key": "amazon-creators-api",
+      "name": "Amazon Creators API",
+      "origin": "api",
+      "status": "pending_approval",
+      "stores": ["Amazon Brasil"],
+      "rules": {
+        "cache_hours": 1,
+        "price_storage": { "max_hours": 24 },
+        "metadata_storage": "unlimited",
+        "public_display": "allowed",
+        "price_history": "forbidden",
+        "image_storage": "forbidden",
+        "refresh_hours": 1,
+        "attribution": "Os preços e a disponibilidade dos produtos estão corretos na data/horário indicados e poderão sofrer alterações.",
+        "redistribution": "forbidden"
+      },
+      "evidence": [
+        {
+          "reference": "https://associados.amazon.com.br/help/operating/policies/",
+          "consulted_at": "2026-11-03",
+          "excerpt": "Preço e disponibilidade só por link da Amazon ou pela API, com data/hora ao lado, atualização ao menos de hora em hora; conteúdo (exceto imagens) em cache por até 24 horas; imagens nunca armazenadas; ASIN pode ser guardado por tempo indeterminado.",
+          "certainty": "confirmed"
+        },
+        {
+          "reference": "https://affiliate-program.amazon.com/creatorsapi/docs/en-us/introduction",
+          "consulted_at": "2026-11-04",
+          "excerpt": "Requisitos: estar inscrito no Programa de Associados do marketplace, ter ao menos 10 vendas qualificadas nos últimos 30 dias, registrar o acesso à API e gerar credenciais.",
+          "certainty": "confirmed"
+        }
+      ],
+      "notes": "Sem acesso: exige conta de Associado aprovada e 10 vendas qualificadas em 30 dias. O limite de chamadas da Creators API não foi encontrado na documentação lida. Histórico de preço proibido porque o conteúdo só pode ficar 24 horas guardado."
+    },
+    {
+      "key": "awin-kabum-feed",
+      "name": "Feed de produtos da KaBuM! na Awin",
+      "origin": "feed",
+      "status": "unknown",
+      "stores": ["KaBuM!"],
+      "rules": {
+        "cache_hours": "unknown",
+        "price_storage": "unknown",
+        "metadata_storage": "unknown",
+        "public_display": "unknown",
+        "price_history": "unknown",
+        "image_storage": "unknown",
+        "refresh_hours": "unknown",
+        "attribution": "unknown",
+        "redistribution": "unknown"
+      },
+      "evidence": [
+        {
+          "reference": "https://help.awin.com/docs/product-feed-faqs",
+          "consulted_at": "2026-11-04",
+          "excerpt": "Feeds no formato Awin ou Google Shopping; campos obrigatórios: ID, nome, preço, imagem, URL, categoria e descrição; estoque não é obrigatório; feed sem atualização por dois anos é apagado. Não trata de licença de uso, armazenamento nem comparador.",
+          "certainty": "confirmed"
+        },
+        {
+          "reference": "https://www.awin.com/ca/terms-and-conditions/publisher-terms-and-conditions-2017",
+          "consulted_at": "2026-11-04",
+          "excerpt": "Cláusula 10.1: materiais do anunciante licenciados pela duração da participação no programa, sem modificação; cláusula 10.7: dados usados só para o propósito do contrato.",
+          "certainty": "confirmed"
+        }
+      ],
+      "notes": "A existência do feed da KaBuM! só se confirma com conta aprovada. Regras de exibição e de guarda não são públicas: a fonte não pode ser ativada enquanto houver regra desconhecida."
+    },
+    {
+      "key": "lomadee-api",
+      "name": "API de afiliados da Lomadee",
+      "origin": "api",
+      "status": "unknown",
+      "stores": ["Terabyte"],
+      "rules": {
+        "cache_hours": "unknown",
+        "price_storage": "unknown",
+        "metadata_storage": "unknown",
+        "public_display": "unknown",
+        "price_history": "unknown",
+        "image_storage": "unknown",
+        "refresh_hours": "unknown",
+        "attribution": "unknown",
+        "redistribution": "unknown"
+      },
+      "evidence": [
+        {
+          "reference": "https://docs.lomadee.com.br/api-reference/introduction",
+          "consulted_at": "2026-11-04",
+          "excerpt": "Chave por afiliado no cabeçalho x-api-key; limite global de 60 pedidos por 60 segundos por chave e IP; produtos com preço, estoque e variantes. A página não traz restrição de guarda ou exibição.",
+          "certainty": "confirmed"
+        }
+      ],
+      "notes": "Termos de uso da Lomadee não abriram para leitura (erro 530). A presença da Terabyte na API só se confirma com conta."
+    },
+    {
+      "key": "mercadolivre-items-api",
+      "name": "API de itens do Mercado Livre",
+      "origin": "api",
+      "status": "unknown",
+      "stores": ["Mercado Livre"],
+      "rules": {
+        "cache_hours": "unknown",
+        "price_storage": "unknown",
+        "metadata_storage": "unknown",
+        "public_display": "unknown",
+        "price_history": "unknown",
+        "image_storage": "unknown",
+        "refresh_hours": "unknown",
+        "attribution": "unknown",
+        "redistribution": "unknown"
+      },
+      "evidence": [
+        {
+          "reference": "https://developers.mercadolivre.com.br/pt_br/itens-e-buscas",
+          "consulted_at": "2026-11-03",
+          "excerpt": "API oficial de itens e buscas, com token de acesso em todas as chamadas.",
+          "certainty": "confirmed"
+        }
+      ],
+      "notes": "Uso dos dados num comparador não encontrado nos termos lidos."
+    }
+  ],
+  "programs": [
+    {
+      "key": "amazon-associados",
+      "name": "Programa de Associados da Amazon.com.br",
+      "network": "Amazon",
+      "stores": ["Amazon Brasil"],
+      "status": "not_enrolled",
+      "link": {
+        "kind": "query_tag",
+        "hosts": ["www.amazon.com.br"],
+        "credential_env": "MONTADOR_AMAZON_ASSOCIATE_TAG",
+        "param": "tag",
+        "campaign_param": null
+      },
+      "disclosure": "Como participante do Programa de Associados da Amazon, sou remunerado pelas compras qualificadas efetuadas.",
+      "requires_official_prices": true,
+      "traffic": {
+        "google_ads": "prohibited",
+        "meta_ads": "prohibited",
+        "search_ads": "prohibited",
+        "brand_bidding": "prohibited",
+        "store_keywords": "unclear",
+        "retargeting": "prohibited",
+        "organic": "permitted",
+        "seo": "permitted",
+        "social": "permitted",
+        "direct": "permitted"
+      },
+      "evidence": [
+        {
+          "reference": "https://associados.amazon.com.br/help/operating/compare",
+          "consulted_at": "2026-11-03",
+          "excerpt": "Desde 14/04/2026, compra vinda de qualquer anúncio pago ou impulsionado vinculado à Amazon não gera comissão, com exceções limitadas.",
+          "certainty": "confirmed"
+        },
+        {
+          "reference": "https://associados.amazon.com.br/welcome/compensation",
+          "consulted_at": "2026-11-04",
+          "excerpt": "Tabela 1, comissão fixa: Câmeras e Foto, Eletrônicos e Informática, 8%; Celulares, Games e Consoles, TV e Áudio, 8%.",
+          "certainty": "confirmed"
+        },
+        {
+          "reference": "https://associados.amazon.com.br/help/node/topic/G7MJTPEP9NC3YKMG",
+          "consulted_at": "2026-11-04",
+          "excerpt": "Após a inscrição, você tem 180 dias para realizar três vendas qualificadas através dos seus links dos associados.",
+          "certainty": "confirmed"
+        }
+      ],
+      "notes": "Parâmetro de campanha (subtag) não documentado nas páginas lidas: campanha não permitida. Com o programa ativo, preço manual da Amazon deixa de ser exibido."
+    },
+    {
+      "key": "awin-kabum",
+      "name": "Programa de afiliados da KaBuM! na Awin",
+      "network": "Awin",
+      "stores": ["KaBuM!"],
+      "status": "not_enrolled",
+      "link": {
+        "kind": "awin_deeplink",
+        "hosts": ["www.awin1.com"],
+        "credential_env": "MONTADOR_AWIN_PUBLISHER_ID",
+        "advertiser_id": "17729",
+        "campaign_param": "clickref"
+      },
+      "disclosure": "O Montaê pode receber comissão da KaBuM!, pela rede Awin, por compras feitas a partir deste link. O preço para você é o mesmo.",
+      "requires_official_prices": false,
+      "traffic": {
+        "google_ads": "prohibited",
+        "meta_ads": "unclear",
+        "search_ads": "prohibited",
+        "brand_bidding": "prohibited",
+        "store_keywords": "prohibited",
+        "retargeting": "prohibited",
+        "organic": "permitted",
+        "seo": "permitted",
+        "social": "permitted",
+        "direct": "permitted"
+      },
+      "evidence": [
+        {
+          "reference": "https://ui.awin.com/merchant-profile/17729",
+          "consulted_at": "2026-11-03",
+          "excerpt": "2,30% em produtos vendidos e entregues pela KaBuM! (1P e 2P), 1,15% no marketplace (3P); atribuição de 1 dia, só na mesma sessão do último clique; proibidos Search direto e indireto, retargeting e Siteunder.",
+          "certainty": "confirmed"
+        },
+        {
+          "reference": "https://success.awin.com/articles/en_US/Knowledge/What-is-click-reference-and-what-can-I-use-this-for",
+          "consulted_at": "2026-11-04",
+          "excerpt": "ClickRef é acrescentado ao link de afiliado para acompanhar conversões; até 6 por link (clickref a clickref6). Lido só pelo resumo do buscador.",
+          "certainty": "unconfirmed"
+        }
+      ],
+      "notes": "Meta Ads: o perfil do programa proíbe mídia de busca e retargeting, não trata de anúncio em rede social. Cookies da Awin exigem consentimento prévio do visitante (cláusula 12.2 dos termos do publisher)."
+    },
+    {
+      "key": "lomadee-terabyte",
+      "name": "Terabyte na Lomadee",
+      "network": "Lomadee",
+      "stores": ["Terabyte"],
+      "status": "not_enrolled",
+      "link": {
+        "kind": "provided",
+        "hosts": [],
+        "credential_env": null,
+        "campaign_param": null
+      },
+      "disclosure": null,
+      "requires_official_prices": false,
+      "traffic": {
+        "google_ads": "unclear",
+        "meta_ads": "unclear",
+        "search_ads": "unclear",
+        "brand_bidding": "unclear",
+        "store_keywords": "unclear",
+        "retargeting": "unclear",
+        "organic": "unclear",
+        "seo": "unclear",
+        "social": "unclear",
+        "direct": "unclear"
+      },
+      "evidence": [
+        {
+          "reference": "https://www.lomadee.com.br/en/brands/terabyte",
+          "consulted_at": "2026-11-03",
+          "excerpt": "Terabyte na Lomadee: 2%, cookie de 1 dia.",
+          "certainty": "confirmed"
+        }
+      ],
+      "notes": "Os links viriam da própria Lomadee; o domínio do link não foi confirmado. Termos não lidos."
+    },
+    {
+      "key": "pichau-creators",
+      "name": "Pichau Creator Network",
+      "network": "Pichau",
+      "stores": ["Pichau"],
+      "status": "not_enrolled",
+      "link": {
+        "kind": "unknown",
+        "hosts": [],
+        "credential_env": null,
+        "campaign_param": null
+      },
+      "disclosure": null,
+      "requires_official_prices": false,
+      "traffic": {
+        "google_ads": "unclear",
+        "meta_ads": "unclear",
+        "search_ads": "unclear",
+        "brand_bidding": "unclear",
+        "store_keywords": "unclear",
+        "retargeting": "unclear",
+        "organic": "unclear",
+        "seo": "unclear",
+        "social": "unclear",
+        "direct": "unclear"
+      },
+      "evidence": [
+        {
+          "reference": "https://afiliados.pichau.com.br/",
+          "consulted_at": "2026-11-04",
+          "excerpt": "Página oficial recusou leitura automatizada (403). Pelo resumo do buscador: 18 anos, CPF ou CNPJ, conta bancária no mesmo nome, ao menos um canal público, análise manual de 3 a 5 dias úteis, autocompra proibida.",
+          "certainty": "unconfirmed"
+        }
+      ],
+      "notes": "Comissões, janela de atribuição e regras de tráfego não confirmadas."
+    },
+    {
+      "key": "mercadolivre-afiliados",
+      "name": "Programa de Afiliados e Criadores do Mercado Livre",
+      "network": "Mercado Livre",
+      "stores": ["Mercado Livre"],
+      "status": "ineligible",
+      "link": {
+        "kind": "unknown",
+        "hosts": [],
+        "credential_env": null,
+        "campaign_param": null
+      },
+      "disclosure": null,
+      "requires_official_prices": false,
+      "traffic": {
+        "google_ads": "unclear",
+        "meta_ads": "unclear",
+        "search_ads": "unclear",
+        "brand_bidding": "unclear",
+        "store_keywords": "unclear",
+        "retargeting": "unclear",
+        "organic": "unclear",
+        "seo": "unclear",
+        "social": "unclear",
+        "direct": "unclear"
+      },
+      "evidence": [
+        {
+          "reference": "https://www.mercadolivre.com.br/l/afiliados-home",
+          "consulted_at": "2026-11-03",
+          "excerpt": "Programa de Afiliados e Criadores; a página pede perfil em rede social com 10 mil seguidores.",
+          "certainty": "confirmed"
+        }
+      ],
+      "notes": "Termos (ajuda/30228) e requisitos (ajuda 42445) recusaram leitura automatizada (403). Um site sem perfil social grande não atende ao requisito lido."
+    },
+    {
+      "key": "parceiro-magalu",
+      "name": "Parceiro Magalu (divulgador)",
+      "network": "Magazine Luiza",
+      "stores": ["Magazine Luiza"],
+      "status": "not_enrolled",
+      "link": {
+        "kind": "unknown",
+        "hosts": [],
+        "credential_env": null,
+        "campaign_param": null
+      },
+      "disclosure": null,
+      "requires_official_prices": false,
+      "traffic": {
+        "google_ads": "prohibited",
+        "meta_ads": "unclear",
+        "search_ads": "prohibited",
+        "brand_bidding": "prohibited",
+        "store_keywords": "prohibited",
+        "retargeting": "unclear",
+        "organic": "unclear",
+        "seo": "unclear",
+        "social": "permitted",
+        "direct": "unclear"
+      },
+      "evidence": [
+        {
+          "reference": "https://www.parceiromagalu.com.br/divulgador/venda-mais/post/contrato-do-divulgador.html",
+          "consulted_at": "2026-11-04",
+          "excerpt": "Cláusula 4.1, V: não criar campanhas de links patrocinados em sites de busca usando o termo da marca; IX: não adquirir qualquer tipo de mídia em buscadores como Google e Bing; contrato para pessoa física, venda pela Vitrine do divulgador.",
+          "certainty": "confirmed"
+        }
+      ],
+      "notes": "O contrato prevê venda pela Vitrine hospedada pela Magalu, não por links num site de terceiros; uso num comparador não confirmado."
+    }
+  ]
+}

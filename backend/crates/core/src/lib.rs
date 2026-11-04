@@ -6,6 +6,7 @@
 //! Compatibilidade desconhecida nunca é tratada como compatibilidade confirmada.
 
 pub mod catalog;
+pub mod commerce;
 pub mod compatibility;
 pub mod domain;
 pub mod lifecycle;

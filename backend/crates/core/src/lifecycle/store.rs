@@ -9,8 +9,6 @@
 //! A fila, o lease e a cadência das novas tentativas são do worker (M4; C-01, C-14 e C-15 seguem
 //! pendentes). Aqui fica só o que cada resultado de tentativa faz com a loja.
 
-use serde::Serialize;
-
 use crate::domain::enums::string_enum;
 
 /// Falhas seguidas que suspendem a loja e todas as suas ofertas (RF-37, RF-81).

@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE store_attempts SET finished_at = $2, outcome = $3, offers_read = $4, offers_updated = $5, offers_verified = $6, offers_rejected = $7, offers_suspected = $8, offers_reactivated = $9, offers_not_found = $10, offers_unmatched = $11, error_kind = $12, error_detail = $13, next_attempt_at = $14 WHERE id = $1 AND outcome = 'running'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz",
+        "Text",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5cc19a6b151fd580708a7b79128aeea101c422a905ef66245c01a9f2a21c7c85"
+}

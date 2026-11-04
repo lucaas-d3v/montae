@@ -27,7 +27,7 @@
 use std::collections::{HashMap, HashSet};
 
 use montae_core::catalog::Catalog;
-use montae_core::domain::enums::CatalogState;
+use montae_core::domain::enums::{CatalogState, OfferOrigin};
 use montae_core::domain::price::parse_utc_micros;
 use montae_core::lifecycle::offer::{
     Observation, ObservationKind, effective_status, observe, restore, withdraw,
@@ -422,6 +422,20 @@ pub async fn import_catalog(pool: &PgPool, catalog: &Catalog) -> Result<ImportRe
             outcome.state = back.state;
             outcome.events.extend(back.events);
             outcome.price_point = outcome.price_point.or(back.price_point);
+        }
+        // A importação é coleta manual (C-02): ela não pode registrar uma verificação nova como se viesse de
+        // API ou feed oficial. O arquivo exportado pode trazer essas origens, desde que não traga dado novo.
+        if price.origin.is_some_and(OfferOrigin::is_official)
+            && !matches!(
+                outcome.kind,
+                ObservationKind::Repeated | ObservationKind::Older
+            )
+        {
+            return Err(invalid(format!(
+                "{}: a importação manual não registra preço de API ou feed (origin {:?}); use \"manual\"",
+                describe(),
+                price.origin.map(OfferOrigin::as_str).unwrap_or_default()
+            )));
         }
         match outcome.kind {
             ObservationKind::Suspected => report.offers_suspected += 1,

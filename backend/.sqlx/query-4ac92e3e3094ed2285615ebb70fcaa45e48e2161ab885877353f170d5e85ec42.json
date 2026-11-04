@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE stores SET next_attempt_at = $2, lease_token = NULL, lease_until = NULL, last_attempt_at = $3, last_attempt_outcome = $4, last_attempt_duration_ms = $5, long_attempt_streak = $6 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz",
+        "Timestamptz",
+        "Text",
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4ac92e3e3094ed2285615ebb70fcaa45e48e2161ab885877353f170d5e85ec42"
+}

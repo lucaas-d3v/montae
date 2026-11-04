@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE store_attempts SET outcome = 'interrupted', finished_at = GREATEST(now(), started_at), error_kind = 'lease_expired', error_detail = 'o worker que coletava esta loja parou antes de terminar' WHERE store_id = $1 AND outcome = 'running'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7d268e95a2328221dc2749b465df219015e28ea7091fcd1356b8db74f8e0498f"
+}

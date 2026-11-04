@@ -1,0 +1,98 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT w.worker_id, w.state, w.heartbeat_at, s.name AS \"store?\", w.last_cycle_started_at, w.last_cycle_finished_at, w.next_wakeup_at FROM worker_status w LEFT JOIN stores s ON s.id = w.current_store_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "worker_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "worker_status",
+            "name": "worker_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "worker_status",
+            "name": "state"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "heartbeat_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "worker_status",
+            "name": "heartbeat_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "store?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "stores",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "last_cycle_started_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "worker_status",
+            "name": "last_cycle_started_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "last_cycle_finished_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "worker_status",
+            "name": "last_cycle_finished_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "next_wakeup_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "worker_status",
+            "name": "next_wakeup_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "0e641e4a36879382b20aa40cfe00a0962ec0645f64484ab85769603002798779"
+}

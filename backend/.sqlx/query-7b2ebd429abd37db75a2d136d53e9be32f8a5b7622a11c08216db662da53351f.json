@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE store_attempts a SET outcome = 'interrupted', finished_at = GREATEST(now(), a.started_at), error_kind = 'lease_expired', error_detail = 'o worker que coletava esta loja parou antes de terminar' FROM stores s WHERE a.store_id = s.id AND a.outcome = 'running' AND (s.lease_until IS NULL OR s.lease_until < now() OR s.lease_token IS DISTINCT FROM a.lease_token) RETURNING a.store_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "store_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "store_attempts",
+            "name": "store_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "7b2ebd429abd37db75a2d136d53e9be32f8a5b7622a11c08216db662da53351f"
+}

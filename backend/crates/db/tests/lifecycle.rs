@@ -809,6 +809,10 @@ fn applied_migrations_never_change() {
             20_261_102_200_000,
             "c78ccf80ffaa3170a715f1e4677d346d3fef8af74205f3b252dba2a5b1824eee02832623a890b88bb41b2900116ce9fc",
         ),
+        (
+            20_261_103_120_000,
+            "46ec50ca9c75c2c856ed094a58f009d6cf368b56949b8dd257b39739f47fae94c646e730cd6cc110a0c604c854f69974",
+        ),
     ];
     let current: Vec<(i64, String)> = MIGRATOR
         .iter()

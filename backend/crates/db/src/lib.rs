@@ -25,6 +25,7 @@ pub mod import;
 pub mod lifecycle;
 pub mod probe;
 pub mod published;
+pub mod queue;
 pub mod schema;
 
 mod offers;

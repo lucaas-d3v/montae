@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE store_attempts SET outcome = 'interrupted', finished_at = now(), error_kind = 'lease_lost' WHERE id = $1 AND outcome = 'running'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f930d0198265efcf580e1db61d3ed5fd7b5f3950fb592bf84263a59e6a83cd34"
+}

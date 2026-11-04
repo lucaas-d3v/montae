@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO worker_status (singleton, worker_id, state, started_at, heartbeat_at, current_store_id, current_attempt_id, last_cycle_started_at, last_cycle_finished_at, next_wakeup_at) VALUES (TRUE, $1, $2, $3, now(), $4, $5, $6, $7, $8) ON CONFLICT (singleton) DO UPDATE SET worker_id = EXCLUDED.worker_id, state = EXCLUDED.state, started_at = EXCLUDED.started_at, heartbeat_at = now(), current_store_id = EXCLUDED.current_store_id, current_attempt_id = EXCLUDED.current_attempt_id, last_cycle_started_at = COALESCE(EXCLUDED.last_cycle_started_at, worker_status.last_cycle_started_at), last_cycle_finished_at = COALESCE(EXCLUDED.last_cycle_finished_at, worker_status.last_cycle_finished_at), next_wakeup_at = EXCLUDED.next_wakeup_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Int8",
+        "Int8",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f533c461be2d65184a225b6ec9bbaca8ec61487abff6acfd94e40a95af1348c4"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE stores SET lease_token = NULL, lease_until = NULL WHERE lease_until IS NOT NULL AND lease_until < now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "b8bf3b0b6f5a8ab7b55b239ea2669f0f4a389f7f1ba405b73eff2f76940475c1"
+}

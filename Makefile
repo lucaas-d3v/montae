@@ -1,4 +1,4 @@
-.PHONY: db-up db-down db-migrate db-check db-import db-export db-test db-prepare db-drill db-probe run-b-db help install install-back install-py install-front dev run run-b run-b-release run-b-py rollback run-f build build-b test test-py test-f test-e2e lint lint-py compare bench bench-engine audit fixtures check-prices clean
+.PHONY: db-up db-down db-migrate db-check db-import db-export db-test db-prepare db-drill db-probe run-b-db worker-run worker-serve worker-status help install install-back install-py install-front dev run run-b run-b-release run-b-py rollback run-f build build-b test test-py test-f test-e2e lint lint-py compare bench bench-engine audit fixtures check-prices clean
 
 help:
 	@echo "Comandos disponíveis:"
@@ -33,7 +33,10 @@ help:
 	@echo "  make db-check       - Confere se DATABASE_URL tem as migrações deste binário (não grava)"
 	@echo "  make db-import      - Importa data/catalog.json para DATABASE_URL"
 	@echo "  make db-export      - Exporta o catálogo de DATABASE_URL (saída padrão)"
-	@echo "  make db-test        - Testes do banco e da API lendo o banco (exige make db-up)"
+	@echo "  make db-test        - Testes do banco, do worker e da API lendo o banco (exige make db-up)"
+	@echo "  make worker-run     - Um ciclo do worker de coleta em DATABASE_URL (ou no banco local)"
+	@echo "  make worker-serve   - Worker de coleta contínuo, até Ctrl+C"
+	@echo "  make worker-status  - Fila, lojas e worker; sai com 1 se a fila atrasar"
 	@echo "  make db-prepare     - Atualiza backend/.sqlx (exige sqlx-cli 0.9.0 e make db-up)"
 	@echo "  make db-drill       - Ensaio de backup e restauração (exige Docker)"
 	@echo "  make db-probe       - Mede o banco de DATABASE_URL (grava nele; veja docs/db/PROVEDOR_BANCO.md)"
@@ -81,7 +84,7 @@ db-export:
 	$(MONTAE_DB) export-catalog
 
 db-test:
-	$(WITH_DB) cargo test --manifest-path backend/Cargo.toml -p montae-db
+	$(WITH_DB) cargo test --manifest-path backend/Cargo.toml -p montae-db -p montae-worker
 	$(WITH_DB) SQLX_OFFLINE=true cargo test --manifest-path backend/Cargo.toml -p montador-backend --features db-tests --test db_mode
 
 db-prepare:
@@ -92,6 +95,18 @@ db-probe:
 
 db-drill:
 	$(WITH_DB) tools/db/drill.sh
+
+# Worker de coleta (M4). Sem fonte autorizada, ele não coleta nada: veja docs/process/WORKER.md.
+MONTAE_WORKER = $(WITH_DB) SQLX_OFFLINE=true cargo run --quiet --manifest-path backend/Cargo.toml -p montae-worker --bin montae-worker --
+
+worker-run:
+	$(MONTAE_WORKER) run
+
+worker-serve:
+	$(MONTAE_WORKER) serve
+
+worker-status:
+	$(MONTAE_WORKER) status
 
 check-prices:
 	cargo run --quiet --manifest-path backend/Cargo.toml --bin montador-backend -- check-prices
@@ -139,8 +154,8 @@ build-b:
 	cargo build --release --manifest-path backend/Cargo.toml --bin montador-backend
 
 test:
-	@echo "Rodando testes do backend (os do banco ficam em make db-test)..."
-	cargo test --manifest-path backend/Cargo.toml --workspace --exclude montae-db
+	@echo "Rodando testes do backend (os do banco e do worker ficam em make db-test)..."
+	cargo test --manifest-path backend/Cargo.toml --workspace --exclude montae-db --exclude montae-worker
 
 test-py:
 	@echo "Rodando testes do backend Python de referência..."

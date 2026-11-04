@@ -1,0 +1,17 @@
+[package]
+name = "montae-worker"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+description = "Worker de coleta do Montaê: fila persistente no PostgreSQL, uma loja por vez, adaptadores de fontes oficiais"
+publish = false
+
+[dependencies]
+montae-core = { path = "../core" }
+montae-db = { path = "../db" }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+
+[dev-dependencies]
+sqlx = { version = "0.9.0", default-features = false, features = ["macros", "migrate", "postgres", "runtime-tokio"] }

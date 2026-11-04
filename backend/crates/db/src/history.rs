@@ -138,6 +138,11 @@ pub async fn load_component_history(
                 verified_at: offer.state.verified_at,
                 price_cents: offer.state.price_cents,
                 in_stock: offer.state.in_stock,
+                origin: offer
+                    .details
+                    .origin
+                    .as_deref()
+                    .and_then(montae_core::domain::enums::OfferOrigin::parse),
             },
         });
     }

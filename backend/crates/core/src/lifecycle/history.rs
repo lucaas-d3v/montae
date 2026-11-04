@@ -12,7 +12,8 @@
 //! - No período, a linha começa no preço em vigor no início da janela, se havia dado verificado nela.
 
 use super::offer::{OfferEventKind, OfferStatus};
-use crate::catalog::MICROS_PER_DAY;
+use crate::catalog::{MICROS_PER_DAY, OFFICIAL_MAX_AGE_MICROS};
+use crate::domain::enums::OfferOrigin;
 
 /// Períodos do gráfico (RF-26); o padrão é 30 dias (RF-25).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -85,6 +86,8 @@ pub struct OfferHistory {
     pub verified_at: i64,
     pub price_cents: u64,
     pub in_stock: Option<bool>,
+    /// Origem do dado aceito: API ou feed oficial valem 6 horas (RF-02); o resto, a validade manual.
+    pub origin: Option<OfferOrigin>,
 }
 
 /// Ponto de uma série; `price_cents: None` interrompe a linha.
@@ -158,9 +161,14 @@ fn offer_line(offer: &OfferHistory, now: i64, max_age_micros: i64) -> Vec<Series
         price_cents: Some(price),
     }) = line.last()
     {
+        let validity = if offer.origin.is_some_and(OfferOrigin::is_official) {
+            OFFICIAL_MAX_AGE_MICROS
+        } else {
+            max_age_micros
+        };
         let current = offer.status == OfferStatus::Active
             && offer.in_stock != Some(false)
-            && now - offer.verified_at <= max_age_micros;
+            && now - offer.verified_at <= validity;
         let end = if current { now } else { offer.verified_at };
         if offer.status != OfferStatus::Removed && end > last_at {
             line.push(SeriesPoint {
@@ -271,7 +279,8 @@ fn extreme(line: &[SeriesPoint], better: impl Fn(u64, u64) -> bool) -> Option<Ex
 }
 
 /// Séries do gráfico de um componente no período, com `now` como relógio. `max_age_micros` é a validade
-/// do preço (a mesma do motor), para a linha não seguir além do dado válido.
+/// do preço de coleta manual (a mesma do motor); preço de fonte oficial vale 6 horas. A linha não segue
+/// além do dado válido.
 pub fn build(
     offers: &[OfferHistory],
     period: Period,

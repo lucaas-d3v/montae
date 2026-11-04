@@ -34,6 +34,7 @@ fn offer(points: Vec<DayPoint>, events: Vec<HistoryEvent>) -> OfferHistory {
         price_cents: last.map_or(1, |(_, price)| price),
         in_stock: Some(true),
         status: OfferStatus::Active,
+        origin: None,
         points,
         events,
     }

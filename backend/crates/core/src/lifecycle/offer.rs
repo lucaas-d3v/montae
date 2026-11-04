@@ -39,12 +39,62 @@ pub const SUSPECT_RECHECK_MICROS: i64 = MICROS_PER_HOUR;
 /// Folga de relógio aceita para uma observação; além dela, a data está no futuro e é erro de dados.
 pub const CLOCK_SKEW_MICROS: i64 = 5 * 60 * 1_000_000;
 
-/// Se `price_cents` é suspeito em relação a `reference_cents`, o último preço aceito (C-05, provisório).
+/// Limiar de preço suspeito e saída da suspeita. **Provisório:** C-05 espera a decisão do proprietário.
+/// Os valores de [`SuspectPolicy::PROVISIONAL`] podem ser trocados por configuração (o worker lê
+/// `MONTAE_SUSPECT_*`), sem mudar código e sem que isso vire decisão de produto.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SuspectPolicy {
+    /// Queda, em %, a partir da qual o preço é suspeito.
+    pub drop_percent: u64,
+    /// Alta, em %, a partir da qual o preço é suspeito.
+    pub rise_percent: u64,
+    /// Verificações do mesmo preço, contando a primeira, para ele virar o novo normal.
+    pub confirmations: u32,
+    /// Intervalo mínimo entre duas verificações que contam como confirmação (RF-18).
+    pub recheck_micros: i64,
+}
+
+impl SuspectPolicy {
+    pub const PROVISIONAL: Self = Self {
+        drop_percent: SUSPECT_DROP_PERCENT,
+        rise_percent: SUSPECT_RISE_PERCENT,
+        confirmations: SUSPECT_CONFIRMATIONS,
+        recheck_micros: SUSPECT_RECHECK_MICROS,
+    };
+
+    /// Recusa limiares que desligariam a proteção: queda de 0% ou 100%, alta zero, confirmação única ou
+    /// intervalo negativo.
+    pub fn validated(self) -> Result<Self, String> {
+        if !(1..=99).contains(&self.drop_percent) {
+            return Err(format!(
+                "queda suspeita deve ser de 1% a 99%: {}",
+                self.drop_percent
+            ));
+        }
+        if self.rise_percent == 0 {
+            return Err("alta suspeita deve ser maior que 0%".to_owned());
+        }
+        if self.confirmations < 2 {
+            return Err("um preço suspeito precisa de ao menos 2 verificações".to_owned());
+        }
+        if self.recheck_micros < 0 {
+            return Err("o intervalo entre confirmações não pode ser negativo".to_owned());
+        }
+        Ok(self)
+    }
+
+    /// Se `price_cents` é suspeito em relação a `reference_cents`, o último preço aceito.
+    pub fn is_suspect(self, reference_cents: u64, price_cents: u64) -> bool {
+        let price = u128::from(price_cents) * 100;
+        let reference = u128::from(reference_cents);
+        price <= reference * u128::from(100 - self.drop_percent.min(100))
+            || price >= reference * u128::from(100 + self.rise_percent)
+    }
+}
+
+/// Se `price_cents` é suspeito em relação a `reference_cents`, pelo limiar provisório de C-05.
 pub fn is_suspect(reference_cents: u64, price_cents: u64) -> bool {
-    let price = u128::from(price_cents) * 100;
-    let reference = u128::from(reference_cents);
-    price <= reference * u128::from(100 - SUSPECT_DROP_PERCENT)
-        || price >= reference * u128::from(100 + SUSPECT_RISE_PERCENT)
+    SuspectPolicy::PROVISIONAL.is_suspect(reference_cents, price_cents)
 }
 
 /// Uma verificação bem-sucedida da página ou do feed da oferta.
@@ -189,8 +239,19 @@ fn unchanged(state: &OfferState, kind: ObservationKind) -> ObservationOutcome {
     }
 }
 
-/// Aplica uma observação feita em `observation.observed_at`, com `now` como relógio.
+/// Aplica uma observação feita em `observation.observed_at`, com `now` como relógio e o limiar
+/// provisório de preço suspeito.
 pub fn observe(
+    current: Option<&OfferState>,
+    observation: &Observation,
+    now: i64,
+) -> Result<ObservationOutcome, ObservationError> {
+    observe_with(&SuspectPolicy::PROVISIONAL, current, observation, now)
+}
+
+/// Como [`observe`], com o limiar de preço suspeito dado.
+pub fn observe_with(
+    policy: &SuspectPolicy,
     current: Option<&OfferState>,
     observation: &Observation,
     now: i64,
@@ -267,12 +328,12 @@ pub fn observe(
         ..*current
     };
 
-    if is_suspect(current.price_cents, observation.price_cents) {
+    if policy.is_suspect(current.price_cents, observation.price_cents) {
         match current.suspect {
             Some(suspect) if suspect.price_cents == observation.price_cents => {
-                if at - suspect.checked_at >= SUSPECT_RECHECK_MICROS {
+                if at - suspect.checked_at >= policy.recheck_micros {
                     let confirmations = suspect.confirmations + 1;
-                    if confirmations >= SUSPECT_CONFIRMATIONS {
+                    if confirmations >= policy.confirmations {
                         // Confirmado em horas diferentes: vira o novo normal (C-05, provisório).
                         return Ok(accept(current, observation, state, events, restored_at));
                     }

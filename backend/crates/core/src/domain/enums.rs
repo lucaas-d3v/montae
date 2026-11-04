@@ -57,12 +57,22 @@ string_enum!(
 
 string_enum!(
     /// Como o registro de preço foi obtido. `Manual`: observado por uma pessoa na página da loja,
-    /// exceção temporária autorizada em C-02 (02/11/2026). Outros valores entram com a primeira
-    /// integração oficial (RF-32, RF-34).
+    /// exceção temporária autorizada em C-02 (02/11/2026). `Api` e `Feed`: API ou feed oficial da loja
+    /// ou do programa dela (RF-32, RF-34), lidos pelo worker de coleta; só entram com uma integração
+    /// autorizada. Nenhuma fonte oficial está ativa em 03/11/2026.
     OfferOrigin {
         Manual => "manual",
+        Api => "api",
+        Feed => "feed",
     }
 );
+
+impl OfferOrigin {
+    /// API ou feed oficial: coleta automática, com validade de 6 horas (RF-02).
+    pub const fn is_official(self) -> bool {
+        matches!(self, Self::Api | Self::Feed)
+    }
+}
 
 string_enum!(CompatStatus {
     Confirmed => "confirmed",

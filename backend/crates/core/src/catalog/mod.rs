@@ -8,7 +8,7 @@ use std::collections::{HashMap, HashSet};
 use serde::Serialize;
 
 use crate::domain::component::Component;
-use crate::domain::enums::{CatalogState, ComponentType, Currency};
+use crate::domain::enums::{CatalogState, ComponentType, Currency, OfferOrigin};
 use crate::domain::price::{PriceRecord, parse_utc_micros};
 use crate::py::datetime::from_iso_format;
 
@@ -20,6 +20,12 @@ pub const DEFAULT_MAX_PRICE_AGE_DAYS: u32 = 7;
 /// Antecedência com que um preço prestes a vencer passa a ser sinalizado. Com a janela de 7 dias, um
 /// aviso maior deixaria todo preço sempre "a vencer".
 pub const PRICE_EXPIRY_WARNING_DAYS: i64 = 2;
+/// Validade de um preço de API ou feed oficial, contada da última verificação aceita (RF-02): depois de 6
+/// horas sem coleta bem-sucedida, ele sai das recomendações.
+pub const OFFICIAL_MAX_AGE_MICROS: i64 = 6 * 3_600_000_000;
+/// Aviso de vencimento para preço de fonte oficial: com a coleta de hora em hora, menos de 1 hora de
+/// validade significa várias coletas perdidas.
+pub const OFFICIAL_EXPIRY_WARNING_MICROS: i64 = 3_600_000_000;
 
 /// Situação dos preços do catálogo, da pior condição encontrada para a melhor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -234,11 +240,21 @@ impl Catalog {
         })
     }
 
+    /// Validade de um preço pela origem: 6 horas para API ou feed oficial (RF-02); para coleta manual
+    /// ou origem não informada, `max_price_age_days` (7 dias, C-02).
+    pub fn validity_micros(&self, origin: Option<OfferOrigin>) -> i64 {
+        if origin.is_some_and(OfferOrigin::is_official) {
+            OFFICIAL_MAX_AGE_MICROS
+        } else {
+            i64::from(self.max_price_age_days) * MICROS_PER_DAY
+        }
+    }
+
     /// Microssegundos até o preço sair da janela; negativo depois disso. `None` se a data é inválida.
     pub fn price_time_left(&self, price: &PriceRecord, now_utc_micros: i64) -> Option<i64> {
-        price.observed_utc_micros().map(|observed| {
-            observed + i64::from(self.max_price_age_days) * MICROS_PER_DAY - now_utc_micros
-        })
+        price
+            .observed_utc_micros()
+            .map(|observed| observed + self.validity_micros(price.origin) - now_utc_micros)
     }
 
     /// Resume idade e disponibilidade de todos os preços no instante `now_utc_micros`.
@@ -256,8 +272,12 @@ impl Catalog {
                 .min_by_key(|(observed, _)| *observed)
                 .map(|(_, price)| price.last_updated_iso8601.as_str()),
         };
-        let warning = PRICE_EXPIRY_WARNING_DAYS * MICROS_PER_DAY;
         for price in &self.prices {
+            let warning = if price.origin.is_some_and(OfferOrigin::is_official) {
+                OFFICIAL_EXPIRY_WARNING_MICROS
+            } else {
+                PRICE_EXPIRY_WARNING_DAYS * MICROS_PER_DAY
+            };
             if self.is_price_stale(price, now_utc_micros) {
                 report.stale += 1;
             } else if self

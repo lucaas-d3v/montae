@@ -13,8 +13,10 @@
 //!
 //! Instantes são microssegundos UTC, como no restante do núcleo.
 
+pub mod collect;
 pub mod history;
 pub mod offer;
+pub mod schedule;
 pub mod store;
 
 /// Microssegundos em uma hora.

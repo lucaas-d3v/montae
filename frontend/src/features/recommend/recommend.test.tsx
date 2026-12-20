@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RecommendParams } from '../../api/endpoints'
 import { parseRecommendResponse } from '../../api/guards'
 import { resetStores, jsonResponse } from '../../test/helpers'
-import recommendFixture from '../../test/fixtures/recommend-300000.json'
+import recommendFixture from '../../test/fixtures/recommend-500000.json'
 import reviewFixture from '../../test/fixtures/recommend-100000-review-only.json'
 import { configEyebrow, configLabel, configSlotRows, configToBuildSlots, countBenchMatches, suggestBudget } from './configHelpers'
 import { useRecommend } from './useRecommend'
@@ -104,7 +104,7 @@ describe('useRecommend', () => {
 
   it('StrictMode não duplica a requisição', async () => {
     const { fetchMock, resolvers } = pendingFetch()
-    const query = params(300_000)
+    const query = params(500_000)
     const { result } = renderHook(() => useRecommend(query), { wrapper: StrictMode })
     expect(result.current.status).toBe('loading')
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
@@ -117,7 +117,7 @@ describe('useRecommend', () => {
 
   it('consultas idênticas compartilham a requisição', async () => {
     const { fetchMock, resolvers } = pendingFetch()
-    const query = params(300_000)
+    const query = params(500_000)
     const first = renderHook(() => useRecommend(query))
     const second = renderHook(() => useRecommend({ ...query }))
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
@@ -130,7 +130,7 @@ describe('useRecommend', () => {
   it('trocar de consulta cancela a anterior e ignora sua resposta', async () => {
     const { fetchMock, resolvers, signals } = pendingFetch()
     const first = params(100_000)
-    const second = params(300_000)
+    const second = params(500_000)
     const { result, rerender } = renderHook(({ query }) => useRecommend(query), { initialProps: { query: first } })
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
     rerender({ query: second })
@@ -144,8 +144,8 @@ describe('useRecommend', () => {
 
   it('mantém os dados anteriores ao trocar de página do mesmo orçamento', async () => {
     const { fetchMock, resolvers } = pendingFetch()
-    const pageOne = params(300_000, 1)
-    const pageTwo = params(300_000, 2)
+    const pageOne = params(500_000, 1)
+    const pageTwo = params(500_000, 2)
     const { result, rerender } = renderHook(({ query }) => useRecommend(query), { initialProps: { query: pageOne } })
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
     resolvers[0]?.(jsonResponse(recommendFixture))
@@ -158,7 +158,7 @@ describe('useRecommend', () => {
 
   it('reutiliza o cache sem nova requisição', async () => {
     const { fetchMock, resolvers } = pendingFetch()
-    const query = params(300_000)
+    const query = params(500_000)
     const first = renderHook(() => useRecommend(query))
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
     resolvers[0]?.(jsonResponse(recommendFixture))
@@ -173,7 +173,7 @@ describe('useRecommend', () => {
   it('erro não entra no cache e retry refaz a chamada', async () => {
     const fetchMock = vi.fn(async () => jsonResponse({ error_code: 'HTTP_500', message: 'x', details: null }, 500))
     vi.stubGlobal('fetch', fetchMock)
-    const query = params(300_000)
+    const query = params(500_000)
     const { result } = renderHook(() => useRecommend(query))
     await waitFor(() => expect(result.current.status).toBe('error'))
     expect(result.current.failure?.kind).toBe('http')

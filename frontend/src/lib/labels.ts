@@ -197,6 +197,7 @@ export const REVIEW_REASON_LABELS: Record<string, { title: string; tone: Tone }>
   stale_price: { title: 'Preço desatualizado', tone: 'warning' },
   incomparable_price: { title: 'Preço em outra moeda', tone: 'info' },
   spec_conflict: { title: 'Conflito de especificação', tone: 'warning' },
+  out_of_stock: { title: 'Indisponível quando observado', tone: 'warning' },
   not_recommended: { title: 'Não recomendada', tone: 'neutral' },
 }
 

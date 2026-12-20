@@ -19,6 +19,8 @@ export interface RecommendSummary {
   review_candidates: Array<{ review_reasons: Array<{ message: string }> }>
   review_candidates_pagination: PageInfo
   explanation: string | null
+  generated_total: number
+  limit_reached: boolean
 }
 
 /** Consulta o backend real: as contagens variam com a data dos preços, então nada é fixado no teste. */

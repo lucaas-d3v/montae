@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { BuildConfigOut, ComponentOut, MountRecommendResponse, PageInfoOut } from '../../api/dto'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
@@ -95,6 +96,12 @@ export function RecommendResults({
         <span className="num">{formatBRL(budgetCents)}</span>: {plural(recommendedTotal, 'configuração recomendada', 'configurações recomendadas')} e{' '}
         {plural(reviewTotal, 'em revisão', 'em revisão')}.
       </p>
+      {data.limit_reached ? (
+        <p className={styles.limitNote}>
+          A busca parou no limite de combinações. As peças que podem ser recomendadas são avaliadas primeiro, mas parte das combinações ficou de fora.{' '}
+          <Link to="/como-funciona#limitacoes">Como a busca funciona</Link>.
+        </p>
+      ) : null}
 
       {compare.length > 0 ? (
         <CompareView

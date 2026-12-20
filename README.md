@@ -308,13 +308,24 @@ A adequação da fonte usa uma regra documentada, não uma medição:
 ## Resultado com o catálogo real
 
 Com o catálogo ativo e o instante da observação (todos os preços `fresh`), o
-motor gera **27.120 configurações**:
+produto completo tem **107.760 combinações** compatíveis. Cada consulta avalia
+até 50.000, começando pelas peças que podem ser recomendadas e que cabem no
+orçamento (ver "Busca e limite de combinações" em `docs/API_CONTRACT.md`):
 
-- **R$ 1.000,00 a R$ 2.500,00: nenhuma recomendação.** A configuração mais barata
-  custa **R$ 2.693,90**; memória e placas de vídeo estão caras no snapshot de
-  dezembro de 2026.
-- **R$ 3.000,00: 231 configurações recomendadas** (26.889 em revisão).
-- **R$ 5.000,00: 7.440 configurações recomendadas** (19.680 em revisão).
+- **Até R$ 3.500,00: nenhuma recomendação.** A montagem mais barata custa
+  R$ 2.693,90, mas usa peças indisponíveis quando o preço foi observado. Com
+  todas as peças em estoque, a mais barata custa **R$ 3.513,46**. Memória e
+  placas de vídeo estão caras no snapshot de dezembro de 2026, e várias das
+  opções mais baratas (RX 550, memórias e SSDs SGMAX, fontes MSI A600DN e
+  Gigabyte P650G) estavam esgotadas.
+- **R$ 4.000,00: 208 configurações recomendadas.**
+- **R$ 5.000,00: 1.278 configurações recomendadas.**
+- **R$ 10.000,00: 3.960 configurações recomendadas.**
+
+Em todos esses orçamentos a busca atinge o limite (`limit_reached: true`), mas
+as recomendadas são as mesmas de uma busca sem limite: a primeira passada só tem
+peças recomendáveis e termina antes dele. Todas as seis CPUs aparecem no
+resultado.
 
 Essas contagens são determinísticas para este snapshot e esta data de
 observação. Elas diminuem quando os preços envelhecem além da janela de
@@ -356,7 +367,9 @@ freshness, e não devem ser tratadas como promessa permanente.
   completos, incluindo URL, loja, `observed_at` e nota, estão em
   `data/catalog.json`.
 - Não há persistência, histórico, integração com lojas nem scraping contínuo.
-- `in_stock` é registrado, mas não é usado para escolher entre preços.
+- `in_stock: false` no preço selecionado tira a montagem das recomendadas
+  (motivo `out_of_stock`), mas não é usado para escolher entre lojas do mesmo
+  componente: vale o primeiro preço em BRL (B8 em `docs/BACKLOG.md`).
 - A compatibilidade ainda não valida dimensões físicas de GPU/cooler, altura de
   RAM, canais de memória, interfaces de armazenamento nem potência de pico
   transitória.

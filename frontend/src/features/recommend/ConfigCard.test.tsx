@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { BuildConfigOut, ComponentOut, ReviewCandidateOut } from '../../api/dto'
 import { parseCatalogResponse, parseRecommendResponse } from '../../api/guards'
 import catalogFixture from '../../test/fixtures/catalog.json'
-import recommendFixture from '../../test/fixtures/recommend-300000.json'
+import recommendFixture from '../../test/fixtures/recommend-500000.json'
 import reviewFixture from '../../test/fixtures/recommend-100000-review-only.json'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { formatMoney } from '../catalog/price'
@@ -18,13 +18,13 @@ const recommended = parseRecommendResponse(recommendFixture).configs[0] as Build
 const second = parseRecommendResponse(recommendFixture).configs[1] as BuildConfigOut
 const candidate = parseRecommendResponse(reviewFixture).review_candidates[0] as ReviewCandidateOut
 const recommendedTotal = formatMoney(recommended.total_price_cents ?? 0, recommended.currency)
-const recommendedLeft = formatMoney(300_000 - (recommended.total_price_cents ?? 0), recommended.currency)
+const recommendedLeft = formatMoney(500_000 - (recommended.total_price_cents ?? 0), recommended.currency)
 
 function setup(config: BuildConfigOut, overrides: Partial<Parameters<typeof ConfigCard>[0]> = {}) {
   const handlers = { onToggleExpanded: vi.fn(), onToggleCompare: vi.fn(), onApply: vi.fn() }
   render(
     <MemoryRouter>
-      <ConfigCard config={config} position={1} budgetCents={300_000} catalogById={byId} bench={{}} expanded={false} compareSelected={false} compareDisabled={false} {...handlers} {...overrides} />
+      <ConfigCard config={config} position={1} budgetCents={500_000} catalogById={byId} bench={{}} expanded={false} compareSelected={false} compareDisabled={false} {...handlers} {...overrides} />
     </MemoryRouter>,
   )
   return handlers
@@ -166,7 +166,7 @@ describe('CompareView', () => {
             { config: recommended, position: 1 },
             { config: second, position: 2 },
           ]}
-          budgetCents={300_000}
+          budgetCents={500_000}
           onRemove={() => undefined}
           onClear={() => undefined}
         />
@@ -186,7 +186,7 @@ describe('CompareView', () => {
   it('com uma só, pede a segunda', () => {
     render(
       <MemoryRouter>
-        <CompareView entries={[{ config: recommended, position: 1 }]} budgetCents={300_000} onRemove={() => undefined} onClear={() => undefined} />
+        <CompareView entries={[{ config: recommended, position: 1 }]} budgetCents={500_000} onRemove={() => undefined} onClear={() => undefined} />
       </MemoryRouter>,
     )
     expect(screen.getByText('Escolha mais uma configuração')).toBeTruthy()

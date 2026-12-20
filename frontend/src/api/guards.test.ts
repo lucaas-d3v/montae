@@ -3,7 +3,7 @@ import catalog from '../test/fixtures/catalog.json'
 import catalogUnavailable from '../test/fixtures/catalog-unavailable.json'
 import errorNoConfig from '../test/fixtures/error-no-config-match.json'
 import health from '../test/fixtures/health.json'
-import recommend from '../test/fixtures/recommend-300000.json'
+import recommend from '../test/fixtures/recommend-500000.json'
 import reviewOnly from '../test/fixtures/recommend-100000-review-only.json'
 import { GuardError, parseApiErrorBody, parseCatalogResponse, parseHealth, parseRecommendResponse } from './guards'
 
@@ -64,6 +64,20 @@ describe('respostas fora do contrato viram erro controlado', () => {
     const broken = clone(recommend)
     ;(broken.configs[0] as unknown as Record<string, unknown>)['total_price_cents'] = 'caro'
     expect(() => parseRecommendResponse(broken)).toThrow(/configs\[0\]\.total_price_cents/)
+  })
+
+  it('exige os campos da busca e a lista de peças indisponíveis', () => {
+    const parsed = parseRecommendResponse(recommend)
+    expect(parsed.generated_total).toBe(parsed.configs_pagination.total + parsed.review_candidates_pagination.total)
+    expect(typeof parsed.limit_reached).toBe('boolean')
+    expect(parsed.configs[0]?.out_of_stock_component_ids).toEqual([])
+
+    const withoutLimit = clone(recommend) as unknown as Record<string, unknown>
+    delete withoutLimit['limit_reached']
+    expect(() => parseRecommendResponse(withoutLimit)).toThrow(/limit_reached/)
+    const withoutStock = clone(recommend)
+    delete (withoutStock.configs[0] as unknown as Record<string, unknown>)['out_of_stock_component_ids']
+    expect(() => parseRecommendResponse(withoutStock)).toThrow(/out_of_stock_component_ids/)
   })
 
   it('enum desconhecido', () => {

@@ -141,6 +141,8 @@ async fn recommend_returns_ranked_eligible_config() {
     let body = response.json();
     assert!(body["explanation"].is_null());
     assert_eq!(body["review_candidates"], json!([]));
+    assert_eq!(body["generated_total"], 1);
+    assert_eq!(body["limit_reached"], false);
     let configs = body["configs"].as_array().unwrap();
     assert_eq!(configs.len(), 1);
     let config = &configs[0];
@@ -161,6 +163,7 @@ async fn recommend_returns_ranked_eligible_config() {
         "power_missing_component_ids",
         "incomparable_price_component_ids",
         "spec_conflict_component_ids",
+        "out_of_stock_component_ids",
     ] {
         assert_eq!(config[field], json!([]), "{field}");
     }
@@ -593,6 +596,34 @@ async fn recommend_stale_prices_are_review_candidates_not_recommendations() {
             .as_str()
             .unwrap()
             .contains("stale_price=1")
+    );
+}
+
+#[tokio::test]
+async fn recommend_out_of_stock_price_is_a_review_candidate_not_a_recommendation() {
+    let (components, mut prices) = Standard::default().parts();
+    for price in &mut prices {
+        if price.component_id == "ram1" {
+            price.in_stock = Some(false);
+        }
+    }
+    let app = build_app(common::make_catalog(components, prices));
+    let body = recommend(&app, 300_000).await.json();
+    assert_eq!(body["configs"], json!([]));
+    assert_eq!(body["generated_total"], 1);
+    let candidate = &body["review_candidates"][0];
+    assert_eq!(candidate["financial_status"], "within_budget");
+    assert_eq!(candidate["out_of_stock_component_ids"], json!(["ram1"]));
+    assert_eq!(candidate["review_reasons"][0]["code"], "out_of_stock");
+    assert_eq!(
+        candidate["review_reasons"][0]["component_ids"],
+        json!(["ram1"])
+    );
+    assert!(
+        body["explanation"]
+            .as_str()
+            .unwrap()
+            .contains("out_of_stock=1")
     );
 }
 

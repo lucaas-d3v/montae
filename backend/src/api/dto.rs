@@ -211,6 +211,7 @@ pub struct BuildConfigOut<'a> {
     aging_price_component_ids: &'a [&'a str],
     incomparable_price_component_ids: &'a [&'a str],
     spec_conflict_component_ids: &'a [&'a str],
+    out_of_stock_component_ids: &'a [&'a str],
     power_missing_component_ids: &'a [&'a str],
 }
 
@@ -250,6 +251,7 @@ impl<'a> From<&'a BuildConfig<'a>> for BuildConfigOut<'a> {
             aging_price_component_ids: &config.aging_price_component_ids,
             incomparable_price_component_ids: &config.incomparable_price_component_ids,
             spec_conflict_component_ids: &config.spec_conflict_component_ids,
+            out_of_stock_component_ids: &config.out_of_stock_component_ids,
             power_missing_component_ids: config.power_missing_component_ids(),
         }
     }
@@ -301,4 +303,8 @@ pub struct MountRecommendResponse<'a> {
     pub review_candidates: Vec<ReviewCandidateOut<'a>>,
     pub review_candidates_pagination: PageInfoOut,
     pub explanation: Option<String>,
+    /// Montagens geradas pela busca: recomendadas mais as em revisão.
+    pub generated_total: u64,
+    /// A busca parou no limite de combinações e parte do produto não foi visitada.
+    pub limit_reached: bool,
 }

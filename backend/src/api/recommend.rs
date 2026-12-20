@@ -257,6 +257,17 @@ pub fn review_reasons(config: &BuildConfig<'_>) -> Vec<ReviewReasonOut> {
             owned(&config.spec_conflict_component_ids),
         );
     }
+    if !config.out_of_stock_component_ids.is_empty() {
+        push(
+            "out_of_stock",
+            format!(
+                "Indisponível na loja quando o preço foi observado: {}.",
+                config.out_of_stock_component_ids.join(", ")
+            ),
+            None,
+            owned(&config.out_of_stock_component_ids),
+        );
+    }
     if reasons.is_empty() {
         reasons.push(ReviewReasonOut {
             code: "not_recommended",
@@ -290,7 +301,8 @@ fn explanation(
         .join("; ");
     Some(format!(
         "Nenhuma configuração atende simultaneamente a compatibilidade confirmada, \
-         adequação da fonte suficiente (adequate_by_model ou confirmed), preço atual e orçamento. \
+         adequação da fonte suficiente (adequate_by_model ou confirmed), preço atual, \
+         disponibilidade e orçamento. \
          Foram geradas {total} configurações e {} estão em review_candidates. \
          Motivos: {reason_text}. Primeiro candidato na ordem determinística: {}. {first_reasons}",
         reviewed.len(),
@@ -429,6 +441,8 @@ pub fn recommend_at(
             .collect(),
         review_candidates_pagination,
         explanation,
+        generated_total: found.candidates.len() as u64,
+        limit_reached: found.limit_reached,
     };
     Ok(serde_json::to_vec(&response).expect("a resposta é sempre serializável"))
 }

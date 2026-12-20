@@ -81,6 +81,10 @@ function CriteriaList({ config }: { config: BuildConfigOut }) {
       text: config.missing_price_component_ids.length === 0 ? 'Todas as peças têm preço em BRL' : 'Falta preço em BRL para alguma peça',
     },
     { ok: config.spec_conflict_component_ids.length === 0, text: config.spec_conflict_component_ids.length === 0 ? 'Sem conflito de especificação' : 'Há conflito de especificação registrado' },
+    {
+      ok: config.out_of_stock_component_ids.length === 0,
+      text: config.out_of_stock_component_ids.length === 0 ? 'Nenhuma peça indisponível quando observada' : 'Há peça indisponível quando o preço foi observado',
+    },
   ]
   return (
     <ul className={styles.criteria}>
@@ -219,6 +223,7 @@ function DataAlerts({ config, catalogById }: { config: BuildConfigOut; catalogBy
     { title: 'Preço para conferir na loja', ids: config.aging_price_component_ids },
     { title: 'Preço apenas em outra moeda', ids: config.incomparable_price_component_ids },
     { title: 'Conflito de especificação', ids: config.spec_conflict_component_ids },
+    { title: 'Indisponível quando observado', ids: config.out_of_stock_component_ids },
     { title: 'Sem consumo publicado', ids: config.power_missing_component_ids },
   ].filter((group) => group.ids.length > 0)
   if (groups.length === 0) return null

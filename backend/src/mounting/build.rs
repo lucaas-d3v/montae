@@ -41,6 +41,9 @@ pub struct BuildConfig<'a> {
     pub oldest_price_observed_at: Option<&'a str>,
     pub incomparable_price_component_ids: Vec<&'a str>,
     pub spec_conflict_component_ids: Vec<&'a str>,
+    /// Peças cujo preço selecionado foi observado com `in_stock: false`. Disponibilidade
+    /// desconhecida (`null`) não entra aqui.
+    pub out_of_stock_component_ids: Vec<&'a str>,
     pub recommendation_status: RecommendationStatus,
 }
 
@@ -75,6 +78,7 @@ pub struct Eligibility {
     pub has_stale_price: bool,
     pub has_incomparable_price: bool,
     pub has_spec_conflict: bool,
+    pub has_out_of_stock: bool,
 }
 
 impl Eligibility {
@@ -89,7 +93,8 @@ impl Eligibility {
             && !self.has_missing_price
             && !self.has_stale_price
             && !self.has_incomparable_price
-            && !self.has_spec_conflict;
+            && !self.has_spec_conflict
+            && !self.has_out_of_stock;
         if eligible {
             RecommendationStatus::Recommended
         } else {
@@ -110,4 +115,11 @@ pub struct GenerationResult<'a> {
     pub configs: Vec<BuildConfig<'a>>,
     pub rejected: Vec<Rejection>,
     pub limit_reached: bool,
+}
+
+impl GenerationResult<'_> {
+    /// Montagens geradas pela busca, recomendadas e em revisão.
+    pub fn generated_total(&self) -> usize {
+        self.configs.len()
+    }
 }

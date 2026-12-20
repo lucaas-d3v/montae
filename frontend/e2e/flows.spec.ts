@@ -2,20 +2,22 @@ import { expect, test } from '@playwright/test'
 import { BACKEND, collectPageErrors, count, realCatalog, realRecommend } from './helpers.ts'
 
 test.describe('Montagem por orçamento', () => {
-  test('da home ao resultado de R$ 3.000, com os dados reais do motor', async ({ page, request }) => {
+  test('da home ao resultado de R$ 5.000, com os dados reais do motor', async ({ page, request }) => {
     const errors = collectPageErrors(page)
-    const real = await realRecommend(request, 300_000)
+    const real = await realRecommend(request, 500_000)
 
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1, name: 'Monte seu PC com inteligência.' })).toBeVisible()
-    await page.getByLabel('Quanto você pretende gastar?').fill('3.000')
+    await page.getByLabel('Quanto você pretende gastar?').fill('5.000')
     await page.getByRole('button', { name: 'Começar com orçamento' }).click()
 
-    await expect(page).toHaveURL(/\/montar\/orcamento\?orcamento=300000$/)
+    await expect(page).toHaveURL(/\/montar\/orcamento\?orcamento=500000$/)
     const recommended = page.getByRole('region', { name: /Recomendadas/ })
     await expect(recommended.getByRole('heading', { name: /Recomendadas/ })).toContainText(count(real.configs_pagination.total))
     const review = page.getByRole('region', { name: /Em revisão/ })
     await expect(review.getByRole('heading', { name: /Em revisão/ })).toContainText(count(real.review_candidates_pagination.total))
+    expect(real.generated_total).toBe(real.configs_pagination.total + real.review_candidates_pagination.total)
+    await expect(page.getByText(/A busca parou no limite de combinações/)).toHaveCount(real.limit_reached ? 1 : 0)
 
     if (real.configs_pagination.total > 0) {
       const first = real.configs[0]
@@ -73,13 +75,13 @@ test.describe('Montagem por orçamento', () => {
   })
 
   test('compara duas configurações no navegador, sem chamar /mount/compare', async ({ page, request }) => {
-    const real = await realRecommend(request, 300_000)
+    const real = await realRecommend(request, 500_000)
     test.skip(real.configs.length < 3, 'o catálogo atual não tem recomendações suficientes')
     let compareCalled = false
     page.on('request', (r) => {
       if (r.url().includes('/mount/compare')) compareCalled = true
     })
-    await page.goto('/montar/orcamento?orcamento=300000')
+    await page.goto('/montar/orcamento?orcamento=500000')
     await page.getByRole('button', { name: 'Comparar: Opção 1', exact: true }).click()
     await page.getByRole('button', { name: 'Comparar: Opção 2', exact: true }).click()
     const compare = page.getByRole('region', { name: 'Comparação de configurações' })
@@ -93,9 +95,9 @@ test.describe('Montagem por orçamento', () => {
   })
 
   test('a paginação é independente e fica na URL', async ({ page, request }) => {
-    const real = await realRecommend(request, 300_000)
+    const real = await realRecommend(request, 500_000)
     test.skip(real.configs_pagination.total <= 10, 'há só uma página de recomendadas')
-    await page.goto('/montar/orcamento?orcamento=300000')
+    await page.goto('/montar/orcamento?orcamento=500000')
     const recommended = page.getByRole('region', { name: /Recomendadas/ })
     await recommended.getByRole('button', { name: 'Próxima' }).click()
     await expect(page).toHaveURL(/config_page=2/)
@@ -107,20 +109,20 @@ test.describe('Montagem por orçamento', () => {
   })
 
   test('voltar pelo menu reabre a última consulta', async ({ page }) => {
-    await page.goto('/montar/orcamento?orcamento=300000')
+    await page.goto('/montar/orcamento?orcamento=500000')
     await expect(page.getByRole('heading', { name: /Recomendadas/ })).toBeVisible()
     const nav = page.getByRole('navigation', { name: 'Navegação principal' })
     await nav.getByRole('link', { name: 'Catálogo' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Catálogo de componentes' })).toBeVisible()
     await nav.getByRole('link', { name: 'Orçamento' }).click()
-    await expect(page).toHaveURL(/orcamento=300000/)
+    await expect(page).toHaveURL(/orcamento=500000/)
     await expect(page.getByRole('heading', { name: /Recomendadas/ })).toBeVisible()
   })
 
   test('leva a configuração para a bancada, com desfazer', async ({ page, request }) => {
-    const real = await realRecommend(request, 300_000)
+    const real = await realRecommend(request, 500_000)
     test.skip(real.configs.length === 0, 'sem recomendações no catálogo atual')
-    await page.goto('/montar/orcamento?orcamento=300000')
+    await page.goto('/montar/orcamento?orcamento=500000')
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
     await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).click()
     await expect(bench.getByText('8/8 slots')).toBeVisible()

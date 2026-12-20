@@ -4,6 +4,23 @@
 //!
 //! Mede cada fase separadamente, em tempo e em alocações, com o catálogo real e um instante fixo,
 //! para que o resultado não mude quando os preços envelhecem.
+//!
+//! Antes e depois da correção de B3 (busca independente da ordem do JSON), com o catálogo de
+//! 2026-12-20, `BENCH_RUNS=30`, mesma máquina, p50:
+//!
+//! | Medida                     | Antes                         | Depois                         |
+//! | -------------------------- | ----------------------------- | ------------------------------ |
+//! | `recommend` R$ 1.000       | 12,0 ms; 27.120 geradas       | 23,8 ms; 50.000 (limite)       |
+//! | `recommend` R$ 3.000       | 11,8 ms; 231 recomendadas     | 24,2 ms; 0 recomendadas        |
+//! | `recommend` R$ 5.000       | 11,9 ms; 7.440 recomendadas   | 21,8 ms; 1.278 recomendadas    |
+//! | `recommend` R$ 10.000      | 11,8 ms; 7.680 recomendadas   | 22,5 ms; 3.960 recomendadas    |
+//! | `search_at` R$ 3.000       | 8,4 ms (0,31 µs/combinação)   | 18,0 ms (0,36 µs/combinação)   |
+//!
+//! Antes, só a primeira GPU do arquivo entrava na busca, e peças indisponíveis quando observadas
+//! eram recomendadas; o produto tinha 27.120 combinações. Depois, todas as GPUs entram (107.760
+//! combinações sem limite), a poda por orçamento e as passadas gastam o limite primeiro no que
+//! pode ser recomendado, e as recomendadas são as mesmas de uma busca sem limite. O tempo dobra
+//! porque a busca passa a usar o limite inteiro; o custo por combinação fica quase igual.
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::hint::black_box;
@@ -16,7 +33,7 @@ use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::compatibility::power::evaluate_psu_adequacy;
 use montador_backend::compatibility::rules::{check_case, check_cooler, check_ram};
 use montador_backend::config::default_catalog_path;
-use montador_backend::domain::enums::ComponentType;
+use montador_backend::domain::enums::{ComponentType, RecommendationStatus};
 use montador_backend::domain::mount::MountRequest;
 use montador_backend::domain::price::parse_utc_micros;
 use montador_backend::mounting::generator::search_at;
@@ -99,6 +116,37 @@ fn main() {
     };
     let body = br#"{"budget_cents":300000,"currency":"BRL"}"#;
 
+    println!("-- resultado por orçamento (busca com o limite padrão)");
+    for budget in [100_000_u128, 300_000, 500_000, 1_000_000] {
+        let found = search_at(
+            &catalog,
+            &MountRequest::new(budget),
+            DEFAULT_MAX_COMBOS,
+            now,
+        )
+        .expect("ok");
+        let recommended = found
+            .candidates
+            .iter()
+            .filter(|candidate| {
+                candidate.recommendation_status == RecommendationStatus::Recommended
+            })
+            .count();
+        let cpus: std::collections::BTreeSet<&str> = found
+            .candidates
+            .iter()
+            .map(|candidate| candidate.selection.cpu.id.as_str())
+            .collect();
+        println!(
+            "   R$ {:>6}: geradas={} recomendadas={} CPUs={} limite={}",
+            budget / 100,
+            found.candidates.len(),
+            recommended,
+            cpus.len(),
+            found.limit_reached
+        );
+    }
+
     println!("-- fim a fim, sem HTTP");
     for (label, budget_body) in [
         ("recommend R$3000 (com recomendadas)", &body[..]),
@@ -106,6 +154,8 @@ fn main() {
             "recommend R$1000 (com explicação)",
             &br#"{"budget_cents":100000}"#[..],
         ),
+        ("recommend R$5000", &br#"{"budget_cents":500000}"#[..]),
+        ("recommend R$10000", &br#"{"budget_cents":1000000}"#[..]),
     ] {
         let (request, pagination) = validate_recommend("", &headers, budget_body).expect("válido");
         phase(label, runs, || {

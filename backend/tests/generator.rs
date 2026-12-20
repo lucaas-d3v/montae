@@ -627,7 +627,7 @@ fn must_use_existing_is_rejected_explicitly() {
 }
 
 #[test]
-fn optional_components_use_first_candidate_and_are_priced() {
+fn optional_components_are_all_considered_and_the_cheapest_ranks_first() {
     let catalog = Standard {
         cpu_specs: Some(vec![
             ("power_draw_watts", "120"),

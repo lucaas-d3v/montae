@@ -153,12 +153,13 @@ fn shipped_catalog_has_no_recommendation_at_1000_but_generates_review_candidates
     }
 }
 
+/// Em 2026-12-20, a montagem mais barata com todas as peças em estoque custava R$ 3.513,46.
 #[test]
-fn shipped_catalog_recommends_real_configs_at_3000() {
+fn shipped_catalog_recommends_real_configs_at_5000() {
     let catalog = shipped();
     let result = generate_at(
         &catalog,
-        &MountRequest::new(300_000),
+        &MountRequest::new(500_000),
         DEFAULT_MAX_COMBOS,
         observed_at(&catalog),
     )
@@ -178,8 +179,60 @@ fn shipped_catalog_recommends_real_configs_at_3000() {
         assert!(config.missing_price_component_ids.is_empty());
         assert!(config.stale_price_component_ids.is_empty());
         assert!(config.spec_conflict_component_ids.is_empty());
-        assert!(config.total.unwrap().amount_cents <= 300_000);
+        assert!(config.out_of_stock_component_ids.is_empty());
+        assert!(config.total.unwrap().amount_cents <= 500_000);
     }
+}
+
+/// B3: toda CPU do catálogo chega ao resultado, mesmo com o limite de combinações atingido, e as
+/// recomendadas são as mesmas da busca sem limite.
+#[test]
+fn shipped_catalog_considers_every_cpu_and_recommends_as_without_limit() {
+    let catalog = shipped();
+    let now = observed_at(&catalog);
+    let request = MountRequest::new(1_000_000);
+    let capped = generate_at(&catalog, &request, DEFAULT_MAX_COMBOS, now).unwrap();
+    let cpus: std::collections::BTreeSet<&str> = capped
+        .configs
+        .iter()
+        .map(|config| config.cpu.id.as_str())
+        .collect();
+    assert_eq!(
+        cpus.len(),
+        catalog.components_of_type(ComponentType::Cpu).count()
+    );
+    let unlimited = generate_at(&catalog, &request, 0, now).unwrap();
+    assert!(capped.limit_reached);
+    assert!(!unlimited.limit_reached);
+    let recommended = |result: &montador_backend::mounting::build::GenerationResult<'_>| {
+        result
+            .configs
+            .iter()
+            .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+            .map(|c| c.id.clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(recommended(&capped), recommended(&unlimited));
+    assert!(!recommended(&capped).is_empty());
+}
+
+#[tokio::test]
+async fn real_catalog_reports_the_search_limit_in_the_200_response() {
+    let app = build_app(shipped());
+    let body = post_json(
+        &app,
+        RECOMMEND,
+        json!({"budget_cents": 1_000_000, "currency": "BRL"}),
+    )
+    .await
+    .json();
+    assert_eq!(body["limit_reached"], true);
+    assert_eq!(body["generated_total"], DEFAULT_MAX_COMBOS);
+    let total = |pagination: &str| body[pagination]["total"].as_u64().unwrap();
+    assert_eq!(
+        total("configs_pagination") + total("review_candidates_pagination"),
+        DEFAULT_MAX_COMBOS
+    );
 }
 
 #[tokio::test]

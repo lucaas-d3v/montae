@@ -295,6 +295,7 @@ export function parseBuildConfig(value: unknown, path = 'config'): BuildConfigOu
     aging_price_component_ids: strArray(o, 'aging_price_component_ids', path),
     incomparable_price_component_ids: strArray(o, 'incomparable_price_component_ids', path),
     spec_conflict_component_ids: strArray(o, 'spec_conflict_component_ids', path),
+    out_of_stock_component_ids: strArray(o, 'out_of_stock_component_ids', path),
     power_missing_component_ids: strArray(o, 'power_missing_component_ids', path),
   }
 }
@@ -338,6 +339,8 @@ export function parseRecommendResponse(value: unknown): MountRecommendResponse {
     review_candidates: arr(o, 'review_candidates', path, parseReviewCandidate),
     review_candidates_pagination: parsePageInfo(o['review_candidates_pagination'], `${path}.review_candidates_pagination`),
     explanation: optStr(o, 'explanation', path),
+    generated_total: num(o, 'generated_total', path),
+    limit_reached: bool(o, 'limit_reached', path),
   }
 }
 

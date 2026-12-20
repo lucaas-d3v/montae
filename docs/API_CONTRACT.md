@@ -195,7 +195,39 @@ abaixo são verdadeiros:
 - nenhum preço `stale` (preço `aging` é aceito, com aviso);
 - nenhum preço apenas em outra moeda (`incomparable_price_component_ids`
   vazio);
-- nenhum conflito de especificação (`spec_conflict_component_ids` vazio).
+- nenhum conflito de especificação (`spec_conflict_component_ids` vazio);
+- nenhuma peça cujo preço selecionado foi observado com `in_stock: false`
+  (`out_of_stock_component_ids` vazio). Disponibilidade desconhecida (`null`)
+  não impede a recomendação.
+
+### Busca e limite de combinações
+
+O resultado não depende da ordem dos componentes no catálogo:
+
+1. cada lista de componentes é ordenada por preço na moeda pedida (sem preço por
+   último) e, em empate, pelo `id`;
+2. antes do produto cartesiano, a busca tira as peças que não cabem no orçamento
+   nem com a opção mais barata de cada outra categoria (CPU e GPU contam como par
+   quando a CPU não tem gráficos integrados comprovados). Nenhuma montagem dentro
+   do orçamento perde peça nessa poda;
+3. a busca roda em passadas que dividem o mesmo limite de 50.000 combinações:
+   primeiro as peças que podem ser recomendadas (com preço atual, sem conflito,
+   não indisponíveis) e que cabem no orçamento; depois todas as que cabem; por
+   fim todas. Cada passada só visita combinações novas. Assim o limite é gasto
+   primeiro no que pode ser recomendado, e o que sobra preenche
+   `review_candidates`;
+4. em cada passada, o limite é dividido entre as CPUs (as de ramo menor primeiro,
+   passando o que sobra às seguintes) e, em cada CPU, entre as GPUs compatíveis.
+   Toda CPU e toda GPU compatível entram na busca; dentro de cada ramo, as
+   combinações seguem a ordem das listas, das mais baratas para as mais caras.
+
+A resposta `200` informa:
+
+- `generated_total`: montagens geradas (recomendadas mais em revisão), igual à
+  soma de `configs_pagination.total` e `review_candidates_pagination.total`;
+- `limit_reached`: `true` quando a busca parou no limite e parte das combinações
+  não foi visitada. Mesmo assim as recomendadas podem estar completas, porque a
+  primeira passada vem antes das demais.
 
 Quando existem configurações geradas mas nenhuma é recomendável, a resposta é
 **`200`** com:
@@ -328,6 +360,7 @@ Exemplo de configuração recomendada:
       "aging_price_component_ids": ["cpu1", "mb1", "ram1", "st1", "cooler1", "case1", "psu1"],
       "incomparable_price_component_ids": [],
       "spec_conflict_component_ids": [],
+      "out_of_stock_component_ids": [],
       "power_missing_component_ids": []
     }
   ],
@@ -348,7 +381,9 @@ Exemplo de configuração recomendada:
     "has_next": false,
     "next_page": null
   },
-  "explanation": null
+  "explanation": null,
+  "generated_total": 1,
+  "limit_reached": false
 }
 ```
 
@@ -392,6 +427,7 @@ Exemplo de resposta `200` sem recomendação (pode ocorrer com o catálogo real)
       "aging_price_component_ids": [],
       "incomparable_price_component_ids": [],
       "spec_conflict_component_ids": ["mb1"],
+      "out_of_stock_component_ids": [],
       "power_missing_component_ids": [],
       "review_reasons": [
         {
@@ -417,17 +453,19 @@ Exemplo de resposta `200` sem recomendação (pode ocorrer com o catálogo real)
     "has_next": true,
     "next_page": 2
   },
-  "explanation": "Nenhuma configuração atende simultaneamente a compatibilidade confirmada, adequação da fonte suficiente (adequate_by_model ou confirmed), preço atual e orçamento. ..."
+  "explanation": "Nenhuma configuração atende simultaneamente a compatibilidade confirmada, adequação da fonte suficiente (adequate_by_model ou confirmed), preço atual, disponibilidade e orçamento. ...",
+  "generated_total": 8064,
+  "limit_reached": false
 }
 ```
 
 `review_candidates` contém todas as configurações geradas que não entram em
 `configs`, na mesma ordenação determinística. Cada item tem os mesmos campos de
-uma configuração recomendada, mais `review_reasons`. A lista é paginada: o
-snapshot atual gera 8.064 candidatos no orçamento de R$ 1.000,00, retornados em
-páginas de 20 por padrão e no máximo 100. `configs_pagination` e
-`review_candidates_pagination` são independentes e informam o total completo,
-não apenas o tamanho da página.
+uma configuração recomendada, mais `review_reasons`. A lista é paginada: com o
+snapshot de 2026-12-20, o orçamento de R$ 1.000,00 atinge o limite e gera 50.000
+candidatos, retornados em páginas de 20 por padrão e no máximo 100.
+`configs_pagination` e `review_candidates_pagination` são independentes e
+informam o total completo, não apenas o tamanho da página.
 
 ### Campos financeiros
 
@@ -450,6 +488,8 @@ não apenas o tamanho da página.
   moeda; não há conversão.
 - `spec_conflict_component_ids`: componentes com conflito de especificação
   registrado no catálogo.
+- `out_of_stock_component_ids`: componentes cujo preço selecionado foi observado
+  com `in_stock: false`.
 - `financial_status`:
   - `within_budget`: total conhecido e `total_price_cents <= budget_cents`;
   - `over_budget`: total conhecido e `total_price_cents > budget_cents`;
@@ -514,6 +554,9 @@ nominal, sem inventar eficiência ou picos transitórios.
 - `incomparable_price`: há preço apenas em outra moeda; não houve conversão.
 - `spec_conflict`: um componente selecionado tem divergência de especificação
   registrada.
+- `out_of_stock`: o preço selecionado de um componente foi observado com
+  `in_stock: false`; `component_ids` lista os componentes. Disponibilidade
+  desconhecida não gera motivo.
 - `not_recommended`: fallback genérico quando nenhum outro motivo se aplica.
 
 `explanation` resume as contagens e o primeiro candidato na ordem determinística

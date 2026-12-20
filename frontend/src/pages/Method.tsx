@@ -67,15 +67,15 @@ export function Component() {
         <p>A regra é a mesma em todo o produto: informação desconhecida permanece desconhecida. Uma especificação que diverge entre título, descrição e ficha da mesma página fica registrada como conflito de especificação, e o motor não escolhe a versão mais conveniente.</p>
 
         <h2 id="lojas">Links para lojas</h2>
-        <p>O Montaê não vende peças, não tem estoque e não processa pagamentos. A compra acontece na loja. Cada botão "Ver na loja" abre em nova aba a URL exata registrada no catálogo, e o preço e a disponibilidade podem ter mudado desde a observação.</p>
-        <p>O modelo de negócio previsto é o encaminhamento com links de afiliado. Hoje as URLs não têm identificador de afiliado, e nenhum parâmetro é acrescentado a elas.</p>
+        <p>O Montaê não vende peças, não tem estoque e não processa pagamentos. A compra acontece na loja. Cada botão "Ver na loja" abre em nova aba a página registrada no catálogo, passando pelo Montaê para contar o clique (sem dado pessoal), e o preço e a disponibilidade podem ter mudado desde a observação.</p>
+        <p>O Montaê pode receber comissão de lojas parceiras por compras feitas a partir desses links, sem custo extra para você. A comissão não entra no motor: as recomendações e a ordem delas são as mesmas com ou sem link de afiliado.</p>
 
         <h2 id="limitacoes">Limitações atuais</h2>
         <ul>
           <li><Link to="/montar/pecas">Montagem por peças</Link>: o motor ainda não avalia montagens manuais, então a compatibilidade nesse fluxo não é verificada.</li>
-          <li>Cada consulta avalia até 50.000 combinações, na ordem do catálogo. Parte dos processadores pode não ser alcançada, e a resposta ainda não indica quando o limite foi atingido.</li>
+          <li>Cada consulta avalia até 50.000 combinações. A ordem não depende do arquivo do catálogo: peças que não cabem no orçamento saem antes da busca, as que podem ser recomendadas são avaliadas primeiro, e o limite é dividido entre todos os processadores e placas de vídeo. Quando ele é atingido, os resultados avisam.</li>
           <li>Cada configuração usa uma memória e um armazenamento; o motor não trabalha com múltiplas unidades.</li>
-          <li>O catálogo é um arquivo atualizado manualmente. Nem todas as lojas puderam ser verificadas e muitos componentes ainda não têm preço.</li>
+          <li>O catálogo é um arquivo atualizado manualmente, com preço e disponibilidade observados em uma data. Peça indisponível quando observada não entra nas recomendadas.</li>
           <li>Não há contas nem configurações salvas: a bancada fica guardada só nesta sessão do navegador.</li>
           <li>As fotos de produto ficam fora do site até haver autorização de uso; as ilustrações são por categoria.</li>
         </ul>

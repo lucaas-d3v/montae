@@ -12,7 +12,7 @@ import catalogFixture from '../test/fixtures/catalog.json'
 import catalogUnavailable from '../test/fixtures/catalog-unavailable.json'
 import errorNoConfig from '../test/fixtures/error-no-config-match.json'
 import errorValidation from '../test/fixtures/error-validation.json'
-import recommendFixture from '../test/fixtures/recommend-300000.json'
+import recommendFixture from '../test/fixtures/recommend-500000.json'
 import reviewFixture from '../test/fixtures/recommend-100000-review-only.json'
 import { parseRecommendResponse } from '../api/guards'
 import { suggestBudget } from '../features/recommend/configHelpers'
@@ -80,10 +80,13 @@ describe('Montagem por orçamento', () => {
 
   it('separa recomendadas de revisão, com totais reais da API', async () => {
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
-    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=300000' })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
     const recommended = await screen.findByRole('region', { name: /Recomendadas/ })
     expect(within(recommended).getAllByRole('article')).toHaveLength(recommendFixture.configs.length)
-    expect(within(recommended).getByText(String(recommendFixture.configs_pagination.total))).toBeTruthy()
+    expect(within(recommended).getByText(recommendFixture.configs_pagination.total.toLocaleString('pt-BR'))).toBeTruthy()
+    // A fixture real atinge o limite de combinações; a página avisa.
+    expect(recommendFixture.limit_reached).toBe(true)
+    expect(screen.getByText(/A busca parou no limite de combinações/)).toBeTruthy()
     const review = screen.getByRole('region', { name: /Em revisão/ })
     expect(within(review).queryByRole('article')).toBeNull()
     await userEvent.click(within(review).getByRole('button', { name: 'Mostrar em revisão' }))
@@ -109,7 +112,7 @@ describe('Montagem por orçamento', () => {
 
   it('NO_CONFIG_MATCH lê message e details do contrato e leva ao catálogo', async () => {
     stubApi({ recommend: () => jsonResponse(errorNoConfig, 422) })
-    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=300000' })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
     expect(await screen.findByText(errorNoConfig.message)).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Detalhes técnicos' }))
     expect(screen.getByText(errorNoConfig.details)).toBeTruthy()
@@ -131,7 +134,7 @@ describe('Montagem por orçamento', () => {
         return jsonResponse(recommendFixture)
       },
     })
-    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=300000' })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
     expect(await screen.findByText('Não conseguimos falar com o motor do Montaê')).toBeTruthy()
     online = true
     await userEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
@@ -140,14 +143,14 @@ describe('Montagem por orçamento', () => {
 
   it('resposta fora do contrato vira erro controlado, sem quebrar a página', async () => {
     stubApi({ recommend: () => jsonResponse({ configs: 'nada' }) })
-    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=300000' })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
     expect(await screen.findByText('O motor respondeu de forma inesperada')).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Montagem por orçamento' })).toBeTruthy()
   })
 
   it('a paginação e a configuração expandida ficam na URL', async () => {
     const fetchMock = stubApi({ recommend: () => jsonResponse(recommendFixture) })
-    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=300000' })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
     const recommended = await screen.findByRole('region', { name: /Recomendadas/ })
     await userEvent.click(within(recommended).getAllByRole('button', { name: 'Por que esta configuração?' })[0] as HTMLElement)
     expect(location()).toContain(`config=${encodeURIComponent(recommendFixture.configs[0]?.id ?? '')}`)
@@ -159,7 +162,7 @@ describe('Montagem por orçamento', () => {
   it('abre direto a configuração indicada no link', async () => {
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
     const id = recommendFixture.configs[1]?.id ?? ''
-    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: `/montar/orcamento?orcamento=300000&config=${encodeURIComponent(id)}` })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: `/montar/orcamento?orcamento=500000&config=${encodeURIComponent(id)}` })
     const card = await screen.findByRole('article', { name: 'Opção 2' })
     expect(within(card).getByRole('button', { name: 'Por que esta configuração?' }).getAttribute('aria-expanded')).toBe('true')
     expect(within(card).getByText('Verificações de compatibilidade')).toBeTruthy()
@@ -167,11 +170,11 @@ describe('Montagem por orçamento', () => {
 
   it('leva a configuração para a bancada e compara até duas', async () => {
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
-    const { store } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=300000' })
+    const { store } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
     await userEvent.click(await screen.findByRole('button', { name: /^Levar para a bancada: Opção 1$/ }))
     const first = recommendFixture.configs[0]
     expect(store.getState().slots.cpu).toBe(first?.cpu.id)
-    expect(store.getState().origin).toEqual({ type: 'config', configId: first?.id, budgetCents: 300_000 })
+    expect(store.getState().origin).toEqual({ type: 'config', configId: first?.id, budgetCents: 500_000 })
 
     await userEvent.click(screen.getByRole('button', { name: 'Comparar: Opção 1' }))
     await userEvent.click(screen.getByRole('button', { name: 'Comparar: Opção 2' }))
@@ -183,7 +186,7 @@ describe('Montagem por orçamento', () => {
   it('com peças manuais, deixa claro que não são requisito e só conta coincidências', async () => {
     const first = recommendFixture.configs[0]
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
-    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=300000', build: { slots: { cpu: first?.cpu.id ?? '' } } })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000', build: { slots: { cpu: first?.cpu.id ?? '' } } })
     expect(await screen.findByText('Suas peças não entram como requisito')).toBeTruthy()
     expect((await screen.findAllByText('1 de 1 peça da bancada coincide')).length).toBeGreaterThan(0)
   })

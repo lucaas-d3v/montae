@@ -33,7 +33,7 @@ get "$with_catalog/health" health.json
 get "$with_catalog/api/v1/catalog/components" catalog.json
 get "$without_catalog/api/v1/catalog/components" catalog-unavailable.json
 get "$with_catalog/rota-inexistente" error-not-found.json
-post "$with_catalog/api/v1/mount/recommend?config_page_size=3&review_page_size=3" '{"budget_cents":300000}' recommend-300000.json
+post "$with_catalog/api/v1/mount/recommend?config_page_size=3&review_page_size=3" '{"budget_cents":500000}' recommend-500000.json
 post "$with_catalog/api/v1/mount/recommend?config_page_size=3&review_page_size=3" '{"budget_cents":100000}' recommend-100000-review-only.json
 post "$without_catalog/api/v1/mount/recommend" '{"budget_cents":300000}' error-no-config-match.json
 post "$with_catalog/api/v1/mount/compare" '{}' error-not-implemented.json

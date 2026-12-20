@@ -160,6 +160,8 @@ export interface BuildConfigOut {
   aging_price_component_ids: string[]
   incomparable_price_component_ids: string[]
   spec_conflict_component_ids: string[]
+  /** Peças cujo preço selecionado foi observado como indisponível. */
+  out_of_stock_component_ids: string[]
   power_missing_component_ids: string[]
 }
 
@@ -189,6 +191,10 @@ export interface MountRecommendResponse {
   review_candidates: ReviewCandidateOut[]
   review_candidates_pagination: PageInfoOut
   explanation: string | null
+  /** Montagens geradas pela busca: recomendadas mais as em revisão. */
+  generated_total: number
+  /** A busca parou no limite de combinações e parte delas não foi visitada. */
+  limit_reached: boolean
 }
 
 export interface MountRecommendRequest {

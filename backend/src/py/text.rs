@@ -29,7 +29,7 @@ pub fn split_whitespace(value: &str) -> impl Iterator<Item = &str> {
 ///
 /// Aceita o que o Python aceita: espaços nas pontas, sinal, `_` entre dígitos e `-0`. Só dígitos
 /// ASCII são reconhecidos, e valores acima de `u64::MAX` são tratados como não interpretáveis
-/// (ver desvios em `docs/MIGRATION_RUST.md`): o dado fica desconhecido, sem inventar confirmação.
+/// (ver desvios em `docs/HISTORY.md`): o dado fica desconhecido, sem inventar confirmação.
 pub fn parse_non_negative_int(value: &str) -> Option<u64> {
     // `int()` não trata U+001C a U+001F como espaço, ao contrário de `str.strip()`.
     let stripped = value.trim();

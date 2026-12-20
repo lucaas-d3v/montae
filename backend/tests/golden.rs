@@ -1,5 +1,6 @@
 //! Confere o comportamento contra valores capturados do backend Python e da biblioteca padrão do
-//! Python 3.14. Regenerar com `.venv/bin/python tools/compare_backends.py --write-fixtures`.
+//! Python 3.14 antes da remoção do Python (`docs/HISTORY.md`). As fixtures são dados estáticos e não
+//! podem mais ser regeneradas: uma mudança proposital de contrato atualiza o caso afetado à mão.
 
 mod common;
 

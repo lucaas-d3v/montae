@@ -435,7 +435,7 @@ impl Parser<'_> {
                         end = low_end;
                     }
                 }
-                // Surrogatos isolados não existem em `String`. Ver desvios em docs/MIGRATION_RUST.md.
+                // Surrogatos isolados não existem em `String`. Ver desvios em docs/HISTORY.md.
                 out.push(char::from_u32(code).unwrap_or('\u{fffd}'));
             } else {
                 end = next + 1;

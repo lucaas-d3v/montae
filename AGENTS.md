@@ -2,12 +2,12 @@
 
 ## Contexto
 - Produto: Montaê (montae.site) — plataforma brasileira de montagem e recomendação de PCs.
-- Backend: Rust/axum em `backend/`. Python/FastAPI em `app/` é só referência e rollback (`docs/MIGRATION_RUST.md`). Não alterar contratos sem justificativa.
+- Backend: Rust/axum em `backend/`. O histórico das migrações está em `docs/HISTORY.md`. Não alterar contratos sem justificativa.
 - Contrato de API: `docs/API_CONTRACT.md` é a fonte da verdade. Não inventar campos/estados.
 - Dados: catálogo real em `data/catalog.json` (snapshot versionável); preços BRL reais.
 
 ## Comandos
-- Backend: `make run-b` | `make test` | `make lint` | `make compare`.
+- Backend: `make run-b` | `make test` | `make lint` | `make bench-engine`.
 - Frontend: `cd frontend && npm run dev` | `build` | `lint` | `preview` | `test` | `test:e2e`.
 - Frontend pela raiz: `make run-f` | `make dev` | `make test-f` | `make test-e2e`.
 

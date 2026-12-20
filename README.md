@@ -2,21 +2,17 @@
 
 Backend em Rust para montagem e recomendação de PCs, com axum.
 
-O backend Python em `app/` é mantido como referência e rollback até sua remoção. Consulte
-`docs/MIGRATION_RUST.md` para as evidências de equivalência, os desvios conhecidos, a substituição e
-o rollback, e `docs/MIGRATION.md` para o histórico da migração anterior.
+O histórico das migrações (Zig → Python → Rust) e os desvios conscientes do contrato estão em
+`docs/HISTORY.md`.
 
 ## Requisitos
 
 - Rust 1.88 ou superior (validado com 1.97.1)
-- Python 3.12 ou superior só para `make compare`, `make bench`, `make fixtures` e o backend de
-  referência; o binário não depende de Python
 
 ## Instalação
 
 ```bash
 make install-back     # backend Rust
-make install-py       # opcional: backend Python de referência
 ```
 
 ## Catálogo local
@@ -150,13 +146,12 @@ preços precisam ser revisados; ela não transforma preço antigo em preço atua
 ```bash
 make test       # cargo test
 make lint       # cargo fmt --check, cargo clippy -D warnings e lint do frontend
-make compare    # compara os backends Python e Rust (requer .venv)
 ```
 
 A suíte cobre domínio, compatibilidade, adequação de PSU, carregamento estrito do catálogo, estados
 financeiros, conflitos de especificação, paginação, geração, ranking, endpoints, CORS, limites de
-transporte e o catálogo real. `backend/tests/fixtures/` guarda respostas capturadas do backend Python,
-regeneráveis com `make fixtures`.
+transporte e o catálogo real. `backend/tests/fixtures/` guarda respostas capturadas do antigo backend Python;
+são dados estáticos, não regeneráveis (ver `docs/HISTORY.md`).
 
 ## Executar a API
 
@@ -208,13 +203,9 @@ backend/
     tests/                  # testes de domínio, motor, HTTP e fixtures douradas
 data/
     catalog.json            # snapshot real, versionável
-tools/
-    compare_backends.py     # comparação e medição dos backends (desenvolvimento)
 docs/
     API_CONTRACT.md
-    MIGRATION.md
-    MIGRATION_RUST.md
-app/, tests/                # backend Python de referência e sua suíte
+    HISTORY.md
 ```
 
 ## Regras financeiras

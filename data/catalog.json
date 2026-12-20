@@ -2946,6 +2946,9 @@
         "form_factor": "Micro-ATX"
       },
       "notes": "Adicionado com base em produto comercial verificável. Fonte: https://www.kabum.com.br/produto/169086/placa-mae-asus-prime-b550m-a-wifi-ii-amd-am4-micro-atx-ddr4",
+      "spec_conflicts": [
+        "plataforma registrada amd_am5 diverge do socket AM4 registrado; em 2026-12-20 a página de origem (KaBuM! 169086) redirecionava para outro produto e a divergência não pôde ser conferida"
+      ],
       "image_url": "/img/products/mb-asus-prime-b550m-a-wifi.jpg",
       "image_source_url": "https://www.kabum.com.br/produto/169086/placa-mae-asus-prime-b550m-a-wifi-ii-amd-am4-micro-atx-ddr4",
       "image_verified_at": "2026-10-27"

@@ -2,30 +2,29 @@ import { describe, expect, it } from 'vitest'
 import catalogFixture from '../../test/fixtures/catalog.json'
 import { parseCatalogResponse } from '../../api/guards'
 import { makeComponent } from '../../test/factories'
-import { comparablePriceCents, componentPrice, formatMoney, isPriceStale, priceStateOf, summarizePrices } from './price'
+import { agingNotice, comparablePriceCents, componentPrice, formatMoney, priceStateOf, priceStateText, summarizePrices } from './price'
 
 const OBSERVED = '2026-10-25T16:47:22Z'
 const catalog = parseCatalogResponse(catalogFixture)
 
 describe('estado do preço', () => {
-  it('usa a janela informada, com a mesma comparação do backend', () => {
-    expect(isPriceStale(OBSERVED, 30, new Date('2026-11-24T16:47:22Z'))).toBe(false)
-    expect(isPriceStale(OBSERVED, 30, new Date('2026-11-24T16:47:23Z'))).toBe(true)
-    expect(isPriceStale(OBSERVED, 7, new Date('2026-11-24T16:47:22Z'))).toBe(true)
+  it('vem do frescor calculado pela API', () => {
+    expect(priceStateOf(null)).toBe('none')
+    expect(priceStateOf({ freshness: 'fresh', inStock: true })).toBe('fresh')
+    expect(priceStateOf({ freshness: 'aging', inStock: null })).toBe('aging')
+    expect(priceStateOf({ freshness: 'stale', inStock: true })).toBe('stale')
+    expect(priceStateOf({ freshness: 'fresh', inStock: false })).toBe('unavailable')
   })
 
-  it('data não interpretável não é vencida', () => {
-    expect(isPriceStale('ontem', 30)).toBe(false)
-    expect(isPriceStale(null, 30)).toBe(false)
+  it('data não avaliável pela API não vira preço recente', () => {
+    expect(priceStateOf({ freshness: null, inStock: true })).toBe('registered')
   })
 
-  it('diferencia registrado, desatualizado, indisponível e sem preço', () => {
-    const now = new Date('2026-10-31T12:00:00Z')
-    expect(priceStateOf(null, 30, now)).toBe('none')
-    expect(priceStateOf({ observedIso: OBSERVED, inStock: true }, 30, now)).toBe('registered')
-    expect(priceStateOf({ observedIso: OBSERVED, inStock: null }, 30, now)).toBe('registered')
-    expect(priceStateOf({ observedIso: OBSERVED, inStock: true }, 1, now)).toBe('stale')
-    expect(priceStateOf({ observedIso: OBSERVED, inStock: false }, 30, now)).toBe('unavailable')
+  it('o aviso de preço aging traz a data no horário de Brasília', () => {
+    expect(agingNotice(OBSERVED)).toBe('Preço visto em 25/10/2026 — confira na loja')
+    expect(agingNotice('2026-10-26T02:00:00Z')).toBe('Preço visto em 25/10/2026 — confira na loja')
+    expect(priceStateText('aging', OBSERVED)).toBe('Preço visto em 25/10/2026 — confira na loja')
+    expect(priceStateText('stale', OBSERVED)).toBe('Preço desatualizado')
   })
 })
 
@@ -48,15 +47,21 @@ describe('preço do componente', () => {
 
 describe('resumo do catálogo', () => {
   it('conta com os dados reais e nunca com valores fixos', () => {
-    const fresh = summarizePrices(catalog, new Date('2026-10-31T12:00:00Z'))
-    expect(fresh.total).toBe(catalog.catalog.component_count)
-    expect(fresh.withPrice).toBe(catalog.components.filter((component) => component.price_cents !== null).length)
-    expect(fresh.stale).toBe(0)
-    expect(fresh.newestIso).toBeTruthy()
+    const summary = summarizePrices(catalog, new Date('2026-10-31T12:00:00Z'))
+    const priced = catalog.components.filter((component) => component.price_cents !== null)
+    expect(summary.total).toBe(catalog.catalog.component_count)
+    expect(summary.withPrice).toBe(priced.length)
+    expect(summary.stale).toBe(priced.filter((component) => component.price_freshness === 'stale').length)
+    expect(summary.aging).toBe(priced.filter((component) => component.price_freshness === 'aging').length)
+    expect(summary.newestIso).toBeTruthy()
   })
 
-  it('detecta preços vencidos conforme a data', () => {
-    const later = summarizePrices(catalog, new Date('2027-06-01T00:00:00Z'))
-    expect(later.stale).toBe(later.withPrice)
+  it('conta aging e stale pelo campo da API', () => {
+    const tagged = {
+      ...catalog,
+      components: catalog.components.map((component, index) => (component.price_cents === null ? component : { ...component, price_freshness: index % 2 === 0 ? ('stale' as const) : ('aging' as const) })),
+    }
+    const summary = summarizePrices(tagged)
+    expect(summary.stale + summary.aging).toBe(summary.withPrice)
   })
 })

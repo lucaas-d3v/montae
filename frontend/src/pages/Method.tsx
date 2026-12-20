@@ -6,8 +6,9 @@ import { useDocumentTitle } from '../lib/useDocumentTitle'
 export function Component() {
   useDocumentTitle('Como funciona')
   const catalog = useCatalog()
-  const maxAge = catalog.status === 'ready' ? catalog.data.catalog.max_price_age_days : null
-  const windowText = maxAge !== null ? `${maxAge} dias` : 'a janela configurada no backend'
+  const info = catalog.status === 'ready' ? catalog.data.catalog : null
+  const freshText = info ? `${info.fresh_price_days} dias` : 'a primeira janela configurada no backend'
+  const maxText = info ? `${info.max_price_age_days} dias` : 'a janela máxima configurada no backend'
 
   return (
     <div className="container page">
@@ -24,7 +25,7 @@ export function Component() {
           <li>compatibilidade confirmada;</li>
           <li>fonte adequada pela estimativa ou confirmada;</li>
           <li>total conhecido e dentro do orçamento, que é inclusivo;</li>
-          <li>todas as peças com preço em reais e dentro da validade;</li>
+          <li>todas as peças com preço em reais e dentro da validade de {maxText};</li>
           <li>nenhum conflito de especificação registrado.</li>
         </ul>
         <p>O que não cumpre algum critério vai para Em revisão, com os motivos dados pelo motor. Dentro de cada lista, as configurações seguem uma ordem determinística, com o menor total primeiro.</p>
@@ -59,7 +60,7 @@ export function Component() {
 
         <h2 id="precos">Preços</h2>
         <p>Os preços são registros feitos no catálogo, cada um com loja, URL exata do anúncio, data de observação e fonte. Não há cotação em tempo real, sincronização automática nem conversão de moeda.</p>
-        <p>Um preço fica desatualizado depois de {windowText}, contados da observação até hoje. Ele continua visível, mas uma configuração com preço desatualizado não é recomendada.</p>
+        <p>A idade de um preço é contada da observação até hoje. Até {freshText} ele é recente. Depois disso e até {maxText}, a configuração ainda pode ser recomendada, mas aparece com o aviso “Preço visto em DD/MM/AAAA — confira na loja”. Passado esse prazo, o preço fica desatualizado: continua visível, mas a configuração não é recomendada.</p>
         <p>Quando falta preço, o custo fica indeterminado: o total não é calculado e só o subtotal conhecido aparece. Na bancada, a soma é marcada como incompleta.</p>
 
         <h2 id="dados">Quando faltam dados</h2>

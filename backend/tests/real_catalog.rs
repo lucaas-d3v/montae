@@ -198,3 +198,56 @@ fn shipped_catalog_prices_are_fresh_at_observation_time() {
         assert!(!catalog.is_price_stale(price, now));
     }
 }
+
+const DAY_MICROS: i64 = 86_400_000_000;
+
+fn recommended_at(catalog: &Catalog, budget: u128, now: i64) -> usize {
+    generate_at(catalog, &MountRequest::new(budget), DEFAULT_MAX_COMBOS, now)
+        .unwrap()
+        .configs
+        .iter()
+        .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+        .count()
+}
+
+#[test]
+fn shipped_catalog_keeps_recommending_with_aging_prices_until_90_days() {
+    let catalog = shipped();
+    let newest = catalog
+        .prices
+        .iter()
+        .filter_map(|price| price.observed_utc_micros())
+        .max()
+        .unwrap();
+    let oldest = catalog
+        .prices
+        .iter()
+        .filter_map(|price| price.observed_utc_micros())
+        .min()
+        .unwrap();
+    // Com todos os preços entre 31 e 90 dias, as recomendações continuam, agora como `aging`.
+    let aging_now = newest + 31 * DAY_MICROS;
+    assert!(oldest + 90 * DAY_MICROS >= aging_now);
+    assert!(recommended_at(&catalog, 500_000, aging_now) > 0);
+    let result = generate_at(
+        &catalog,
+        &MountRequest::new(500_000),
+        DEFAULT_MAX_COMBOS,
+        aging_now,
+    )
+    .unwrap();
+    let first = &result.configs[0];
+    assert_eq!(
+        first.recommendation_status,
+        RecommendationStatus::Recommended
+    );
+    assert_eq!(
+        first.price_freshness,
+        Some(montador_backend::domain::enums::PriceFreshness::Aging)
+    );
+    // Depois de 90 dias do preço mais novo, tudo é `stale` e nada é recomendado.
+    assert_eq!(
+        recommended_at(&catalog, 500_000, newest + 91 * DAY_MICROS),
+        0
+    );
+}

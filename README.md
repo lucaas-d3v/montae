@@ -131,15 +131,20 @@ O carregador valida `format_version`, datas, URLs, moedas, inteiros, IDs e
 referências. O teste do catálogo real também confere contagens e a presença de
 todos os preços.
 
-### Freshness e preços desatualizados
+### Frescor dos preços
 
 O motor compara a data de observação do preço com o **tempo atual**, não com o
-`updated_at` do arquivo. O catálogo usa uma janela padrão de 30 dias. Preços
-mais antigos continuam visíveis em `review_candidates` com o motivo
-`stale_price`, mas não entram em `configs` como recomendação.
+`updated_at` do arquivo:
 
-Se o arquivo for antigo, a aplicação continua funcionando e explica que os
-preços precisam ser revisados; ela não transforma preço antigo em preço atual.
+- até 30 dias: `fresh`;
+- de 31 a 90 dias: `aging` — a configuração pode ser recomendada, mas a resposta e a
+  interface mostram "Preço visto em DD/MM/AAAA — confira na loja";
+- acima de 90 dias: `stale` — a configuração vai para `review_candidates` com o
+  motivo `stale_price`.
+
+As janelas são configuráveis por `MONTADOR_PRICE_FRESH_DAYS` e
+`MONTADOR_PRICE_MAX_AGE_DAYS`. Um arquivo antigo não transforma preço antigo em
+preço atual.
 
 ## Testes e verificação estática
 
@@ -167,6 +172,8 @@ make build-b              # binário em backend/target/release/montador-backend
 | `MONTADOR_PORT` | `8080` | Porta de escuta; tem precedência sobre `PORT` |
 | `PORT` | não definida | Porta definida pela plataforma de implantação |
 | `MONTADOR_CORS_ORIGINS` | vazia | Origens adicionais, exatas e separadas por vírgula; as locais valem sempre |
+| `MONTADOR_PRICE_FRESH_DAYS` | `30` | Até esta idade, em dias, o preço é `fresh` |
+| `MONTADOR_PRICE_MAX_AGE_DAYS` | `90` | Acima desta idade o preço é `stale` e não é recomendado |
 | `RUST_LOG` | `info` | Nível de log |
 
 Implantação no Render: `docs/DEPLOY_RENDER.md`. API e frontend em containers, com Docker Compose:
@@ -332,7 +339,7 @@ freshness, e não devem ser tratadas como promessa permanente.
 ## Limitações atuais
 
 - O catálogo é um snapshot manual, não atualizado automaticamente. Preços com
-  mais de 30 dias não são recomendados.
+  mais de 90 dias não são recomendados; entre 31 e 90 dias são recomendados com aviso.
 - O snapshot usa duas lojas (KaBuM! e Amazon Brasil). Pichau, Mercado Livre,
   Magalu e Shopee bloquearam ou não permitiram verificação automatizada de preço;
   a limitação foi registrada e nenhuma proteção foi contornada.

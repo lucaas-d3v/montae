@@ -2,6 +2,7 @@ import type { BuildConfigOut, ComponentOut, ReviewCandidateOut } from '../../api
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Disclosure } from '../../components/ui/Disclosure'
+import { Icon } from '../../components/ui/Icon'
 import { StatusPill } from '../../components/ui/StatusPill'
 import { COMPAT_LABELS, FINANCIAL_LABELS, PSU_LABELS, RECOMMENDATION_LABELS } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
@@ -68,6 +69,11 @@ export function ConfigCard({
             <>
               <p className={styles.priceLabel}>Total pelos preços registrados</p>
               <p className={`${styles.total} num`}>{formatBRL(total)}</p>
+              {config.price_notice ? (
+                <p className={styles.priceNotice}>
+                  <Icon name="alert" size={14} /> {config.price_notice}
+                </p>
+              ) : null}
               {difference !== null ? (
                 <p className={`${styles.difference} num`} data-over={difference < 0}>
                   {difference >= 0 ? `Sobram ${formatBRL(difference)} do orçamento` : `Excede o orçamento em ${formatBRL(-difference)}`}

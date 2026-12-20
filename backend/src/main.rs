@@ -26,12 +26,15 @@ async fn run() -> Result<(), String> {
     let config = Config::from_env()?;
     // Um catálogo inválido impede o startup: dados corrompidos nunca viram catálogo vazio.
     let catalog = load_catalog_or_unavailable(&config.catalog_path)
-        .map_err(|error| format!("CatalogLoadError: {error}"))?;
+        .map_err(|error| format!("CatalogLoadError: {error}"))?
+        .with_price_windows(config.fresh_price_days, config.max_price_age_days)?;
     tracing::info!(
         path = %config.catalog_path.display(),
         state = catalog.state.as_str(),
         components = catalog.components.len(),
         prices = catalog.prices.len(),
+        fresh_price_days = catalog.fresh_price_days,
+        max_price_age_days = catalog.max_price_age_days,
         "catálogo carregado"
     );
 

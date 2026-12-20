@@ -10,9 +10,7 @@ import styles from './ComponentCard.module.css'
 
 interface ComponentCardProps {
   component: ComponentOut
-  maxAgeDays: number
   action?: ReactNode
-  now?: Date
 }
 
 function headlineSpecs(component: ComponentOut): Array<{ key: string; label: string; value: string }> {
@@ -25,7 +23,7 @@ function headlineSpecs(component: ComponentOut): Array<{ key: string; label: str
 }
 
 /** Linha densa de catálogo: identificação, dados principais, preço e ação. */
-export function ComponentCard({ component, maxAgeDays, action, now }: ComponentCardProps) {
+export function ComponentCard({ component, action }: ComponentCardProps) {
   const specs = headlineSpecs(component)
   const platform = component.platform !== 'unknown' ? PLATFORM_LABELS[component.platform] : null
   const meta = [component.brand, CATEGORY_LABELS[component.component_type], component.socket, platform].filter(Boolean)
@@ -53,7 +51,7 @@ export function ComponentCard({ component, maxAgeDays, action, now }: ComponentC
         ) : null}
       </div>
       <div className={styles.side}>
-        <PriceTag component={component} maxAgeDays={maxAgeDays} now={now} />
+        <PriceTag component={component} />
         {action ? <div className={styles.action}>{action}</div> : null}
       </div>
     </article>

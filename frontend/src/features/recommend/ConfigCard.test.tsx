@@ -51,6 +51,16 @@ describe('ConfigCard', () => {
     expect(screen.getByText('R$ 2.814,84')).toBeTruthy()
   })
 
+  it('preço aging mostra o aviso da API para conferir na loja', () => {
+    setup({ ...recommended, price_freshness: 'aging', price_notice: 'Preço visto em 25/10/2026 — confira na loja.' })
+    expect(screen.getByText('Preço visto em 25/10/2026 — confira na loja.')).toBeTruthy()
+  })
+
+  it('sem aviso da API, não inventa aviso de preço', () => {
+    setup({ ...recommended, price_freshness: 'fresh', price_notice: null })
+    expect(screen.queryByText(/confira na loja/)).toBeNull()
+  })
+
   it('estimativa nunca aparece como evidência confirmada', () => {
     setup(recommended)
     expect(screen.queryByText('Fonte confirmada')).toBeNull()

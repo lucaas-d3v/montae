@@ -5,12 +5,16 @@ pub mod loader;
 use std::collections::{HashMap, HashSet};
 
 use crate::domain::component::Component;
-use crate::domain::enums::{CatalogState, ComponentType, Currency};
+use crate::domain::enums::{CatalogState, ComponentType, Currency, PriceFreshness};
 use crate::domain::price::{PriceRecord, parse_utc_micros};
 use crate::py::datetime::from_iso_format;
 
 const MICROS_PER_DAY: i64 = 86_400_000_000;
-pub const DEFAULT_MAX_PRICE_AGE_DAYS: u32 = 30;
+/// Até esta idade, em dias, o preço é `fresh`.
+pub const DEFAULT_FRESH_PRICE_DAYS: u32 = 30;
+/// Acima desta idade, em dias, o preço é `stale` e a montagem não é recomendada. Entre as duas
+/// janelas o preço é `aging`: recomendável, com aviso para conferir na loja.
+pub const DEFAULT_MAX_PRICE_AGE_DAYS: u32 = 90;
 
 /// Dados de entrada de um catálogo; `Catalog::new` os valida.
 #[derive(Debug, Clone)]
@@ -21,6 +25,7 @@ pub struct CatalogParts {
     pub updated_at: Option<String>,
     pub state: CatalogState,
     pub explanation: Option<String>,
+    pub fresh_price_days: u32,
     pub max_price_age_days: u32,
 }
 
@@ -33,6 +38,7 @@ impl Default for CatalogParts {
             updated_at: None,
             state: CatalogState::Loaded,
             explanation: None,
+            fresh_price_days: DEFAULT_FRESH_PRICE_DAYS,
             max_price_age_days: DEFAULT_MAX_PRICE_AGE_DAYS,
         }
     }
@@ -48,6 +54,7 @@ pub struct Catalog {
     pub updated_at: Option<String>,
     pub state: CatalogState,
     pub explanation: Option<String>,
+    pub fresh_price_days: u32,
     pub max_price_age_days: u32,
     prices_by_component: HashMap<String, Vec<usize>>,
 }
@@ -61,9 +68,11 @@ impl Catalog {
             updated_at,
             mut state,
             explanation,
+            fresh_price_days,
             max_price_age_days,
         } = parts;
 
+        validate_price_windows(fresh_price_days, max_price_age_days)?;
         if format_version == Some(0) {
             return Err("catalog format_version must be positive".to_owned());
         }
@@ -114,6 +123,7 @@ impl Catalog {
             updated_at,
             state,
             explanation,
+            fresh_price_days,
             max_price_age_days,
             prices_by_component,
         })
@@ -177,15 +187,54 @@ impl Catalog {
             && self.prices_of(component_id).next().is_some()
     }
 
-    /// Se o preço está fora da janela de freshness em relação ao instante `now_utc_micros`.
+    /// Substitui as janelas de frescor, por exemplo com os valores do ambiente.
+    pub fn with_price_windows(
+        mut self,
+        fresh_price_days: u32,
+        max_price_age_days: u32,
+    ) -> Result<Self, String> {
+        validate_price_windows(fresh_price_days, max_price_age_days)?;
+        self.fresh_price_days = fresh_price_days;
+        self.max_price_age_days = max_price_age_days;
+        Ok(self)
+    }
+
+    /// Estado de frescor do preço em relação ao instante `now_utc_micros`: `Fresh` até
+    /// `fresh_price_days` inclusive, `Aging` até `max_price_age_days` inclusive e `Stale` depois.
     ///
     /// A referência é o tempo atual, não o `updated_at` do catálogo: um catálogo antigo não pode
-    /// fazer preços antigos parecerem atuais. Datas inválidas são não avaliáveis, não vencidas.
-    pub fn is_price_stale(&self, price: &PriceRecord, now_utc_micros: i64) -> bool {
-        price.observed_utc_micros().is_some_and(|observed| {
-            now_utc_micros - observed > i64::from(self.max_price_age_days) * MICROS_PER_DAY
+    /// fazer preços antigos parecerem atuais. Datas inválidas são não avaliáveis (`None`), nunca
+    /// vencidas nem atuais.
+    pub fn price_freshness(
+        &self,
+        price: &PriceRecord,
+        now_utc_micros: i64,
+    ) -> Option<PriceFreshness> {
+        let age = now_utc_micros.saturating_sub(price.observed_utc_micros()?);
+        let days = |window: u32| i64::from(window) * MICROS_PER_DAY;
+        Some(if age > days(self.max_price_age_days) {
+            PriceFreshness::Stale
+        } else if age > days(self.fresh_price_days) {
+            PriceFreshness::Aging
+        } else {
+            PriceFreshness::Fresh
         })
     }
+
+    /// Se o preço passou de `max_price_age_days` e não pode mais ser recomendado.
+    pub fn is_price_stale(&self, price: &PriceRecord, now_utc_micros: i64) -> bool {
+        self.price_freshness(price, now_utc_micros) == Some(PriceFreshness::Stale)
+    }
+}
+
+fn validate_price_windows(fresh_price_days: u32, max_price_age_days: u32) -> Result<(), String> {
+    if fresh_price_days > max_price_age_days {
+        return Err(format!(
+            "fresh_price_days ({fresh_price_days}) must not exceed max_price_age_days \
+             ({max_price_age_days})"
+        ));
+    }
+    Ok(())
 }
 
 fn validate_aware_datetime(value: &str, field: &str) -> Result<(), String> {

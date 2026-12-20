@@ -65,11 +65,12 @@ pub fn make_price_in(id: &str, cents: u64, currency: Currency) -> PriceRecord {
     price
 }
 
-/// A janela larga mantém atuais os preços sintéticos de 2024.
+/// As janelas largas mantêm `fresh` os preços sintéticos de 2024.
 pub fn make_catalog(components: Vec<Component>, prices: Vec<PriceRecord>) -> Catalog {
     Catalog::new(CatalogParts {
         components,
         prices,
+        fresh_price_days: 36_500,
         max_price_age_days: 36_500,
         ..CatalogParts::default()
     })

@@ -18,6 +18,10 @@ export const COMPAT_STATUSES: readonly CompatStatus[] = ['confirmed', 'unknown',
 export type PsuAdequacy = 'adequate_by_model' | 'insufficient' | 'unknown' | 'confirmed'
 export const PSU_ADEQUACIES: readonly PsuAdequacy[] = ['adequate_by_model', 'insufficient', 'unknown', 'confirmed']
 
+/** Idade do preço avaliada pelo backend contra o instante da resposta (`docs/API_CONTRACT.md#freshness`). */
+export type PriceFreshness = 'fresh' | 'aging' | 'stale'
+export const PRICE_FRESHNESSES: readonly PriceFreshness[] = ['fresh', 'aging', 'stale']
+
 export type RecommendationStatus = 'recommended' | 'review'
 export const RECOMMENDATION_STATUSES: readonly RecommendationStatus[] = ['recommended', 'review']
 
@@ -44,6 +48,7 @@ export interface PriceOut {
   url: string | null
   in_stock: boolean | null
   note: string | null
+  freshness: PriceFreshness | null
 }
 
 export interface ComponentOut {
@@ -68,6 +73,7 @@ export interface ComponentOut {
   price_updated_at: string | null
   price_in_stock: boolean | null
   price_note: string | null
+  price_freshness: PriceFreshness | null
   prices: PriceOut[]
 }
 
@@ -77,6 +83,9 @@ export interface CatalogInfoOut {
   updated_at: string | null
   component_count: number
   price_count: number
+  /** Até esta idade, em dias, o preço é `fresh`. */
+  fresh_price_days: number
+  /** Acima desta idade o preço é `stale` e a configuração não é recomendada. */
   max_price_age_days: number
   explanation: string | null
 }
@@ -140,8 +149,13 @@ export interface BuildConfigOut {
   total_price_cents: number | null
   known_subtotal_cents: number
   currency: Currency
+  price_freshness: PriceFreshness | null
+  oldest_price_observed_at: string | null
+  /** "Preço visto em DD/MM/AAAA — confira na loja." quando o pior estado é `aging`. */
+  price_notice: string | null
   missing_price_component_ids: string[]
   stale_price_component_ids: string[]
+  aging_price_component_ids: string[]
   incomparable_price_component_ids: string[]
   spec_conflict_component_ids: string[]
   power_missing_component_ids: string[]

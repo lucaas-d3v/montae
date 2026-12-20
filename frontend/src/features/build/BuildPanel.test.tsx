@@ -14,7 +14,7 @@ const CATALOG: CatalogResponse = {
     makeComponent({ id: 'mb-a', component_type: 'motherboard', name: 'Placa Conflito', price_cents: 31_200, price_currency: 'BRL', spec_conflicts: ['Título diverge.'] }),
     makeComponent({ id: 'psu-a', component_type: 'psu', name: 'Fonte Alfa', price_cents: 19_711, price_currency: 'BRL' }),
   ],
-  catalog: { state: 'loaded', format_version: 1, updated_at: null, component_count: 4, price_count: 3, max_price_age_days: 36_500, explanation: null },
+  catalog: { state: 'loaded', format_version: 1, updated_at: null, component_count: 4, price_count: 3, fresh_price_days: 30, max_price_age_days: 90, explanation: null },
   explanation: null,
 }
 

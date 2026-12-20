@@ -23,6 +23,7 @@ use super::errors::{ApiError, json_response};
 use super::recommend::recommend;
 use super::validation::validate_recommend;
 use crate::catalog::Catalog;
+use crate::py::datetime::now_utc_micros;
 use crate::py::text::percent_decode;
 
 /// Limite do corpo de requisição. Um pedido válido tem poucas dezenas de bytes.
@@ -175,7 +176,10 @@ async fn dispatch(State(state): State<AppState>, request: Request<Body>) -> Resp
     }
     match route {
         Route::Health => json(&HealthResponse { status: "ok" }),
-        Route::Catalog => json(&CatalogResponse::from(state.catalog.as_ref())),
+        Route::Catalog => json(&CatalogResponse::at(
+            state.catalog.as_ref(),
+            now_utc_micros(),
+        )),
         Route::Recommend => recommend_handler(state, request)
             .await
             .unwrap_or_else(IntoResponse::into_response),

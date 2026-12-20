@@ -3,7 +3,7 @@ use std::borrow::Cow;
 use crate::domain::compat::RuleCheck;
 use crate::domain::component::Component;
 use crate::domain::enums::{
-    CompatStatus, Currency, FinancialStatus, PsuAdequacy, RecommendationStatus,
+    CompatStatus, Currency, FinancialStatus, PriceFreshness, PsuAdequacy, RecommendationStatus,
 };
 use crate::domain::power::PowerAssessment;
 use crate::domain::price::Money;
@@ -33,6 +33,12 @@ pub struct BuildConfig<'a> {
     pub known_subtotal: Money,
     pub missing_price_component_ids: Vec<&'a str>,
     pub stale_price_component_ids: Vec<&'a str>,
+    /// Preços entre `fresh_price_days` e `max_price_age_days`: recomendáveis, com aviso.
+    pub aging_price_component_ids: Vec<&'a str>,
+    /// Pior estado de frescor entre os preços selecionados; `None` sem nenhum preço avaliável.
+    pub price_freshness: Option<PriceFreshness>,
+    /// `observed_at` do preço mais antigo entre os selecionados, como está no catálogo.
+    pub oldest_price_observed_at: Option<&'a str>,
     pub incomparable_price_component_ids: Vec<&'a str>,
     pub spec_conflict_component_ids: Vec<&'a str>,
     pub recommendation_status: RecommendationStatus,

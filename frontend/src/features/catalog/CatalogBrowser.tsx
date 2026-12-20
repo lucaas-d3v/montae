@@ -20,7 +20,6 @@ interface CatalogBrowserProps {
   /** Ação de cada componente (adicionar à bancada, por exemplo). */
   renderAction?: (component: ComponentOut) => ReactNode
   tabsLabel?: string
-  now?: Date
 }
 
 const CATEGORY_ORDER: readonly ComponentType[] = [...SLOT_ORDER, 'other']
@@ -42,7 +41,7 @@ function useProgressiveRows(total: number): number {
 }
 
 /** Abas, busca, filtros e lista, com todo o estado na URL. */
-export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabel = 'Categorias de componentes', now }: CatalogBrowserProps) {
+export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabel = 'Categorias de componentes' }: CatalogBrowserProps) {
   const [params, setParams] = useSearchParams()
 
   const presentTypes = useMemo(() => {
@@ -113,7 +112,7 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
           <ul>
             {results.slice(0, visibleRows).map((component) => (
               <li key={component.id}>
-                <ComponentCard component={component} maxAgeDays={data.catalog.max_price_age_days} action={renderAction?.(component)} now={now} />
+                <ComponentCard component={component} action={renderAction?.(component)} />
               </li>
             ))}
           </ul>

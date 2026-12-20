@@ -40,9 +40,32 @@ Response `200`:
       "specs": { "tdp_watts": "105" },
       "notes": null,
       "spec_conflicts": [],
-      "image_url": "/img/products/cpu-intel-xeon-e5-2650-v4.jpg",
-      "image_source_url": "https://www.kabum.com.br/produto/998284/processador-intel-xeon-e5-2650-v4-30mb-cache-2-20-ghz-socket-2011-3-12-core-oem",
-      "image_verified_at": "2026-10-27"
+      "image_url": null,
+      "image_source_url": null,
+      "image_verified_at": null,
+      "price_cents": 69999,
+      "price_currency": "BRL",
+      "price_store": "KaBuM!",
+      "price_source": "página do produto",
+      "price_url": "https://www.kabum.com.br/produto/998284/...",
+      "price_updated_at": "2026-10-25T16:47:22Z",
+      "price_in_stock": true,
+      "price_note": "Preço regular; valor à vista/PIX: R$ 594,99.",
+      "price_freshness": "aging",
+      "prices": [
+        {
+          "component_id": "cpu-exemplo",
+          "store": "KaBuM!",
+          "price_cents": 69999,
+          "currency": "BRL",
+          "last_updated_iso8601": "2026-10-25T16:47:22Z",
+          "source": "página do produto",
+          "url": "https://www.kabum.com.br/produto/998284/...",
+          "in_stock": true,
+          "note": "Preço regular; valor à vista/PIX: R$ 594,99.",
+          "freshness": "aging"
+        }
+      ]
     }
   ],
   "catalog": {
@@ -51,7 +74,8 @@ Response `200`:
     "updated_at": "2026-10-25T16:48:13Z",
     "component_count": 1,
     "price_count": 1,
-    "max_price_age_days": 30,
+    "fresh_price_days": 30,
+    "max_price_age_days": 90,
     "explanation": null
   },
   "explanation": null
@@ -88,9 +112,20 @@ entre título, descrição, especificações e FAQ da mesma página. Uma configu
 que selecione um componente com conflito não é recomendada, mesmo que os demais
 estados estejam confirmados.
 
-O endpoint não expõe os registros individuais de preço nesta etapa. Os preços,
-URLs exatas, disponibilidade, vendedor e `observed_at` ficam em
-`data/catalog.json`. O endpoint não tem paginação.
+Preços de cada componente:
+
+- `prices`: todos os registros do componente, na ordem do catálogo, com loja,
+  valor em centavos, moeda, `last_updated_iso8601` (o `observed_at` do arquivo),
+  fonte, URL exata do anúncio, disponibilidade observada, nota e `freshness`;
+- `price_*`: o registro em destaque, que é o primeiro em BRL ou, sem BRL, o
+  primeiro registrado; todos `null` quando o componente não tem preço;
+- `freshness`/`price_freshness`: `fresh`, `aging` ou `stale`, calculado contra o
+  instante da resposta (ver [Freshness](#freshness)); `null` quando a data não é
+  avaliável.
+
+`catalog.fresh_price_days` e `catalog.max_price_age_days` são as janelas em vigor.
+Dentro de uma montagem, os componentes vêm sem preço (`price_*` nulos e `prices`
+vazio). O endpoint não tem paginação.
 
 O snapshot embarcado possui **35 componentes e 35 preços**: 3 CPUs, 8
 placas-mãe, 7 memórias, 8 SSDs, 6 fontes, 1 GPU, 1 cooler e 1 gabinete, em 24
@@ -153,7 +188,7 @@ abaixo são verdadeiros:
 - `financial_status == "within_budget"`;
 - `total_price_cents` conhecido;
 - nenhum preço ausente na moeda solicitada;
-- nenhum preço desatualizado;
+- nenhum preço `stale` (preço `aging` é aceito, com aviso);
 - nenhum preço apenas em outra moeda (`incomparable_price_component_ids`
   vazio);
 - nenhum conflito de especificação (`spec_conflict_component_ids` vazio).
@@ -281,8 +316,12 @@ Exemplo de configuração recomendada:
       "total_price_cents": 255000,
       "known_subtotal_cents": 255000,
       "currency": "BRL",
+      "price_freshness": "aging",
+      "oldest_price_observed_at": "2026-10-25T16:47:22Z",
+      "price_notice": "Preço visto em 25/10/2026 — confira na loja.",
       "missing_price_component_ids": [],
       "stale_price_component_ids": [],
+      "aging_price_component_ids": ["cpu1", "mb1", "ram1", "st1", "cooler1", "case1", "psu1"],
       "incomparable_price_component_ids": [],
       "spec_conflict_component_ids": [],
       "power_missing_component_ids": []
@@ -341,8 +380,12 @@ Exemplo de resposta `200` sem recomendação (pode ocorrer com o catálogo real)
       "total_price_cents": 267657,
       "known_subtotal_cents": 267657,
       "currency": "BRL",
+      "price_freshness": "fresh",
+      "oldest_price_observed_at": "2026-12-01T12:00:00Z",
+      "price_notice": null,
       "missing_price_component_ids": [],
       "stale_price_component_ids": [],
+      "aging_price_component_ids": [],
       "incomparable_price_component_ids": [],
       "spec_conflict_component_ids": ["mb1"],
       "power_missing_component_ids": [],
@@ -388,8 +431,17 @@ não apenas o tamanho da página.
 - `known_subtotal_cents`: soma dos componentes que têm preço na moeda
   solicitada. Não é apresentado como total quando há preço ausente.
 - `missing_price_component_ids`: componentes sem preço utilizável na moeda.
-- `stale_price_component_ids`: componentes com preço mais antigo que a janela
-  de freshness.
+- `stale_price_component_ids`: componentes com preço `stale` (mais antigo que
+  `max_price_age_days`).
+- `aging_price_component_ids`: componentes com preço `aging` (entre
+  `fresh_price_days` e `max_price_age_days`). Não impedem a recomendação.
+- `price_freshness`: pior estado entre os preços da montagem (`stale` > `aging` >
+  `fresh`); `null` quando nenhum preço é avaliável.
+- `oldest_price_observed_at`: `observed_at` do preço mais antigo da montagem,
+  como está no catálogo; `null` sem preços.
+- `price_notice`: `"Preço visto em DD/MM/AAAA — confira na loja."`, com a data do
+  preço mais antigo no horário de Brasília, quando `price_freshness` é `aging`;
+  `null` nos demais casos.
 - `incomparable_price_component_ids`: componentes cujo único preço está em outra
   moeda; não há conversão.
 - `spec_conflict_component_ids`: componentes com conflito de especificação
@@ -453,8 +505,8 @@ nominal, sem inventar eficiência ou picos transitórios.
 - `over_budget`: total conhecido acima do orçamento.
 - `cost_indeterminate`: falta preço na moeda; `component_ids` lista os
   componentes afetados.
-- `stale_price`: preço fora da janela de freshness; `component_ids` lista os
-  componentes.
+- `stale_price`: preço `stale`; `component_ids` lista os componentes. Preço
+  `aging` não gera motivo de revisão: aparece em `price_notice`.
 - `incomparable_price`: há preço apenas em outra moeda; não houve conversão.
 - `spec_conflict`: um componente selecionado tem divergência de especificação
   registrada.
@@ -467,10 +519,19 @@ motivos.
 
 ### Freshness
 
-A freshness é medida contra o **tempo atual**, não contra `updated_at` do
-catálogo. O padrão é 30 dias (`Catalog.max_price_age_days`). Um catálogo antigo
-não faz preços antigos parecerem atuais. Preço desatualizado não entra em
-`configs`, mas permanece visível em `review_candidates` com `stale_price`.
+A idade do preço é medida contra o **tempo atual**, não contra `updated_at` do
+catálogo; um catálogo antigo não faz preços antigos parecerem atuais.
+
+| Estado | Idade do preço | Efeito |
+| --- | --- | --- |
+| `fresh` | até `fresh_price_days` (padrão 30 dias), inclusive | recomendável |
+| `aging` | acima de `fresh_price_days` até `max_price_age_days` (padrão 90), inclusive | recomendável; `price_notice` pede para conferir na loja |
+| `stale` | acima de `max_price_age_days` | não entra em `configs`; fica em `review_candidates` com `stale_price` |
+
+A comparação é contínua: exatamente 30 dias é `fresh` e 30 dias e 1 µs é `aging`;
+exatamente 90 dias é `aging` e qualquer instante depois é `stale`. As janelas são
+configuradas por `MONTADOR_PRICE_FRESH_DAYS` e `MONTADOR_PRICE_MAX_AGE_DAYS`;
+`fresh_price_days` maior que `max_price_age_days` impede o startup.
 
 ### Formato de `compatibility_checks`
 

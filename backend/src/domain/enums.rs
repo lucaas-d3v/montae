@@ -3,7 +3,7 @@ use serde::Serialize;
 macro_rules! string_enum {
     ($(#[$meta:meta])* $name:ident { $($variant:ident => $text:literal),+ $(,)? }) => {
         $(#[$meta])*
-        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
         pub enum $name {
             $(#[serde(rename = $text)] $variant),+
         }
@@ -70,6 +70,17 @@ string_enum!(
         Insufficient => "insufficient",
         Unknown => "unknown",
         Confirmed => "confirmed",
+    }
+);
+
+string_enum!(
+    /// Idade de um preço em relação ao instante atual. `Fresh` até `fresh_price_days`, `Aging` até
+    /// `max_price_age_days` e `Stale` depois disso. A ordem das variantes é a gravidade: o pior estado
+    /// de uma montagem é o maior.
+    PriceFreshness {
+        Fresh => "fresh",
+        Aging => "aging",
+        Stale => "stale",
     }
 );
 

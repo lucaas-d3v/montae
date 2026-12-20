@@ -9,7 +9,7 @@ import { Skeleton } from '../../components/ui/Skeleton'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { formatBRL, formatSignedBRL } from '../../lib/money'
 import { useCatalog } from '../catalog/catalogStore'
-import { formatMoney, isPriceStale } from '../catalog/price'
+import { formatMoney } from '../catalog/price'
 import { MANUAL_NOTICE } from './manualNotice'
 import { computeSubtotal, resolveSlots, type ResolvedSlot } from './subtotal'
 import { useBuildAnnouncement, useBuildBudget, useBuildDispatch, useBuildOrigin, useBuildSlots, useCanUndo } from './useBuild'
@@ -17,7 +17,7 @@ import styles from './BuildPanel.module.css'
 
 const EMPTY_INDEX: ReadonlyMap<string, ComponentOut> = new Map()
 
-function SlotRow({ entry, index, catalogLoading, maxAgeDays }: { entry: ResolvedSlot; index: number; catalogLoading: boolean; maxAgeDays: number | null }) {
+function SlotRow({ entry, index, catalogLoading }: { entry: ResolvedSlot; index: number; catalogLoading: boolean }) {
   const dispatch = useBuildDispatch()
   const label = CATEGORY_LABELS[entry.slot]
   const number = String(index + 1).padStart(2, '0')
@@ -72,7 +72,7 @@ function SlotRow({ entry, index, catalogLoading, maxAgeDays }: { entry: Resolved
               <span className={`${styles.slotPrice} num`}>
                 {formatMoney(component.price_cents, component.price_currency)}
                 {component.price_store ? ` · ${component.price_store}` : ''}
-                {maxAgeDays !== null && isPriceStale(component.price_updated_at, maxAgeDays) ? ' · desatualizado' : ''}
+                {component.price_freshness === 'stale' ? ' · desatualizado' : component.price_freshness === 'aging' ? ' · confira na loja' : ''}
               </span>
             ) : null}
           </div>
@@ -103,7 +103,6 @@ export function BuildPanel() {
   const resolved = useMemo(() => resolveSlots(slots, byId), [slots, byId])
   const subtotal = useMemo(() => computeSubtotal(resolved), [resolved])
   const catalogLoading = catalog.status === 'idle' || catalog.status === 'loading'
-  const maxAgeDays = catalog.status === 'ready' ? catalog.data.catalog.max_price_age_days : null
   const hasParts = subtotal.filledCount > 0
 
   // Navegar fecha a bancada expandida: ajuste durante a renderização, sem efeito em cascata.
@@ -197,7 +196,7 @@ export function BuildPanel() {
 
         <ol className={styles.slots}>
           {resolved.map((entry, index) => (
-            <SlotRow key={entry.slot} entry={entry} index={index} catalogLoading={catalogLoading} maxAgeDays={maxAgeDays} />
+            <SlotRow key={entry.slot} entry={entry} index={index} catalogLoading={catalogLoading} />
           ))}
         </ol>
 

@@ -10,6 +10,7 @@ import {
   FINANCIAL_STATUSES,
   PLATFORMS,
   POWER_VALUE_BASES,
+  PRICE_FRESHNESSES,
   PSU_ADEQUACIES,
   RECOMMENDATION_STATUSES,
   type ApiErrorBody,
@@ -135,6 +136,7 @@ const recommendationStatus = enumOf(RECOMMENDATION_STATUSES)
 const financialStatus = enumOf(FINANCIAL_STATUSES)
 const catalogState = enumOf(CATALOG_STATES)
 const powerBasis = enumOf(POWER_VALUE_BASES)
+const optFreshness = optEnumOf(PRICE_FRESHNESSES)
 
 function specs(o: Obj, path: string): Record<string, string> {
   const raw = obj(o['specs'], `${path}.specs`)
@@ -163,6 +165,7 @@ export function parsePrice(value: unknown, path = 'price'): PriceOut {
     url: optStr(o, 'url', path),
     in_stock: optBool(o, 'in_stock', path),
     note: optStr(o, 'note', path),
+    freshness: optFreshness(o, 'freshness', path),
   }
 }
 
@@ -189,6 +192,7 @@ export function parseComponent(value: unknown, path = 'component'): ComponentOut
     price_updated_at: optStr(o, 'price_updated_at', path),
     price_in_stock: optBool(o, 'price_in_stock', path),
     price_note: optStr(o, 'price_note', path),
+    price_freshness: optFreshness(o, 'price_freshness', path),
     prices: Array.isArray(o['prices']) ? arr(o, 'prices', path, parsePrice) : [],
   }
 }
@@ -201,6 +205,7 @@ function parseCatalogInfo(value: unknown, path: string): CatalogInfoOut {
     updated_at: optStr(o, 'updated_at', path),
     component_count: num(o, 'component_count', path),
     price_count: num(o, 'price_count', path),
+    fresh_price_days: num(o, 'fresh_price_days', path),
     max_price_age_days: num(o, 'max_price_age_days', path),
     explanation: optStr(o, 'explanation', path),
   }
@@ -281,8 +286,12 @@ export function parseBuildConfig(value: unknown, path = 'config'): BuildConfigOu
     total_price_cents: optNum(o, 'total_price_cents', path),
     known_subtotal_cents: num(o, 'known_subtotal_cents', path),
     currency: currency(o, 'currency', path),
+    price_freshness: optFreshness(o, 'price_freshness', path),
+    oldest_price_observed_at: optStr(o, 'oldest_price_observed_at', path),
+    price_notice: optStr(o, 'price_notice', path),
     missing_price_component_ids: strArray(o, 'missing_price_component_ids', path),
     stale_price_component_ids: strArray(o, 'stale_price_component_ids', path),
+    aging_price_component_ids: strArray(o, 'aging_price_component_ids', path),
     incomparable_price_component_ids: strArray(o, 'incomparable_price_component_ids', path),
     spec_conflict_component_ids: strArray(o, 'spec_conflict_component_ids', path),
     power_missing_component_ids: strArray(o, 'power_missing_component_ids', path),

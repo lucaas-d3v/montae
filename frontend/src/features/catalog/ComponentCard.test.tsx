@@ -21,12 +21,13 @@ const priced = makeComponent({
   price_store: 'KaBuM!',
   price_updated_at: '2026-10-25T16:47:22Z',
   price_in_stock: true,
+  price_freshness: 'fresh',
 })
 
-function renderCard(component: ComponentOut, now = NOW) {
+function renderCard(component: ComponentOut) {
   return render(
     <MemoryRouter>
-      <ComponentCard component={component} maxAgeDays={30} now={now} action={<button>Ação</button>} />
+      <ComponentCard component={component} action={<button>Ação</button>} />
     </MemoryRouter>,
   )
 }
@@ -40,7 +41,7 @@ describe('ComponentCard', () => {
     expect(screen.getByText('R$ 699,99')).toBeTruthy()
     expect(screen.getByText(/KaBuM!/)).toBeTruthy()
     expect(screen.getByText(/observado em 25\/10\/2026/)).toBeTruthy()
-    expect(screen.getByText('Preço registrado')).toBeTruthy()
+    expect(screen.getByText('Preço recente')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Ação' })).toBeTruthy()
   })
 
@@ -50,9 +51,22 @@ describe('ComponentCard', () => {
     expect(screen.queryByText(/R\$/)).toBeNull()
   })
 
-  it('marca preço desatualizado conforme a data', () => {
-    renderCard(priced, new Date('2027-01-15T00:00:00Z'))
+  it('usa o frescor informado pela API, sem recalcular a janela', () => {
+    const { rerender } = renderCard({ ...priced, price_freshness: 'stale' })
     expect(screen.getByText('Preço desatualizado')).toBeTruthy()
+    rerender(
+      <MemoryRouter>
+        <ComponentCard component={{ ...priced, price_freshness: 'aging' }} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('Preço visto em 25/10/2026 — confira na loja')).toBeTruthy()
+    expect(screen.queryByText(/observado em/)).toBeNull()
+    rerender(
+      <MemoryRouter>
+        <ComponentCard component={{ ...priced, price_freshness: null }} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('Preço registrado')).toBeTruthy()
   })
 
   it('marca oferta indisponível só quando isso foi informado', () => {
@@ -93,10 +107,11 @@ describe('OfferList', () => {
     url: 'https://www.kabum.com.br/produto/998284/x',
     in_stock: null,
     note: 'Vendedor no marketplace: AM2L.',
+    freshness: 'fresh' as const,
   }
 
   it('mostra loja, preço, data, nota e a URL exata, avisando da saída', () => {
-    render(<OfferList offers={[offer]} maxAgeDays={30} now={NOW} />)
+    render(<OfferList offers={[offer]} now={NOW} />)
     const link = screen.getByRole('link', { name: 'Ver na loja KaBuM!' })
     expect(link.getAttribute('href')).toBe(offer.url)
     expect(link.getAttribute('rel')).toBe('noopener noreferrer sponsored')
@@ -107,18 +122,18 @@ describe('OfferList', () => {
   })
 
   it('só fala em disponibilidade quando ela é conhecida', () => {
-    const { rerender } = render(<OfferList offers={[offer]} maxAgeDays={30} now={NOW} />)
+    const { rerender } = render(<OfferList offers={[offer]} now={NOW} />)
     expect(screen.queryByText(/quando observado/)).toBeNull()
-    rerender(<OfferList offers={[{ ...offer, in_stock: true }]} maxAgeDays={30} now={NOW} />)
+    rerender(<OfferList offers={[{ ...offer, in_stock: true }]} now={NOW} />)
     expect(screen.getByText('Disponível quando observado')).toBeTruthy()
-    rerender(<OfferList offers={[{ ...offer, in_stock: false }]} maxAgeDays={30} now={NOW} />)
+    rerender(<OfferList offers={[{ ...offer, in_stock: false }]} now={NOW} />)
     expect(screen.getByText('Indisponível quando observado')).toBeTruthy()
   })
 
   it('sem URL não há botão, e sem ofertas explica', () => {
-    const { rerender } = render(<OfferList offers={[{ ...offer, url: null }]} maxAgeDays={30} now={NOW} />)
+    const { rerender } = render(<OfferList offers={[{ ...offer, url: null }]} now={NOW} />)
     expect(screen.queryByRole('link')).toBeNull()
-    rerender(<OfferList offers={[]} maxAgeDays={30} now={NOW} />)
+    rerender(<OfferList offers={[]} now={NOW} />)
     expect(screen.getByText(/Sem preço registrado/)).toBeTruthy()
   })
 })

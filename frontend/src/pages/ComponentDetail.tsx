@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import type { CatalogResponse, ComponentOut } from '../api/dto'
+import type { ComponentOut } from '../api/dto'
 import { Alert } from '../components/ui/Alert'
 import { Badge } from '../components/ui/Badge'
 import { ButtonLink } from '../components/ui/Button'
@@ -16,7 +16,7 @@ import { CATEGORY_LABELS, CATEGORY_PLURAL, PLATFORM_LABELS } from '../lib/labels
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './ComponentDetail.module.css'
 
-function Detail({ component, data }: { component: ComponentOut; data: CatalogResponse }) {
+function Detail({ component }: { component: ComponentOut }) {
   return (
     <article className={styles.detail}>
       <nav aria-label="Trilha" className={styles.trail}>
@@ -57,7 +57,7 @@ function Detail({ component, data }: { component: ComponentOut; data: CatalogRes
           <h2 id="titulo-ofertas" className={styles.sectionTitle}>
             Ofertas registradas
           </h2>
-          <OfferList offers={component.prices} maxAgeDays={data.catalog.max_price_age_days} />
+          <OfferList offers={component.prices} />
         </section>
 
         <section aria-labelledby="titulo-specs" className={styles.specs}>
@@ -106,7 +106,7 @@ export function Component() {
     <>
       {known ? null : <h1 className="sr-only">Detalhes do componente</h1>}
       <CatalogGate>
-      {(data, byId) => {
+      {(_data, byId) => {
         const component = id ? byId.get(id) : undefined
         if (!component) {
           return (
@@ -118,7 +118,7 @@ export function Component() {
             />
           )
         }
-        return <Detail component={component} data={data} />
+        return <Detail component={component} />
       }}
       </CatalogGate>
     </>

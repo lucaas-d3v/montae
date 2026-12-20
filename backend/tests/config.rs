@@ -87,3 +87,33 @@ fn cors_origins_are_normalized_and_invalid_values_stop_the_startup() {
         assert!(result.is_err(), "{invalid} deveria ser recusada");
     }
 }
+
+#[test]
+fn price_windows_default_to_30_and_90_days() {
+    let parsed = config(&[]).unwrap();
+    assert_eq!(parsed.fresh_price_days, 30);
+    assert_eq!(parsed.max_price_age_days, 90);
+}
+
+#[test]
+fn price_windows_are_read_from_the_environment_and_validated() {
+    let parsed = config(&[
+        ("MONTADOR_PRICE_FRESH_DAYS", "15"),
+        ("MONTADOR_PRICE_MAX_AGE_DAYS", "60"),
+    ])
+    .unwrap();
+    assert_eq!(parsed.fresh_price_days, 15);
+    assert_eq!(parsed.max_price_age_days, 60);
+
+    let error = config(&[("MONTADOR_PRICE_FRESH_DAYS", "abc")]).unwrap_err();
+    assert!(error.contains("MONTADOR_PRICE_FRESH_DAYS"), "{error}");
+    let error = config(&[("MONTADOR_PRICE_MAX_AGE_DAYS", "-1")]).unwrap_err();
+    assert!(error.contains("MONTADOR_PRICE_MAX_AGE_DAYS"), "{error}");
+    let error = config(&[
+        ("MONTADOR_PRICE_FRESH_DAYS", "91"),
+        ("MONTADOR_PRICE_MAX_AGE_DAYS", "90"),
+    ])
+    .unwrap_err();
+    assert!(error.contains("MONTADOR_PRICE_FRESH_DAYS"), "{error}");
+    assert!(config(&[("MONTADOR_PRICE_FRESH_DAYS", "91")]).is_err());
+}

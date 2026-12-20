@@ -22,6 +22,7 @@ pub struct HealthResponse {
 
 #[derive(Serialize)]
 pub struct PriceOut<'a> {
+    id: &'a str,
     component_id: &'a str,
     store: &'a str,
     price_cents: u64,
@@ -37,6 +38,7 @@ pub struct PriceOut<'a> {
 impl<'a> PriceOut<'a> {
     fn new(price: &'a PriceRecord, catalog: &Catalog, now_utc_micros: i64) -> Self {
         Self {
+            id: &price.id,
             component_id: &price.component_id,
             store: &price.store,
             price_cents: price.price_cents,

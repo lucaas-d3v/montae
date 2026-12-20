@@ -14,6 +14,14 @@ export interface RequestOptions {
 
 const DEFAULT_TIMEOUT_MS = 20_000
 
+/**
+ * Saída para a loja: o backend registra o clique, sem dado pessoal, e redireciona para o link do
+ * catálogo (de afiliado, quando existir). Nunca leva direto à URL do anúncio.
+ */
+export function offerHref(priceId: string): string {
+  return `${API_BASE}/r/${encodeURIComponent(priceId)}`
+}
+
 export function buildUrl(path: string, query?: RequestOptions['query']): string {
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(query ?? {})) {

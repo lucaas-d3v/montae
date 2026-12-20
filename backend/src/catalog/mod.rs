@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 
 use crate::domain::component::Component;
 use crate::domain::enums::{CatalogState, ComponentType, Currency, PriceFreshness};
-use crate::domain::price::{PriceRecord, parse_utc_micros};
+use crate::domain::price::{PriceRecord, dedupe_price_ids, parse_utc_micros};
 use crate::py::datetime::from_iso_format;
 
 const MICROS_PER_DAY: i64 = 86_400_000_000;
@@ -63,7 +63,7 @@ impl Catalog {
     pub fn new(parts: CatalogParts) -> Result<Self, String> {
         let CatalogParts {
             components,
-            prices,
+            mut prices,
             format_version,
             updated_at,
             mut state,
@@ -94,6 +94,8 @@ impl Catalog {
             }
         }
 
+        // O loader já rejeita ids repetidos no formato 2; aqui só os ids derivados podem colidir.
+        dedupe_price_ids(&mut prices);
         let mut prices_by_component: HashMap<String, Vec<usize>> = HashMap::new();
         for (index, price) in prices.iter().enumerate() {
             price.validate()?;
@@ -158,6 +160,11 @@ impl Catalog {
         self.components
             .iter()
             .filter(move |component| component.component_type == component_type)
+    }
+
+    /// Registro de preço pelo id estável usado em `/r/{price_id}`.
+    pub fn price_by_id(&self, price_id: &str) -> Option<&PriceRecord> {
+        self.prices.iter().find(|price| price.id == price_id)
     }
 
     pub fn component_by_id(&self, component_id: &str) -> Option<&Component> {

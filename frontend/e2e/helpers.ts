@@ -33,7 +33,7 @@ export interface RealComponent {
   name: string
   component_type: string
   price_cents: number | null
-  prices: Array<{ store: string; url: string | null; price_cents: number }>
+  prices: Array<{ id: string; store: string; url: string | null; price_cents: number }>
 }
 
 export async function realCatalog(request: APIRequestContext): Promise<{ components: RealComponent[]; catalog: { component_count: number; max_price_age_days: number } }> {

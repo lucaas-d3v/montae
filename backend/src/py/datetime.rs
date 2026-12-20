@@ -303,7 +303,9 @@ fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
     era * 146_097 + day_of_era - 719_468
 }
 
-fn civil_from_days(days: i64) -> (i64, i64, i64) {
+/// Data civil (ano, mês, dia) de um número de dias desde 1970-01-01, pelo algoritmo `civil_from_days`
+/// de Howard Hinnant.
+pub fn civil_from_days(days: i64) -> (i64, i64, i64) {
     let z = days + 719_468;
     let era = z.div_euclid(146_097);
     let day_of_era = z.rem_euclid(146_097);
@@ -344,6 +346,19 @@ fn iso_week_to_ymd(year: i64, week: i64, weekday: i64) -> Option<(i64, i64, i64)
     }
     let (y, m, d) = civil_from_days(week_one_monday + (week - 1) * 7 + (weekday - 1));
     Some((y, m, d))
+}
+
+/// `AAAA-MM-DDTHH:MM:SSZ` de um instante UTC em microssegundos, com precisão de segundo.
+pub fn format_utc_iso(utc_micros: i64) -> String {
+    let seconds = utc_micros.div_euclid(1_000_000);
+    let (year, month, day) = civil_from_days(seconds.div_euclid(86_400));
+    let second_of_day = seconds.rem_euclid(86_400);
+    format!(
+        "{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}Z",
+        second_of_day / 3_600,
+        second_of_day % 3_600 / 60,
+        second_of_day % 60
+    )
 }
 
 /// Instante atual em microssegundos desde a época Unix.

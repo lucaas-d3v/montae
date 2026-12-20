@@ -14,6 +14,7 @@ confirmação inventada.
 | GET | `/api/v1/catalog/components` | Implementado; lê o catálogo local |
 | POST | `/api/v1/mount/recommend` | Implementado |
 | POST | `/api/v1/mount/compare` | `501 NOT_IMPLEMENTED` |
+| GET | `/r/{price_id}` | Implementado; saída para a loja (302) |
 
 ## GET /health
 
@@ -54,6 +55,7 @@ Response `200`:
       "price_freshness": "aging",
       "prices": [
         {
+          "id": "cpu-exemplo-kabum",
           "component_id": "cpu-exemplo",
           "store": "KaBuM!",
           "price_cents": 69999,
@@ -70,7 +72,7 @@ Response `200`:
   ],
   "catalog": {
     "state": "loaded",
-    "format_version": 1,
+    "format_version": 2,
     "updated_at": "2026-10-25T16:48:13Z",
     "component_count": 1,
     "price_count": 1,
@@ -114,8 +116,8 @@ estados estejam confirmados.
 
 Preços de cada componente:
 
-- `prices`: todos os registros do componente, na ordem do catálogo, com loja,
-  valor em centavos, moeda, `last_updated_iso8601` (o `observed_at` do arquivo),
+- `prices`: todos os registros do componente, na ordem do catálogo, com `id`
+  estável (usado em [`GET /r/{price_id}`](#get-rprice_id)), loja, valor em centavos, moeda, `last_updated_iso8601` (o `observed_at` do arquivo),
   fonte, URL exata do anúncio, disponibilidade observada, nota e `freshness`;
 - `price_*`: o registro em destaque, que é o primeiro em BRL ou, sem BRL, o
   primeiro registrado; todos `null` quando o componente não tem preço;
@@ -605,6 +607,30 @@ moeda desconhecida, campos extras ou tipos incorretos.
 
 `422 UNSUPPORTED_OPTION` para `must_use_existing` não vazio.
 
+## GET /r/{price_id}
+
+Saída para a loja. Toda oferta exibida pelo frontend aponta para esta rota, nunca
+direto para a loja.
+
+- `302 Found` com `Location` igual a `affiliate_url` do registro, ou à `url` do
+  anúncio quando não há link de afiliado; `Cache-Control: no-store` e
+  `X-Robots-Tag: noindex, nofollow`; corpo vazio.
+- `404 NOT_FOUND` com `message` `"Oferta não encontrada."` para id inexistente, ou
+  `"Oferta sem link registrado."` quando o registro não tem `url` nem
+  `affiliate_url`.
+- Só `GET`; outros métodos recebem `405` com `Allow: GET`.
+
+Cada redirecionamento grava uma linha de log, no alvo `montae::offer_click`, cuja
+mensagem é um JSON com exatamente estes campos:
+
+```json
+{"event":"offer_click","price_id":"cpu-exemplo-kabum","component_id":"cpu-exemplo","store":"KaBuM!","destination":"listing","at":"2026-12-20T15:00:00Z"}
+```
+
+`destination` é `affiliate` ou `listing`. Não há IP, user agent, referrer, cookie
+nem identificador da pessoa. O log de acesso HTTP continua registrando só
+método, caminho, status e latência.
+
 ## POST /api/v1/mount/compare
 
 Permanece não implementado nesta etapa. O corpo da requisição não é avaliado.
@@ -658,5 +684,21 @@ limitações do snapshot estão em `README.md` e em `data/catalog.json`. O arqui
 é validado no startup; preços são inteiros em centavos, com URL exata do
 anúncio, loja, moeda, `observed_at` com timezone e fonte técnica em `notes`.
 Divergências de especificação ficam em `spec_conflicts`. Não há atualização
-automática de preços, scraping contínuo, banco de dados, afiliados automáticos
-ou promessa de prontidão comercial.
+automática de preços, scraping contínuo nem banco de dados.
+
+### Versões do arquivo
+
+- `format_version: 2` (atual): cada registro de preço tem `id` obrigatório,
+  único no arquivo, com letras minúsculas, dígitos e hífens simples (até 120
+  caracteres), como `cpu-exemplo-kabum`.
+- `format_version: 1`: ainda aceito. O registro não pode ter `id`; o loader
+  deriva um a partir de `component_id` e `store` (minúsculas, acentos comuns
+  removidos, o resto vira hífen) e acrescenta `-2`, `-3`... aos repetidos, na
+  ordem do arquivo. `catalog.format_version` informa a versão do arquivo lido.
+
+`affiliate_url` é opcional nas duas versões e, quando presente, precisa ser
+`https`, diferente de `url`, sem credenciais, e ter o host igual ao domínio
+registrável do anúncio (`kabum.com.br` para `www.kabum.com.br`,
+`mercadolivre.com.br` para `produto.mercadolivre.com.br`) ou um subdomínio dele. Sem `url`, o
+registro com `affiliate_url` é rejeitado. Links de rede de afiliados em outro
+domínio não são aceitos. Detalhes em `docs/AFFILIATES.md`.

@@ -176,7 +176,7 @@ describe('ExternalLink', () => {
     const link = screen.getByRole('link', { name: /Ver na loja/ })
     expect(link.getAttribute('href')).toBe(url)
     expect(link.getAttribute('target')).toBe('_blank')
-    expect(link.getAttribute('rel')).toBe('noopener noreferrer sponsored')
+    expect(link.getAttribute('rel')).toBe('sponsored noopener')
     expect(link.textContent).toContain('abre em nova aba')
   })
 

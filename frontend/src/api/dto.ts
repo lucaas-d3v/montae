@@ -39,6 +39,8 @@ export interface HealthResponse {
 }
 
 export interface PriceOut {
+  /** Id estável do registro de preço; a saída para a loja passa por `/r/{id}`. */
+  id: string
   component_id: string
   store: string
   price_cents: number

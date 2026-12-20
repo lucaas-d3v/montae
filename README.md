@@ -39,7 +39,9 @@ Todos os preços são do mercado brasileiro, em BRL: 40 registros do KaBuM! e 10
 Amazon Brasil; 41 estavam em estoque na observação. O preço regular/principal
 exibido é o valor usado no total; valor à vista/PIX, vendedor, campanha
 promocional e disponibilidade ficam na nota do registro de preço. Cada registro
-tem URL exata, loja, `observed_at` e fonte. Não há links de afiliado preenchidos.
+tem `id` estável, URL exata, loja, `observed_at` e fonte. Não há links de afiliado
+preenchidos; a saída para a loja passa por `GET /r/{price_id}`, que conta o clique
+sem dado pessoal e redireciona (ver `docs/AFFILIATES.md`).
 
 Os outros 127 componentes (sem preço, ou com plataforma desconhecida) estão em
 `data/catalog-archive.json`, no mesmo formato e validado pelo mesmo loader nos
@@ -353,8 +355,7 @@ freshness, e não devem ser tratadas como promessa permanente.
 - O catálogo não tem endpoint de preços individuais nesta etapa; os registros
   completos, incluindo URL, loja, `observed_at` e nota, estão em
   `data/catalog.json`.
-- Não há persistência, histórico, integração com lojas, scraping contínuo,
-  afiliados automáticos ou frontend.
+- Não há persistência, histórico, integração com lojas nem scraping contínuo.
 - `in_stock` é registrado, mas não é usado para escolher entre preços.
 - A compatibilidade ainda não valida dimensões físicas de GPU/cooler, altura de
   RAM, canais de memória, interfaces de armazenamento nem potência de pico

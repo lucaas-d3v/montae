@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { collectPageErrors, count, realCatalog, realRecommend } from './helpers.ts'
+import { BACKEND, collectPageErrors, count, realCatalog, realRecommend } from './helpers.ts'
 
 test.describe('Montagem por orçamento', () => {
   test('da home ao resultado de R$ 3.000, com os dados reais do motor', async ({ page, request }) => {
@@ -132,7 +132,7 @@ test.describe('Montagem por orçamento', () => {
 })
 
 test.describe('Catálogo', () => {
-  test('pesquisa, abre detalhes e encontra a loja com a URL exata', async ({ page, request }) => {
+  test('pesquisa, abre detalhes e sai para a loja pelo redirecionamento', async ({ page, request }) => {
     const errors = collectPageErrors(page)
     const { components, catalog } = await realCatalog(request)
     const target = components.find((component) => component.prices.length > 0 && component.component_type === 'cpu')
@@ -150,11 +150,20 @@ test.describe('Catálogo', () => {
     await expect(page.getByRole('main')).toBeFocused()
 
     const offer = target.prices[0]
-    const store = page.getByRole('link', { name: `Ver na loja ${offer?.store}` })
-    await expect(store).toHaveAttribute('href', offer?.url ?? '')
+    if (!offer?.url) throw new Error('a CPU escolhida precisa de oferta com URL')
+    const store = page.getByRole('link', { name: `Ver na loja ${offer.store}` })
+    await expect(store).toHaveAttribute('href', `/r/${offer.id}`)
     await expect(store).toHaveAttribute('target', '_blank')
-    await expect(store).toHaveAttribute('rel', 'noopener noreferrer sponsored')
+    await expect(store).toHaveAttribute('rel', 'sponsored noopener')
     await expect(page.getByText(/você sai do Montaê/)).toBeVisible()
+    await expect(page.getByRole('main').getByText(/pode receber comissão/)).toBeVisible()
+    await expect(page.getByRole('contentinfo').getByText(/pode receber comissão/)).toBeVisible()
+
+    // O redirecionamento é do backend real: 302 para a URL exata do anúncio, sem cache.
+    const redirect = await request.get(`${BACKEND}/r/${offer.id}`, { maxRedirects: 0 })
+    expect(redirect.status()).toBe(302)
+    expect(redirect.headers()['location']).toBe(offer.url)
+    expect(redirect.headers()['cache-control']).toBe('no-store')
     await expect(page.getByRole('img', { name: /Ilustração da categoria/ })).toHaveAttribute('src', /fallback-cpu\.svg$/)
     expect(errors).toEqual([])
   })

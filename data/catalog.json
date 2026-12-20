@@ -1,5 +1,5 @@
 {
-  "format_version": 1,
+  "format_version": 2,
   "updated_at": "2026-12-20T15:47:11Z",
   "components": [
     {
@@ -899,6 +899,7 @@
   ],
   "prices": [
     {
+      "id": "cpu-intel-xeon-e5-2650-v4-kabum",
       "component_id": "cpu-intel-xeon-e5-2650-v4",
       "store": "KaBuM!",
       "price_cents": 69999,
@@ -910,6 +911,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 594,99; vendedor no marketplace: AM2L INFORMATICA."
     },
     {
+      "id": "mb-machinist-mr9a-pro-kabum",
       "component_id": "mb-machinist-mr9a-pro",
       "store": "KaBuM!",
       "price_cents": 89700,
@@ -921,6 +923,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 897,00; vendedor no marketplace: FR MARKETPLACE."
     },
     {
+      "id": "mb-machinist-pr9-x99-kabum",
       "component_id": "mb-machinist-pr9-x99",
       "store": "KaBuM!",
       "price_cents": 52900,
@@ -932,6 +935,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 529,00; vendedor no marketplace: CAFOE SHOP."
     },
     {
+      "id": "mb-oracyn-vortex-plus-x99-kabum",
       "component_id": "mb-oracyn-vortex-plus-x99",
       "store": "KaBuM!",
       "price_cents": 89990,
@@ -943,6 +947,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 899,90; vendedor no marketplace: ORACYN IMPORT AND EXPORT LTDA."
     },
     {
+      "id": "mb-aitek-delta-x99-kabum",
       "component_id": "mb-aitek-delta-x99",
       "store": "KaBuM!",
       "price_cents": 28500,
@@ -954,6 +959,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 285,00; vendedor no marketplace: CELLFY."
     },
     {
+      "id": "ram-kingston-kvr32n22s8-16-kabum",
       "component_id": "ram-kingston-kvr32n22s8-16",
       "store": "KaBuM!",
       "price_cents": 101976,
@@ -965,6 +971,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 866,80; vendedor no marketplace: Kometa."
     },
     {
+      "id": "ram-sgmax-sgm16gl2666cl21d-kabum",
       "component_id": "ram-sgmax-sgm16gl2666cl21d",
       "store": "KaBuM!",
       "price_cents": 81978,
@@ -976,6 +983,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 696,81; vendedor no marketplace: SGMAX TECNOLOGIA E COMERCIO."
     },
     {
+      "id": "ram-sgmax-sgm8gl2666l21d-kabum",
       "component_id": "ram-sgmax-sgm8gl2666l21d",
       "store": "KaBuM!",
       "price_cents": 36480,
@@ -987,6 +995,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 317,38; vendedor no marketplace: SGMAX TECNOLOGIA E COMERCIO."
     },
     {
+      "id": "ram-kingston-kvr32n22s8-8-kabum",
       "component_id": "ram-kingston-kvr32n22s8-8",
       "store": "KaBuM!",
       "price_cents": 48961,
@@ -998,6 +1007,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 416,17; vendedor no marketplace: Kometa."
     },
     {
+      "id": "ram-atermiter-22-01-16gb-ecc-reg-kabum",
       "component_id": "ram-atermiter-22-01-16gb-ecc-reg",
       "store": "KaBuM!",
       "price_cents": 109999,
@@ -1009,6 +1019,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 1.099,99; vendedor no marketplace: SOBRALTECH."
     },
     {
+      "id": "ssd-sandisk-sdssda-480g-g26-kabum",
       "component_id": "ssd-sandisk-sdssda-480g-g26",
       "store": "KaBuM!",
       "price_cents": 64890,
@@ -1020,6 +1031,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 584,01; vendedor no marketplace: TNTINFO."
     },
     {
+      "id": "ssd-sgmax-sgm480st-kabum",
       "component_id": "ssd-sgmax-sgm480st",
       "store": "KaBuM!",
       "price_cents": 46477,
@@ -1031,6 +1043,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 418,29; vendedor no marketplace: SGMAX TECNOLOGIA E COMERCIO."
     },
     {
+      "id": "ssd-kingston-sa400s37-480g-kabum",
       "component_id": "ssd-kingston-sa400s37-480g",
       "store": "KaBuM!",
       "price_cents": 69999,
@@ -1042,6 +1055,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 699,99; vendido por KaBuM!."
     },
     {
+      "id": "ssd-wd-green-wds240g3g0a-kabum",
       "component_id": "ssd-wd-green-wds240g3g0a",
       "store": "KaBuM!",
       "price_cents": 32390,
@@ -1053,6 +1067,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 307,70; vendedor no marketplace: Novo Market."
     },
     {
+      "id": "psu-duex-dx-500fse-plus-kabum",
       "component_id": "psu-duex-dx-500fse-plus",
       "store": "KaBuM!",
       "price_cents": 26252,
@@ -1064,6 +1079,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 262,52; vendedor no marketplace: WUL COMERCIO LTDA."
     },
     {
+      "id": "psu-msi-mag-a600dn-kabum",
       "component_id": "psu-msi-mag-a600dn",
       "store": "KaBuM!",
       "price_cents": 30587,
@@ -1075,6 +1091,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 259,99; vendido por KaBuM!."
     },
     {
+      "id": "psu-corsair-cx650-kabum",
       "component_id": "psu-corsair-cx650",
       "store": "KaBuM!",
       "price_cents": 38888,
@@ -1086,6 +1103,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 349,99; vendido por KaBuM!. Campanha \"PLAY NO NATAL\" anunciada até 28/12/2026; preço anterior exibido: R$ 444,43."
     },
     {
+      "id": "psu-gigabyte-p650g-pg5-kabum",
       "component_id": "psu-gigabyte-p650g-pg5",
       "store": "KaBuM!",
       "price_cents": 35554,
@@ -1097,6 +1115,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 319,99; vendido por KaBuM!."
     },
     {
+      "id": "cpu-intel-xeon-e5-2620-v3-amazon-brasil",
       "component_id": "cpu-intel-xeon-e5-2620-v3",
       "store": "Amazon Brasil",
       "price_cents": 66345,
@@ -1108,6 +1127,7 @@
       "note": "Preço principal do buybox; disponibilidade observada: Estimativa de envio de 4 a 5 dias."
     },
     {
+      "id": "cpu-intel-xeon-e5-2637-v4-amazon-brasil",
       "component_id": "cpu-intel-xeon-e5-2637-v4",
       "store": "Amazon Brasil",
       "price_cents": 74978,
@@ -1119,6 +1139,7 @@
       "note": "Preço principal do buybox; disponibilidade observada: Estimativa de envio de 4 a 5 dias."
     },
     {
+      "id": "mb-shangzhaoyuan-x99-pr9-amazon-brasil",
       "component_id": "mb-shangzhaoyuan-x99-pr9",
       "store": "Amazon Brasil",
       "price_cents": 53200,
@@ -1130,6 +1151,7 @@
       "note": "Preço principal do buybox; disponibilidade observada: Somente 1 em estoque."
     },
     {
+      "id": "mb-machinist-x99-pr9-amazon-amazon-brasil",
       "component_id": "mb-machinist-x99-pr9-amazon",
       "store": "Amazon Brasil",
       "price_cents": 45600,
@@ -1141,6 +1163,7 @@
       "note": "Preço principal do buybox; disponibilidade observada: Somente 1 em estoque."
     },
     {
+      "id": "mb-x99h-b85-4x-ddr4-reg-ecc-amazon-brasil",
       "component_id": "mb-x99h-b85-4x-ddr4-reg-ecc",
       "store": "Amazon Brasil",
       "price_cents": 60169,
@@ -1152,6 +1175,7 @@
       "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
     },
     {
+      "id": "ram-kingston-fury-beast-kf432c16bb-8-amazon-brasil",
       "component_id": "ram-kingston-fury-beast-kf432c16bb-8",
       "store": "Amazon Brasil",
       "price_cents": 56999,
@@ -1163,6 +1187,7 @@
       "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
     },
     {
+      "id": "ram-ecc-reg-16gb-ddr4-2133-amazon-brasil",
       "component_id": "ram-ecc-reg-16gb-ddr4-2133",
       "store": "Amazon Brasil",
       "price_cents": 54327,
@@ -1174,6 +1199,7 @@
       "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
     },
     {
+      "id": "ssd-wd-green-sn3000-500-amazon-brasil",
       "component_id": "ssd-wd-green-sn3000-500",
       "store": "Amazon Brasil",
       "price_cents": 58709,
@@ -1185,6 +1211,7 @@
       "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
     },
     {
+      "id": "ssd-kingston-nv3-500-amazon-brasil",
       "component_id": "ssd-kingston-nv3-500",
       "store": "Amazon Brasil",
       "price_cents": 66974,
@@ -1196,6 +1223,7 @@
       "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
     },
     {
+      "id": "psu-gamemax-gs600-amazon-brasil",
       "component_id": "psu-gamemax-gs600",
       "store": "Amazon Brasil",
       "price_cents": 25881,
@@ -1207,6 +1235,7 @@
       "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
     },
     {
+      "id": "mb-revenger-g-x99c-50v4-kabum",
       "component_id": "mb-revenger-g-x99c-50v4",
       "store": "KaBuM!",
       "price_cents": 32200,
@@ -1218,6 +1247,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 322,00; vendedor no marketplace: CELLFY."
     },
     {
+      "id": "ssd-s3-plus-s3ssdc120-kabum",
       "component_id": "ssd-s3-plus-s3ssdc120",
       "store": "KaBuM!",
       "price_cents": 16900,
@@ -1229,6 +1259,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 169,00; vendedor no marketplace: 3 R."
     },
     {
+      "id": "ssd-prodrive-prosata301-240g-kabum",
       "component_id": "ssd-prodrive-prosata301-240g",
       "store": "KaBuM!",
       "price_cents": 26087,
@@ -1240,6 +1271,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 247,83; vendedor no marketplace: Net Alfa Computadores."
     },
     {
+      "id": "cooler-redragon-rind-cc-1054-kabum",
       "component_id": "cooler-redragon-rind-cc-1054",
       "store": "KaBuM!",
       "price_cents": 26290,
@@ -1251,6 +1283,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 244,50; vendedor no marketplace: GIGANTEC."
     },
     {
+      "id": "case-zalman-zm-t2-plus-kabum",
       "component_id": "case-zalman-zm-t2-plus",
       "store": "KaBuM!",
       "price_cents": 15490,
@@ -1262,6 +1295,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 131,66; vendido por KaBuM!."
     },
     {
+      "id": "gpu-rx550-4gb-kabum",
       "component_id": "gpu-rx550-4gb",
       "store": "KaBuM!",
       "price_cents": 66656,
@@ -1273,6 +1307,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 599,90; vendedor no marketplace: Net Alfa Computadores."
     },
     {
+      "id": "cpu-amd-ryzen-5-5500-kabum",
       "component_id": "cpu-amd-ryzen-5-5500",
       "store": "KaBuM!",
       "price_cents": 70587,
@@ -1284,6 +1319,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 599,99; vendido por KaBuM!. Campanha \"OFERTAS KABUM\" anunciada até 31/12/2026; preço anterior exibido: R$ 1.119,18."
     },
     {
+      "id": "cpu-amd-ryzen-5-7600-kabum",
       "component_id": "cpu-amd-ryzen-5-7600",
       "store": "KaBuM!",
       "price_cents": 195053,
@@ -1295,6 +1331,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 1.657,95; vendido por KaBuM!."
     },
     {
+      "id": "cpu-amd-ryzen-5-8500g-kabum",
       "component_id": "cpu-amd-ryzen-5-8500g",
       "store": "KaBuM!",
       "price_cents": 111764,
@@ -1306,6 +1343,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 949,99; vendido por KaBuM!. Campanha \"PLAY NO NATAL\" anunciada até 28/12/2026; preço anterior exibido: R$ 1.660,62."
     },
     {
+      "id": "mb-msi-a520m-a-pro-kabum",
       "component_id": "mb-msi-a520m-a-pro",
       "store": "KaBuM!",
       "price_cents": 42221,
@@ -1317,6 +1355,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 379,99; vendido por KaBuM!. Campanha \"OFERTAS KABUM\" anunciada até 31/12/2026; preço anterior exibido: R$ 438,88."
     },
     {
+      "id": "mb-asus-prime-b550m-a-kabum",
       "component_id": "mb-asus-prime-b550m-a",
       "store": "KaBuM!",
       "price_cents": 70209,
@@ -1328,6 +1367,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 666,99; vendido por KaBuM!."
     },
     {
+      "id": "mb-msi-pro-b650m-b-kabum",
       "component_id": "mb-msi-pro-b650m-b",
       "store": "KaBuM!",
       "price_cents": 77777,
@@ -1339,6 +1379,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 699,99; vendido por KaBuM!. Campanha \"OFERTAS KABUM\" anunciada até 31/12/2026; preço anterior exibido: R$ 788,88."
     },
     {
+      "id": "ram-lexar-ld4au008g-b3200gsst-kabum",
       "component_id": "ram-lexar-ld4au008g-b3200gsst",
       "store": "KaBuM!",
       "price_cents": 55681,
@@ -1350,6 +1391,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 489,99; vendido por KaBuM!."
     },
     {
+      "id": "ram-kingston-fury-beast-kf432c16bb-8-kabum",
       "component_id": "ram-kingston-fury-beast-kf432c16bb-8",
       "store": "KaBuM!",
       "price_cents": 66999,
@@ -1361,6 +1403,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 669,99; vendido por KaBuM!. Campanha \"PLAY NO NATAL\" anunciada até 28/12/2026; preço anterior exibido: R$ 809,83."
     },
     {
+      "id": "ram-kingston-fury-beast-kf556c40bb-16-kabum",
       "component_id": "ram-kingston-fury-beast-kf556c40bb-16",
       "store": "KaBuM!",
       "price_cents": 265999,
@@ -1372,6 +1415,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 2.659,99; vendido por KaBuM!."
     },
     {
+      "id": "gpu-husky-alpha-rx580-8gb-kabum",
       "component_id": "gpu-husky-alpha-rx580-8gb",
       "store": "KaBuM!",
       "price_cents": 129411,
@@ -1383,6 +1427,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 1.099,99; vendido por KaBuM!."
     },
     {
+      "id": "gpu-husky-alpha-rtx3060-12gb-kabum",
       "component_id": "gpu-husky-alpha-rtx3060-12gb",
       "store": "KaBuM!",
       "price_cents": 423528,
@@ -1394,6 +1439,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 3.599,99; vendido por KaBuM!."
     },
     {
+      "id": "gpu-pcyes-rtx4060-8gb-kabum",
       "component_id": "gpu-pcyes-rtx4060-8gb",
       "store": "KaBuM!",
       "price_cents": 354999,
@@ -1405,6 +1451,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 3.443,49; vendedor no marketplace: AAZ DISTRIBUIDORA DE INFORMATICA."
     },
     {
+      "id": "cooler-cm-hyper-212-spectrum-v3-kabum",
       "component_id": "cooler-cm-hyper-212-spectrum-v3",
       "store": "KaBuM!",
       "price_cents": 7999,
@@ -1416,6 +1463,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 79,99; vendido por KaBuM!. Campanha \"OFERTAS KABUM\" anunciada até 31/12/2027; preço anterior exibido: R$ 89,99."
     },
     {
+      "id": "cooler-brazilpc-cl-823-kabum",
       "component_id": "cooler-brazilpc-cl-823",
       "store": "KaBuM!",
       "price_cents": 2777,
@@ -1427,6 +1475,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 24,99; vendido por KaBuM!. Campanha \"PLAY NO NATAL\" anunciada até 28/12/2026; preço anterior exibido: R$ 32,21."
     },
     {
+      "id": "case-keytime-edge-kabum",
       "component_id": "case-keytime-edge",
       "store": "KaBuM!",
       "price_cents": 7888,
@@ -1438,6 +1487,7 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 70,99; vendido por KaBuM!."
     },
     {
+      "id": "case-squad-qg200-kabum",
       "component_id": "case-squad-qg200",
       "store": "KaBuM!",
       "price_cents": 12777,

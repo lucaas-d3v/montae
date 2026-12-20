@@ -20,6 +20,7 @@ use tracing::Level;
 use super::cors::{AllowedOrigins, cors};
 use super::dto::{CatalogResponse, HealthResponse};
 use super::errors::{ApiError, json_response};
+use super::offer::{OFFER_PREFIX, offer_redirect};
 use super::recommend::recommend;
 use super::validation::validate_recommend;
 use crate::catalog::Catalog;
@@ -47,6 +48,7 @@ enum Route {
     Catalog,
     Recommend,
     Compare,
+    OfferRedirect,
     OpenApi,
     Docs,
     Redoc,
@@ -64,13 +66,14 @@ impl Route {
             "/docs" => Self::Docs,
             "/redoc" => Self::Redoc,
             "/docs/oauth2-redirect" => Self::OAuth2Redirect,
+            _ if offer_id(path).is_some() => Self::OfferRedirect,
             _ => return None,
         })
     }
 
     fn allows(self, method: &Method) -> bool {
         match self {
-            Self::Health | Self::Catalog => method == Method::GET,
+            Self::Health | Self::Catalog | Self::OfferRedirect => method == Method::GET,
             Self::Recommend | Self::Compare => method == Method::POST,
             Self::OpenApi | Self::Docs | Self::Redoc | Self::OAuth2Redirect => {
                 method == Method::GET || method == Method::HEAD
@@ -80,11 +83,17 @@ impl Route {
 
     const fn allow_header(self) -> &'static str {
         match self {
-            Self::Health | Self::Catalog => "GET",
+            Self::Health | Self::Catalog | Self::OfferRedirect => "GET",
             Self::Recommend | Self::Compare => "POST",
             Self::OpenApi | Self::Docs | Self::Redoc | Self::OAuth2Redirect => "GET, HEAD",
         }
     }
+}
+
+/// Id de `/r/{price_id}`: um único segmento, não vazio.
+fn offer_id(path: &str) -> Option<&str> {
+    path.strip_prefix(OFFER_PREFIX)
+        .filter(|id| !id.is_empty() && !id.contains('/'))
 }
 
 /// Constrói a aplicação só com as origens CORS de desenvolvimento.
@@ -128,7 +137,7 @@ fn internal_server_error() -> Response {
 }
 
 /// `quote(url, safe=":/%#?=@[]!$&'()*+,;")` do `RedirectResponse`.
-fn quote_url(url: &str) -> String {
+pub(super) fn quote_url(url: &str) -> String {
     let mut out = String::with_capacity(url.len());
     for byte in url.bytes() {
         if byte.is_ascii_alphanumeric() || b"_.-~:/%#?=@[]!$&'()*+,;".contains(&byte) {
@@ -183,6 +192,11 @@ async fn dispatch(State(state): State<AppState>, request: Request<Body>) -> Resp
         Route::Recommend => recommend_handler(state, request)
             .await
             .unwrap_or_else(IntoResponse::into_response),
+        Route::OfferRedirect => offer_redirect(
+            state.catalog.as_ref(),
+            offer_id(&path).unwrap_or_default(),
+            now_utc_micros(),
+        ),
         Route::Compare => ApiError::new(
             StatusCode::NOT_IMPLEMENTED,
             "NOT_IMPLEMENTED",

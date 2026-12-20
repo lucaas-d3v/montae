@@ -4,6 +4,7 @@ pub mod app;
 pub mod cors;
 pub mod dto;
 pub mod errors;
+pub mod offer;
 pub mod recommend;
 pub mod validation;
 

@@ -7,6 +7,7 @@ import { parseCatalogResponse, parseRecommendResponse } from '../../api/guards'
 import catalogFixture from '../../test/fixtures/catalog.json'
 import recommendFixture from '../../test/fixtures/recommend-300000.json'
 import reviewFixture from '../../test/fixtures/recommend-100000-review-only.json'
+import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { formatMoney } from '../catalog/price'
 import { CompareView } from './CompareView'
 import { ConfigCard } from './ConfigCard'
@@ -144,12 +145,15 @@ describe('Por que esta configuração?', () => {
     expect(screen.getByText('Não confirmada')).toBeTruthy()
   })
 
-  it('oferece as lojas com a URL exata', async () => {
+  it('oferece as lojas pelo redirecionamento do backend, com aviso de comissão', async () => {
     setup(recommended, { expanded: true })
     await userEvent.click(screen.getByRole('button', { name: 'Onde comprar' }))
-    const link = screen.getByRole('link', { name: `Ver na loja KaBuM!: ${recommended.cpu.name}` })
-    expect(link.getAttribute('href')).toBe(byId.get(recommended.cpu.id)?.prices[0]?.url)
-    expect(link.getAttribute('rel')).toContain('sponsored')
+    const offer = byId.get(recommended.cpu.id)?.prices[0]
+    if (!offer) throw new Error('fixture sem oferta para a CPU')
+    const link = screen.getByRole('link', { name: `Ver na loja ${offer.store}: ${recommended.cpu.name}` })
+    expect(link.getAttribute('href')).toBe(`/r/${offer.id}`)
+    expect(link.getAttribute('rel')).toBe('sponsored noopener')
+    expect(screen.getByText(AFFILIATE_DISCLOSURE)).toBeTruthy()
   })
 })
 

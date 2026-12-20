@@ -17,7 +17,7 @@ use montador_backend::domain::enums::{
     RecommendationStatus,
 };
 use montador_backend::domain::mount::MountRequest;
-use montador_backend::domain::price::parse_utc_micros;
+use montador_backend::domain::price::{is_valid_price_id, parse_utc_micros};
 use montador_backend::mounting::generator::{DEFAULT_MAX_COMBOS, generate_at};
 use serde_json::json;
 
@@ -38,13 +38,16 @@ fn observed_at(catalog: &Catalog) -> i64 {
 fn shipped_catalog_is_valid_and_references_only_existing_components() {
     let catalog = shipped();
     assert_eq!(catalog.state, CatalogState::Loaded);
-    assert_eq!(catalog.format_version, Some(1));
+    assert_eq!(catalog.format_version, Some(2));
     assert!(catalog.components.len() >= 49);
     assert!(catalog.prices.len() >= 50);
     for price in &catalog.prices {
         assert_eq!(price.currency, Currency::Brl);
         assert!(price.url.as_deref().unwrap().starts_with("https://"));
+        // Nenhum link de afiliado é preenchido sem o programa da loja aprovado (docs/AFFILIATES.md).
         assert!(!price.affiliate());
+        assert!(is_valid_price_id(&price.id));
+        assert_eq!(catalog.price_by_id(&price.id), Some(price));
         assert!(price.price_cents > 0);
         assert!(price.in_stock.is_some());
         assert!(!price.source.is_empty());
@@ -91,7 +94,7 @@ fn shipped_catalog_only_keeps_priced_parts_with_known_platform() {
 fn archive_uses_the_strict_loader_and_never_overlaps_the_active_catalog() {
     let archive = archived();
     assert_eq!(archive.state, CatalogState::Loaded);
-    assert_eq!(archive.format_version, Some(1));
+    assert_eq!(archive.format_version, Some(2));
     assert!(archive.components.len() >= 127);
     // Um preço arquivado só fica como histórico: o loader exige que ele aponte para um componente do
     // próprio arquivo.
@@ -116,7 +119,7 @@ async fn catalog_endpoint_uses_the_shipped_catalog() {
     assert!(body["components"].as_array().unwrap().len() >= 49);
     assert_eq!(body["catalog"]["state"], "loaded");
     assert!(body["catalog"]["price_count"].as_u64().unwrap() >= 50);
-    assert_eq!(body["catalog"]["format_version"], 1);
+    assert_eq!(body["catalog"]["format_version"], 2);
     assert_eq!(body["catalog"]["updated_at"], json!(updated_at));
     assert!(body["explanation"].is_null());
     assert!(

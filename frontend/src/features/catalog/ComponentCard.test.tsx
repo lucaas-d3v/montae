@@ -5,6 +5,7 @@ import type { ComponentOut } from '../../api/dto'
 import { makeComponent } from '../../test/factories'
 import { ComponentCard } from './ComponentCard'
 import { ComponentImage } from './ComponentImage'
+import { AFFILIATE_DISCLOSURE } from './affiliate'
 import { OfferList } from './OfferList'
 import { groupSpecs } from './specGroups'
 
@@ -98,6 +99,7 @@ describe('ComponentImage', () => {
 
 describe('OfferList', () => {
   const offer = {
+    id: 'cpu-a-kabum',
     component_id: 'cpu-a',
     store: 'KaBuM!',
     price_cents: 69_999,
@@ -110,11 +112,13 @@ describe('OfferList', () => {
     freshness: 'fresh' as const,
   }
 
-  it('mostra loja, preço, data, nota e a URL exata, avisando da saída', () => {
+  it('mostra loja, preço, data e nota; o link passa pelo redirecionamento e avisa da saída e da comissão', () => {
     render(<OfferList offers={[offer]} now={NOW} />)
     const link = screen.getByRole('link', { name: 'Ver na loja KaBuM!' })
-    expect(link.getAttribute('href')).toBe(offer.url)
-    expect(link.getAttribute('rel')).toBe('noopener noreferrer sponsored')
+    expect(link.getAttribute('href')).toBe('/r/cpu-a-kabum')
+    expect(link.getAttribute('rel')).toBe('sponsored noopener')
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(screen.getByText(AFFILIATE_DISCLOSURE)).toBeTruthy()
     expect(screen.getByText('R$ 699,99')).toBeTruthy()
     expect(screen.getByText(/Observado em 25\/10\/2026 \(há 5 dias\)/)).toBeTruthy()
     expect(screen.getByText(offer.note)).toBeTruthy()

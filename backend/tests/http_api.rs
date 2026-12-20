@@ -447,6 +447,7 @@ async fn openapi_and_interactive_docs_are_available() {
         "/api/v1/catalog/components",
         "/api/v1/mount/recommend",
         "/api/v1/mount/compare",
+        "/r/{price_id}",
     ] {
         assert!(paths.get(path).is_some(), "{path}");
     }
@@ -482,14 +483,28 @@ async fn openapi_matches_the_routes_actually_served() {
         [
             ("GET", "/api/v1/catalog/components"),
             ("GET", "/health"),
+            ("GET", "/r/{price_id}"),
             ("POST", "/api/v1/mount/compare"),
             ("POST", "/api/v1/mount/recommend"),
         ]
         .map(|(method, path)| (method.to_owned(), path.to_owned()))
     );
+    // O catálogo padrão é vazio; a rota de saída precisa de um preço com link para responder.
+    let mut price = common::make_price("cpu1", 100_000);
+    price.url = Some("https://www.loja.test/cpu1".to_owned());
+    let priced = build_app(common::make_catalog(
+        vec![common::make_component("cpu1", ComponentType::Cpu)],
+        vec![price],
+    ));
     for (method, path) in &documented {
         let method = Method::from_bytes(method.as_bytes()).unwrap();
-        let reply = with_method(&app, method, path).await;
+        let path = path.replace("{price_id}", "cpu1-loja-teste");
+        let target = if path.starts_with("/r/") {
+            &priced
+        } else {
+            &app
+        };
+        let reply = with_method(target, method, &path).await;
         assert_ne!(reply.status, StatusCode::NOT_FOUND, "{path}");
         assert_ne!(reply.status, StatusCode::METHOD_NOT_ALLOWED, "{path}");
     }

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { offerHref } from '../../api/client'
 import type { BuildConfigOut, ComponentOut, PowerAssessment, ReviewReasonOut } from '../../api/dto'
 import { Badge } from '../../components/ui/Badge'
 import { DefinitionList } from '../../components/ui/DefinitionList'
@@ -8,6 +9,7 @@ import { Icon } from '../../components/ui/Icon'
 import { StatusPill } from '../../components/ui/StatusPill'
 import { formatDateBR } from '../../lib/dates'
 import { BASIS_LABELS, CATEGORY_LABELS, COMPAT_LABELS, FINANCIAL_LABELS, PSU_LABELS, checkText, reviewReasonLabel, ruleLabel } from '../../lib/labels'
+import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { formatMoney } from '../catalog/price'
 import { configComponentIds } from './configHelpers'
 import styles from './ConfigWhy.module.css'
@@ -261,7 +263,7 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
                 )}
               </div>
               {offer?.url ? (
-                <ExternalLink href={offer.url} sponsored aria-label={`Ver na loja ${offer.store}: ${component.name}`}>
+                <ExternalLink href={offerHref(offer.id)} sponsored aria-label={`Ver na loja ${offer.store}: ${component.name}`}>
                   Ver na loja
                 </ExternalLink>
               ) : null}
@@ -270,6 +272,7 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
         })}
       </ul>
       <p className={styles.note}>Ao abrir a loja você sai do Montaê. O preço e a disponibilidade podem ter mudado desde a observação.</p>
+      <p className={styles.note}>{AFFILIATE_DISCLOSURE}</p>
     </div>
   )
 }

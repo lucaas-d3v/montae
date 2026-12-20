@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getHealth } from '../../api/endpoints'
+import { AFFILIATE_DISCLOSURE } from '../../features/catalog/affiliate'
 import styles from './SiteFooter.module.css'
 
 type EngineState = 'checking' | 'online' | 'offline'
@@ -32,6 +33,7 @@ export function SiteFooter() {
           <p className={styles.name}>Montaê</p>
           <p>Planejamento e montagem de PCs para o mercado brasileiro. Não vendemos peças, não temos estoque e não processamos pagamentos: a compra acontece na loja.</p>
           <p>Preços são registros do catálogo com data de observação, não cotações em tempo real.</p>
+          <p>{AFFILIATE_DISCLOSURE}</p>
         </div>
         <nav aria-label="Rodapé" className={styles.links}>
           <Link to="/montar/orcamento">Montar por orçamento</Link>

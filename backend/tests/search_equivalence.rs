@@ -16,7 +16,7 @@ use montador_backend::mounting::build::BuildConfig;
 use montador_backend::mounting::generator::{materialize, search_at};
 use montador_backend::mounting::ranking::rank_configs;
 
-const NOW: i64 = 1_792_972_800_000_000; // 2026-10-25T20:00:00Z
+const NOW: i64 = 1_792_972_800_000_000; // 2026-10-26T00:00:00Z
 
 fn assert_equivalent(catalog: &Catalog, request: &MountRequest, max_combos: u64) -> usize {
     let found = search_at(catalog, request, max_combos, NOW).unwrap();

@@ -204,8 +204,157 @@ fn unknown_keys_are_rejected() {
 #[test]
 fn unsupported_format_version_is_rejected() {
     let mut payload = valid_payload();
+    payload["format_version"] = json!(3);
+    assert_rejected(&payload, "supported versions are 1 and 2");
+}
+
+fn v2_payload() -> Value {
+    let mut payload = valid_payload();
     payload["format_version"] = json!(2);
-    assert_rejected(&payload, "unsupported catalog format_version");
+    payload["prices"][0]["id"] = json!("cpu1-oferta");
+    payload
+}
+
+#[test]
+fn v1_prices_get_ids_derived_from_component_and_store_in_file_order() {
+    let mut payload = valid_payload();
+    let copy = payload["prices"][0].clone();
+    payload["prices"].as_array_mut().unwrap().push(copy);
+    let catalog = load(&payload).unwrap();
+    assert_eq!(catalog.format_version, Some(1));
+    let ids: Vec<&str> = catalog
+        .prices
+        .iter()
+        .map(|price| price.id.as_str())
+        .collect();
+    assert_eq!(ids, ["cpu1-loja-de-teste", "cpu1-loja-de-teste-2"]);
+}
+
+#[test]
+fn v1_price_with_explicit_id_is_rejected() {
+    let mut payload = valid_payload();
+    payload["prices"][0]["id"] = json!("cpu1-oferta");
+    assert_rejected(&payload, "unknown key(s): id");
+}
+
+#[test]
+fn v2_keeps_the_explicit_price_id() {
+    let catalog = load(&v2_payload()).unwrap();
+    assert_eq!(catalog.format_version, Some(2));
+    assert_eq!(catalog.prices[0].id, "cpu1-oferta");
+    assert!(catalog.price_by_id("cpu1-oferta").is_some());
+    assert!(catalog.price_by_id("cpu1-loja-de-teste").is_none());
+}
+
+#[test]
+fn v2_price_requires_a_valid_unique_id() {
+    let mut missing = v2_payload();
+    missing["prices"][0].as_object_mut().unwrap().remove("id");
+    assert_rejected(&missing, "prices[0].id is required");
+
+    for invalid in [
+        "Oferta",
+        "oferta_1",
+        "-oferta",
+        "oferta-",
+        "oferta--1",
+        "oferta/1",
+        "",
+    ] {
+        let mut payload = v2_payload();
+        payload["prices"][0]["id"] = json!(invalid);
+        let error = load(&payload).expect_err(invalid);
+        assert!(error.contains("prices[0].id"), "{invalid}: {error}");
+    }
+    let mut too_long = v2_payload();
+    too_long["prices"][0]["id"] = json!("a".repeat(121));
+    assert_rejected(&too_long, "up to 120 characters");
+
+    let mut duplicated = v2_payload();
+    let copy = duplicated["prices"][0].clone();
+    duplicated["prices"].as_array_mut().unwrap().push(copy);
+    assert_rejected(
+        &duplicated,
+        "prices[1].id duplicates price id 'cpu1-oferta'",
+    );
+}
+
+#[test]
+fn affiliate_url_must_be_https_on_the_store_domain() {
+    let with = |url: Option<&str>, affiliate: &str| {
+        let mut payload = v2_payload();
+        match url {
+            Some(url) => payload["prices"][0]["url"] = json!(url),
+            None => {
+                payload["prices"][0].as_object_mut().unwrap().remove("url");
+            }
+        }
+        payload["prices"][0]["affiliate_url"] = json!(affiliate);
+        load(&payload)
+    };
+    let listing = Some("https://www.kabum.com.br/produto/1/peca");
+    for accepted in [
+        "https://www.kabum.com.br/produto/1/peca?tag=montae",
+        "https://kabum.com.br/produto/1?tag=montae",
+        "https://m.kabum.com.br/produto/1?tag=montae",
+        "https://www.kabum.com.br:443/produto/1?tag=montae",
+    ] {
+        assert!(with(listing, accepted).is_ok(), "{accepted}");
+    }
+    for (rejected, fragment) in [
+        (
+            "http://www.kabum.com.br/produto/1?tag=montae",
+            "must be an absolute https URL",
+        ),
+        (
+            "https://www.amazon.com.br/dp/X?tag=montae",
+            "must belong to the store domain kabum.com.br",
+        ),
+        (
+            "https://evilkabum.com.br/produto/1",
+            "must belong to the store domain",
+        ),
+        (
+            "https://kabum.com.br.evil.test/produto/1",
+            "must belong to the store domain",
+        ),
+        (
+            "https://user@www.kabum.com.br/produto/1",
+            "must not contain credentials",
+        ),
+        (
+            "ftp://www.kabum.com.br/produto/1",
+            "affiliate_url must be an absolute http(s) URL",
+        ),
+    ] {
+        let error = with(listing, rejected).expect_err(rejected);
+        assert!(error.contains(fragment), "{rejected}: {error}");
+    }
+    let error = with(None, "https://www.kabum.com.br/produto/1?tag=montae").unwrap_err();
+    assert!(error.contains("requires the listing url"), "{error}");
+
+    // O domínio da loja é o registrável: um anúncio num subdomínio aceita link no domínio principal.
+    let marketplace = Some("https://produto.mercadolivre.com.br/MLB-1-peca");
+    for accepted in [
+        "https://www.mercadolivre.com.br/peca/p/MLB1?tag=montae",
+        "https://mercadolivre.com.br/peca?tag=montae",
+    ] {
+        assert!(with(marketplace, accepted).is_ok(), "{accepted}");
+    }
+    for rejected in [
+        "https://mercadolivre.com/sec/abc",
+        "https://com.br/peca",
+        "https://outraloja.com.br/peca",
+    ] {
+        let error = with(marketplace, rejected).expect_err(rejected);
+        assert!(
+            error.contains("must belong to the store domain mercadolivre.com.br"),
+            "{rejected}: {error}"
+        );
+    }
+    // Um anúncio no próprio sufixo público não define loja nenhuma.
+    let error = with(Some("https://com.br/peca"), "https://loja.com.br/peca").unwrap_err();
+    assert!(error.contains("must belong to the store domain"), "{error}");
 }
 
 #[test]

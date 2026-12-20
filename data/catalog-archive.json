@@ -1,5 +1,5 @@
 {
-  "format_version": 1,
+  "format_version": 2,
   "updated_at": "2026-12-20T15:47:11Z",
   "components": [
     {
@@ -2702,6 +2702,7 @@
   ],
   "prices": [
     {
+      "id": "psu-msi-mag-a650bn-amazon-brasil",
       "component_id": "psu-msi-mag-a650bn",
       "store": "Amazon Brasil",
       "price_cents": 32990,

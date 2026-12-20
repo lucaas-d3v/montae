@@ -28,4 +28,4 @@ onde falta suporte, a interface diz isso em vez de simular o recurso.
 
 Salvar e compartilhar montagens com o servidor, contas, favoritos e comparação persistida (`/mount/compare` responde
 `501`) exigem persistência no backend. Quantidade maior que 1 de RAM ou armazenamento exige mudança no motor. Links de
-afiliado dependem de dados no catálogo e de decisão comercial. Cotação em tempo real e novas lojas dependem de coleta.
+afiliado já têm rota e validação (`docs/AFFILIATES.md`); falta o dono aprovar os programas e preencher `affiliate_url`. Cotação em tempo real e novas lojas dependem de coleta.

@@ -20,7 +20,7 @@ use crate::mounting::build::{BuildConfig, GenerationResult};
 use crate::mounting::generator::{
     Candidate, DEFAULT_MAX_COMBOS, UnsupportedMountOption, materialize, search_at,
 };
-use crate::py::datetime::now_utc_micros;
+use crate::py::datetime::{civil_from_days, now_utc_micros};
 
 /// `R$ 1.234,56` em BRL; `USD 12.34` nas demais moedas.
 pub fn format_money(money: Money) -> String {
@@ -47,21 +47,7 @@ const BRASILIA_OFFSET_MICROS: i64 = 3 * 3_600_000_000;
 /// `DD/MM/AAAA` do instante no horário de Brasília, como `formatDateBR` no frontend.
 pub fn format_date_br(utc_micros: i64) -> String {
     let days = (utc_micros - BRASILIA_OFFSET_MICROS).div_euclid(86_400_000_000);
-    // Algoritmo `civil_from_days` de Howard Hinnant, para o calendário gregoriano proléptico.
-    let z = days + 719_468;
-    let era = z.div_euclid(146_097);
-    let day_of_era = z.rem_euclid(146_097);
-    let year_of_era =
-        (day_of_era - day_of_era / 1_460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
-    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
-    let shifted_month = (5 * day_of_year + 2) / 153;
-    let day = day_of_year - (153 * shifted_month + 2) / 5 + 1;
-    let month = if shifted_month < 10 {
-        shifted_month + 3
-    } else {
-        shifted_month - 9
-    };
-    let year = year_of_era + era * 400 + i64::from(month <= 2);
+    let (year, month, day) = civil_from_days(days);
     format!("{day:02}/{month:02}/{year:04}")
 }
 

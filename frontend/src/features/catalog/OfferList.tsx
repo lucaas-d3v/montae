@@ -1,7 +1,9 @@
+import { offerHref } from '../../api/client'
 import type { PriceOut } from '../../api/dto'
 import { Badge } from '../../components/ui/Badge'
 import { ExternalLink } from '../../components/ui/ExternalLink'
 import { daysSince, formatDateBR, formatDaysAgo } from '../../lib/dates'
+import { AFFILIATE_DISCLOSURE } from './affiliate'
 import { PRICE_STATE_LABELS, formatMoney, offerPrice, priceStateOf, priceStateText } from './price'
 import styles from './OfferList.module.css'
 
@@ -16,7 +18,7 @@ function availability(inStock: boolean | null): string | null {
   return null
 }
 
-/** Todas as ofertas registradas; a saída para a loja é explícita e a URL é a exata do catálogo. */
+/** Todas as ofertas registradas; a saída para a loja passa pelo redirecionamento do backend. */
 export function OfferList({ offers, now }: OfferListProps) {
   if (offers.length === 0) {
     return <p className="text-secondary">Sem preço registrado. Nenhuma oferta deste componente foi coletada para o catálogo.</p>
@@ -37,7 +39,7 @@ export function OfferList({ offers, now }: OfferListProps) {
                   <p className={`${styles.amount} num`}>{formatMoney(offer.price_cents, offer.currency)}</p>
                 </div>
                 {offer.url ? (
-                  <ExternalLink href={offer.url} sponsored variant="button" aria-label={`Ver na loja ${offer.store}`}>
+                  <ExternalLink href={offerHref(offer.id)} sponsored variant="button" aria-label={`Ver na loja ${offer.store}`}>
                     Ver na loja
                   </ExternalLink>
                 ) : null}
@@ -57,6 +59,7 @@ export function OfferList({ offers, now }: OfferListProps) {
         })}
       </ul>
       <p className={styles.notice}>Ao abrir a loja você sai do Montaê. O preço e a disponibilidade podem ter mudado desde a observação.</p>
+      <p className={styles.notice}>{AFFILIATE_DISCLOSURE}</p>
     </div>
   )
 }

@@ -127,10 +127,12 @@ Preços de cada componente:
 Dentro de uma montagem, os componentes vêm sem preço (`price_*` nulos e `prices`
 vazio). O endpoint não tem paginação.
 
-O snapshot embarcado possui **35 componentes e 35 preços**: 3 CPUs, 8
-placas-mãe, 7 memórias, 8 SSDs, 6 fontes, 1 GPU, 1 cooler e 1 gabinete, em 24
-registros KaBuM! e 11 Amazon Brasil. O teste de integração confere essas
-contagens e a integridade referencial.
+O catálogo ativo embarcado (`data/catalog.json`) possui **49 componentes e 50
+preços** (40 KaBuM!, 10 Amazon Brasil): 6 CPUs, 11 placas-mãe, 9 memórias, 8 SSDs,
+5 fontes, 4 GPUs, 3 coolers e 3 gabinetes. Todo componente ativo tem ao menos um
+preço. `data/catalog-archive.json` guarda as peças sem preço no mesmo formato e
+nunca é servido pela API. Os testes de integração conferem esses invariantes e a
+integridade referencial.
 
 ## POST /api/v1/mount/recommend
 

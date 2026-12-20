@@ -20,7 +20,8 @@ function withFreshness(freshness: 'fresh' | 'aging' | 'stale', keepFirst?: 'fres
 describe('CatalogFreshness', () => {
   it('resume o catálogo com os números da API, sem alerta enquanto os preços são recentes', () => {
     render(<CatalogFreshness data={withFreshness('fresh')} />)
-    expect(screen.getByText(String(data.catalog.component_count))).toBeTruthy()
+    const total = screen.getByText('Componentes').nextElementSibling
+    expect(total?.textContent).toBe(String(data.catalog.component_count))
     expect(screen.getByText(`${data.catalog.max_price_age_days} dias`)).toBeTruthy()
     expect(screen.getByText(`até ${data.catalog.fresh_price_days} dias`)).toBeTruthy()
     expect(screen.getByText(/não cotações em tempo real/)).toBeTruthy()

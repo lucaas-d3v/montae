@@ -1,4 +1,5 @@
-//! Porte de `tests/integration/test_real_catalog.py`, com o catálogo versionado.
+//! Testes com o catálogo versionado em `data/catalog.json` (ativo) e `data/catalog-archive.json`
+//! (arquivo, nunca carregado em produção).
 //!
 //! As asserções que dependem da freshness usam um instante fixo: os testes não mudam de resultado
 //! quando os preços do snapshot envelhecem.
@@ -12,7 +13,7 @@ use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::config::default_catalog_path;
 use montador_backend::domain::enums::{
-    CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, PsuAdequacy,
+    CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, Platform, PsuAdequacy,
     RecommendationStatus,
 };
 use montador_backend::domain::mount::MountRequest;
@@ -24,6 +25,11 @@ fn shipped() -> Catalog {
     load_catalog_or_unavailable(&default_catalog_path()).unwrap()
 }
 
+fn archived() -> Catalog {
+    let path = default_catalog_path().with_file_name("catalog-archive.json");
+    load_catalog_or_unavailable(&path).unwrap()
+}
+
 fn observed_at(catalog: &Catalog) -> i64 {
     parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap()
 }
@@ -33,28 +39,70 @@ fn shipped_catalog_is_valid_and_references_only_existing_components() {
     let catalog = shipped();
     assert_eq!(catalog.state, CatalogState::Loaded);
     assert_eq!(catalog.format_version, Some(1));
-    assert!(catalog.components.len() >= 138);
-    assert!(catalog.prices.len() >= 35);
+    assert!(catalog.components.len() >= 49);
+    assert!(catalog.prices.len() >= 50);
     for price in &catalog.prices {
         assert_eq!(price.currency, Currency::Brl);
         assert!(price.url.as_deref().unwrap().starts_with("https://"));
         assert!(!price.affiliate());
         assert!(price.price_cents > 0);
-        assert_eq!(price.in_stock, Some(true));
+        assert!(price.in_stock.is_some());
         assert!(!price.source.is_empty());
         assert!(catalog.component_by_id(&price.component_id).is_some());
     }
     for (component_type, minimum) in [
-        (ComponentType::Cpu, 106),
-        (ComponentType::Motherboard, 8),
-        (ComponentType::Ram, 7),
+        (ComponentType::Cpu, 6),
+        (ComponentType::Motherboard, 11),
+        (ComponentType::Ram, 9),
         (ComponentType::Storage, 8),
-        (ComponentType::Psu, 6),
-        (ComponentType::Gpu, 1),
-        (ComponentType::Cooler, 1),
-        (ComponentType::Case, 1),
+        (ComponentType::Psu, 5),
+        (ComponentType::Gpu, 4),
+        (ComponentType::Cooler, 3),
+        (ComponentType::Case, 3),
     ] {
         assert!(catalog.components_of_type(component_type).count() >= minimum);
+    }
+}
+
+/// Curadoria: o catálogo ativo só tem peças com preço, e CPU e placa-mãe sempre com plataforma
+/// conhecida. O resto vive em `catalog-archive.json`.
+#[test]
+fn shipped_catalog_only_keeps_priced_parts_with_known_platform() {
+    let catalog = shipped();
+    for component in &catalog.components {
+        assert!(
+            catalog
+                .prices
+                .iter()
+                .any(|price| price.component_id == component.id),
+            "{} não tem preço",
+            component.id
+        );
+        if matches!(
+            component.component_type,
+            ComponentType::Cpu | ComponentType::Motherboard
+        ) {
+            assert_ne!(component.platform, Platform::Unknown, "{}", component.id);
+        }
+    }
+}
+
+#[test]
+fn archive_uses_the_strict_loader_and_never_overlaps_the_active_catalog() {
+    let archive = archived();
+    assert_eq!(archive.state, CatalogState::Loaded);
+    assert_eq!(archive.format_version, Some(1));
+    assert!(archive.components.len() >= 127);
+    // Um preço arquivado só fica como histórico: o loader exige que ele aponte para um componente do
+    // próprio arquivo.
+    assert!(archive.prices.len() <= archive.components.len());
+    let active = shipped();
+    for component in &archive.components {
+        assert!(
+            active.component_by_id(&component.id).is_none(),
+            "{} está nos dois arquivos",
+            component.id
+        );
     }
 }
 
@@ -65,9 +113,9 @@ async fn catalog_endpoint_uses_the_shipped_catalog() {
     let body = get(&build_app(catalog), "/api/v1/catalog/components")
         .await
         .json();
-    assert!(body["components"].as_array().unwrap().len() >= 138);
+    assert!(body["components"].as_array().unwrap().len() >= 49);
     assert_eq!(body["catalog"]["state"], "loaded");
-    assert!(body["catalog"]["price_count"].as_u64().unwrap() >= 35);
+    assert!(body["catalog"]["price_count"].as_u64().unwrap() >= 50);
     assert_eq!(body["catalog"]["format_version"], 1);
     assert_eq!(body["catalog"]["updated_at"], json!(updated_at));
     assert!(body["explanation"].is_null());
@@ -90,8 +138,7 @@ fn shipped_catalog_has_no_recommendation_at_1000_but_generates_review_candidates
         observed_at(&catalog),
     )
     .unwrap();
-    assert!(result.configs.len() >= 40_000);
-    assert!(result.limit_reached);
+    assert!(result.configs.len() > 200);
     for config in &result.configs {
         assert_eq!(config.recommendation_status, RecommendationStatus::Review);
     }
@@ -100,7 +147,6 @@ fn shipped_catalog_has_no_recommendation_at_1000_but_generates_review_candidates
         assert!(config.missing_price_component_ids.is_empty());
         assert!(config.stale_price_component_ids.is_empty());
         assert!(config.incomparable_price_component_ids.is_empty());
-        assert!(config.gpu.is_some());
     }
 }
 
@@ -162,7 +208,7 @@ async fn real_catalog_review_pagination_is_independent_and_bounded() {
         first["review_candidates_pagination"]["total"]
             .as_u64()
             .unwrap()
-            >= 40_000
+            > 200
     );
     let pagination = &second["review_candidates_pagination"];
     assert_eq!(pagination["page"], 2);

@@ -14,6 +14,8 @@ import errorNoConfig from '../test/fixtures/error-no-config-match.json'
 import errorValidation from '../test/fixtures/error-validation.json'
 import recommendFixture from '../test/fixtures/recommend-300000.json'
 import reviewFixture from '../test/fixtures/recommend-100000-review-only.json'
+import { parseRecommendResponse } from '../api/guards'
+import { suggestBudget } from '../features/recommend/configHelpers'
 import { formatBRL } from '../lib/money'
 import { jsonResponse, renderRoute, resetStores, stubApi } from '../test/helpers'
 import { Component as BudgetPage } from './Budget'
@@ -96,12 +98,12 @@ describe('Montagem por orçamento', () => {
     expect(screen.getByText(String(reviewFixture.explanation))).toBeTruthy()
     const review = screen.getByRole('region', { name: /Em revisão/ })
     expect(within(review).getAllByRole('article').length).toBeGreaterThan(0)
-    const over = reviewFixture.review_candidates.find((candidate) => candidate.financial_status === 'over_budget')
+    const expected = suggestBudget(parseRecommendResponse(reviewFixture).review_candidates)
+    if (!expected) throw new Error('fixture sem candidato acima do orçamento')
     const suggestion = await screen.findByRole('button', { name: /^Consultar com R\$/ })
-    expect(suggestion.textContent).toContain('2.649,57')
-    expect(over?.total_price_cents).toBe(264_957)
+    expect(suggestion.textContent).toContain(formatBRL(expected.cents))
     await userEvent.click(suggestion)
-    await waitFor(() => expect(location()).toBe('/montar/orcamento?orcamento=264957'))
+    await waitFor(() => expect(location()).toBe(`/montar/orcamento?orcamento=${expected.cents}`))
     await waitFor(() => expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('recommend')).length).toBeGreaterThanOrEqual(2))
   })
 
@@ -317,8 +319,16 @@ describe('Detalhe do componente', () => {
   })
 
   it('componente sem oferta diz que não tem preço', async () => {
-    stubApi()
-    renderRoute(<ComponentDetailPage />, route('cpu-intel-xeon-e3-1220-v2'))
+    const [first] = catalogFixture.components
+    if (!first) throw new Error('fixture sem componentes')
+    const withoutOffer = {
+      ...catalogFixture,
+      components: catalogFixture.components.map((component) =>
+        component.id === first.id ? { ...component, price_cents: null, price_currency: null, price_store: null, price_source: null, price_url: null, price_updated_at: null, price_in_stock: null, price_note: null, price_freshness: null, prices: [] } : component,
+      ),
+    }
+    stubApi({ catalog: () => jsonResponse(withoutOffer) })
+    renderRoute(<ComponentDetailPage />, route(first.id))
     expect(await screen.findByText(/Nenhuma oferta deste componente/)).toBeTruthy()
     expect(screen.queryByRole('link', { name: /Ver na loja/ })).toBeNull()
   })

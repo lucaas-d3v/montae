@@ -231,6 +231,14 @@ test.describe('Bancada', () => {
   })
 
   test('peça sem preço deixa o subtotal incompleto', async ({ page }) => {
+    // O catálogo ativo só tem peças com preço; a resposta real é alterada para tirar o preço de uma CPU.
+    await page.route('**/api/v1/catalog/components', async (route) => {
+      const response = await route.fetch()
+      const body = await response.json()
+      const cpu = body.components.find((component: { component_type: string }) => component.component_type === 'cpu')
+      Object.assign(cpu, { price_cents: null, price_currency: null, price_store: null, price_source: null, price_url: null, price_updated_at: null, price_in_stock: null, price_note: null, price_freshness: null, prices: [] })
+      await route.fulfill({ response, json: body })
+    })
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
     await page.goto('/montar/pecas?tipo=cpu&preco=sem')
     await page.getByRole('button', { name: /^Adicionar à bancada: / }).first().click()

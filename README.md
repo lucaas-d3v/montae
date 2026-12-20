@@ -20,29 +20,37 @@ make install-back     # backend Rust
 O catálogo real fica em `data/catalog.json` e é carregado no startup. Ele é um
 snapshot versionável, não um banco de dados e não é atualizado automaticamente.
 
-O snapshot atual contém **161 componentes e 35 preços**, observados em
-**2026-10-25T16:47–20:00Z**. Cada preço é de um componente diferente, então 126 componentes estão sem preço:
+O catálogo ativo contém **49 componentes e 50 preços**, observados em
+**2026-12-20T15:37–15:47Z**. Só entra no catálogo ativo a peça que tem preço; CPU
+e placa-mãe precisam ainda de plataforma conhecida.
 
-| Categoria | Componentes | Com preço |
+| Categoria | Componentes | Plataformas |
 | --- | --- | --- |
-| Processadores | 106 | 3 |
-| SSDs | 14 | 8 |
-| Placas-mãe | 13 | 8 |
-| Módulos de memória | 12 | 7 |
-| Fontes | 8 | 6 |
-| Gabinetes | 3 | 1 |
-| Placas de vídeo | 3 | 1 |
-| Coolers | 2 | 1 |
+| Processadores | 6 | 3 Xeon LGA2011-3, 1 AM4, 2 AM5 |
+| Placas-mãe | 11 | 8 X99, 2 AM4, 1 AM5 |
+| Módulos de memória | 9 | 8 DDR4, 1 DDR5 |
+| SSDs | 8 | — |
+| Fontes | 5 | — |
+| Placas de vídeo | 4 | — |
+| Coolers | 3 | — |
+| Gabinetes | 3 | — |
 
-Todos os preços são do mercado brasileiro, em BRL: 24 registros do marketplace
-KaBuM! e 11 da Amazon Brasil. O preço regular/principal exibido é o valor usado
-no total; valor à vista/PIX, vendedor do marketplace, disponibilidade e tributos
-de importação ficam na nota do registro de preço. Cada registro tem URL exata,
-loja, `observed_at` e fonte. Não há links de afiliado inventados.
+Todos os preços são do mercado brasileiro, em BRL: 40 registros do KaBuM! e 10 da
+Amazon Brasil; 41 estavam em estoque na observação. O preço regular/principal
+exibido é o valor usado no total; valor à vista/PIX, vendedor, campanha
+promocional e disponibilidade ficam na nota do registro de preço. Cada registro
+tem URL exata, loja, `observed_at` e fonte. Não há links de afiliado preenchidos.
+
+Os outros 127 componentes (sem preço, ou com plataforma desconhecida) estão em
+`data/catalog-archive.json`, no mesmo formato e validado pelo mesmo loader nos
+testes, mas **nunca carregado em produção**. Para reativar uma peça, mova o
+componente para `data/catalog.json` junto com um preço verificado. O que falta
+para ampliar o catálogo está em `docs/CATALOG_TODO.md`.
 
 As especificações técnicas vêm da página de produto observada. Para os
-processadores, TDP, socket, suporte a memória e ausência de gráficos integrados
-vêm da ficha oficial da Intel ARK, cuja URL está em `notes`. O cooler registra os
+processadores, TDP, socket, suporte a memória e gráficos integrados vêm da ficha
+oficial da Intel (ARK) ou da AMD; o consumo das GPUs novas vem da AMD ou da
+NVIDIA. A URL da fonte técnica está em `notes`. O cooler registra os
 sockets suportados e a capacidade térmica em `cooling_capacity_watts`; o
 gabinete registra os form factors aceitos; a GPU registra a interface PCI Express.
 Quando uma página diverge entre título, especificações
@@ -297,18 +305,14 @@ A adequação da fonte usa uma regra documentada, não uma medição:
 
 ## Resultado com o catálogo real
 
-Com os 35 componentes e 35 preços deste snapshot, existem **8.064 combinações**
-geradas (3 CPUs × 8 placas-mãe × 7 RAMs × 8 SSDs × 6 fontes × 1 GPU × 1 cooler ×
-1 gabinete). Com a janela de freshness de 30 dias:
+Com o catálogo ativo e o instante da observação (todos os preços `fresh`), o
+motor gera **27.120 configurações**:
 
-- **R$ 1.000,00 e R$ 2.000,00: nenhuma recomendação confirmada.** As 8.064
-  configurações ficam acima do orçamento. A configuração mais barata gerada custa
-  **R$ 2.676,57** e inclui GPU, cooler e gabinete. O bloqueio é o piso de preços
-  verificados, não falta de dados de potência. Para recomendar nesses orçamentos
-  seria necessário um anúncio verificado mais barato ou aceitar explicitamente
-  peças usadas/kit; nada disso é inventado pelo motor.
-- **R$ 2.800,00: 7 configurações recomendadas** (8.057 em revisão).
-- **R$ 3.000,00: 87 configurações recomendadas** (7.977 em revisão).
+- **R$ 1.000,00 a R$ 2.500,00: nenhuma recomendação.** A configuração mais barata
+  custa **R$ 2.693,90**; memória e placas de vídeo estão caras no snapshot de
+  dezembro de 2026.
+- **R$ 3.000,00: 231 configurações recomendadas** (26.889 em revisão).
+- **R$ 5.000,00: 7.440 configurações recomendadas** (19.680 em revisão).
 
 Essas contagens são determinísticas para este snapshot e esta data de
 observação. Elas diminuem quando os preços envelhecem além da janela de

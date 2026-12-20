@@ -7,6 +7,7 @@ import { parseCatalogResponse, parseRecommendResponse } from '../../api/guards'
 import catalogFixture from '../../test/fixtures/catalog.json'
 import recommendFixture from '../../test/fixtures/recommend-300000.json'
 import reviewFixture from '../../test/fixtures/recommend-100000-review-only.json'
+import { formatMoney } from '../catalog/price'
 import { CompareView } from './CompareView'
 import { ConfigCard } from './ConfigCard'
 
@@ -15,6 +16,8 @@ const byId = new Map<string, ComponentOut>(catalog.components.map((component) =>
 const recommended = parseRecommendResponse(recommendFixture).configs[0] as BuildConfigOut
 const second = parseRecommendResponse(recommendFixture).configs[1] as BuildConfigOut
 const candidate = parseRecommendResponse(reviewFixture).review_candidates[0] as ReviewCandidateOut
+const recommendedTotal = formatMoney(recommended.total_price_cents ?? 0, recommended.currency)
+const recommendedLeft = formatMoney(300_000 - (recommended.total_price_cents ?? 0), recommended.currency)
 
 function setup(config: BuildConfigOut, overrides: Partial<Parameters<typeof ConfigCard>[0]> = {}) {
   const handlers = { onToggleExpanded: vi.fn(), onToggleCompare: vi.fn(), onApply: vi.fn() }
@@ -31,8 +34,8 @@ describe('ConfigCard', () => {
     setup(recommended)
     expect(screen.getByRole('article', { name: 'Opção 1' })).toBeTruthy()
     expect(screen.getByText('OPÇÃO 01')).toBeTruthy()
-    expect(screen.getByText('R$ 2.814,84')).toBeTruthy()
-    expect(screen.getByText('Sobram R$ 185,16 do orçamento')).toBeTruthy()
+    expect(screen.getByText(recommendedTotal)).toBeTruthy()
+    expect(screen.getByText(`Sobram ${recommendedLeft} do orçamento`)).toBeTruthy()
   })
 
   it('mostra os oito slots e os três estados independentes', () => {
@@ -48,7 +51,7 @@ describe('ConfigCard', () => {
   it('o preço de cada peça vem do catálogo e fica ausente sem ele', () => {
     setup(recommended, { catalogById: new Map() })
     expect(screen.queryByText(/KaBuM!/)).toBeNull()
-    expect(screen.getByText('R$ 2.814,84')).toBeTruthy()
+    expect(screen.getByText(recommendedTotal)).toBeTruthy()
   })
 
   it('preço aging mostra o aviso da API para conferir na loja', () => {
@@ -70,7 +73,7 @@ describe('ConfigCard', () => {
     setup({ ...recommended, total_price_cents: null, known_subtotal_cents: 120_000, financial_status: 'indeterminate' })
     expect(screen.getAllByText('Custo indeterminado').length).toBeGreaterThan(0)
     expect(screen.getByText('Subtotal conhecido: R$ 1.200,00')).toBeTruthy()
-    expect(screen.queryByText('R$ 2.814,84')).toBeNull()
+    expect(screen.queryByText(recommendedTotal)).toBeNull()
   })
 
   it('sem GPU, explica que o processador documenta gráficos integrados', () => {
@@ -124,8 +127,8 @@ describe('Por que esta configuração?', () => {
     expect(screen.getByText(assessment.method)).toBeTruthy()
     expect(screen.getByText(`${assessment.code}: ${assessment.reason}`)).toBeTruthy()
     expect(screen.getByText(`${assessment.required_watts} W exigidos de ${assessment.psu_watts} W nominais`)).toBeTruthy()
-    expect(screen.getByText(`${assessment.published_watts} W`)).toBeTruthy()
-    expect(screen.getByText(`${assessment.allowance_watts} W`)).toBeTruthy()
+    expect(screen.getAllByText(`${assessment.published_watts} W`).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(`${assessment.allowance_watts} W`).length).toBeGreaterThan(0)
     expect(screen.getAllByText('estimativa do modelo').length).toBeGreaterThan(0)
     expect(screen.getAllByText('valor publicado').length).toBeGreaterThan(0)
   })
@@ -168,7 +171,7 @@ describe('CompareView', () => {
     expect(screen.getByText('Duas configurações lado a lado')).toBeTruthy()
     expect(screen.getByText('OPÇÃO 01')).toBeTruthy()
     expect(screen.getByText('OPÇÃO 02')).toBeTruthy()
-    expect(screen.getByText('R$ 2.814,84')).toBeTruthy()
+    expect(screen.getByText(recommendedTotal)).toBeTruthy()
     for (const title of ['Preço total', 'Em relação ao orçamento', 'Compatibilidade', 'Adequação da fonte', 'Estado financeiro', 'Processador', 'Placa-mãe', 'Memória RAM', 'Armazenamento', 'Placa de vídeo', 'Cooler', 'Gabinete', 'Fonte']) {
       expect(screen.getByRole('columnheader', { name: new RegExp(`^${title}`) })).toBeTruthy()
     }

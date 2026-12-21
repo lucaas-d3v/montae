@@ -277,7 +277,8 @@ fn shipped_catalog_pix_prices_match_notes() {
             .chars()
             .take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',')
             .collect();
-        let (reais, cents) = amount.split_once(',')?;
+        // A nota pode terminar logo depois do valor: "R$ 139,99."
+        let (reais, cents) = amount.trim_end_matches('.').split_once(',')?;
         let reais: u64 = reais.replace('.', "").parse().ok()?;
         let cents: u64 = cents.parse().ok()?;
         Some(reais * 100 + cents)
@@ -296,12 +297,17 @@ fn shipped_catalog_counts_at_2026_12_21_match_expected_4000_and_5000() {
     let catalog = shipped();
     let now = parse_utc_micros("2026-12-21T12:00:00-03:00").unwrap();
     let rec_count = |budget| {
-        generate_at(&catalog, &MountRequest::new(budget), DEFAULT_MAX_COMBOS, now)
-            .unwrap()
-            .configs
-            .iter()
-            .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
-            .count()
+        generate_at(
+            &catalog,
+            &MountRequest::new(budget),
+            DEFAULT_MAX_COMBOS,
+            now,
+        )
+        .unwrap()
+        .configs
+        .iter()
+        .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+        .count()
     };
     assert_eq!(rec_count(400_000), 208);
     assert_eq!(rec_count(500_000), 1278);

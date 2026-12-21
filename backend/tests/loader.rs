@@ -466,7 +466,10 @@ fn pix_price_cents_is_optional_and_validated() {
     let mut lower = valid_payload();
     lower["prices"][0]["price_cents"] = json!(100_000);
     lower["prices"][0]["pix_price_cents"] = json!(85_000);
-    assert_eq!(load(&lower).unwrap().prices[0].pix_price_cents, Some(85_000));
+    assert_eq!(
+        load(&lower).unwrap().prices[0].pix_price_cents,
+        Some(85_000)
+    );
 
     let mut null_pix = valid_payload();
     null_pix["prices"][0]["pix_price_cents"] = json!(null);

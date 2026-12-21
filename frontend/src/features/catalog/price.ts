@@ -37,6 +37,8 @@ export function priceStateOf(
 
 export interface ComponentPrice {
   cents: number
+  /** Valor no PIX, quando a loja o informa. Nunca entra em soma, filtro ou ordenação. */
+  pixCents: number | null
   currency: Currency
   store: string | null
   url: string | null
@@ -52,6 +54,7 @@ export function componentPrice(component: ComponentOut): ComponentPrice | null {
   return {
     cents: component.price_cents,
     currency: component.price_currency,
+    pixCents: component.pix_price_cents,
     store: component.price_store,
     url: component.price_url,
     observedIso: component.price_updated_at,
@@ -74,6 +77,11 @@ export function offerPrice(offer: PriceOut): { freshness: PriceFreshness | null;
 export function formatMoney(cents: number, currency: Currency): string {
   if (currency === 'BRL') return formatBRL(cents)
   return `${currency} ${formatBRL(cents).replace('R$ ', '')}`
+}
+
+/** "R$ 594,99 no PIX", ou nada quando a loja não informou esse valor. */
+export function pixText(pixCents: number | null, currency: Currency): string | null {
+  return pixCents === null ? null : `${formatMoney(pixCents, currency)} no PIX`
 }
 
 export interface CatalogPriceSummary {

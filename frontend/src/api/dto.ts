@@ -48,6 +48,8 @@ export interface PriceOut {
   component_id: string
   store: string
   price_cents: number
+  /** Valor à vista no PIX, só informativo: orçamento e ordenação usam `price_cents`. */
+  pix_price_cents: number | null
   currency: Currency
   last_updated_iso8601: string
   freshness: PriceFreshness | null
@@ -74,6 +76,7 @@ export interface ComponentOut {
   image_verified_at: string | null
   /** Preço em destaque (primeiro em BRL ou, sem BRL, o primeiro registrado). `null` dentro de montagens. */
   price_cents: number | null
+  pix_price_cents: number | null
   price_currency: Currency | null
   price_store: string | null
   price_source: string | null

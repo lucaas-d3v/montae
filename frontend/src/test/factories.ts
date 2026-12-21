@@ -15,6 +15,7 @@ export function makeComponent(overrides: Partial<ComponentOut> = {}): ComponentO
     image_source_url: null,
     image_verified_at: null,
     price_cents: null,
+    pix_price_cents: null,
     price_currency: null,
     price_store: null,
     price_source: null,

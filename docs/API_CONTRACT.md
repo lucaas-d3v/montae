@@ -124,10 +124,9 @@ O endpoint expõe os registros individuais de preço em `prices` e os campos do 
 é opcional (em centavos, `> 0` e `<= price_cents`) e apenas informativo: orçamento, subtotal, status
 financeiro e ordenação continuam usando sempre `price_cents`. O endpoint não tem paginação.
 
-O snapshot embarcado possui **35 componentes e 35 preços**: 3 CPUs, 8
-placas-mãe, 7 memórias, 8 SSDs, 6 fontes, 1 GPU, 1 cooler e 1 gabinete, em 24
-registros KaBuM! e 11 Amazon Brasil. O teste de integração confere essas
-contagens e a integridade referencial.
+O snapshot embarcado possui **49 componentes e 50 preços**: 6 CPUs, 11 placas-mãe, 9 memórias, 8 SSDs, 5 fontes,
+4 GPUs, 3 coolers e 3 gabinetes, com 40 preços da KaBuM! e 10 da Amazon Brasil. O teste de integração exige
+pelo menos 49 componentes e confere a integridade referencial.
 
 ## GET /r/{price_id}
 

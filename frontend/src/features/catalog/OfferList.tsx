@@ -4,7 +4,7 @@ import { Badge } from '../../components/ui/Badge'
 import { ExternalLink } from '../../components/ui/ExternalLink'
 import { daysSince, formatDaysAgo } from '../../lib/dates'
 import { AFFILIATE_DISCLOSURE } from './affiliate'
-import { PRICE_STATE_LABELS, formatMoney, offerPrice, priceNotice, priceStateOf } from './price'
+import { PRICE_STATE_LABELS, formatMoney, offerPrice, pixText, priceNotice, priceStateOf } from './price'
 import { provenanceText } from './provenance'
 import styles from './OfferList.module.css'
 
@@ -31,6 +31,7 @@ export function OfferList({ offers, now }: OfferListProps) {
           const state = priceStateOf(offerPrice(offer))
           const label = PRICE_STATE_LABELS[state]
           const notice = state === 'aging' ? priceNotice(offer.last_updated_iso8601) : null
+          const pix = pixText(offer.pix_price_cents, offer.currency)
           const days = daysSince(offer.last_updated_iso8601, now)
           const stock = availability(offer.in_stock)
           return (
@@ -39,6 +40,7 @@ export function OfferList({ offers, now }: OfferListProps) {
                 <div>
                   <p className={styles.store}>{offer.store}</p>
                   <p className={`${styles.amount} num`}>{formatMoney(offer.price_cents, offer.currency)}</p>
+                  {pix ? <p className={`${styles.meta} num`}>{pix}</p> : null}
                 </div>
                 {offer.url ? (
                   <ExternalLink href={offerHref(offer.id)} sponsored variant="button" aria-label={`Ver na loja ${offer.store}`}>

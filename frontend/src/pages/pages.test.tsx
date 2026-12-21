@@ -235,7 +235,7 @@ describe('Catálogo', () => {
     await waitFor(() => expect(location()).toContain('preco=com'))
     await userEvent.selectOptions(screen.getByLabelText('Ordenar por'), 'preco_asc')
     await waitFor(() => expect(location()).toContain('ordem=preco_asc'))
-    const prices = screen.getAllByRole('article').map((article) => within(article).getByText(/^R\$/).textContent)
+    const prices = screen.getAllByRole('article').map((article) => within(article).getByText(/^R\$ [\d.,]+$/).textContent)
     const cpuPrices = catalogFixture.components.filter((component) => component.component_type === 'cpu' && component.price_cents !== null).map((component) => component.price_cents as number)
     expect(prices).toHaveLength(cpuPrices.length)
     expect(prices[0]).toBe(formatBRL(Math.min(...cpuPrices)))

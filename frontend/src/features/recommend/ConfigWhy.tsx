@@ -9,7 +9,7 @@ import { StatusPill } from '../../components/ui/StatusPill'
 import { BASIS_LABELS, CATEGORY_LABELS, COMPAT_LABELS, FINANCIAL_LABELS, PSU_LABELS, checkText, reviewReasonLabel, ruleLabel } from '../../lib/labels'
 import { offerHref } from '../../api/client'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
-import { componentPrice, formatMoney } from '../catalog/price'
+import { componentPrice, formatMoney, pixText } from '../catalog/price'
 import { provenanceInline } from '../catalog/provenance'
 import { configComponentIds } from './configHelpers'
 import { plainPsuReason } from './psuReason'
@@ -251,6 +251,7 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
                 {price ? (
                   <span className={`${styles.note} num`}>
                     {formatMoney(price.cents, price.currency)}
+                    {price.pixCents !== null ? ` · ${pixText(price.pixCents, price.currency)}` : ''}
                     {price.store ? ` · ${price.store}` : ''} · {provenanceInline(component.price_origin, price.observedIso)}
                   </span>
                 ) : (

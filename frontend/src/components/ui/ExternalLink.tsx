@@ -10,7 +10,7 @@ interface ExternalLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   variant?: 'inline' | 'button'
 }
 
-/** Saída do Montaê: nova aba, sem referrer, texto oculto informando a abertura. */
+/** Saída do Montaê: nova aba, texto oculto informando a abertura. */
 export function ExternalLink({ href, children, sponsored = false, variant = 'inline', className, ...rest }: ExternalLinkProps) {
   const rel = sponsored ? 'sponsored noopener' : 'noopener noreferrer'
   return (

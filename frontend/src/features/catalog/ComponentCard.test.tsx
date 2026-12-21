@@ -17,6 +17,7 @@ const priced = makeComponent({
   platform: 'intel_xeon_lga2011_3',
   specs: { cores: '12', threads: '24', tdp_watts: '105' },
   price_cents: 69_999,
+  pix_price_cents: 59_499,
   price_currency: 'BRL',
   price_store: 'KaBuM!',
   price_updated_at: '2026-10-25T16:47:22Z',
@@ -50,6 +51,15 @@ describe('ComponentCard', () => {
     renderCard(makeComponent({ id: 'x', name: 'Sem preço' }))
     expect(screen.getByText('Sem preço registrado.')).toBeTruthy()
     expect(screen.queryByText(/R\$/)).toBeNull()
+  })
+
+  it('mostra o valor no PIX junto do preço normal, e nada quando ele é desconhecido', () => {
+    const { unmount } = renderCard(priced)
+    expect(screen.getByText('R$ 699,99')).toBeTruthy()
+    expect(screen.getByText('R$ 594,99 no PIX')).toBeTruthy()
+    unmount()
+    renderCard({ ...priced, pix_price_cents: null })
+    expect(screen.queryByText(/no PIX/)).toBeNull()
   })
 
   it('marca preço aging com o aviso da data vista em Brasília', () => {
@@ -95,6 +105,7 @@ describe('OfferList', () => {
     component_id: 'cpu-a',
     store: 'KaBuM!',
     price_cents: 69_999,
+    pix_price_cents: 59_499,
     currency: 'BRL' as const,
     last_updated_iso8601: '2026-10-25T16:47:22Z',
     freshness: 'fresh' as const,
@@ -116,6 +127,7 @@ describe('OfferList', () => {
     expect(link.getAttribute('href')).toBe(`/r/${offer.id}`)
     expect(link.getAttribute('rel')).toBe('sponsored noopener')
     expect(screen.getByText('R$ 699,99')).toBeTruthy()
+    expect(screen.getByText('R$ 594,99 no PIX')).toBeTruthy()
     expect(screen.getByText(/Coleta manual · verificado em 25\/10\/2026 \(há 5 dias\)/)).toBeTruthy()
     expect(screen.getByText(offer.note)).toBeTruthy()
     expect(screen.getByText(/você sai do Montaê/)).toBeTruthy()

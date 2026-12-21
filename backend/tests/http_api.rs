@@ -156,6 +156,29 @@ async fn catalog_endpoint_exposes_the_origin_of_each_offer() {
 }
 
 #[tokio::test]
+async fn pix_price_is_exposed_but_never_enters_the_budget() {
+    let mut catalog = standard();
+    for price in &mut catalog.prices {
+        price.pix_price_cents = Some(1);
+    }
+    let app = build_app(catalog);
+
+    let body = get(&app, "/api/v1/catalog/components").await.json();
+    let cpu = &body["components"][0];
+    assert_eq!(cpu["pix_price_cents"], 1);
+    assert_eq!(cpu["prices"][0]["pix_price_cents"], 1);
+
+    let within = recommend(&app, 280_000).await.json();
+    assert_eq!(within["configs"][0]["total_price_cents"], 280_000);
+    let below = recommend(&app, 279_999).await.json();
+    assert_eq!(below["configs"], json!([]));
+    assert_eq!(
+        below["review_candidates"][0]["financial_status"],
+        "over_budget"
+    );
+}
+
+#[tokio::test]
 async fn recommend_returns_ranked_eligible_config() {
     let response = recommend(&client(), 300_000).await;
     assert_eq!(response.status, StatusCode::OK);

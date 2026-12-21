@@ -33,12 +33,18 @@ export function SiteFooter() {
           <p className={styles.name}>Montaê</p>
           <p>Planejamento e montagem de PCs para o mercado brasileiro. Não vendemos peças, não temos estoque e não processamos pagamentos: a compra acontece na loja.</p>
           <p>Preços são registros do catálogo com data de observação, não cotações em tempo real.</p>
+          <p>
+            Alguns links para lojas podem render comissão ao Montaê, sem custo para você. <Link to="/afiliados">Saiba mais</Link>.
+          </p>
         </div>
         <nav aria-label="Rodapé" className={styles.links}>
           <Link to="/montar/orcamento">Montar por orçamento</Link>
           <Link to="/montar/pecas">Montar por peças</Link>
           <Link to="/catalogo">Catálogo</Link>
           <Link to="/como-funciona">Como funciona</Link>
+          <Link to="/contato">Contato</Link>
+          <Link to="/privacidade">Privacidade</Link>
+          <Link to="/afiliados">Aviso de afiliados</Link>
         </nav>
         <EngineStatus />
       </div>

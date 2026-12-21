@@ -190,6 +190,17 @@ export interface MountRecommendRequest {
   must_use_existing?: string[]
 }
 
+/** `POST /api/v1/mount/check`: avaliação das peças escolhidas à mão, mesmo com a montagem incompleta. */
+export interface MountCheckResponse {
+  /** `null` quando as peças presentes ainda não permitem nenhuma verificação. */
+  compatibility: CompatStatus | null
+  compatibility_checks: RuleCheck[]
+  missing_component_types: ComponentType[]
+  /** Só vem com a montagem completa ou quando a fonte já é insuficiente. */
+  psu_assessment: PowerAssessment | null
+  spec_conflict_component_ids: string[]
+}
+
 export interface ApiErrorBody {
   error_code: string
   message: string

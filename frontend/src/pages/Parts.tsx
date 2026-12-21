@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router-dom'
 import { Alert } from '../components/ui/Alert'
 import { Disclosure } from '../components/ui/Disclosure'
 import { BenchAction } from '../features/build/BenchAction'
-import { MANUAL_NOTICE } from '../features/build/manualNotice'
 import { useBuildBudget, useBuildDispatch } from '../features/build/useBuild'
 import { CatalogBrowser } from '../features/catalog/CatalogBrowser'
 import { CatalogGate } from '../features/catalog/CatalogGate'
@@ -28,8 +27,8 @@ export function Component() {
         <p>Organize na bancada as peças que você quer usar. Escolha uma peça por slot, troque quando quiser e veja a soma dos preços registrados.</p>
       </header>
 
-      <Alert tone="warning" live="none" title={MANUAL_NOTICE}>
-        As peças ficam organizadas na bancada, mas ninguém avaliou se funcionam juntas. Confira socket, memória e fonte antes de comprar.
+      <Alert tone="info" live="none" title="O motor verifica as peças enquanto você escolhe">
+        A bancada avisa quando duas peças não funcionam juntas e o que ainda não dá para confirmar. O motor não confere tamanho das peças nem conexão do armazenamento: olhe isso na página da loja antes de comprar.
       </Alert>
 
       <Disclosure summary="Comparar com as recomendações do motor">

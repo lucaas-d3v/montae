@@ -3,9 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CatalogResponse } from '../../api/dto'
 import { jsonResponse, renderRoute, resetStores, stubApi } from '../../test/helpers'
-import { makeComponent } from '../../test/factories'
+import { makeCheck, makeComponent } from '../../test/factories'
 import { BuildPanel } from './BuildPanel'
-import { MANUAL_NOTICE } from './manualNotice'
 
 const CATALOG: CatalogResponse = {
   components: [
@@ -34,7 +33,7 @@ describe('BuildPanel', () => {
     for (const name of ['Processador', 'Placa-mãe', 'Memória RAM', 'Armazenamento', 'Placa de vídeo', 'Cooler', 'Gabinete', 'Fonte']) {
       expect(within(panel).getByText(new RegExp(name))).toBeTruthy()
     }
-    expect(screen.queryByText(MANUAL_NOTICE)).toBeNull()
+    expect(screen.queryByText(/ompat/)).toBeNull()
     await waitFor(() => expect(within(panel).getByRole('link', { name: 'Escolher processador' }).getAttribute('href')).toBe('/montar/pecas?tipo=cpu'))
   })
 
@@ -77,10 +76,68 @@ describe('BuildPanel', () => {
     expect(screen.getByText('id-que-sumiu')).toBeTruthy()
   })
 
-  it('montagem manual nunca afirma compatibilidade', async () => {
+  it('uma peça só não é chamada de compatível', async () => {
     renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-a' } } })
-    expect(await screen.findByText(MANUAL_NOTICE)).toBeTruthy()
-    expect(screen.queryByText(/Compatibilidade confirmada/)).toBeNull()
+    expect(await screen.findByText('Ainda não há peças para comparar')).toBeTruthy()
+    expect(screen.getByText(/Falta escolher: placa-mãe, memória RAM, .* e fonte\./)).toBeTruthy()
+    expect(screen.queryByText(/Peças compatíveis/)).toBeNull()
+  })
+
+  it('envia só as peças que estão no catálogo e mostra a incompatibilidade, também na barra', async () => {
+    const fetchMock = stubApi({
+      catalog: () => jsonResponse(CATALOG),
+      check: () =>
+        jsonResponse(
+          makeCheck({
+            compatibility: 'incompatible',
+            compatibility_checks: [{ rule: 'cpu_motherboard', status: 'incompatible', reason: 'socket mismatch', code: 'socket_mismatch' }],
+          }),
+        ),
+    })
+    renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-a', motherboard: 'mb-a', storage: 'id-que-sumiu' } } })
+    expect(await screen.findAllByText('Há peças incompatíveis entre si')).toHaveLength(2)
+    expect(screen.getByText(/O socket do processador e o da placa-mãe são diferentes/)).toBeTruthy()
+    const call = fetchMock.mock.calls.find(([url]) => String(url).includes('/mount/check'))
+    expect(JSON.parse(String(call?.[1]?.body))).toEqual({ component_ids: ['cpu-a', 'mb-a'] })
+  })
+
+  it('ao trocar uma peça, o resultado anterior some até o motor responder', async () => {
+    let answer: (response: Response) => void = () => undefined
+    let calls = 0
+    stubApi({
+      catalog: () => jsonResponse(CATALOG),
+      check: () => {
+        calls += 1
+        if (calls === 1) return jsonResponse(makeCheck({ compatibility: 'confirmed' }))
+        return new Promise<Response>((resolve) => {
+          answer = resolve
+        })
+      },
+    })
+    const { store } = renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-a', motherboard: 'mb-a' } } })
+    expect(await screen.findByText('Sem incompatibilidade até aqui')).toBeTruthy()
+    store.dispatch({ type: 'setSlot', slot: 'psu', componentId: 'psu-a', name: 'Fonte Alfa' })
+    expect(await screen.findByText('Verificando as peças no motor…')).toBeTruthy()
+    expect(screen.queryByText('Sem incompatibilidade até aqui')).toBeNull()
+    await waitFor(() => expect(calls).toBe(2))
+    answer(jsonResponse(makeCheck({ compatibility: 'unknown' })))
+    expect(await screen.findByText('Compatibilidade não confirmada')).toBeTruthy()
+  })
+
+  it('sem resposta do motor, diz que não verificou e permite tentar de novo', async () => {
+    let online = false
+    stubApi({
+      catalog: () => jsonResponse(CATALOG),
+      check: () => {
+        if (!online) throw new TypeError('failed to fetch')
+        return jsonResponse(makeCheck({ compatibility: 'confirmed' }))
+      },
+    })
+    renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-a', motherboard: 'mb-a' } } })
+    expect(await screen.findByText('Compatibilidade não verificada')).toBeTruthy()
+    online = true
+    await userEvent.click(screen.getByRole('button', { name: 'Verificar de novo' }))
+    expect(await screen.findByText('Sem incompatibilidade até aqui')).toBeTruthy()
   })
 
   it('configuração do motor sem alterações aponta para a avaliação; trocar desfaz o vínculo', async () => {
@@ -90,7 +147,7 @@ describe('BuildPanel', () => {
     expect(await screen.findByText('Configuração do motor, sem alterações')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Ver a avaliação do motor' }).getAttribute('href')).toBe('/montar/orcamento?orcamento=300000&config=c%7C1')
     store.dispatch({ type: 'setSlot', slot: 'psu', componentId: 'psu-a', name: 'Fonte Alfa' })
-    expect(await screen.findByText(MANUAL_NOTICE)).toBeTruthy()
+    expect(await screen.findByText('Ainda não há peças para comparar')).toBeTruthy()
   })
 
   it('remove, limpa e desfaz', async () => {

@@ -42,6 +42,8 @@ export function Component() {
         <p>Combinações comprovadamente incompatíveis são descartadas e não aparecem. Dado ausente não vira incompatibilidade nem compatibilidade: a configuração fica em revisão como compatibilidade não confirmada.</p>
         <p>O motor ainda não valida dimensões físicas de placa de vídeo e cooler, altura de memória, canais de memória, interfaces de armazenamento nem picos transitórios de potência.</p>
 
+        <p>Na montagem por peças, as mesmas regras valem para as peças que já estão na bancada, mesmo com a montagem incompleta. Ali a incompatibilidade aparece, em vez de ser descartada, para você saber o que trocar. A fonte só é dada como adequada com todas as peças escolhidas.</p>
+
         <h2 id="fonte">Avaliação da fonte: método psu-v1</h2>
         <p>A adequação da fonte é uma regra documentada, não uma medição:</p>
         <ul>
@@ -69,12 +71,12 @@ export function Component() {
 
         <h2 id="lojas">Links para lojas</h2>
         <p>O Montaê não vende peças, não tem estoque e não processa pagamentos. A compra acontece na loja. Cada botão "Ver na loja" abre em nova aba a URL exata registrada no catálogo, e o preço e a disponibilidade podem ter mudado desde a observação.</p>
-        <p>O modelo de negócio previsto é o encaminhamento com links de afiliado. Hoje as URLs não têm identificador de afiliado, e nenhum parâmetro é acrescentado a elas.</p>
+        <p>O modelo de negócio do Montaê é o encaminhamento com links de afiliado. Comissão não entra no cálculo do motor nem muda a ordem dos resultados. Veja o <Link to="/afiliados">aviso de afiliados</Link>.</p>
 
         <h2 id="limitacoes">Limitações atuais</h2>
         <ul>
-          <li><Link to="/montar/pecas">Montagem por peças</Link>: o motor ainda não avalia montagens manuais, então a compatibilidade nesse fluxo não é verificada.</li>
-          <li>Cada consulta avalia até 50.000 combinações, na ordem do catálogo. Parte dos processadores pode não ser alcançada, e a resposta ainda não indica quando o limite foi atingido.</li>
+          <li><Link to="/montar/pecas">Montagem por peças</Link>: o motor avalia as peças que você escolheu, mas ainda não completa a montagem a partir delas.</li>
+          <li>Cada consulta avalia até 50.000 combinações. As peças que podem ser recomendadas vêm primeiro; o corte pode atingir a lista em revisão, e a resposta ainda não indica quando isso aconteceu.</li>
           <li>Cada configuração usa uma memória e um armazenamento; o motor não trabalha com múltiplas unidades.</li>
           <li>O catálogo é um arquivo atualizado manualmente. Nem todas as lojas puderam ser verificadas e muitos componentes ainda não têm preço.</li>
           <li>Não há contas nem configurações salvas: a bancada fica guardada só nesta sessão do navegador.</li>

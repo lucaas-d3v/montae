@@ -28,7 +28,7 @@ test.describe('Celular (360 px)', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'true')
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
     await expect(bench.getByText('Subtotal registrado')).toBeVisible()
-    await expect(bench.getByText('Compatibilidade não verificada. O motor ainda não avalia montagens manuais.')).toBeVisible()
+    await expect(bench.getByText('Ainda não há peças para comparar')).toBeVisible()
     await expectNoHorizontalOverflow(page)
 
     await bench.getByRole('link', { name: 'Escolher processador' }).tap()

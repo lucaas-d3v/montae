@@ -1,4 +1,4 @@
-import type { ComponentOut } from '../api/dto'
+import type { ComponentOut, MountCheckResponse, PowerAssessment } from '../api/dto'
 
 export function makeComponent(overrides: Partial<ComponentOut> = {}): ComponentOut {
   return {
@@ -24,6 +24,39 @@ export function makeComponent(overrides: Partial<ComponentOut> = {}): ComponentO
     price_note: null,
     price_origin: null,
     prices: [],
+    ...overrides,
+  }
+}
+
+/** Sem mudanças, a resposta real para uma única peça: nada a comparar. */
+export function makeCheck(overrides: Partial<MountCheckResponse> = {}): MountCheckResponse {
+  return {
+    compatibility: null,
+    compatibility_checks: [],
+    missing_component_types: ['motherboard', 'ram', 'storage', 'gpu', 'cooler', 'case', 'psu'],
+    psu_assessment: null,
+    spec_conflict_component_ids: [],
+    ...overrides,
+  }
+}
+
+export function makePsuAssessment(overrides: Partial<PowerAssessment> = {}): PowerAssessment {
+  return {
+    psu_component_id: 'psu-a',
+    psu_watts: 500,
+    adequacy: 'adequate_by_model',
+    reason: 'psu wattage 500 W meets the required 267 W (205 W estimate + 30% headroom)',
+    code: 'psu_wattage_sufficient',
+    method: 'psu-v1',
+    safety_margin_percent: 30,
+    published_watts: 155,
+    allowance_watts: 50,
+    subtotal_watts: 205,
+    safety_margin_watts: 62,
+    required_watts: 267,
+    power_data_complete: true,
+    missing_component_ids: [],
+    estimates: [],
     ...overrides,
   }
 }

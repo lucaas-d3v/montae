@@ -1,11 +1,12 @@
 import { request } from './client'
-import { PAGE_SIZE_DEFAULT, type CatalogResponse, type HealthResponse, type MountRecommendRequest, type MountRecommendResponse } from './dto'
-import { parseCatalogResponse, parseHealth, parseRecommendResponse } from './guards'
+import { PAGE_SIZE_DEFAULT, type CatalogResponse, type HealthResponse, type MountCheckResponse, type MountRecommendRequest, type MountRecommendResponse } from './dto'
+import { parseCatalogResponse, parseCheckResponse, parseHealth, parseRecommendResponse } from './guards'
 
 export const PATHS = {
   health: '/health',
   catalog: '/api/v1/catalog/components',
   recommend: '/api/v1/mount/recommend',
+  check: '/api/v1/mount/check',
 } as const
 
 export function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
@@ -14,6 +15,11 @@ export function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
 
 export function getCatalog(signal?: AbortSignal): Promise<CatalogResponse> {
   return request(PATHS.catalog, parseCatalogResponse, { signal, timeoutMs: 15_000 })
+}
+
+/** Avalia só as peças enviadas, uma por categoria. */
+export function postCheck(componentIds: readonly string[], signal?: AbortSignal): Promise<MountCheckResponse> {
+  return request(PATHS.check, parseCheckResponse, { method: 'POST', body: { component_ids: componentIds }, signal, timeoutMs: 15_000 })
 }
 
 export interface RecommendParams {

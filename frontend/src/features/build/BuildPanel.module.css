@@ -94,6 +94,21 @@
   color: var(--color-text-muted);
 }
 
+.verdict,
+.verdictList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.barProblem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-error);
+}
+
 .slots {
   display: flex;
   flex-direction: column;

@@ -1,0 +1,29 @@
+import { Link } from 'react-router-dom'
+import { ContactLink } from '../components/ContactLink'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
+
+export function Component() {
+  useDocumentTitle('Aviso de afiliados')
+  return (
+    <div className="container page">
+      <div className="prose">
+        <header className="page-header">
+          <h1>Aviso de afiliados</h1>
+          <p>Alguns links do Montaê para lojas podem ser links de afiliado. Se você comprar por um deles, o Montaê pode receber uma comissão da loja, e você não paga nada a mais por isso.</p>
+        </header>
+
+        <h2 id="recomendacoes">Comissão não muda a recomendação</h2>
+        <p>O motor compara compatibilidade, adequação da fonte, preço, estoque e orçamento. Ele não sabe quais lojas pagam comissão nem quanto pagam, e nenhuma loja paga para aparecer ou subir na lista. As regras estão em <Link to="/como-funciona">Como funciona</Link>.</p>
+
+        <h2 id="precos">Preço e estoque</h2>
+        <p>O preço mostrado foi observado na data indicada e pode ter mudado. Vale sempre o que a loja mostrar na hora da compra. Ofertas são válidas enquanto durarem os estoques.</p>
+
+        <h2 id="compra">Quem vende é a loja</h2>
+        <p>O Montaê não vende, não entrega e não processa pagamentos. Pedido, garantia, troca e devolução são com a loja ou com o vendedor do anúncio. Em lojas com marketplace, confira quem é o vendedor antes de comprar.</p>
+
+        <h2 id="contato">Dúvidas</h2>
+        <p>Se um link levar ao produto errado ou você quiser saber se ele é de afiliado, escreva para <ContactLink />.</p>
+      </div>
+    </div>
+  )
+}

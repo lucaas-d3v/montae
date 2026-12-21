@@ -19,6 +19,7 @@ import {
   type CatalogResponse,
   type ComponentOut,
   type HealthResponse,
+  type MountCheckResponse,
   type MountRecommendResponse,
   type PageInfoOut,
   type PowerAssessment,
@@ -137,6 +138,7 @@ const currency = enumOf(CURRENCIES)
 const optOrigin = optEnumOf(OFFER_ORIGINS)
 const optCurrency = optEnumOf(CURRENCIES)
 const compatStatus = enumOf(COMPAT_STATUSES)
+const optCompatStatus = optEnumOf(COMPAT_STATUSES)
 const psuAdequacy = enumOf(PSU_ADEQUACIES)
 const recommendationStatus = enumOf(RECOMMENDATION_STATUSES)
 const financialStatus = enumOf(FINANCIAL_STATUSES)
@@ -264,6 +266,19 @@ function parsePowerAssessment(value: unknown, path: string): PowerAssessment {
     power_data_complete: bool(o, 'power_data_complete', path),
     missing_component_ids: strArray(o, 'missing_component_ids', path),
     estimates: arr(o, 'estimates', path, parseEstimate),
+  }
+}
+
+export function parseCheckResponse(value: unknown): MountCheckResponse {
+  const path = 'check'
+  const o = obj(value, path)
+  const psu = o['psu_assessment']
+  return {
+    compatibility: optCompatStatus(o, 'compatibility', path),
+    compatibility_checks: arr(o, 'compatibility_checks', path, parseRuleCheck),
+    missing_component_types: arr(o, 'missing_component_types', path, (entry, itemPath) => componentType({ entry }, 'entry', itemPath)),
+    psu_assessment: psu === null || psu === undefined ? null : parsePowerAssessment(psu, `${path}.psu_assessment`),
+    spec_conflict_component_ids: strArray(o, 'spec_conflict_component_ids', path),
   }
 }
 

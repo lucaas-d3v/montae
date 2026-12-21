@@ -11,8 +11,10 @@ import { formatBRL, formatSignedBRL } from '../../lib/money'
 import { useCatalog } from '../catalog/catalogStore'
 import { formatMoney, isPriceStale } from '../catalog/price'
 import { provenanceText } from '../catalog/provenance'
-import { MANUAL_NOTICE } from './manualNotice'
+import { BenchCheckResult } from './BenchCheckResult'
+import { benchVerdict } from './benchVerdict'
 import { computeSubtotal, resolveSlots, type ResolvedSlot } from './subtotal'
+import { useBenchCheck } from './useBenchCheck'
 import { useBuildAnnouncement, useBuildBudget, useBuildDispatch, useBuildOrigin, useBuildSlots, useCanUndo } from './useBuild'
 import styles from './BuildPanel.module.css'
 
@@ -89,7 +91,7 @@ function SlotRow({ entry, index, catalogLoading, maxAgeDays }: { entry: Resolved
 }
 
 /**
- * A bancada: oito slots, soma dos preços registrados e nenhuma afirmação de compatibilidade.
+ * A bancada: oito slots, soma dos preços registrados e a avaliação do motor para as peças escolhidas.
  * Painel lateral no desktop; barra fixa com expansão no celular (só o CSS muda, o DOM é o mesmo).
  */
 export function BuildPanel() {
@@ -111,6 +113,13 @@ export function BuildPanel() {
   const catalogLoading = catalog.status === 'idle' || catalog.status === 'loading'
   const maxAgeDays = catalog.status === 'ready' ? catalog.data.catalog.max_price_age_days : null
   const hasParts = subtotal.filledCount > 0
+  // Uma configuração do motor sem alterações já foi avaliada. Peça que saiu do catálogo não pode ser verificada.
+  const checkIds = useMemo(
+    () => (origin.type === 'config' ? [] : resolved.flatMap((entry) => (entry.component ? [entry.component.id] : []))),
+    [origin.type, resolved],
+  )
+  const check = useBenchCheck(checkIds)
+  const verdict = check.status === 'ready' ? benchVerdict(check.data) : null
 
   // Navegar fecha a bancada expandida: ajuste durante a renderização, sem efeito em cascata.
   const locationKey = `${location.pathname}${location.search}`
@@ -158,6 +167,11 @@ export function BuildPanel() {
             <span className={`${styles.barValue} num`}>
               {hasParts ? `${subtotalText}${subtotal.complete ? '' : ' (incompleto)'}` : 'Nenhuma peça'}
             </span>
+            {verdict?.blocking ? (
+              <span className={styles.barProblem}>
+                <Icon name="alert" size={14} /> {verdict.title}
+              </span>
+            ) : null}
           </span>
           <Icon name="chevron-down" size={20} className={styles.barChevron} />
           <span className="sr-only">{open ? 'Fechar bancada' : 'Abrir bancada'}</span>
@@ -217,17 +231,17 @@ export function BuildPanel() {
           ))}
         </ol>
 
-        {hasParts ? (
-          origin.type === 'config' ? (
-            <Alert tone="info" live="none" title="Configuração do motor, sem alterações">
-              <Link to={`/montar/orcamento?orcamento=${origin.budgetCents}&config=${encodeURIComponent(origin.configId)}`}>Ver a avaliação do motor</Link>. Trocar uma peça desfaz esse vínculo.
-            </Alert>
-          ) : (
-            <Alert tone="warning" live="none">
-              {MANUAL_NOTICE}
-            </Alert>
-          )
-        ) : null}
+        <div aria-live="polite">
+          {hasParts ? (
+            origin.type === 'config' ? (
+              <Alert tone="info" live="none" title="Configuração do motor, sem alterações">
+                <Link to={`/montar/orcamento?orcamento=${origin.budgetCents}&config=${encodeURIComponent(origin.configId)}`}>Ver a avaliação do motor</Link>. Trocar uma peça desfaz esse vínculo.
+              </Alert>
+            ) : (
+              <BenchCheckResult check={check} byId={byId} />
+            )
+          ) : null}
+        </div>
 
         <div className={styles.actions}>
           {budget !== null ? (

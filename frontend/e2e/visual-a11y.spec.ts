@@ -29,6 +29,9 @@ const SCREENS: Screen[] = [
   { name: 'detalhe', url: '/catalogo/cpu-intel-xeon-e5-2650-v4', ready: (page) => heading(page, 'Ofertas registradas') },
   { name: 'detalhe-conflito', url: '/catalogo/mb-machinist-pr9-x99', ready: (page) => heading(page, 'Ofertas registradas') },
   { name: 'como-funciona', url: '/como-funciona', ready: (page) => heading(page, 'Limitações atuais') },
+  { name: 'contato', url: '/contato', ready: (page) => heading(page, 'Contato') },
+  { name: 'privacidade', url: '/privacidade', ready: (page) => heading(page, 'Privacidade') },
+  { name: 'afiliados', url: '/afiliados', ready: (page) => heading(page, 'Aviso de afiliados') },
   { name: 'nao-encontrada', url: '/nao-existe', ready: (page) => heading(page, 'Esta página não existe') },
   // Sem catálogo, /health responde 503 de propósito, e o navegador registra isso no console.
   { name: 'catalogo-indisponivel', url: `${APP_WITHOUT_CATALOG}/catalogo`, ready: (page) => heading(page, 'Catálogo indisponível'), expectedError: /^console: Failed to load resource: .*503/ },

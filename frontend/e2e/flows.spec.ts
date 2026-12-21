@@ -195,7 +195,7 @@ test.describe('Bancada', () => {
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
 
     await page.goto('/montar/pecas?tipo=psu&preco=com')
-    await expect(page.getByText('Compatibilidade não verificada. O motor ainda não avalia montagens manuais.').first()).toBeVisible()
+    await expect(page.getByText('O motor verifica as peças enquanto você escolhe')).toBeVisible()
     const adds = page.getByRole('button', { name: /^Adicionar à bancada: / })
     const firstName = ((await adds.first().getAttribute('aria-label')) ?? '').replace('Adicionar à bancada: ', '')
     await adds.first().click()
@@ -230,6 +230,29 @@ test.describe('Bancada', () => {
     await bench.getByRole('button', { name: 'Desfazer' }).click()
     await expect(bench.getByText('1/8 slots')).toBeVisible()
     expect(errors).toEqual([])
+  })
+
+  test('o motor aponta peças incompatíveis e reconhece uma montagem completa', async ({ page, request }) => {
+    const { components } = await realCatalog(request)
+    const { configs } = await realRecommend(request, 300_000)
+    const parts = new Map(components.map((component) => [component.id, component]))
+    const wrongBoard = components.find((component) => component.component_type === 'motherboard' && component.id === 'mb-msi-b550-a-pro')
+    const chosen = (configs[0]?.id ?? '').split('|').map((id) => parts.get(id))
+    if (!wrongBoard || chosen.length !== 8) throw new Error('o catálogo de referência mudou: o teste precisa de uma placa AM4 e de uma recomendação')
+    const slots = Object.fromEntries(chosen.map((component) => [component?.component_type, component?.id]))
+    const store = (value: Record<string, unknown>) =>
+      page.evaluate((stored) => window.sessionStorage.setItem('montae.build', JSON.stringify({ version: 1, budgetCents: null, origin: { type: 'manual' }, slots: stored })), value)
+    const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
+
+    await page.goto('/')
+    await store({ ...slots, motherboard: wrongBoard.id })
+    await page.goto('/montar/pecas')
+    await expect(bench.getByRole('paragraph').filter({ hasText: 'Há peças incompatíveis entre si' })).toBeVisible()
+    await expect(bench.getByText(/O socket do processador e o da placa-mãe são diferentes/)).toBeVisible()
+
+    await store(slots)
+    await page.reload()
+    await expect(bench.getByText('Peças compatíveis. Fonte adequada pela estimativa.')).toBeVisible()
   })
 
   test('peça esgotada aparece como indisponível, e o subtotal avisa', async ({ page, request }) => {

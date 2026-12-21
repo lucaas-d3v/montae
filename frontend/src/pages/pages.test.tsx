@@ -7,7 +7,6 @@ import { routes } from '../app/router'
 import { BuildProvider } from '../features/build/BuildProvider'
 import { createBuildStore } from '../features/build/buildStore'
 import { INITIAL_SNAPSHOT } from '../features/build/buildReducer'
-import { MANUAL_NOTICE } from '../features/build/manualNotice'
 import catalogFixture from '../test/fixtures/catalog.json'
 import catalogUnavailable from '../test/fixtures/catalog-unavailable.json'
 import errorNoConfig from '../test/fixtures/error-no-config-match.json'
@@ -22,6 +21,10 @@ import { Component as ComponentDetailPage } from './ComponentDetail'
 import { Component as HomePage } from './Home'
 import { Component as MethodPage } from './Method'
 import { Component as PartsPage } from './Parts'
+import { Component as PrivacyPage } from './Privacy'
+import { Component as ContactPage } from './Contact'
+import { Component as AffiliatesPage } from './Affiliates'
+import { CONTACT_EMAIL } from '../lib/contact'
 
 beforeEach(() => resetStores())
 afterEach(() => vi.unstubAllGlobals())
@@ -343,10 +346,10 @@ describe('Detalhe do componente', () => {
 })
 
 describe('Montagem por peças', () => {
-  it('avisa com o texto exato que o motor não avalia a montagem e não usa selo verde', async () => {
+  it('explica que o motor verifica as peças e não usa selo verde antes da hora', async () => {
     stubApi()
     renderRoute(<PartsPage />, { path: '/montar/pecas' })
-    expect(screen.getByText(MANUAL_NOTICE)).toBeTruthy()
+    expect(screen.getByText('O motor verifica as peças enquanto você escolhe')).toBeTruthy()
     await screen.findByRole('tab', { name: /Processadores/ })
     expect(screen.queryByText('Compatibilidade confirmada')).toBeNull()
     expect(screen.queryByRole('tab', { name: /Todos/ })).toBeNull()
@@ -462,5 +465,18 @@ describe('Rotas', () => {
     renderApp('/catalogo')
     expect(await screen.findByRole('complementary', { name: 'Bancada de montagem' })).toBeTruthy()
     expect(screen.getAllByRole('main')).toHaveLength(1)
+  })
+})
+
+describe('Páginas institucionais', () => {
+  it.each([
+    ['Privacidade', PrivacyPage],
+    ['Contato', ContactPage],
+    ['Aviso de afiliados', AffiliatesPage],
+  ])('%s tem título próprio e o e-mail de contato', (title, Page) => {
+    renderRoute(<Page />)
+    expect(screen.getByRole('heading', { level: 1, name: title })).toBeTruthy()
+    expect(document.title).toContain(title)
+    expect(screen.getAllByRole('link', { name: CONTACT_EMAIL })[0]?.getAttribute('href')).toBe(`mailto:${CONTACT_EMAIL}`)
   })
 })

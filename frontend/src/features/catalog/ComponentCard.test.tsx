@@ -106,6 +106,7 @@ describe('OfferList', () => {
     store: 'KaBuM!',
     price_cents: 69_999,
     pix_price_cents: 59_499,
+    import_tax_cents: null,
     currency: 'BRL' as const,
     last_updated_iso8601: '2026-10-25T16:47:22Z',
     freshness: 'fresh' as const,
@@ -131,6 +132,13 @@ describe('OfferList', () => {
     expect(screen.getByText(/Coleta manual · verificado em 25\/10\/2026 \(há 5 dias\)/)).toBeTruthy()
     expect(screen.getByText(offer.note)).toBeTruthy()
     expect(screen.getByText(/você sai do Montaê/)).toBeTruthy()
+  })
+
+  it('diz quando a oferta é importada e quanto do preço é imposto', () => {
+    const { rerender } = render(<OfferList offers={[{ ...offer, store: 'Shopee', price_cents: 6_601, pix_price_cents: null, import_tax_cents: 1_320 }]} now={NOW} />)
+    expect(screen.getByText(/Importado: inclui cerca de R\$ 13,20 de imposto/)).toBeTruthy()
+    rerender(<OfferList offers={[offer]} now={NOW} />)
+    expect(screen.queryByText(/Importado/)).toBeNull()
   })
 
   it('só fala em disponibilidade quando ela é conhecida', () => {

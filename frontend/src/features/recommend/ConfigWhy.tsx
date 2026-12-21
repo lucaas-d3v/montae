@@ -9,7 +9,7 @@ import { StatusPill } from '../../components/ui/StatusPill'
 import { BASIS_LABELS, CATEGORY_LABELS, COMPAT_LABELS, FINANCIAL_LABELS, PSU_LABELS, checkText, reviewReasonLabel, ruleLabel } from '../../lib/labels'
 import { offerHref } from '../../api/client'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
-import { componentPrice, formatMoney, pixText } from '../catalog/price'
+import { componentPrice, formatMoney, importText, pixText } from '../catalog/price'
 import { provenanceInline } from '../catalog/provenance'
 import { configComponentIds } from './configHelpers'
 import { plainPsuReason } from './psuReason'
@@ -242,7 +242,7 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
         {entries.map((component) => {
           // A oferta em destaque é a que o backend escolheu (`price_*`), a mesma que o motor soma.
           const price = componentPrice(component)
-          const selectedOffer = component.prices.find((offer) => offer.currency === config.currency) ?? component.prices[0]
+          const selectedOffer = component.prices.find((offer) => offer.id === component.price_id)
           return (
             <li key={component.id} className={styles.offer}>
               <div className={styles.offerInfo}>
@@ -252,6 +252,7 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
                   <span className={`${styles.note} num`}>
                     {formatMoney(price.cents, price.currency)}
                     {price.pixCents !== null ? ` · ${pixText(price.pixCents, price.currency)}` : ''}
+                    {component.import_tax_cents !== null ? ` · ${importText(component.import_tax_cents, price.currency)}` : ''}
                     {price.store ? ` · ${price.store}` : ''} · {provenanceInline(component.price_origin, price.observedIso)}
                   </span>
                 ) : (

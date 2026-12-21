@@ -89,7 +89,7 @@ impl Default for CatalogParts {
     }
 }
 
-/// Seleção de preço determinística: vale o primeiro registro do componente na moeda pedida.
+/// Seleção de preço determinística: vale a oferta utilizável mais barata na moeda pedida.
 /// Registros em outras moedas nunca são convertidos nem somados.
 #[derive(Debug)]
 pub struct Catalog {
@@ -239,16 +239,28 @@ impl Catalog {
             .map(|&index| &self.prices[index])
     }
 
-    pub fn price_for(&self, component_id: &str, currency: Currency) -> Option<&PriceRecord> {
+    /// Oferta usada no total: a mais barata entre as que podem ser recomendadas (em estoque e dentro
+    /// da validade). Sem nenhuma assim, a mais barata das restantes. Empate fica com a primeira.
+    pub fn price_for(
+        &self,
+        component_id: &str,
+        currency: Currency,
+        now_utc_micros: i64,
+    ) -> Option<&PriceRecord> {
         self.prices_of(component_id)
-            .find(|price| price.currency == currency)
+            .filter(|price| price.currency == currency)
+            .min_by_key(|price| {
+                let usable = price.in_stock == Some(true)
+                    && self.price_freshness(price, now_utc_micros) != Some(PriceFreshness::Stale);
+                (!usable, price.price_cents)
+            })
     }
 
     /// Se o componente só tem preço fora da moeda pedida. O valor não é convertido nem entra no
     /// total, mas é exposto separadamente de um preço totalmente ausente.
     pub fn has_price_in_other_currency(&self, component_id: &str, currency: Currency) -> bool {
-        self.price_for(component_id, currency).is_none()
-            && self.prices_of(component_id).next().is_some()
+        let mut prices = self.prices_of(component_id).peekable();
+        prices.peek().is_some() && prices.all(|price| price.currency != currency)
     }
 
     /// Validade do preço em relação ao instante `now_utc_micros`.

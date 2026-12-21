@@ -44,7 +44,6 @@ fn shipped_catalog_is_valid_and_references_only_existing_components() {
     for price in &catalog.prices {
         assert_eq!(price.currency, Currency::Brl);
         assert!(price.url.as_deref().unwrap().starts_with("https://"));
-        assert!(!price.affiliate());
         assert!(is_valid_price_id(&price.id));
         assert_eq!(catalog.price_by_id(&price.id), Some(price));
         assert!(price.price_cents > 0);
@@ -52,13 +51,8 @@ fn shipped_catalog_is_valid_and_references_only_existing_components() {
         assert!(price.in_stock.is_some(), "{}", price.component_id);
         assert!(!price.source.is_empty());
         assert!(catalog.component_by_id(&price.component_id).is_some());
-        // C-02: todo preço atual é de coleta manual e precisa dizer isso.
-        assert_eq!(
-            price.origin,
-            Some(OfferOrigin::Manual),
-            "{}",
-            price.component_id
-        );
+        // C-02: todo preço diz como foi obtido.
+        assert!(price.origin.is_some(), "{}", price.component_id);
     }
     for (component_type, minimum) in [
         (ComponentType::Cpu, 6),

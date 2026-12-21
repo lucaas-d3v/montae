@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import type { BuildConfigOut, ComponentOut } from '../../api/dto'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { CATEGORY_LABELS } from '../../lib/labels'
-import { formatMoney } from '../catalog/price'
+import { formatMoney, importText } from '../catalog/price'
 import { provenanceInline } from '../catalog/provenance'
 import { configSlotRows } from './configHelpers'
 import styles from './ConfigSlots.module.css'
@@ -36,6 +36,7 @@ export function ConfigSlots({ config, catalogById }: ConfigSlotsProps) {
                         {entry.price_cents !== null && entry.price_currency ? (
                           <>
                             {formatMoney(entry.price_cents, entry.price_currency)}
+                            {entry.import_tax_cents !== null ? ` · ${importText(entry.import_tax_cents, entry.price_currency)}` : ''}
                             {entry.price_store ? ` · ${entry.price_store}` : ''}
                             {` · ${provenanceInline(entry.price_origin, entry.price_updated_at)}`}
                           </>

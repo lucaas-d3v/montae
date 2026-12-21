@@ -8,6 +8,7 @@ import { formatDateBR } from '../../lib/dates'
  */
 export const ORIGIN_LABELS: Record<OfferOrigin, string> = {
   manual: 'Coleta manual',
+  api: 'API da loja',
 }
 
 const UNKNOWN_ORIGIN = 'Origem não informada'

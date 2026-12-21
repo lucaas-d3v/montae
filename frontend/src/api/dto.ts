@@ -34,8 +34,8 @@ export interface HealthResponse {
   status: string
 }
 
-/** Como o preço foi obtido. `manual`: observado por uma pessoa na página da loja (exceção C-02). */
-export const OFFER_ORIGINS = ['manual'] as const
+/** Como o preço foi obtido. `manual`: lido na página da loja (C-02). `api`: API oficial de afiliados da loja. */
+export const OFFER_ORIGINS = ['manual', 'api'] as const
 export type OfferOrigin = (typeof OFFER_ORIGINS)[number]
 
 /** Validade do preço calculada pelo backend: até 7 dias `fresh`, 8–30 `aging`, acima de 30 `stale`. */
@@ -50,6 +50,8 @@ export interface PriceOut {
   price_cents: number
   /** Valor à vista no PIX, só informativo: orçamento e ordenação usam `price_cents`. */
   pix_price_cents: number | null
+  /** Imposto estimado já somado em `price_cents`; `null` em oferta nacional. */
+  import_tax_cents: number | null
   currency: Currency
   last_updated_iso8601: string
   freshness: PriceFreshness | null
@@ -74,9 +76,12 @@ export interface ComponentOut {
   image_url: string | null
   image_source_url: string | null
   image_verified_at: string | null
-  /** Preço em destaque (primeiro em BRL ou, sem BRL, o primeiro registrado). `null` dentro de montagens. */
+  /** Oferta em destaque, a mesma que o motor soma. `null` dentro de montagens. */
+  price_id: string | null
   price_cents: number | null
   pix_price_cents: number | null
+  /** Imposto estimado já somado em `price_cents`; `null` em oferta nacional. */
+  import_tax_cents: number | null
   price_currency: Currency | null
   price_store: string | null
   price_source: string | null

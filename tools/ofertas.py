@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+"""Pesquisa ofertas nas APIs oficiais de afiliados e as grava no catálogo depois de aprovadas.
+
+    python3 tools/ofertas.py buscar                        # grava ofertas-candidatas.json
+    python3 tools/ofertas.py aprovar 1 4 --importado 4 --dolar 5.40  # grava as escolhidas no catálogo
+    python3 tools/ofertas.py adicionar --peca ID --loja Shopee --preco 52,81 --link URL --importado --dolar 5.40
+
+Nada entra no catálogo sem aprovação: título de anúncio não prova o modelo. Guia: docs/process/OFERTAS.md.
+"""
+
+import argparse
+import datetime as dt
+import hashlib
+import hmac
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CATALOG = ROOT / "data" / "catalog.json"
+SEARCHES = ROOT / "data" / "offer_searches.json"
+CANDIDATES = ROOT / "ofertas-candidatas.json"
+
+ALIEXPRESS_URL = "https://api-sg.aliexpress.com/sync"
+SHOPEE_URL = "https://open-api.affiliate.shopee.com.br/graphql"
+MERCADO_LIVRE_URL = "https://api.mercadolibre.com"
+
+CREDENTIALS = {
+    "AliExpress": ("ALIEXPRESS_APP_KEY", "ALIEXPRESS_APP_SECRET", "ALIEXPRESS_TRACKING_ID"),
+    "Shopee": ("SHOPEE_APP_ID", "SHOPEE_APP_SECRET"),
+    "Mercado Livre": ("MERCADO_LIVRE_TOKEN",),
+}
+HOSTS = {"AliExpress": "aliexpress.com", "Shopee": "shopee.com.br", "Mercado Livre": "mercadolivre.com.br"}
+
+# Remessa Conforme desde 12/05/2026. O ICMS varia de 17% a 20% por estado: vale o maior, para não prometer
+# um total menor que o cobrado.
+ICMS = 0.20
+LIMIT_USD = 50
+RATE_ABOVE_LIMIT = 0.60
+DISCOUNT_USD = 30
+
+
+class SourceError(Exception):
+    pass
+
+
+def import_total(base_cents, usd_brl):
+    """Total estimado, em centavos, de uma compra internacional com só este item."""
+    dollar = usd_brl * 100
+    duty = 0.0
+    if base_cents > LIMIT_USD * dollar:
+        duty = max(0.0, base_cents * RATE_ABOVE_LIMIT - DISCOUNT_USD * dollar)
+    return round((base_cents + duty) / (1 - ICMS))
+
+
+def to_cents(value):
+    """Aceita número, "52.81", "52,81" e "1.294,11"."""
+    text = str(value).replace("R$", "").strip()
+    if "," in text:
+        text = text.replace(".", "").replace(",", ".")
+    cents = round(float(text) * 100)
+    if cents <= 0:
+        raise ValueError(f"preço inválido: {value!r}")
+    return cents
+
+
+def fetch(url, data=None, headers=None):
+    request = urllib.request.Request(url, data=data, headers=headers or {})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        raise SourceError(f"HTTP {error.code}") from None  # sem URL: ela pode levar assinatura
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
+        raise SourceError(type(error).__name__) from None
+
+
+def aliexpress_sign(params, secret):
+    text = "".join(f"{key}{params[key]}" for key in sorted(params))
+    return hmac.new(secret.encode(), text.encode(), hashlib.sha256).hexdigest().upper()
+
+
+def search_aliexpress(query, creds):
+    key, secret, tracking = creds
+    params = {
+        "method": "aliexpress.affiliate.product.query",
+        "app_key": key,
+        "sign_method": "sha256",
+        "timestamp": str(int(time.time() * 1000)),
+        "keywords": query,
+        "page_size": "50",
+        "ship_to_country": "BR",
+        "target_currency": "BRL",
+        "target_language": "PT",
+        "tracking_id": tracking,
+    }
+    params["sign"] = aliexpress_sign(params, secret)
+    body = urllib.parse.urlencode(params).encode()
+    data = fetch(ALIEXPRESS_URL, body, {"content-type": "application/x-www-form-urlencoded"})
+    if "error_response" in data:
+        raise SourceError(str(data["error_response"].get("msg", "erro da API")))
+    result = data.get("aliexpress_affiliate_product_query_response", {}).get("resp_result", {})
+    products = (result.get("result") or {}).get("products", {}).get("product", [])
+    return [
+        {
+            "title": item["product_title"],
+            "price_cents": to_cents(item["target_sale_price"]),
+            "url": item["product_detail_url"],
+            "affiliate_url": item.get("promotion_link"),
+            "imported": None,
+        }
+        for item in products
+    ]
+
+
+def shopee_headers(app_id, secret, payload, timestamp):
+    signature = hashlib.sha256(f"{app_id}{timestamp}{payload}{secret}".encode()).hexdigest()
+    return {
+        "content-type": "application/json",
+        "authorization": f"SHA256 Credential={app_id}, Timestamp={timestamp}, Signature={signature}",
+    }
+
+
+def search_shopee(query, creds):
+    app_id, secret = creds
+    graphql = (
+        "{productOfferV2(keyword:%s,sortType:1,page:1,limit:50)"
+        "{nodes{productName priceMin productLink offerLink shopName}}}" % json.dumps(query)
+    )
+    payload = json.dumps({"query": graphql}, separators=(",", ":"))
+    headers = shopee_headers(app_id, secret, payload, int(time.time()))
+    data = fetch(SHOPEE_URL, payload.encode(), headers)
+    if data.get("errors"):
+        raise SourceError(str(data["errors"][0].get("message", "erro da API")))
+    return [
+        {
+            "title": item["productName"],
+            "price_cents": to_cents(item["priceMin"]),
+            "url": item["productLink"],
+            "affiliate_url": item.get("offerLink"),
+            "imported": None,
+        }
+        for item in data["data"]["productOfferV2"]["nodes"]
+    ]
+
+
+def search_mercado_livre(query, creds):
+    """Busca no catálogo de produtos: `/sites/MLB/search` responde 403 mesmo com token."""
+    headers = {"authorization": f"Bearer {creds[0]}"}
+    args = urllib.parse.urlencode({"site_id": "MLB", "status": "active", "q": query, "limit": 10})
+    found = []
+    for product in fetch(f"{MERCADO_LIVRE_URL}/products/search?{args}", headers=headers).get("results", []):
+        try:
+            items = fetch(f"{MERCADO_LIVRE_URL}/products/{product['id']}/items", headers=headers).get("results", [])
+        except SourceError as error:
+            if str(error) == "HTTP 404":  # produto do catálogo sem anúncio ativo
+                continue
+            raise
+        items = [item for item in items if item.get("currency_id") == "BRL" and item.get("price")]
+        if not items:
+            continue
+        best = min(items, key=lambda item: item["price"])
+        found.append(
+            {
+                "title": product["name"],
+                "price_cents": to_cents(best["price"]),
+                "url": f"https://www.mercadolivre.com.br/p/{product['id']}",
+                "affiliate_url": None,
+                "imported": None,
+            }
+        )
+    return found
+
+
+SOURCES = {"AliExpress": search_aliexpress, "Shopee": search_shopee, "Mercado Livre": search_mercado_livre}
+
+
+def matches(title, search):
+    text = title.lower()
+    return all(re.search(p, text, re.I) for p in search["require"]) and not any(
+        re.search(p, text, re.I) for p in search.get("reject", [])
+    )
+
+
+def now_iso():
+    return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def brl(cents):
+    return f"R$ {cents / 100:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def host_ok(url, domain):
+    host = urllib.parse.urlsplit(url).hostname or ""
+    return url.startswith("https://") and (host == domain or host.endswith("." + domain))
+
+
+def load(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save_offer(component_id, store, price_cents, url, affiliate_url, imported, usd_brl, origin, title, observed_at):
+    catalog = load(CATALOG)
+    if component_id not in {component["id"] for component in catalog["components"]}:
+        sys.exit(f"A peça {component_id} não está em data/catalog.json. Cadastre a ficha dela antes.")
+    if not host_ok(url, HOSTS[store]):
+        sys.exit(f"O link precisa ser https e do site {HOSTS[store]}.")
+    if imported and not usd_brl:
+        sys.exit("Oferta importada precisa de --dolar para estimar o imposto.")
+    total = import_total(price_cents, usd_brl) if imported else price_cents
+    slug = re.sub(r"[^a-z0-9]+", "-", store.lower()).strip("-")
+    price_id = f"{component_id}-{slug}"
+    note = f"Anúncio: {title}." if title else ""
+    if imported:
+        note += (
+            f" Preço na loja: {brl(price_cents)}. Total com imposto estimado a US$ 1 = {brl(round(usd_brl * 100))}"
+            " e ICMS de 20%; o valor final aparece no pagamento."
+        )
+    record = {
+        "id": price_id,
+        "component_id": component_id,
+        "store": store,
+        "price_cents": total,
+        "currency": "BRL",
+        "url": url,
+        "in_stock": True,
+        "observed_at": observed_at,
+        "origin": origin,
+        "source": f"{store} - " + ("API oficial de afiliados" if origin == "api" else "página do produto"),
+    }
+    if imported:
+        record["import_tax_cents"] = total - price_cents
+    if affiliate_url and affiliate_url != url:
+        record["affiliate_url"] = affiliate_url
+    if note:
+        record["note"] = note.strip()
+    prices = catalog["prices"]
+    position = next((i for i, price in enumerate(prices) if price["id"] == price_id), None)
+    if position is None:
+        prices.append(record)
+    else:
+        prices[position] = record
+    catalog["updated_at"] = max(catalog["updated_at"], observed_at)
+    CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"{price_id}: {brl(total)}" + (f" (inclui {brl(total - price_cents)} de imposto estimado)" if imported else ""))
+
+
+def command_search(args):
+    searches = [s for s in load(SEARCHES)["searches"] if not args.peca or s["component_id"] in args.peca]
+    found, ran = [], 0
+    for store, search_store in SOURCES.items():
+        creds = [os.environ.get(name, "") for name in CREDENTIALS[store]]
+        if not all(creds):
+            print(f"{store}: pulado, falta " + ", ".join(n for n, v in zip(CREDENTIALS[store], creds) if not v))
+            continue
+        ran += 1
+        for search in searches:
+            try:
+                offers = search_store(search["query"], creds)
+            except (SourceError, KeyError, TypeError, ValueError) as error:
+                detail = str(error) if isinstance(error, SourceError) else "resposta em formato inesperado"
+                print(f"{store}: falhou em {search['component_id']} ({detail})")
+                break
+            good = sorted((o for o in offers if matches(o["title"], search)), key=lambda o: o["price_cents"])
+            found += [{"component_id": search["component_id"], "store": store, **o} for o in good[: args.limite]]
+            time.sleep(args.pausa)
+    if not ran:
+        sys.exit("Nenhuma loja configurada. Veja docs/process/OFERTAS.md.")
+    observed_at = now_iso()
+    for number, offer in enumerate(found, 1):
+        offer.update(number=number, observed_at=observed_at)
+        print(f"{number:>3}. {brl(offer['price_cents']):>12}  {offer['store']:<14} {offer['component_id']}\n"
+              f"     {offer['title'][:110]}\n     {offer['url']}")
+    args.arquivo.write_text(json.dumps(found, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(found)} candidatas. Confira cada link e rode: aprovar NÚMEROS [--importado NÚMEROS]")
+
+
+def command_approve(args):
+    offers = {offer["number"]: offer for offer in load(args.arquivo)}
+    unknown = [n for n in args.numeros + args.importado if n not in offers]
+    if unknown or not set(args.importado) <= set(args.numeros):
+        sys.exit("Os números precisam estar na lista de candidatas, e --importado só aceita números aprovados.")
+    for number in args.numeros:
+        offer = offers[number]
+        save_offer(offer["component_id"], offer["store"], offer["price_cents"], offer["url"], offer["affiliate_url"],
+                   number in args.importado, args.dolar, "api", offer["title"], offer["observed_at"])
+
+
+def command_add(args):
+    save_offer(args.peca, args.loja, to_cents(args.preco), args.link, args.afiliado, args.importado, args.dolar,
+               "manual", args.titulo, now_iso())
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Pesquisa e cadastra ofertas de AliExpress, Shopee e Mercado Livre.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    search = commands.add_parser("buscar", help="pesquisa nas APIs configuradas")
+    search.add_argument("--peca", action="append", help="só esta peça (pode repetir)")
+    search.add_argument("--limite", type=int, default=3, help="ofertas por peça e loja")
+    search.add_argument("--pausa", type=float, default=1.0, help="segundos entre consultas")
+    search.set_defaults(run=command_search)
+    approve = commands.add_parser("aprovar", help="grava as escolhidas no catálogo")
+    approve.add_argument("numeros", type=int, nargs="+")
+    approve.add_argument("--importado", type=int, nargs="*", default=[], help="números enviados do exterior")
+    approve.set_defaults(run=command_approve)
+    for command in (search, approve):
+        command.add_argument("--arquivo", type=Path, default=CANDIDATES)
+    add = commands.add_parser("adicionar", help="cadastra uma oferta vista na página da loja")
+    add.add_argument("--peca", required=True)
+    add.add_argument("--loja", required=True, choices=list(HOSTS))
+    add.add_argument("--preco", required=True)
+    add.add_argument("--link", required=True)
+    add.add_argument("--afiliado")
+    add.add_argument("--titulo", default="")
+    add.add_argument("--importado", action="store_true")
+    add.set_defaults(run=command_add)
+    for command in (approve, add):
+        command.add_argument("--dolar", type=float, help="cotação do dólar em reais, para o imposto")
+    args = parser.parse_args(argv)
+    args.run(args)
+
+
+if __name__ == "__main__":
+    main()

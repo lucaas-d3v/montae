@@ -184,6 +184,16 @@ describe('Por que esta configuração?', () => {
     expect(link.getAttribute('rel')).toBe('sponsored noopener')
   })
 
+  it('o botão da loja abre a oferta em destaque, e não a primeira da lista', async () => {
+    const cpu = byId.get(recommended.cpu.id) as ComponentOut
+    const imported = { ...(cpu.prices[0] as ComponentOut['prices'][number]), id: 'cpu-shopee', store: 'Shopee', price_cents: 6_601, import_tax_cents: 1_320 }
+    const changed = new Map(byId)
+    changed.set(cpu.id, { ...cpu, price_id: 'cpu-shopee', price_store: 'Shopee', price_cents: 6_601, import_tax_cents: 1_320, prices: [...cpu.prices, imported] })
+    setup(recommended, { expanded: true, catalogById: changed })
+    await userEvent.click(screen.getByRole('button', { name: 'Onde comprar' }))
+    expect(screen.getByRole('link', { name: `Ver na loja Shopee: ${cpu.name}` }).getAttribute('href')).toBe('/r/cpu-shopee')
+  })
+
   it('em "Onde comprar", cada oferta mostra a origem e a data da verificação (C-02)', async () => {
     const cpuId = recommended.cpu.id
     const changed = new Map(byId)

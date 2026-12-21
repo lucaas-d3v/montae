@@ -146,12 +146,16 @@ fn catalog_queries_components_and_first_matching_price() {
     assert!(catalog.component_by_id("missing").is_none());
     assert_eq!(
         catalog
-            .price_for("cpu1", Currency::Brl)
+            .price_for("cpu1", Currency::Brl, micros("2024-01-15T00:00:00Z"))
             .unwrap()
             .price_cents,
-        100_000
+        50_000
     );
-    assert!(catalog.price_for("cpu1", Currency::Eur).is_none());
+    assert!(
+        catalog
+            .price_for("cpu1", Currency::Eur, micros("2024-01-15T00:00:00Z"))
+            .is_none()
+    );
 }
 
 #[test]
@@ -225,7 +229,9 @@ fn catalog_price_freshness_uses_the_current_time_reference() {
         ..CatalogParts::default()
     })
     .unwrap();
-    let price = catalog.price_for("cpu1", Currency::Brl).unwrap();
+    let price = catalog
+        .price_for("cpu1", Currency::Brl, micros("2024-01-15T00:00:00Z"))
+        .unwrap();
 
     assert!(!catalog.is_price_stale(price, micros("2024-01-15T00:00:00Z")));
     assert!(catalog.is_price_stale(price, micros("2024-03-01T00:00:00Z")));
@@ -240,7 +246,9 @@ fn catalog_without_updated_at_uses_price_observation_time() {
         ..CatalogParts::default()
     })
     .unwrap();
-    let price = catalog.price_for("cpu1", Currency::Brl).unwrap();
+    let price = catalog
+        .price_for("cpu1", Currency::Brl, micros("2024-01-15T00:00:00Z"))
+        .unwrap();
 
     assert!(!catalog.is_price_stale(price, micros("2024-01-15T00:00:00Z")));
     assert!(catalog.is_price_stale(price, micros("2024-03-01T00:00:00Z")));
@@ -255,7 +263,9 @@ fn freshness_window_boundary_is_exclusive() {
         ..CatalogParts::default()
     })
     .unwrap();
-    let price = catalog.price_for("cpu1", Currency::Brl).unwrap();
+    let price = catalog
+        .price_for("cpu1", Currency::Brl, micros("2024-01-15T00:00:00Z"))
+        .unwrap();
 
     assert!(!catalog.is_price_stale(price, micros("2024-01-31T00:00:00Z")));
     assert!(catalog.is_price_stale(price, micros("2024-01-31T00:00:00.000001Z")));
@@ -274,7 +284,9 @@ fn invalid_timestamp_is_not_evaluable_rather_than_stale() {
             "teste",
         )],
     );
-    let price = catalog.price_for("cpu1", Currency::Brl).unwrap();
+    let price = catalog
+        .price_for("cpu1", Currency::Brl, micros("2024-01-15T00:00:00Z"))
+        .unwrap();
     assert!(!catalog.is_price_stale(price, i64::MAX / 2));
 }
 
@@ -303,4 +315,36 @@ fn catalog_state_describes_its_contents() {
     let loaded = make_catalog(vec![make_component("cpu1", ComponentType::Cpu)], vec![]);
     assert_eq!(loaded.state, CatalogState::Loaded);
     assert_eq!(make_catalog(vec![], vec![]).state, CatalogState::Empty);
+}
+
+#[test]
+fn cheapest_usable_offer_wins_and_unusable_ones_never_hide_it() {
+    let at = micros("2024-01-15T00:00:00Z");
+    let mut national = make_price("cpu1", 59_499);
+    national.in_stock = Some(true);
+    let mut imported = make_price("cpu1", 6_601);
+    imported.in_stock = Some(true);
+    imported.import_tax_cents = Some(1_320);
+    let mut sold_out = make_price("cpu1", 1_000);
+    sold_out.in_stock = Some(false);
+    let component = || vec![make_component("cpu1", ComponentType::Cpu)];
+
+    let catalog = make_catalog(
+        component(),
+        vec![national.clone(), sold_out.clone(), imported],
+    );
+    let chosen = catalog.price_for("cpu1", Currency::Brl, at).unwrap();
+    assert_eq!(chosen.price_cents, 6_601);
+    assert_eq!(chosen.import_tax_cents, Some(1_320));
+
+    let catalog = make_catalog(component(), vec![sold_out, national]);
+    let chosen = catalog.price_for("cpu1", Currency::Brl, at).unwrap();
+    assert_eq!(chosen.price_cents, 59_499);
+}
+
+#[test]
+fn import_tax_must_be_part_of_the_price() {
+    let mut price = make_price("cpu1", 100);
+    price.import_tax_cents = Some(100);
+    assert!(price.validate().unwrap_err().contains("import_tax_cents"));
 }

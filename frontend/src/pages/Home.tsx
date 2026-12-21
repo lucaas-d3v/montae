@@ -126,8 +126,8 @@ export function Component() {
             <h3>Você organiza na bancada</h3>
             <ol className={styles.steps}>
               <li>Você escolhe uma peça por slot, direto do catálogo.</li>
-              <li>A bancada soma os preços registrados e avisa o que falta.</li>
-              <li>O motor avisa quando as peças não funcionam juntas e o que não dá para confirmar.</li>
+              <li>A bancada soma os preços registrados e verifica a compatibilidade em tempo real.</li>
+              <li>Se quiser, informe um orçamento e o motor completa o restante mantendo suas peças.</li>
             </ol>
             <Link to="/montar/pecas">Montar por peças</Link>
           </div>

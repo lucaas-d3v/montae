@@ -299,16 +299,17 @@ test.describe('Bancada', () => {
     expect(errors).toEqual([])
   })
 
-  test('a ponte para o motor não envia as peças como requisito', async ({ page }) => {
+  test('a ponte para o motor envia as peças da bancada como must_use_existing', async ({ page }) => {
     await page.goto('/montar/pecas?tipo=psu&preco=com')
     await page.getByRole('button', { name: /^Adicionar à bancada: / }).first().click()
-    await page.getByRole('button', { name: 'Comparar com as recomendações do motor' }).click()
-    await page.getByLabel('Quanto você pretende gastar?').fill('3000')
+    await page.getByRole('button', { name: 'Completar a montagem com o motor' }).click()
+    await page.getByLabel('Quanto você pretende gastar?').fill('5000')
     const requestPromise = page.waitForRequest((r) => r.url().includes('/mount/recommend'))
-    await page.getByRole('button', { name: 'Ver recomendações', exact: true }).click()
+    await page.getByRole('button', { name: 'Completar montagem', exact: true }).click()
     const sent = await requestPromise
-    expect(sent.postDataJSON()).toEqual({ budget_cents: 300_000 })
-    await expect(page.getByText('Suas peças não entram como requisito')).toBeVisible()
+    expect(sent.postDataJSON().budget_cents).toBe(500_000)
+    expect(sent.postDataJSON().must_use_existing).toHaveLength(1)
+    await expect(page.getByText('Completando com 1 peça escolhida')).toBeVisible()
   })
 })
 

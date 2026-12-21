@@ -49,7 +49,6 @@ describe('describeFailure', () => {
       { kind: 'timeout', timeoutMs: 20_000 },
       { kind: 'aborted' },
       { kind: 'invalid_response', status: 200, detail: 'x' },
-      http(422, 'UNSUPPORTED_OPTION'),
       http(501, 'NOT_IMPLEMENTED'),
       http(404, 'NOT_FOUND'),
       http(405, 'METHOD_NOT_ALLOWED'),
@@ -82,7 +81,6 @@ describe('describeFailure', () => {
     expect(describeFailure({ kind: 'network' }).action).toBe('retry')
     expect(describeFailure({ kind: 'timeout', timeoutMs: 1000 }).action).toBe('retry')
     expect(describeFailure(http(500, null)).action).toBe('retry')
-    expect(describeFailure(http(422, 'UNSUPPORTED_OPTION')).action).toBe('budget')
   })
 
   it('não mostra diagnóstico técnico como descrição', () => {

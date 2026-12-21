@@ -154,8 +154,7 @@ Campos:
 
 - `budget_cents` (obrigatório): inteiro `>= 0`, em centavos.
 - `currency` (opcional): `BRL` (padrão), `USD` ou `EUR`. Não há conversão.
-- `must_use_existing` (opcional): lista de IDs. Ainda não suportado; lista não
-  vazia retorna `422 UNSUPPORTED_OPTION`.
+- `must_use_existing` (opcional): lista de IDs do catálogo (no máximo um por categoria de montagem) que devem estar presentes em toda configuração gerada; o motor completa as demais peças com as mesmas regras. IDs inexistentes, repetidos, categoria repetida ou peça que não participa da montagem retornam `422 VALIDATION_ERROR`. Quando nenhuma montagem compatível combina todas as peças fixadas, retorna `422 NO_CONFIG_MATCH`.
 - `prefer_lower_price` (opcional): booleano, padrão `true`. Preservado para a
   ordenação/score; não altera os critérios de elegibilidade.
 - Campos desconhecidos são rejeitados com `422 VALIDATION_ERROR`.
@@ -595,9 +594,8 @@ contados somente em `fonte adequada pelo modelo`, nunca em `fonte confirmada` ou
 `fonte desconhecida`.
 
 `422 VALIDATION_ERROR` para JSON inválido, campos ausentes, orçamento negativo,
-moeda desconhecida, campos extras ou tipos incorretos.
-
-`422 UNSUPPORTED_OPTION` para `must_use_existing` não vazio.
+moeda desconhecida, campos extras, tipos incorretos ou `must_use_existing` com ID
+inexistente, repetido, categoria repetida ou peça fora da montagem.
 
 ## POST /api/v1/mount/check
 
@@ -687,7 +685,6 @@ Códigos usados:
 
 - `VALIDATION_ERROR`
 - `NO_CONFIG_MATCH`
-- `UNSUPPORTED_OPTION`
 - `NOT_IMPLEMENTED`
 - `NOT_FOUND`
 - `METHOD_NOT_ALLOWED`

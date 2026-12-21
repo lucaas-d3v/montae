@@ -1,4 +1,17 @@
-import type { Slot } from '../../lib/ids'
+import { SLOT_ORDER, type Slot } from '../../lib/ids'
+
+/** IDs das peças na bancada, na ordem dos slots. */
+export function benchIds(slots: BuildSlots): string[] {
+  return SLOT_ORDER.flatMap((slot) => {
+    const id = slots[slot]
+    return id ? [id] : []
+  })
+}
+
+/** Chave estável de um conjunto de peças fixadas. */
+export function pinKey(ids: readonly string[] | undefined): string {
+  return ids ? [...ids].sort().join(',') : ''
+}
 
 /** De onde vieram as peças: montagem manual ou uma configuração do motor ainda sem alterações. */
 export type BuildOrigin = { type: 'manual' } | { type: 'config'; configId: string; budgetCents: number }

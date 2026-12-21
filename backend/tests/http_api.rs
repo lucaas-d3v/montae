@@ -370,21 +370,30 @@ async fn recommend_malformed_json_returns_validation_error() {
 }
 
 #[tokio::test]
-async fn recommend_must_use_existing_is_unsupported() {
-    let response = post_json(
+async fn recommend_must_use_existing_pins_and_validates_parts() {
+    let ok = post_json(
         &client(),
         RECOMMEND,
         json!({"budget_cents": 300_000, "must_use_existing": ["cpu1"]}),
     )
     .await;
-    assert_eq!(response.status, StatusCode::UNPROCESSABLE_ENTITY);
-    let body = response.json();
-    assert_error_shape(&body, "UNSUPPORTED_OPTION");
+    assert_eq!(ok.status, StatusCode::OK);
+    assert_eq!(ok.json()["configs"][0]["cpu"]["id"], "cpu1");
+
+    let missing = post_json(
+        &client(),
+        RECOMMEND,
+        json!({"budget_cents": 300_000, "must_use_existing": ["nao-existe"]}),
+    )
+    .await;
+    assert_eq!(missing.status, StatusCode::UNPROCESSABLE_ENTITY);
+    let body = missing.json();
+    assert_error_shape(&body, "VALIDATION_ERROR");
     assert!(
-        body["message"]
+        body["details"]
             .as_str()
             .unwrap()
-            .contains("must_use_existing")
+            .contains("Peça não encontrada no catálogo.")
     );
 }
 

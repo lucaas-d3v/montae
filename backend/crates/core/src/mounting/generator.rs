@@ -6,7 +6,7 @@
 //! para o que será exposto. `tests/search_equivalence.rs` exige que as duas etapas concordem.
 
 use std::borrow::Cow;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 use super::build::{BuildConfig, Eligibility, GenerationResult, Rejection};
 use super::ranking::RankKey;
@@ -42,9 +42,61 @@ const REQUIRED_ORDER: [ComponentType; 7] = [
     ComponentType::Case,
 ];
 
-/// O pedido usa uma opção que o motor ainda não honra.
+/// `must_use_existing` que o motor não pode honrar. Os índices são as posições na lista do pedido.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UnsupportedMountOption(pub &'static str);
+pub enum MountOptionError {
+    UnknownIds(Vec<(usize, String)>),
+    DuplicateIds(Vec<(usize, String)>),
+    /// Uma montagem tem uma peça por categoria.
+    MoreThanOne {
+        component_type: ComponentType,
+        ids: Vec<String>,
+    },
+    /// O componente existe, mas a categoria não faz parte de uma montagem.
+    NotABuildPart(String),
+}
+
+/// Resolve as peças fixadas, na ordem do pedido.
+fn resolve_pins<'a>(
+    catalog: &'a Catalog,
+    ids: &[String],
+) -> Result<Vec<&'a Component>, MountOptionError> {
+    let mut pins: Vec<&'a Component> = Vec::with_capacity(ids.len());
+    let mut unknown = Vec::new();
+    let mut duplicates = Vec::new();
+    let mut seen = HashSet::new();
+    for (index, id) in ids.iter().enumerate() {
+        match catalog.component_by_id(id) {
+            None => unknown.push((index, id.clone())),
+            Some(_) if !seen.insert(id) => duplicates.push((index, id.clone())),
+            Some(component) => pins.push(component),
+        }
+    }
+    if !unknown.is_empty() {
+        return Err(MountOptionError::UnknownIds(unknown));
+    }
+    if !duplicates.is_empty() {
+        return Err(MountOptionError::DuplicateIds(duplicates));
+    }
+    for pin in &pins {
+        let component_type = pin.component_type;
+        if component_type != ComponentType::Gpu && !REQUIRED_ORDER.contains(&component_type) {
+            return Err(MountOptionError::NotABuildPart(pin.id.clone()));
+        }
+        let same: Vec<String> = pins
+            .iter()
+            .filter(|other| other.component_type == component_type)
+            .map(|other| other.id.clone())
+            .collect();
+        if same.len() > 1 {
+            return Err(MountOptionError::MoreThanOne {
+                component_type,
+                ids: same,
+            });
+        }
+    }
+    Ok(pins)
+}
 
 /// Os componentes de uma combinação.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -220,7 +272,7 @@ pub fn search<'a>(
     catalog: &'a Catalog,
     request: &MountRequest,
     max_combos: u64,
-) -> Result<Search<'a>, UnsupportedMountOption> {
+) -> Result<Search<'a>, MountOptionError> {
     search_at(catalog, request, max_combos, now_utc_micros())
 }
 
@@ -259,6 +311,8 @@ struct Space<'a> {
     psus: Vec<(Part<'a>, PsuWattage)>,
     ram_checks: Vec<Vec<CompatResult>>,
     case_checks: Vec<Vec<CompatResult>>,
+    /// A placa de vídeo foi fixada: entra na montagem mesmo com CPU que documenta iGPU.
+    gpu_pinned: bool,
 }
 
 /// O que a busca acumula. `combos` soma as duas passagens: o limite vale para o total.
@@ -271,11 +325,47 @@ struct Collector<'a> {
 }
 
 impl<'a> Space<'a> {
-    fn new(catalog: &'a Catalog, currency: Currency, now: i64) -> Self {
+    fn new(catalog: &'a Catalog, currency: Currency, now: i64, pins: &[&Component]) -> Self {
         let parts = |component_type| parts_of(catalog, component_type, currency, now);
-        let motherboards = parts(ComponentType::Motherboard);
-        let rams = parts(ComponentType::Ram);
-        let cases = parts(ComponentType::Case);
+        let mut cpus = parts(ComponentType::Cpu);
+        let mut motherboards = parts(ComponentType::Motherboard);
+        let mut rams = parts(ComponentType::Ram);
+        let mut storages = parts(ComponentType::Storage);
+        let mut gpus: Vec<(Part<'a>, CompatResult)> = parts(ComponentType::Gpu)
+            .into_iter()
+            .map(|part| {
+                let check = check_gpu(Some(part.component));
+                (part, check)
+            })
+            .collect();
+        let mut coolers = parts(ComponentType::Cooler);
+        let mut cases = parts(ComponentType::Case);
+        let mut psus: Vec<(Part<'a>, PsuWattage)> = parts(ComponentType::Psu)
+            .into_iter()
+            .map(|part| {
+                let wattage = psu_wattage(part.component);
+                (part, wattage)
+            })
+            .collect();
+        let mut gpu_pinned = false;
+        for pin in pins {
+            match pin.component_type {
+                ComponentType::Cpu => cpus.retain(|part| part.component.id == pin.id),
+                ComponentType::Motherboard => {
+                    motherboards.retain(|part| part.component.id == pin.id);
+                }
+                ComponentType::Ram => rams.retain(|part| part.component.id == pin.id),
+                ComponentType::Storage => storages.retain(|part| part.component.id == pin.id),
+                ComponentType::Gpu => {
+                    gpu_pinned = true;
+                    gpus.retain(|(part, _)| part.component.id == pin.id);
+                }
+                ComponentType::Cooler => coolers.retain(|part| part.component.id == pin.id),
+                ComponentType::Case => cases.retain(|part| part.component.id == pin.id),
+                ComponentType::Psu => psus.retain(|(part, _)| part.component.id == pin.id),
+                ComponentType::Other => {}
+            }
+        }
         let ram_checks = motherboards
             .iter()
             .map(|board| {
@@ -294,28 +384,17 @@ impl<'a> Space<'a> {
             })
             .collect();
         Self {
-            cpus: parts(ComponentType::Cpu),
-            storages: parts(ComponentType::Storage),
-            gpus: parts(ComponentType::Gpu)
-                .into_iter()
-                .map(|part| {
-                    let check = check_gpu(Some(part.component));
-                    (part, check)
-                })
-                .collect(),
-            coolers: parts(ComponentType::Cooler),
-            psus: parts(ComponentType::Psu)
-                .into_iter()
-                .map(|part| {
-                    let wattage = psu_wattage(part.component);
-                    (part, wattage)
-                })
-                .collect(),
+            cpus,
+            storages,
+            gpus,
+            coolers,
+            psus,
             motherboards,
             rams,
             cases,
             ram_checks,
             case_checks,
+            gpu_pinned,
         }
     }
 
@@ -347,8 +426,8 @@ impl<'a> Space<'a> {
         for cpu in self.cpus.iter().filter(|part| pass.admits(part)) {
             let cpu_outside = !cpu.recommendable;
             let gpu_options: Vec<Option<&(Part<'a>, CompatResult)>> =
-                if cpu_has_integrated_graphics(cpu.component).0 == Some(true) {
-                    // A CPU documenta gráficos integrados: nenhuma placa é exigida nem somada ao preço.
+                if !self.gpu_pinned && cpu_has_integrated_graphics(cpu.component).0 == Some(true) {
+                    // A CPU documenta gráficos integrados e nenhuma GPU foi fixada: sem placa dedicada.
                     vec![None]
                 } else if self.gpus.is_empty() {
                     if pass.owns(cpu_outside) {
@@ -598,12 +677,8 @@ pub fn search_at<'a>(
     request: &MountRequest,
     max_combos: u64,
     now_utc_micros: i64,
-) -> Result<Search<'a>, UnsupportedMountOption> {
-    if !request.must_use_existing.is_empty() {
-        return Err(UnsupportedMountOption(
-            "must_use_existing is not supported yet",
-        ));
-    }
+) -> Result<Search<'a>, MountOptionError> {
+    let pins = resolve_pins(catalog, &request.must_use_existing)?;
     for required in REQUIRED_ORDER {
         if catalog.components_of_type(required).next().is_none() {
             return Ok(Search {
@@ -616,7 +691,7 @@ pub fn search_at<'a>(
         }
     }
 
-    let space = Space::new(catalog, request.currency, now_utc_micros);
+    let space = Space::new(catalog, request.currency, now_utc_micros, &pins);
     // Reservar evita realocar e copiar a lista enquanto ela cresce.
     let mut out = Collector {
         candidates: Vec::with_capacity(space.capacity(max_combos)),
@@ -870,7 +945,7 @@ pub fn generate<'a>(
     catalog: &'a Catalog,
     request: &MountRequest,
     max_combos: u64,
-) -> Result<GenerationResult<'a>, UnsupportedMountOption> {
+) -> Result<GenerationResult<'a>, MountOptionError> {
     generate_at(catalog, request, max_combos, now_utc_micros())
 }
 
@@ -880,7 +955,7 @@ pub fn generate_at<'a>(
     request: &MountRequest,
     max_combos: u64,
     now_utc_micros: i64,
-) -> Result<GenerationResult<'a>, UnsupportedMountOption> {
+) -> Result<GenerationResult<'a>, MountOptionError> {
     let found = search_at(catalog, request, max_combos, now_utc_micros)?;
     Ok(GenerationResult {
         configs: found

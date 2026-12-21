@@ -8,10 +8,12 @@ import { Icon, type IconName } from '../../components/ui/Icon'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { formatBRL, formatSignedBRL } from '../../lib/money'
+import { recommendPath } from '../../lib/url'
 import { useCatalog } from '../catalog/catalogStore'
 import { formatMoney, priceNotice } from '../catalog/price'
 import { provenanceText } from '../catalog/provenance'
 import { BenchCheckResult } from './BenchCheckResult'
+import { benchIds } from './buildReducer'
 import { benchVerdict } from './benchVerdict'
 import { computeSubtotal, resolveSlots, type ResolvedSlot } from './subtotal'
 import { useBenchCheck } from './useBenchCheck'
@@ -246,12 +248,12 @@ export function BuildPanel() {
         </div>
 
         <div className={styles.actions}>
-          {budget !== null ? (
-            <ButtonLink size="sm" to={`/montar/orcamento?orcamento=${budget}`} iconEnd="arrow-right">
-              Ver recomendações
+          {origin.type === 'manual' && hasParts ? (
+            <ButtonLink size="sm" to={recommendPath(budget, benchIds(slots))} iconEnd="arrow-right">
+              Completar com o motor
             </ButtonLink>
           ) : (
-            <ButtonLink size="sm" to="/montar/orcamento" iconEnd="arrow-right">
+            <ButtonLink size="sm" to={recommendPath(budget)} iconEnd="arrow-right">
               Ver recomendações
             </ButtonLink>
           )}

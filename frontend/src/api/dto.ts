@@ -199,7 +199,7 @@ export interface MountRecommendResponse {
 
 export interface MountRecommendRequest {
   budget_cents: number
-  /** Ainda não suportado pelo motor (`422 UNSUPPORTED_OPTION` quando não vazio). */
+  /** Peças fixadas pelo usuário (no máximo uma por categoria de montagem). */
   must_use_existing?: string[]
 }
 

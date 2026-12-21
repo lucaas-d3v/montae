@@ -77,7 +77,7 @@ export function Component() {
 
         <h2 id="limitacoes">Limitações atuais</h2>
         <ul>
-          <li><Link to="/montar/pecas">Montagem por peças</Link>: o motor avalia as peças que você escolheu, mas ainda não completa a montagem a partir delas.</li>
+          <li><Link to="/montar/pecas">Montagem por peças</Link>: o motor verifica as peças escolhidas em tempo real e também pode completar o restante da montagem dentro de um orçamento (via <code>must_use_existing</code>).</li>
           <li>Cada consulta avalia até 50.000 combinações. As peças que podem ser recomendadas vêm primeiro; o corte pode atingir a lista em revisão, e a resposta ainda não indica quando isso aconteceu.</li>
           <li>Cada configuração usa uma memória e um armazenamento; o motor não trabalha com múltiplas unidades.</li>
           <li>O catálogo é um arquivo atualizado manualmente. Nem todas as lojas puderam ser verificadas e muitos componentes ainda não têm preço.</li>

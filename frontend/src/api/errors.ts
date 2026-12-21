@@ -183,14 +183,6 @@ function describeHttp(failure: Extract<ApiFailure, { kind: 'http' }>): FailureDe
         fieldErrors: {},
         technical,
       }
-    case 'UNSUPPORTED_OPTION':
-      return {
-        title: 'Ainda não é possível montar a partir de peças escolhidas',
-        description: 'O motor não aceita peças obrigatórias nesta versão. Use a montagem por orçamento.',
-        action: 'budget',
-        fieldErrors: {},
-        technical,
-      }
     case 'NOT_IMPLEMENTED':
       return {
         title: 'Recurso ainda não disponível',

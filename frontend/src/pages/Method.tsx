@@ -72,7 +72,7 @@ export function Component() {
         <p>A regra é a mesma em todo o produto: informação desconhecida permanece desconhecida. Uma especificação que diverge entre título, descrição e ficha da mesma página fica registrada como conflito de especificação, e o motor não escolhe a versão mais conveniente.</p>
 
         <h2 id="lojas">Links para lojas</h2>
-        <p>O Montaê não vende peças, não tem estoque e não processa pagamentos. A compra acontece na loja. Cada botão "Ver na loja" abre em nova aba a URL exata registrada no catálogo, e o preço e a disponibilidade podem ter mudado desde a observação.</p>
+        <p>O Montaê não vende peças, não tem estoque e não processa pagamentos. A compra acontece na loja. Cada botão "Ver na loja" passa por <code>/r/</code>, que faz uma contagem anônima do clique (oferta, componente, loja, tipo de destino e data/hora, sem IP nem dados pessoais) e redireciona para a URL exata registrada no catálogo. O preço e a disponibilidade podem ter mudado desde a observação.</p>
         <p>O modelo de negócio do Montaê é o encaminhamento com links de afiliado. Comissão não entra no cálculo do motor nem muda a ordem dos resultados. Veja o <Link to="/afiliados">aviso de afiliados</Link>.</p>
 
         <h2 id="limitacoes">Limitações atuais</h2>

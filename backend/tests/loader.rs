@@ -308,6 +308,93 @@ fn affiliate_url_equal_to_listing_url_is_rejected() {
 }
 
 #[test]
+fn affiliate_url_on_store_domain_is_accepted() {
+    for (listing, affiliate) in [
+        (
+            "https://www.amazon.com.br/dp/B097K5J1SB",
+            "https://www.amazon.com.br/dp/B097K5J1SB?tag=montae-20",
+        ),
+        (
+            "https://www.amazon.com.br/dp/B097K5J1SB",
+            "https://m.amazon.com.br/dp/B097K5J1SB?tag=montae-20",
+        ),
+        (
+            "https://www.amazon.com.br/dp/B097K5J1SB",
+            "https://amazon.com.br/dp/B097K5J1SB?tag=montae-20",
+        ),
+        (
+            "https://produto.mercadolivre.com.br/MLB-123",
+            "https://www.mercadolivre.com.br/p/MLB-123?aff=1",
+        ),
+    ] {
+        let mut payload = valid_payload();
+        payload["prices"][0]["url"] = json!(listing);
+        payload["prices"][0]["affiliate_url"] = json!(affiliate);
+        assert!(load(&payload).is_ok(), "{listing} -> {affiliate}");
+    }
+}
+
+#[test]
+fn affiliate_url_on_awin_is_accepted_only_for_valid_kabum_links() {
+    let kabum_url = "https://www.kabum.com.br/produto/998284/cpu-xeon";
+    let encoded = "https%3A%2F%2Fwww.kabum.com.br%2Fproduto%2F998284%2Fcpu-xeon";
+
+    for affiliate in [
+        format!("https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}"),
+        format!("https://www.awin1.com/cread.php?ued={encoded}&awinaffid=3196224&awinmid=17729"),
+        format!(
+            "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&clickref=montae&ued={encoded}"
+        ),
+        format!(
+            "https://www.awin1.com:443/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}"
+        ),
+    ] {
+        let mut payload = valid_payload();
+        payload["prices"][0]["store"] = json!("KaBuM!");
+        payload["prices"][0]["url"] = json!(kabum_url);
+        payload["prices"][0]["affiliate_url"] = json!(affiliate);
+        assert!(load(&payload).is_ok(), "should accept {affiliate}");
+    }
+
+    let invalid_cases = [
+        ("http scheme", "Amazon Brasil", "https://www.amazon.com.br/dp/1", "http://www.amazon.com.br/dp/1?tag=x".to_owned()),
+        ("missing url", "KaBuM!", "", format!("https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}")),
+        ("userinfo", "KaBuM!", kabum_url, "https://user:pass@www.kabum.com.br/produto/998284/cpu-xeon?tag=1".to_owned()),
+        ("other store domain", "Amazon Brasil", "https://www.amazon.com.br/dp/1", "https://amzn.to/abc".to_owned()),
+        ("whitespace", "KaBuM!", kabum_url, "https://www.kabum.com.br/produto/998284/cpu-xeon?tag=a b".to_owned()),
+        ("awin for non-kabum store", "Amazon Brasil", kabum_url, format!("https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}")),
+        ("awin for kabum with non-kabum url", "KaBuM!", "https://www.amazon.com.br/dp/1", "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued=https%3A%2F%2Fwww.amazon.com.br%2Fdp%2F1".to_owned()),
+        ("bare awin1.com", "KaBuM!", kabum_url, format!("https://awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}")),
+        ("wrong path", "KaBuM!", kabum_url, format!("https://www.awin1.com/other.php?awinmid=17729&awinaffid=3196224&ued={encoded}")),
+        ("wrong awinmid", "KaBuM!", kabum_url, format!("https://www.awin1.com/cread.php?awinmid=99999&awinaffid=3196224&ued={encoded}")),
+        ("wrong awinaffid", "KaBuM!", kabum_url, format!("https://www.awin1.com/cread.php?awinmid=17729&awinaffid=123456&ued={encoded}")),
+        ("mismatched ued", "KaBuM!", kabum_url, "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued=https%3A%2F%2Fwww.kabum.com.br%2Fproduto%2Fother".to_owned()),
+        ("missing ued", "KaBuM!", kabum_url, "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224".to_owned()),
+        ("duplicate awinmid", "KaBuM!", kabum_url, format!("https://www.awin1.com/cread.php?awinmid=17729&awinmid=17729&awinaffid=3196224&ued={encoded}")),
+        ("duplicate ued", "KaBuM!", kabum_url, format!("https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}&ued={encoded}")),
+        ("extra query param", "KaBuM!", kabum_url, format!("https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&p=1&ued={encoded}")),
+        ("fragment", "KaBuM!", kabum_url, format!("https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}#top")),
+        ("non-443 port", "KaBuM!", kabum_url, format!("https://www.awin1.com:8443/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}")),
+        ("http awin", "KaBuM!", kabum_url, format!("http://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}")),
+    ];
+
+    for (label, store, listing, affiliate) in invalid_cases {
+        let mut payload = valid_payload();
+        payload["prices"][0]["store"] = json!(store);
+        if listing.is_empty() {
+            payload["prices"][0].as_object_mut().unwrap().remove("url");
+        } else {
+            payload["prices"][0]["url"] = json!(listing);
+        }
+        payload["prices"][0]["affiliate_url"] = json!(affiliate);
+        assert!(
+            load(&payload).is_err(),
+            "{label}: should reject {affiliate}"
+        );
+    }
+}
+
+#[test]
 fn image_fields_are_validated() {
     let mut payload = valid_payload();
     payload["components"][0]["image_url"] = json!("/img/products/a.jpg");

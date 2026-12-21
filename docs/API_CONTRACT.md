@@ -12,6 +12,7 @@ confirmação inventada.
 | --- | --- | --- |
 | GET | `/health` | Implementado |
 | GET | `/api/v1/catalog/components` | Implementado; lê o catálogo local |
+| GET | `/r/{price_id}` | Implementado; registra clique anônimo e redireciona (`302`) |
 | POST | `/api/v1/mount/recommend` | Implementado |
 | POST | `/api/v1/mount/check` | Implementado |
 | POST | `/api/v1/mount/compare` | `501 NOT_IMPLEMENTED` |
@@ -125,6 +126,16 @@ O snapshot embarcado possui **35 componentes e 35 preços**: 3 CPUs, 8
 placas-mãe, 7 memórias, 8 SSDs, 6 fontes, 1 GPU, 1 cooler e 1 gabinete, em 24
 registros KaBuM! e 11 Amazon Brasil. O teste de integração confere essas
 contagens e a integridade referencial.
+
+## GET /r/{price_id}
+
+Redireciona para a oferta registrada no catálogo (`affiliate_url` quando válido, senão `url`), sem aceitar destino externo via query string ou header.
+
+- `302 Found`: cabeçalhos `Location` (URL exata do catálogo), `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow` e corpo vazio.
+- `404 Not Found`: `{ "error_code": "NOT_FOUND", "message": "Oferta não encontrada." | "Oferta sem link registrado.", "details": null }`.
+- Outros métodos: `405 Method Not Allowed` com `Allow: GET`.
+
+Cada redirecionamento emite uma linha JSON estruturada no alvo de log `montae::offer_click` com `event`, `price_id`, `component_id`, `store`, `destination` (`"affiliate"` ou `"listing"`) e `at` (UTC ISO 8601). Nenhum IP, user agent, referrer, cookie ou identificador pessoal é gravado.
 
 ## POST /api/v1/mount/recommend
 

@@ -151,9 +151,12 @@ test.describe('Catálogo', () => {
 
     const offer = target.prices[0]
     const store = page.getByRole('link', { name: `Ver na loja ${offer?.store}` })
-    await expect(store).toHaveAttribute('href', offer?.url ?? '')
+    await expect(store).toHaveAttribute('href', `/r/${offer?.id ?? ''}`)
     await expect(store).toHaveAttribute('target', '_blank')
-    await expect(store).toHaveAttribute('rel', 'noopener noreferrer sponsored')
+    await expect(store).toHaveAttribute('rel', 'sponsored noopener')
+    const redirect = await page.request.get(`/r/${offer?.id ?? ''}`, { maxRedirects: 0 })
+    expect(redirect.status()).toBe(302)
+    expect(redirect.headers()['location']).toBe(offer?.url)
     await expect(page.getByText(/você sai do Montaê/)).toBeVisible()
     // C-02: a oferta diz que é de coleta manual e quando foi verificada.
     await expect(page.getByText(/^Coleta manual · verificado em \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible()

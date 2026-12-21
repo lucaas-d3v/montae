@@ -12,7 +12,7 @@ interface ExternalLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 
 /** Saída do Montaê: nova aba, sem referrer, texto oculto informando a abertura. */
 export function ExternalLink({ href, children, sponsored = false, variant = 'inline', className, ...rest }: ExternalLinkProps) {
-  const rel = sponsored ? 'noopener noreferrer sponsored' : 'noopener noreferrer'
+  const rel = sponsored ? 'sponsored noopener' : 'noopener noreferrer'
   return (
     <a href={href} target="_blank" rel={rel} className={[styles.link, styles[variant], className].filter(Boolean).join(' ')} {...rest}>
       <span>{children}</span>

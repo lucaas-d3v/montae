@@ -113,8 +113,8 @@ describe('OfferList', () => {
   it('mostra loja, preço, data, nota e a URL exata, avisando da saída', () => {
     render(<OfferList offers={[offer]} now={NOW} />)
     const link = screen.getByRole('link', { name: 'Ver na loja KaBuM!' })
-    expect(link.getAttribute('href')).toBe(offer.url)
-    expect(link.getAttribute('rel')).toBe('noopener noreferrer sponsored')
+    expect(link.getAttribute('href')).toBe(`/r/${offer.id}`)
+    expect(link.getAttribute('rel')).toBe('sponsored noopener')
     expect(screen.getByText('R$ 699,99')).toBeTruthy()
     expect(screen.getByText(/Coleta manual · verificado em 25\/10\/2026 \(há 5 dias\)/)).toBeTruthy()
     expect(screen.getByText(offer.note)).toBeTruthy()

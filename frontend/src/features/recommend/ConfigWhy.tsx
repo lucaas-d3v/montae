@@ -7,6 +7,8 @@ import { ExternalLink } from '../../components/ui/ExternalLink'
 import { Icon } from '../../components/ui/Icon'
 import { StatusPill } from '../../components/ui/StatusPill'
 import { BASIS_LABELS, CATEGORY_LABELS, COMPAT_LABELS, FINANCIAL_LABELS, PSU_LABELS, checkText, reviewReasonLabel, ruleLabel } from '../../lib/labels'
+import { offerHref } from '../../api/client'
+import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { componentPrice, formatMoney } from '../catalog/price'
 import { provenanceInline } from '../catalog/provenance'
 import { configComponentIds } from './configHelpers'
@@ -240,6 +242,7 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
         {entries.map((component) => {
           // A oferta em destaque é a que o backend escolheu (`price_*`), a mesma que o motor soma.
           const price = componentPrice(component)
+          const selectedOffer = component.prices.find((offer) => offer.currency === config.currency) ?? component.prices[0]
           return (
             <li key={component.id} className={styles.offer}>
               <div className={styles.offerInfo}>
@@ -254,8 +257,8 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
                   <span className={styles.note}>Sem preço registrado.</span>
                 )}
               </div>
-              {price?.url ? (
-                <ExternalLink href={price.url} sponsored aria-label={`Ver na loja ${price.store ?? ''}: ${component.name}`}>
+              {selectedOffer?.url ? (
+                <ExternalLink href={offerHref(selectedOffer.id)} sponsored aria-label={`Ver na loja ${price?.store ?? selectedOffer.store}: ${component.name}`}>
                   Ver na loja
                 </ExternalLink>
               ) : null}
@@ -263,7 +266,9 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
           )
         })}
       </ul>
-      <p className={styles.note}>Ao abrir a loja você sai do Montaê. O preço e a disponibilidade podem ter mudado desde a observação.</p>
+      <p className={styles.note}>
+        Ao abrir a loja você sai do Montaê. O preço e a disponibilidade podem ter mudado desde a observação. {AFFILIATE_DISCLOSURE}
+      </p>
     </div>
   )
 }

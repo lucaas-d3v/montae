@@ -1,6 +1,14 @@
 use super::enums::{Currency, OfferOrigin};
 use crate::py::datetime::from_iso_format;
-use crate::py::text::is_blank;
+use crate::py::text::{is_blank, is_space, parse_query};
+use crate::py::url::scheme_and_netloc;
+
+const AWIN_HOST: &str = "www.awin1.com";
+const AWIN_PATH: &str = "/cread.php";
+const KABUM_STORE: &str = "KaBuM!";
+const KABUM_DOMAIN: &str = "kabum.com.br";
+const KABUM_AWIN_MID: &str = "17729";
+const KABUM_AWIN_AFFID: &str = "3196224";
 
 /// Tamanho máximo de um id de preço, que aparece em `/r/{price_id}`.
 pub const MAX_PRICE_ID_LEN: usize = 120;
@@ -116,13 +124,172 @@ impl PriceRecord {
         if self.price_cents == 0 {
             return Err("price_cents must be positive".to_owned());
         }
-        if self.affiliate_url.is_some() && self.affiliate_url == self.url {
-            return Err(
-                "affiliate_url must be a distinct affiliate link, not the listing url".to_owned(),
-            );
+        if let Some(affiliate_url) = &self.affiliate_url {
+            if Some(affiliate_url) == self.url.as_ref() {
+                return Err(
+                    "affiliate_url must be a distinct affiliate link, not the listing url"
+                        .to_owned(),
+                );
+            }
+            validate_affiliate_url(&self.store, affiliate_url, self.url.as_deref())?;
         }
         Ok(())
     }
+}
+
+/// `affiliate_url` só vale com HTTPS, sem credenciais e no domínio do anúncio (ou subdomínio), ou
+/// na exceção explícita da Awin para a loja KaBuM! (`www.awin1.com/cread.php` com `awinmid=17729`,
+/// `awinaffid=3196224` e `ued` igual à URL do preço).
+fn validate_affiliate_url(
+    store: &str,
+    affiliate_url: &str,
+    listing_url: Option<&str>,
+) -> Result<(), String> {
+    if affiliate_url.chars().any(|c| c.is_control() || is_space(c)) {
+        return Err("affiliate_url must not contain whitespace or control characters".to_owned());
+    }
+    let Some((scheme, netloc)) = scheme_and_netloc(affiliate_url) else {
+        return Err("affiliate_url must be an absolute https URL".to_owned());
+    };
+    if scheme != "https" || netloc.is_empty() {
+        return Err("affiliate_url must be an absolute https URL".to_owned());
+    }
+    if netloc.contains('@') {
+        return Err("affiliate_url must not contain credentials".to_owned());
+    }
+    let Some(listing_url) = listing_url else {
+        return Err("affiliate_url requires the listing url to check the store domain".to_owned());
+    };
+    let Some(listing_host) = host_of(listing_url) else {
+        return Err("affiliate_url requires the listing url to check the store domain".to_owned());
+    };
+    let Some((affiliate_host, port)) = host_and_port(affiliate_url) else {
+        return Err("affiliate_url must be an absolute https URL".to_owned());
+    };
+    if let Some(port) = port
+        && port == 0
+    {
+        return Err("affiliate_url port must be between 1 and 65535".to_owned());
+    }
+    let store_domain = registrable_domain(&listing_host);
+    let is_suffix = SECOND_LEVEL_SUFFIXES.contains(&store_domain.as_str());
+    if !store_domain.contains('.') || is_suffix {
+        return Err(format!(
+            "affiliate_url host {affiliate_host} must belong to the store domain {store_domain}"
+        ));
+    }
+    let same_store = affiliate_host == store_domain
+        || affiliate_host
+            .strip_suffix(&store_domain)
+            .is_some_and(|prefix| prefix.ends_with('.'));
+    if same_store {
+        return Ok(());
+    }
+    if affiliate_host == AWIN_HOST {
+        return validate_kabum_awin_url(store, &store_domain, port, affiliate_url, listing_url);
+    }
+    Err(format!(
+        "affiliate_url host {affiliate_host} must belong to the store domain {store_domain}"
+    ))
+}
+
+fn validate_kabum_awin_url(
+    store: &str,
+    store_domain: &str,
+    port: Option<u16>,
+    affiliate_url: &str,
+    listing_url: &str,
+) -> Result<(), String> {
+    if store != KABUM_STORE || store_domain != KABUM_DOMAIN {
+        return Err("affiliate_url on www.awin1.com is only allowed for KaBuM!".to_owned());
+    }
+    if port.is_some_and(|p| p != 443) {
+        return Err("affiliate_url on www.awin1.com must use default HTTPS port 443".to_owned());
+    }
+    if affiliate_url.contains('#') {
+        return Err("affiliate_url on www.awin1.com must not contain a fragment".to_owned());
+    }
+    let after_scheme = affiliate_url
+        .split_once("://")
+        .map(|(_, rest)| rest)
+        .unwrap_or_default();
+    let Some((_, rest)) = after_scheme.split_once('/') else {
+        return Err("affiliate_url on www.awin1.com must use path /cread.php".to_owned());
+    };
+    let path_and_query = format!("/{rest}");
+    let Some((path, query)) = path_and_query.split_once('?') else {
+        return Err("affiliate_url on www.awin1.com must include query parameters".to_owned());
+    };
+    if path != AWIN_PATH || query.is_empty() {
+        return Err("affiliate_url on www.awin1.com must use path /cread.php".to_owned());
+    }
+    let mut seen = std::collections::HashMap::new();
+    for (key, value) in parse_query(query) {
+        if !matches!(key.as_str(), "awinmid" | "awinaffid" | "ued" | "clickref") {
+            return Err(format!(
+                "affiliate_url on www.awin1.com contains disallowed query parameter {key:?}"
+            ));
+        }
+        if seen.insert(key.clone(), value).is_some() {
+            return Err(format!(
+                "affiliate_url on www.awin1.com contains duplicate query parameter {key:?}"
+            ));
+        }
+    }
+    if seen.get("awinmid").map(String::as_str) != Some(KABUM_AWIN_MID) {
+        return Err("affiliate_url on www.awin1.com requires awinmid=17729".to_owned());
+    }
+    if seen.get("awinaffid").map(String::as_str) != Some(KABUM_AWIN_AFFID) {
+        return Err("affiliate_url on www.awin1.com requires awinaffid=3196224".to_owned());
+    }
+    if seen.get("ued").map(String::as_str) != Some(listing_url) {
+        return Err(
+            "affiliate_url on www.awin1.com requires ued equal to the price url".to_owned(),
+        );
+    }
+    Ok(())
+}
+
+/// Sufixos públicos de dois níveis em que o domínio da loja tem três rótulos (`kabum.com.br`).
+const SECOND_LEVEL_SUFFIXES: [&str; 12] = [
+    "com.br", "net.br", "org.br", "ind.br", "inf.br", "app.br", "dev.br", "eco.br", "art.br",
+    "co.uk", "com.ar", "com.mx",
+];
+
+/// Domínio registrável do host: os dois últimos rótulos, ou três sob um sufixo de dois níveis.
+fn registrable_domain(host: &str) -> String {
+    let labels: Vec<&str> = host.split('.').collect();
+    let two = labels.len().saturating_sub(2);
+    let keep =
+        if labels.len() >= 3 && SECOND_LEVEL_SUFFIXES.contains(&labels[two..].join(".").as_str()) {
+            3
+        } else {
+            2
+        };
+    labels[labels.len().saturating_sub(keep)..].join(".")
+}
+
+/// Host em minúsculas, sem credenciais nem porta.
+fn host_of(url: &str) -> Option<String> {
+    host_and_port(url).map(|(host, _)| host)
+}
+
+fn host_and_port(url: &str) -> Option<(String, Option<u16>)> {
+    let (_, netloc) = scheme_and_netloc(url)?;
+    let authority = netloc.rsplit('@').next()?;
+    let (raw_host, port) = match authority.rsplit_once(':') {
+        Some((name, port_str)) if port_str.bytes().all(|byte| byte.is_ascii_digit()) => {
+            if port_str.is_empty() {
+                (name, None)
+            } else {
+                (name, Some(port_str.parse::<u16>().ok()?))
+            }
+        }
+        Some(_) => return None,
+        None => (authority, None),
+    };
+    let host = raw_host.trim_end_matches('.').to_ascii_lowercase();
+    (!host.is_empty()).then_some((host, port))
 }
 
 /// `minúsculas-com-hífens`, sem hífen nas pontas nem repetido.

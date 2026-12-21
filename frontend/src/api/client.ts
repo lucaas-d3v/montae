@@ -4,6 +4,11 @@ import { GuardError, parseApiErrorBody } from './guards'
 /** Único ponto que lê a URL da API. Vazia: mesma origem (proxy do Vite em dev). Produção: definida no build. */
 export const API_BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/+$/, '')
 
+/** Rota do backend que registra o clique anônimo e redireciona (302) para a loja. */
+export function offerHref(priceId: string): string {
+  return `${API_BASE}/r/${encodeURIComponent(priceId)}`
+}
+
 export interface RequestOptions {
   method?: 'GET' | 'POST'
   body?: unknown

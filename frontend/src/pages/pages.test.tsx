@@ -307,7 +307,8 @@ describe('Detalhe do componente', () => {
     expect(screen.getByRole('link', { name: /página de origem/ }).getAttribute('rel')).toBe('noopener noreferrer')
     const store = screen.getByRole('link', { name: /Ver na loja KaBuM!/ })
     const offer = catalogFixture.components.find((component) => component.id === 'cpu-intel-xeon-e5-2650-v4')?.prices[0]
-    expect(store.getAttribute('href')).toBe(offer?.url)
+    expect(store.getAttribute('href')).toBe(`/r/${offer?.id}`)
+    expect(store.getAttribute('rel')).toBe('sponsored noopener')
     expect(screen.getByRole('img', { name: /Ilustração da categoria/ }).getAttribute('src')).toContain('fallback-cpu')
     expect(document.title).toContain('E5-2650')
   })

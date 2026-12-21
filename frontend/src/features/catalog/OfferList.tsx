@@ -1,7 +1,9 @@
+import { offerHref } from '../../api/client'
 import type { PriceOut } from '../../api/dto'
 import { Badge } from '../../components/ui/Badge'
 import { ExternalLink } from '../../components/ui/ExternalLink'
 import { daysSince, formatDaysAgo } from '../../lib/dates'
+import { AFFILIATE_DISCLOSURE } from './affiliate'
 import { PRICE_STATE_LABELS, formatMoney, offerPrice, priceNotice, priceStateOf } from './price'
 import { provenanceText } from './provenance'
 import styles from './OfferList.module.css'
@@ -39,7 +41,7 @@ export function OfferList({ offers, now }: OfferListProps) {
                   <p className={`${styles.amount} num`}>{formatMoney(offer.price_cents, offer.currency)}</p>
                 </div>
                 {offer.url ? (
-                  <ExternalLink href={offer.url} sponsored variant="button" aria-label={`Ver na loja ${offer.store}`}>
+                  <ExternalLink href={offerHref(offer.id)} sponsored variant="button" aria-label={`Ver na loja ${offer.store}`}>
                     Ver na loja
                   </ExternalLink>
                 ) : null}
@@ -58,7 +60,9 @@ export function OfferList({ offers, now }: OfferListProps) {
           )
         })}
       </ul>
-      <p className={styles.notice}>Ao abrir a loja você sai do Montaê. O preço e a disponibilidade podem ter mudado desde a observação.</p>
+      <p className={styles.notice}>
+        Ao abrir a loja você sai do Montaê. O preço e a disponibilidade podem ter mudado desde a observação. {AFFILIATE_DISCLOSURE}
+      </p>
     </div>
   )
 }

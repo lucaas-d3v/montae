@@ -346,6 +346,18 @@ fn iso_week_to_ymd(year: i64, week: i64, weekday: i64) -> Option<(i64, i64, i64)
     Some((y, m, d))
 }
 
+/// Instante UTC em formato ISO 8601 com precisão de segundos (`YYYY-MM-DDTHH:MM:SSZ`).
+pub fn format_utc_iso(utc_micros: i64) -> String {
+    let total_secs = utc_micros.div_euclid(MICROS_PER_SECOND);
+    let days = total_secs.div_euclid(SECONDS_PER_DAY);
+    let secs_of_day = total_secs.rem_euclid(SECONDS_PER_DAY);
+    let (year, month, day) = civil_from_days(days);
+    let hour = secs_of_day / 3600;
+    let minute = (secs_of_day % 3600) / 60;
+    let second = secs_of_day % 60;
+    format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z")
+}
+
 /// Instante atual em microssegundos desde a época Unix.
 pub fn now_utc_micros() -> i64 {
     let elapsed = std::time::SystemTime::now()

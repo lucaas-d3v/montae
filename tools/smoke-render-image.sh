@@ -57,6 +57,14 @@ else
   fail "o site não foi servido como esperado ($home)"
 fi
 
+price_id="$(curl -s "$BASE/api/v1/catalog/components" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(p["id"] for c in d["components"] for p in c["prices"] if p.get("url")))')"
+redirect_headers="$(curl -s -D - -o /dev/null "$BASE/r/${price_id}")"
+if echo "$redirect_headers" | head -n 1 | grep -q ' 302' && echo "$redirect_headers" | grep -iq '^cache-control:.*no-store'; then
+  pass "/r/${price_id} responde 302 sem cache pelo nginx"
+else
+  fail "/r/${price_id} não respondeu 302 no-store"
+fi
+
 recommend() {
   curl -s -o "$WORK/recommend-$2.json" -w '%{http_code}' -X POST "$BASE/api/v1/mount/recommend?config_page_size=1&review_page_size=1" \
     -H 'content-type: application/json' -H "CF-Connecting-IP: $1" -d '{"budget_cents": 300000}'

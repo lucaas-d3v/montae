@@ -180,8 +180,8 @@ describe('Por que esta configuração?', () => {
     setup(recommended, { expanded: true })
     await userEvent.click(screen.getByRole('button', { name: 'Onde comprar' }))
     const link = screen.getByRole('link', { name: `Ver na loja KaBuM!: ${recommended.cpu.name}` })
-    expect(link.getAttribute('href')).toBe(byId.get(recommended.cpu.id)?.prices[0]?.url)
-    expect(link.getAttribute('rel')).toContain('sponsored')
+    expect(link.getAttribute('href')).toBe(`/r/${byId.get(recommended.cpu.id)?.prices[0]?.id}`)
+    expect(link.getAttribute('rel')).toBe('sponsored noopener')
   })
 
   it('em "Onde comprar", cada oferta mostra a origem e a data da verificação (C-02)', async () => {

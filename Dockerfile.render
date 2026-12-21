@@ -36,6 +36,7 @@ RUN sed -i \
       /etc/nginx/nginx.conf \
     && grep -q 'listen 10000;' /etc/nginx/nginx.conf \
     && grep -q 'api_upstream http://127.0.0.1:8081;' /etc/nginx/nginx.conf \
+    && grep -q 'health\$|r/' /etc/nginx/nginx.conf \
     && ! grep -q 'montae-api\|resolver 127' /etc/nginx/nginx.conf
 
 ENV MONTADOR_CATALOG_PATH=/app/data/catalog.json \

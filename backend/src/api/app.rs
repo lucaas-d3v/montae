@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use axum::Router;
-use axum::body::{Body, to_bytes};
+use axum::body::{Body, Bytes, to_bytes};
 use axum::extract::{Request, State};
 use axum::http::{HeaderValue, Method, StatusCode, header};
 use axum::middleware;
@@ -17,6 +17,7 @@ use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer};
 use tracing::Level;
 
+use super::bench::check;
 use super::cors::{AllowedOrigins, cors};
 use super::dto::{CatalogResponse, HealthResponse, PriceHealthOut};
 use super::errors::{ApiError, json_response};
@@ -51,6 +52,7 @@ enum Route {
     Health,
     Catalog,
     Recommend,
+    Check,
     Compare,
     OpenApi,
     Docs,
@@ -64,6 +66,7 @@ impl Route {
             "/health" => Self::Health,
             "/api/v1/catalog/components" => Self::Catalog,
             "/api/v1/mount/recommend" => Self::Recommend,
+            "/api/v1/mount/check" => Self::Check,
             "/api/v1/mount/compare" => Self::Compare,
             "/openapi.json" => Self::OpenApi,
             "/docs" => Self::Docs,
@@ -76,7 +79,7 @@ impl Route {
     fn allows(self, method: &Method) -> bool {
         match self {
             Self::Health | Self::Catalog => method == Method::GET,
-            Self::Recommend | Self::Compare => method == Method::POST,
+            Self::Recommend | Self::Check | Self::Compare => method == Method::POST,
             Self::OpenApi | Self::Docs | Self::Redoc | Self::OAuth2Redirect => {
                 method == Method::GET || method == Method::HEAD
             }
@@ -86,7 +89,7 @@ impl Route {
     const fn allow_header(self) -> &'static str {
         match self {
             Self::Health | Self::Catalog => "GET",
-            Self::Recommend | Self::Compare => "POST",
+            Self::Recommend | Self::Check | Self::Compare => "POST",
             Self::OpenApi | Self::Docs | Self::Redoc | Self::OAuth2Redirect => "GET, HEAD",
         }
     }
@@ -206,6 +209,9 @@ async fn dispatch(State(state): State<AppState>, request: Request<Body>) -> Resp
         Route::Recommend => recommend_handler(state, request)
             .await
             .unwrap_or_else(IntoResponse::into_response),
+        Route::Check => check_handler(&state.catalog, request)
+            .await
+            .unwrap_or_else(IntoResponse::into_response),
         Route::Compare => ApiError::new(
             StatusCode::NOT_IMPLEMENTED,
             "NOT_IMPLEMENTED",
@@ -257,12 +263,23 @@ fn asset(content: &'static [u8], content_type: &'static str) -> Response {
     response
 }
 
-async fn recommend_handler(state: AppState, request: Request<Body>) -> Result<Response, ApiError> {
-    let (parts, body) = request.into_parts();
-    let body = tokio::time::timeout(BODY_READ_TIMEOUT, to_bytes(body, MAX_BODY_BYTES))
+async fn read_body(body: Body) -> Result<Bytes, ApiError> {
+    tokio::time::timeout(BODY_READ_TIMEOUT, to_bytes(body, MAX_BODY_BYTES))
         .await
         .map_err(|_| ApiError::request_timeout())?
-        .map_err(|_| ApiError::payload_too_large())?;
+        .map_err(|_| ApiError::payload_too_large())
+}
+
+/// Avalia no máximo oito peças: é barato, então não passa pelo limite de buscas simultâneas.
+async fn check_handler(catalog: &Catalog, request: Request<Body>) -> Result<Response, ApiError> {
+    let (parts, body) = request.into_parts();
+    let body = read_body(body).await?;
+    check(catalog, &parts.headers, &body).map(|body| json_response(StatusCode::OK, body))
+}
+
+async fn recommend_handler(state: AppState, request: Request<Body>) -> Result<Response, ApiError> {
+    let (parts, body) = request.into_parts();
+    let body = read_body(body).await?;
 
     let query = parts.uri.query().unwrap_or_default();
     let (mount_request, pagination) = validate_recommend(query, &parts.headers, &body)?;

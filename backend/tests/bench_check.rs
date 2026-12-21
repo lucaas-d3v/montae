@@ -1,0 +1,228 @@
+//! `POST /api/v1/mount/check`: avaliação das peças escolhidas à mão (B2).
+
+mod common;
+
+use axum::http::StatusCode;
+use common::{Standard, get, post_json, post_raw, standard, with_socket, with_specs};
+use montador_backend::api::build_app;
+use montador_backend::catalog::Catalog;
+use montador_backend::catalog::loader::load_catalog_or_unavailable;
+use montador_backend::config::default_catalog_path;
+use montador_backend::domain::enums::{CompatStatus, ComponentType, PsuAdequacy};
+use montador_backend::domain::mount::MountRequest;
+use montador_backend::mounting::bench::{BenchError, assess};
+use montador_backend::mounting::generator::{materialize, search_at};
+use serde_json::json;
+
+const CHECK: &str = "/api/v1/mount/check";
+const NOW: i64 = 1_793_541_165_000_000; // 2026-11-01T13:52:45Z
+
+fn ids(list: &[&str]) -> Vec<String> {
+    list.iter().map(|&id| id.to_owned()).collect()
+}
+
+fn codes(catalog: &Catalog, list: &[&str]) -> Vec<(&'static str, &'static str)> {
+    assess(catalog, &ids(list))
+        .unwrap()
+        .checks
+        .iter()
+        .map(|check| (check.rule, check.code))
+        .collect()
+}
+
+/// A garantia central: montagem completa escolhida à mão recebe a mesma avaliação do motor.
+#[test]
+fn complete_builds_get_the_same_answer_as_the_engine() {
+    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let request = MountRequest::new(300_000);
+    let found = search_at(&catalog, &request, 50_000, NOW).unwrap();
+    assert!(found.candidates.len() > 40_000);
+    for candidate in found.candidates.iter().step_by(97) {
+        let config = materialize(&catalog, candidate, &request, NOW);
+        let mut chosen: Vec<String> = config
+            .selected_components()
+            .iter()
+            .map(|component| component.id.clone())
+            .collect();
+        chosen.reverse();
+        let bench = assess(&catalog, &chosen).unwrap();
+        assert_eq!(bench.checks, config.checks, "{}", config.id);
+        assert_eq!(bench.compatibility, Some(config.compatibility));
+        assert_eq!(bench.psu_assessment.as_ref(), Some(&config.psu_assessment));
+        assert!(bench.missing_component_types.is_empty());
+        assert_eq!(
+            bench.spec_conflict_component_ids.is_empty(),
+            config.spec_conflict_component_ids.is_empty()
+        );
+    }
+}
+
+#[test]
+fn a_single_part_is_never_called_compatible() {
+    let catalog = standard();
+    let bench = assess(&catalog, &ids(&["cpu1"])).unwrap();
+    assert_eq!(bench.compatibility, None);
+    assert!(bench.checks.is_empty());
+    assert_eq!(
+        bench.missing_component_types,
+        [
+            ComponentType::Motherboard,
+            ComponentType::Ram,
+            ComponentType::Storage,
+            ComponentType::Cooler,
+            ComponentType::Case,
+            ComponentType::Psu,
+        ]
+    );
+}
+
+#[test]
+fn only_pairs_that_are_present_are_checked() {
+    let catalog = standard();
+    assert_eq!(
+        codes(&catalog, &["mb1", "cpu1"]),
+        [("cpu_motherboard", "socket_match")]
+    );
+    assert_eq!(codes(&catalog, &["cpu1", "ram1", "case1"]), []);
+}
+
+#[test]
+fn incompatible_wins_over_unknown_and_confirmed() {
+    let catalog = Standard {
+        extra_components: vec![
+            with_socket("cpu-am4", ComponentType::Cpu, "AM4", &[]),
+            with_specs("case-sem", ComponentType::Case, &[]),
+        ],
+        ..Standard::default()
+    }
+    .build();
+    let bench = assess(&catalog, &ids(&["cpu-am4", "mb1", "ram1", "case-sem"])).unwrap();
+    let statuses: Vec<CompatStatus> = bench.checks.iter().map(|check| check.status).collect();
+    assert_eq!(
+        statuses,
+        [
+            CompatStatus::Incompatible,
+            CompatStatus::Confirmed,
+            CompatStatus::Unknown
+        ]
+    );
+    assert_eq!(bench.compatibility, Some(CompatStatus::Incompatible));
+
+    let unknown = assess(&catalog, &ids(&["cpu1", "mb1", "case-sem"])).unwrap();
+    assert_eq!(unknown.compatibility, Some(CompatStatus::Unknown));
+}
+
+#[test]
+fn gpu_is_missing_only_when_the_cpu_does_not_document_graphics() {
+    let catalog = Standard {
+        extra_components: vec![with_socket("cpu-sem-dado", ComponentType::Cpu, "AM5", &[])],
+        ..Standard::default()
+    }
+    .build();
+    let missing = |list: &[&str]| {
+        assess(&catalog, &ids(list))
+            .unwrap()
+            .missing_component_types
+    };
+    assert!(!missing(&["cpu1"]).contains(&ComponentType::Gpu));
+    assert!(missing(&["cpu-sem-dado"]).contains(&ComponentType::Gpu));
+    // Sem processador não dá para saber.
+    assert!(!missing(&["mb1"]).contains(&ComponentType::Gpu));
+}
+
+#[test]
+fn psu_is_only_adequate_with_the_whole_build_but_insufficient_right_away() {
+    let catalog = Standard {
+        extra_components: vec![with_specs(
+            "psu-fraca",
+            ComponentType::Psu,
+            &[("wattage", "100")],
+        )],
+        ..Standard::default()
+    }
+    .build();
+    assert_eq!(
+        assess(&catalog, &ids(&["cpu1", "psu1"]))
+            .unwrap()
+            .psu_assessment,
+        None
+    );
+    let weak = assess(&catalog, &ids(&["cpu1", "psu-fraca"]))
+        .unwrap()
+        .psu_assessment
+        .unwrap();
+    assert_eq!(weak.adequacy, PsuAdequacy::Insufficient);
+}
+
+#[test]
+fn invalid_lists_are_explained() {
+    let catalog = Standard {
+        extra_components: vec![
+            with_specs("ram2", ComponentType::Ram, &[]),
+            with_specs("cabo", ComponentType::Other, &[]),
+        ],
+        ..Standard::default()
+    }
+    .build();
+    assert_eq!(
+        assess(&catalog, &ids(&["nada"])),
+        Err(BenchError::UnknownComponent("nada".to_owned()))
+    );
+    assert_eq!(
+        assess(&catalog, &ids(&["ram1", "ram2"])),
+        Err(BenchError::DuplicateType(ComponentType::Ram))
+    );
+    assert_eq!(
+        assess(&catalog, &ids(&["cabo"])),
+        Err(BenchError::UnsupportedType("cabo".to_owned()))
+    );
+}
+
+#[tokio::test]
+async fn endpoint_answers_in_the_documented_shape() {
+    let app = build_app(standard());
+    let reply = post_json(&app, CHECK, json!({"component_ids": ["cpu1", "mb1"]})).await;
+    assert_eq!(reply.status, StatusCode::OK);
+    assert_eq!(
+        reply.json(),
+        json!({
+            "compatibility": "confirmed",
+            "compatibility_checks": [{
+                "rule": "cpu_motherboard",
+                "status": "confirmed",
+                "reason": "socket match",
+                "code": "socket_match"
+            }],
+            "missing_component_types": ["ram", "storage", "cooler", "case", "psu"],
+            "psu_assessment": null,
+            "spec_conflict_component_ids": []
+        })
+    );
+}
+
+#[tokio::test]
+async fn endpoint_refuses_invalid_requests_with_the_contract_error() {
+    let app = build_app(standard());
+    for body in [
+        json!({}),
+        json!([]),
+        json!({"component_ids": []}),
+        json!({"component_ids": "cpu1"}),
+        json!({"component_ids": ["cpu1"], "extra": 1}),
+        json!({"component_ids": ["nada"]}),
+        json!({"component_ids": ["cpu1", "cpu1"]}),
+        json!({"component_ids": vec!["cpu1"; 9]}),
+    ] {
+        let reply = post_json(&app, CHECK, body.clone()).await;
+        assert_eq!(reply.status, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+        assert_eq!(reply.json()["error_code"], "VALIDATION_ERROR", "{body}");
+        assert!(reply.json()["details"].is_string());
+    }
+    let malformed = post_raw(&app, CHECK, b"{".to_vec()).await;
+    assert_eq!(malformed.status, StatusCode::UNPROCESSABLE_ENTITY);
+
+    assert_eq!(
+        get(&app, CHECK).await.status,
+        StatusCode::METHOD_NOT_ALLOWED
+    );
+}

@@ -13,6 +13,7 @@ confirmação inventada.
 | GET | `/health` | Implementado |
 | GET | `/api/v1/catalog/components` | Implementado; lê o catálogo local |
 | POST | `/api/v1/mount/recommend` | Implementado |
+| POST | `/api/v1/mount/check` | Implementado |
 | POST | `/api/v1/mount/compare` | `501 NOT_IMPLEMENTED` |
 
 ## GET /health
@@ -573,6 +574,48 @@ contados somente em `fonte adequada pelo modelo`, nunca em `fonte confirmada` ou
 moeda desconhecida, campos extras ou tipos incorretos.
 
 `422 UNSUPPORTED_OPTION` para `must_use_existing` não vazio.
+
+## POST /api/v1/mount/check
+
+Avalia as peças escolhidas à mão com as mesmas regras do motor, mesmo com a montagem incompleta. Não gera
+combinações, não completa a montagem e não olha preço nem orçamento.
+
+Request:
+
+```json
+{ "component_ids": ["cpu1", "mb1"] }
+```
+
+`component_ids` tem de 1 a 8 IDs do catálogo, no máximo um por categoria. Campos desconhecidos são rejeitados.
+
+Response `200`:
+
+```json
+{
+  "compatibility": "confirmed",
+  "compatibility_checks": [
+    { "rule": "cpu_motherboard", "status": "confirmed", "reason": "socket match", "code": "socket_match" }
+  ],
+  "missing_component_types": ["ram", "storage", "cooler", "case", "psu"],
+  "psu_assessment": null,
+  "spec_conflict_component_ids": []
+}
+```
+
+- `compatibility_checks`: mesmo formato de `recommend`, só com as regras cujas peças estão presentes. Aqui
+  `incompatible` aparece, em vez de ser descartado, para a pessoa saber o que trocar.
+- `compatibility`: resumo das verificações feitas. Uma `incompatible` prevalece sobre `unknown`, que prevalece sobre
+  `confirmed`. É `null` quando nenhuma verificação foi possível. Com peças faltando, `confirmed` vale só para os pares
+  presentes.
+- `missing_component_types`: o que falta para uma montagem completa. `gpu` só entra quando há uma CPU que não
+  documenta gráficos integrados.
+- `psu_assessment`: mesmo formato de `recommend`. É `null` até a montagem estar completa, salvo se a fonte já for
+  `insufficient`: uma peça a mais só acrescenta carga.
+- Para uma montagem completa, `compatibility_checks` e `psu_assessment` são iguais aos de `recommend`
+  (`backend/tests/bench_check.rs`).
+
+Lista vazia, com mais de 8 itens, com ID fora do catálogo ou com categoria repetida: `422 VALIDATION_ERROR`, com o
+motivo em texto em `details`.
 
 ## POST /api/v1/mount/compare
 

@@ -1,6 +1,7 @@
 //! Camada HTTP.
 
 pub mod app;
+pub mod bench;
 pub mod cors;
 pub mod dto;
 pub mod errors;

@@ -1,0 +1,193 @@
+//! Avaliação de peças escolhidas à mão, inclusive com a montagem incompleta.
+//!
+//! Usa as mesmas regras do motor, mas não gera combinações: só verifica os pares presentes. O que falta
+//! aparece em `missing_component_types`, e nunca como peça compatível.
+
+use crate::catalog::Catalog;
+use crate::compatibility::power::evaluate_psu_adequacy;
+use crate::compatibility::rules::{
+    check_case, check_cooler, check_cpu_motherboard, check_gpu, check_ram,
+    cpu_has_integrated_graphics,
+};
+use crate::domain::compat::RuleCheck;
+use crate::domain::component::Component;
+use crate::domain::enums::{CompatStatus, ComponentType, PsuAdequacy};
+use crate::domain::power::PowerAssessment;
+
+/// Por que a lista de peças não pode ser avaliada.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BenchError {
+    UnknownComponent(String),
+    /// O motor trabalha com uma peça por categoria.
+    DuplicateType(ComponentType),
+    /// Categoria sem lugar numa montagem.
+    UnsupportedType(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BenchAssessment<'a> {
+    /// Resumo das verificações feitas; `None` quando nenhuma pôde ser feita com as peças presentes.
+    pub compatibility: Option<CompatStatus>,
+    pub checks: Vec<RuleCheck>,
+    /// Categorias que faltam para uma montagem completa, na ordem do motor.
+    pub missing_component_types: Vec<ComponentType>,
+    /// Só existe com a montagem completa ou quando a fonte já é insuficiente para as peças presentes:
+    /// uma peça a mais só acrescenta carga, então "adequada" seria prematuro antes disso.
+    pub psu_assessment: Option<PowerAssessment<'a>>,
+    pub spec_conflict_component_ids: Vec<&'a str>,
+}
+
+/// Uma peça por categoria.
+#[derive(Default)]
+struct Bench<'a> {
+    cpu: Option<&'a Component>,
+    motherboard: Option<&'a Component>,
+    ram: Option<&'a Component>,
+    storage: Option<&'a Component>,
+    gpu: Option<&'a Component>,
+    cooler: Option<&'a Component>,
+    case: Option<&'a Component>,
+    psu: Option<&'a Component>,
+}
+
+impl<'a> Bench<'a> {
+    fn new(catalog: &'a Catalog, component_ids: &[String]) -> Result<Self, BenchError> {
+        let mut bench = Self::default();
+        for id in component_ids {
+            let component = catalog
+                .component_by_id(id)
+                .ok_or_else(|| BenchError::UnknownComponent(id.clone()))?;
+            let slot = match component.component_type {
+                ComponentType::Cpu => &mut bench.cpu,
+                ComponentType::Motherboard => &mut bench.motherboard,
+                ComponentType::Ram => &mut bench.ram,
+                ComponentType::Storage => &mut bench.storage,
+                ComponentType::Gpu => &mut bench.gpu,
+                ComponentType::Cooler => &mut bench.cooler,
+                ComponentType::Case => &mut bench.case,
+                ComponentType::Psu => &mut bench.psu,
+                ComponentType::Other => return Err(BenchError::UnsupportedType(id.clone())),
+            };
+            if slot.is_some() {
+                return Err(BenchError::DuplicateType(component.component_type));
+            }
+            *slot = Some(component);
+        }
+        Ok(bench)
+    }
+
+    /// As peças que consomem energia, na ordem do motor.
+    fn powered(&self) -> Vec<&'a Component> {
+        [
+            self.cpu,
+            self.motherboard,
+            self.ram,
+            self.storage,
+            self.gpu,
+            self.cooler,
+            self.case,
+        ]
+        .into_iter()
+        .flatten()
+        .collect()
+    }
+
+    fn checks(&self) -> Vec<RuleCheck> {
+        let mut checks = Vec::new();
+        if self.cpu.is_some() && self.motherboard.is_some() {
+            checks.push(RuleCheck::from_compat(
+                "cpu_motherboard",
+                check_cpu_motherboard(self.cpu, self.motherboard),
+            ));
+        }
+        if let (Some(_), Some(ram)) = (self.motherboard, self.ram) {
+            checks.push(RuleCheck::from_compat(
+                "ram",
+                check_ram(self.motherboard, &[ram]),
+            ));
+        }
+        if self.cpu.is_some() && self.cooler.is_some() {
+            checks.push(RuleCheck::from_compat(
+                "cooler",
+                check_cooler(self.cpu, self.cooler),
+            ));
+        }
+        if self.motherboard.is_some() && self.case.is_some() {
+            checks.push(RuleCheck::from_compat(
+                "case",
+                check_case(self.motherboard, self.case),
+            ));
+        }
+        if self.gpu.is_some() {
+            checks.push(RuleCheck::from_compat("gpu", check_gpu(self.gpu)));
+        }
+        checks
+    }
+
+    fn missing(&self) -> Vec<ComponentType> {
+        // Mesma regra do motor: sem gráficos integrados documentados, a placa de vídeo é obrigatória. Sem
+        // processador, ainda não dá para saber.
+        let gpu_missing = self.gpu.is_none()
+            && self
+                .cpu
+                .is_some_and(|cpu| cpu_has_integrated_graphics(cpu).0 != Some(true));
+        [
+            (ComponentType::Cpu, self.cpu.is_none()),
+            (ComponentType::Motherboard, self.motherboard.is_none()),
+            (ComponentType::Ram, self.ram.is_none()),
+            (ComponentType::Storage, self.storage.is_none()),
+            (ComponentType::Gpu, gpu_missing),
+            (ComponentType::Cooler, self.cooler.is_none()),
+            (ComponentType::Case, self.case.is_none()),
+            (ComponentType::Psu, self.psu.is_none()),
+        ]
+        .into_iter()
+        .filter_map(|(component_type, missing)| missing.then_some(component_type))
+        .collect()
+    }
+}
+
+/// Uma incompatibilidade comprovada prevalece sobre dado ausente, que prevalece sobre confirmação.
+fn summarize(checks: &[RuleCheck]) -> Option<CompatStatus> {
+    let has = |status| checks.iter().any(|check| check.status == status);
+    if checks.is_empty() {
+        None
+    } else if has(CompatStatus::Incompatible) {
+        Some(CompatStatus::Incompatible)
+    } else if has(CompatStatus::Unknown) {
+        Some(CompatStatus::Unknown)
+    } else {
+        Some(CompatStatus::Confirmed)
+    }
+}
+
+/// Avalia as peças escolhidas. A ordem dos IDs não altera o resultado.
+pub fn assess<'a>(
+    catalog: &'a Catalog,
+    component_ids: &[String],
+) -> Result<BenchAssessment<'a>, BenchError> {
+    let bench = Bench::new(catalog, component_ids)?;
+    let checks = bench.checks();
+    let missing_component_types = bench.missing();
+    let powered = bench.powered();
+    let psu_assessment = bench
+        .psu
+        .map(|psu| evaluate_psu_adequacy(Some(psu), &powered))
+        .filter(|assessment| {
+            missing_component_types.is_empty() || assessment.adequacy == PsuAdequacy::Insufficient
+        });
+    let spec_conflict_component_ids = powered
+        .iter()
+        .copied()
+        .chain(bench.psu)
+        .filter(|component| !component.spec_conflicts.is_empty())
+        .map(|component| component.id.as_str())
+        .collect();
+    Ok(BenchAssessment {
+        compatibility: summarize(&checks),
+        checks,
+        missing_component_types,
+        psu_assessment,
+        spec_conflict_component_ids,
+    })
+}

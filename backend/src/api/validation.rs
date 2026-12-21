@@ -242,7 +242,7 @@ enum BodyInput {
 }
 
 /// `application/json` ou `application/*+json`, com o parser de `email.message` usado pelo FastAPI.
-fn is_json_content_type(value: &str) -> bool {
+pub(super) fn is_json_content_type(value: &str) -> bool {
     let media_type = value.split(';').next().unwrap_or_default();
     let media_type = crate::py::text::strip(media_type).to_ascii_lowercase();
     let mut parts = media_type.split('/');

@@ -118,9 +118,11 @@ entre título, descrição, especificações e FAQ da mesma página. Uma configu
 que selecione um componente com conflito não é recomendada, mesmo que os demais
 estados estejam confirmados.
 
-O endpoint não expõe os registros individuais de preço nesta etapa. Os preços,
-URLs exatas, disponibilidade, vendedor e `observed_at` ficam em
-`data/catalog.json`. O endpoint não tem paginação.
+O endpoint expõe os registros individuais de preço em `prices` e os campos do preço em destaque
+(`price_cents`, `pix_price_cents`, `price_currency`, `price_store`, `price_source`, `price_url`,
+`price_updated_at`, `price_freshness`, `price_in_stock`, `price_note`, `price_origin`). `pix_price_cents`
+é opcional (em centavos, `> 0` e `<= price_cents`) e apenas informativo: orçamento, subtotal, status
+financeiro e ordenação continuam usando sempre `price_cents`. O endpoint não tem paginação.
 
 O snapshot embarcado possui **35 componentes e 35 preços**: 3 CPUs, 8
 placas-mãe, 7 memórias, 8 SSDs, 6 fontes, 1 GPU, 1 cooler e 1 gabinete, em 24

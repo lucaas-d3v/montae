@@ -266,3 +266,43 @@ fn shipped_catalog_prices_are_fresh_at_observation_time() {
         assert!(!catalog.is_price_stale(price, now));
     }
 }
+
+#[test]
+fn shipped_catalog_pix_prices_match_notes() {
+    fn parse_pix_note(note: &str) -> Option<u64> {
+        let marker = "valor à vista/PIX";
+        let rest = note.split_once(marker)?.1;
+        let rest = rest.split_once("R$")?.1.trim_start();
+        let amount: String = rest
+            .chars()
+            .take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',')
+            .collect();
+        let (reais, cents) = amount.split_once(',')?;
+        let reais: u64 = reais.replace('.', "").parse().ok()?;
+        let cents: u64 = cents.parse().ok()?;
+        Some(reais * 100 + cents)
+    }
+
+    for catalog in [shipped(), archived()] {
+        for price in &catalog.prices {
+            let from_note = price.note.as_deref().and_then(parse_pix_note);
+            assert_eq!(price.pix_price_cents, from_note, "{}", price.id);
+        }
+    }
+}
+
+#[test]
+fn shipped_catalog_counts_at_2026_12_21_match_expected_4000_and_5000() {
+    let catalog = shipped();
+    let now = parse_utc_micros("2026-12-21T12:00:00-03:00").unwrap();
+    let rec_count = |budget| {
+        generate_at(&catalog, &MountRequest::new(budget), DEFAULT_MAX_COMBOS, now)
+            .unwrap()
+            .configs
+            .iter()
+            .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+            .count()
+    };
+    assert_eq!(rec_count(400_000), 208);
+    assert_eq!(rec_count(500_000), 1278);
+}

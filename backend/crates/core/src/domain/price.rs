@@ -47,6 +47,7 @@ pub struct PriceRecord {
     pub component_id: String,
     pub store: String,
     pub price_cents: u64,
+    pub pix_price_cents: Option<u64>,
     pub last_updated_iso8601: String,
     pub source: String,
     pub currency: Currency,
@@ -80,6 +81,7 @@ impl PriceRecord {
             component_id,
             store,
             price_cents,
+            pix_price_cents: None,
             last_updated_iso8601,
             source: source.into(),
             currency,
@@ -123,6 +125,11 @@ impl PriceRecord {
         // Um zero seria somado como preço real, e não como preço ausente.
         if self.price_cents == 0 {
             return Err("price_cents must be positive".to_owned());
+        }
+        if let Some(pix) = self.pix_price_cents
+            && (pix == 0 || pix > self.price_cents)
+        {
+            return Err("pix_price_cents must be positive and not exceed price_cents".to_owned());
         }
         if let Some(affiliate_url) = &self.affiliate_url {
             if Some(affiliate_url) == self.url.as_ref() {

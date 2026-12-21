@@ -59,6 +59,7 @@ pub struct PriceOut<'a> {
     component_id: &'a str,
     store: &'a str,
     price_cents: u64,
+    pix_price_cents: Option<u64>,
     currency: Currency,
     last_updated_iso8601: &'a str,
     freshness: Option<PriceFreshness>,
@@ -77,6 +78,7 @@ impl<'a> PriceOut<'a> {
             component_id: &price.component_id,
             store: &price.store,
             price_cents: price.price_cents,
+            pix_price_cents: price.pix_price_cents,
             currency: price.currency,
             last_updated_iso8601: &price.last_updated_iso8601,
             freshness: catalog.price_freshness(price, now_utc_micros),
@@ -104,6 +106,7 @@ pub struct ComponentOut<'a> {
     image_source_url: Option<&'a str>,
     image_verified_at: Option<&'a str>,
     price_cents: Option<u64>,
+    pix_price_cents: Option<u64>,
     price_currency: Option<Currency>,
     price_store: Option<&'a str>,
     price_source: Option<&'a str>,
@@ -133,6 +136,7 @@ impl<'a> ComponentOut<'a> {
             image_source_url: component.image_source_url.as_deref(),
             image_verified_at: component.image_verified_at.as_deref(),
             price_cents: None,
+            pix_price_cents: None,
             price_currency: None,
             price_store: None,
             price_source: None,
@@ -163,6 +167,7 @@ impl<'a> ComponentOut<'a> {
             .or_else(|| catalog.prices_of(&component.id).next());
         if let Some(price) = selected {
             out.price_cents = Some(price.price_cents);
+            out.pix_price_cents = price.pix_price_cents;
             out.price_currency = Some(price.currency);
             out.price_store = Some(&price.store);
             out.price_source = Some(&price.source);

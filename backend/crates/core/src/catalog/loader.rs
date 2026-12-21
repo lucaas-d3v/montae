@@ -37,6 +37,7 @@ const PRICE_KEYS_V1: &[&str] = &[
     "component_id",
     "store",
     "price_cents",
+    "pix_price_cents",
     "currency",
     "url",
     "affiliate_url",
@@ -53,6 +54,7 @@ const PRICE_KEYS_V2: &[&str] = &[
     "component_id",
     "store",
     "price_cents",
+    "pix_price_cents",
     "currency",
     "url",
     "affiliate_url",
@@ -390,6 +392,25 @@ fn parse_price(
             ));
         }
     };
+    let pix_price_cents = match lookup(data, "pix_price_cents") {
+        None | Some(PyValue::Null) => None,
+        Some(PyValue::Int(digits)) if digits.starts_with('-') => {
+            return fail(format!("{context}.pix_price_cents must not be negative"));
+        }
+        Some(PyValue::Int(digits)) => match digits.parse::<u64>() {
+            Ok(value) => Some(value),
+            Err(_) => {
+                return fail(format!(
+                    "{context}.pix_price_cents exceeds the supported range"
+                ));
+            }
+        },
+        Some(_) => {
+            return fail(format!(
+                "{context}.pix_price_cents must be an integer number of cents or null"
+            ));
+        }
+    };
 
     let currency = require_string(data, "currency", context)?;
     let Some(currency) = Currency::parse(&currency) else {
@@ -442,6 +463,7 @@ fn parse_price(
     record.shipping_note = shipping_note;
     record.note = note;
     record.origin = origin;
+    record.pix_price_cents = pix_price_cents;
     if let Err(error) = record.validate() {
         return fail(format!("{context} is invalid: {error}"));
     }

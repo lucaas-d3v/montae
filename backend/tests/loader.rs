@@ -449,3 +449,43 @@ fn an_unsupported_origin_is_rejected() {
     payload["prices"][0]["origin"] = json!("scraping");
     assert_rejected(&payload, "origin");
 }
+
+// ---- Preço à vista / PIX
+
+#[test]
+fn pix_price_cents_is_optional_and_validated() {
+    let without = load(&valid_payload()).unwrap();
+    assert_eq!(without.prices[0].pix_price_cents, None);
+
+    let mut equal = valid_payload();
+    let price = equal["prices"][0]["price_cents"].clone();
+    equal["prices"][0]["pix_price_cents"] = price.clone();
+    let loaded = load(&equal).unwrap();
+    assert_eq!(loaded.prices[0].pix_price_cents, price.as_u64());
+
+    let mut lower = valid_payload();
+    lower["prices"][0]["price_cents"] = json!(100_000);
+    lower["prices"][0]["pix_price_cents"] = json!(85_000);
+    assert_eq!(load(&lower).unwrap().prices[0].pix_price_cents, Some(85_000));
+
+    let mut null_pix = valid_payload();
+    null_pix["prices"][0]["pix_price_cents"] = json!(null);
+    assert_eq!(load(&null_pix).unwrap().prices[0].pix_price_cents, None);
+
+    let mut zero = valid_payload();
+    zero["prices"][0]["pix_price_cents"] = json!(0);
+    assert_rejected(&zero, "pix_price_cents must be positive");
+
+    let mut higher = valid_payload();
+    higher["prices"][0]["price_cents"] = json!(100_000);
+    higher["prices"][0]["pix_price_cents"] = json!(100_001);
+    assert_rejected(&higher, "not exceed price_cents");
+
+    let mut negative = valid_payload();
+    negative["prices"][0]["pix_price_cents"] = json!(-1);
+    assert_rejected(&negative, "must not be negative");
+
+    let mut text = valid_payload();
+    text["prices"][0]["pix_price_cents"] = json!("85000");
+    assert_rejected(&text, "must be an integer");
+}

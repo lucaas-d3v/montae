@@ -12,7 +12,7 @@ function originStatement(data: CatalogResponse): string {
     return 'Todos os preços são de coleta manual: cada um foi lido na página do produto na loja, na data indicada.'
   }
   if (manual > 0) {
-    return `${manual} de ${priced.length} preços são de coleta manual; os demais estão com origem não informada.`
+    return `${manual} de ${priced.length} preços são de coleta manual; os demais vêm da API da loja ou não têm origem informada.`
   }
   return 'Preços com origem não informada.'
 }

@@ -38,6 +38,7 @@ const PRICE_KEYS_V1: &[&str] = &[
     "store",
     "price_cents",
     "pix_price_cents",
+    "import_tax_cents",
     "currency",
     "url",
     "affiliate_url",
@@ -55,6 +56,7 @@ const PRICE_KEYS_V2: &[&str] = &[
     "store",
     "price_cents",
     "pix_price_cents",
+    "import_tax_cents",
     "currency",
     "url",
     "affiliate_url",
@@ -412,6 +414,23 @@ fn parse_price(
         }
     };
 
+    let import_tax_cents = match lookup(data, "import_tax_cents") {
+        None | Some(PyValue::Null) => None,
+        Some(PyValue::Int(digits)) => match digits.parse::<u64>() {
+            Ok(value) => Some(value),
+            Err(_) => {
+                return fail(format!(
+                    "{context}.import_tax_cents must be a non-negative number of cents"
+                ));
+            }
+        },
+        Some(_) => {
+            return fail(format!(
+                "{context}.import_tax_cents must be an integer number of cents or null"
+            ));
+        }
+    };
+
     let currency = require_string(data, "currency", context)?;
     let Some(currency) = Currency::parse(&currency) else {
         return fail(format!(
@@ -464,6 +483,7 @@ fn parse_price(
     record.note = note;
     record.origin = origin;
     record.pix_price_cents = pix_price_cents;
+    record.import_tax_cents = import_tax_cents;
     if let Err(error) = record.validate() {
         return fail(format!("{context} is invalid: {error}"));
     }

@@ -123,3 +123,8 @@ export function summarizePrices(response: CatalogResponse, now: Date = new Date(
     newestDaysAgo: daysSince(newest?.iso ?? null, now),
   }
 }
+
+/** "Importado: inclui cerca de R$ 13,20 de imposto", ou nada em oferta nacional. */
+export function importText(taxCents: number | null, currency: Currency): string | null {
+  return taxCents === null ? null : `Importado: inclui cerca de ${formatMoney(taxCents, currency)} de imposto`
+}

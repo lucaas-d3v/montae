@@ -15,7 +15,7 @@ const byId = new Map(components.map((component) => [component.id, component]))
 
 function part(id) {
   const component = byId.get(id)
-  const offer = component.prices.find((price) => price.currency === 'BRL')
+  const offer = component.prices.find((price) => price.id === component.price_id)
   return {
     id,
     type: component.component_type,

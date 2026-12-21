@@ -213,7 +213,7 @@ impl<'a> Part<'a> {
             }
             PowerContribution::Missing => (0, true),
         };
-        let price = catalog.price_for(&component.id, currency);
+        let price = catalog.price_for(&component.id, currency, now);
         let stale = price.and_then(|price| catalog.price_freshness(price, now))
             == Some(PriceFreshness::Stale);
         let unavailable = price.is_some_and(|price| price.in_stock == Some(false));
@@ -798,7 +798,7 @@ fn calculate_costs<'a>(
     let mut incomparable = Vec::new();
 
     for component in components {
-        let Some(price) = catalog.price_for(&component.id, currency) else {
+        let Some(price) = catalog.price_for(&component.id, currency, now_utc_micros) else {
             missing.push(component.id.as_str());
             if catalog.has_price_in_other_currency(&component.id, currency) {
                 incomparable.push(component.id.as_str());

@@ -492,3 +492,18 @@ fn pix_price_cents_is_optional_and_validated() {
     text["prices"][0]["pix_price_cents"] = json!("85000");
     assert_rejected(&text, "must be an integer");
 }
+
+#[test]
+fn import_tax_and_api_origin_are_validated() {
+    let mut data = valid_payload();
+    data["prices"][0]["import_tax_cents"] = json!(1);
+    data["prices"][0]["origin"] = json!("api");
+    let loaded = load(&data).unwrap();
+    assert_eq!(loaded.prices[0].import_tax_cents, Some(1));
+
+    let tax = data["prices"][0]["price_cents"].clone();
+    data["prices"][0]["import_tax_cents"] = tax;
+    assert_rejected(&data, "import_tax_cents must be lower than price_cents");
+    data["prices"][0]["import_tax_cents"] = json!(-1);
+    assert_rejected(&data, "import_tax_cents must be a non-negative");
+}

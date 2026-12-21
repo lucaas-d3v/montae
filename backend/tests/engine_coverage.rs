@@ -128,7 +128,7 @@ fn real_catalog_finds_every_possible_recommendation_within_the_limit() {
     // Só peças recomendáveis podem compor uma recomendação: buscar só nelas, sem limite, dá todas.
     let recommendable = |component: &Component| {
         catalog
-            .price_for(&component.id, Currency::Brl)
+            .price_for(&component.id, Currency::Brl, at)
             .is_some_and(|price| price.in_stock == Some(true) && !catalog.is_price_stale(price, at))
             && component.spec_conflicts.is_empty()
     };

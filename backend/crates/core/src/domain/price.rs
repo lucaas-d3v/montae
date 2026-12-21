@@ -5,6 +5,7 @@ use crate::py::url::scheme_and_netloc;
 
 const AWIN_HOST: &str = "www.awin1.com";
 const AWIN_PATH: &str = "/cread.php";
+const MERCADO_LIVRE_DOMAIN: &str = "mercadolivre.com.br";
 const KABUM_STORE: &str = "KaBuM!";
 const KABUM_DOMAIN: &str = "kabum.com.br";
 const KABUM_AWIN_MID: &str = "17729";
@@ -48,6 +49,9 @@ pub struct PriceRecord {
     pub store: String,
     pub price_cents: u64,
     pub pix_price_cents: Option<u64>,
+    /// Imposto estimado de uma oferta internacional, já somado em `price_cents`. `None` significa
+    /// oferta nacional.
+    pub import_tax_cents: Option<u64>,
     pub last_updated_iso8601: String,
     pub source: String,
     pub currency: Currency,
@@ -82,6 +86,7 @@ impl PriceRecord {
             store,
             price_cents,
             pix_price_cents: None,
+            import_tax_cents: None,
             last_updated_iso8601,
             source: source.into(),
             currency,
@@ -130,6 +135,11 @@ impl PriceRecord {
             && (pix == 0 || pix > self.price_cents)
         {
             return Err("pix_price_cents must be positive and not exceed price_cents".to_owned());
+        }
+        if let Some(tax) = self.import_tax_cents
+            && tax >= self.price_cents
+        {
+            return Err("import_tax_cents must be lower than price_cents".to_owned());
         }
         if let Some(affiliate_url) = &self.affiliate_url {
             if Some(affiliate_url) == self.url.as_ref() {
@@ -190,6 +200,15 @@ fn validate_affiliate_url(
             .strip_suffix(&store_domain)
             .is_some_and(|prefix| prefix.ends_with('.'));
     if same_store {
+        return Ok(());
+    }
+    // O Mercado Livre gera links de afiliado em `mercadolivre.com`, sem o `.br` do anúncio.
+    if store_domain == MERCADO_LIVRE_DOMAIN
+        && matches!(
+            affiliate_host.as_str(),
+            "mercadolivre.com" | "www.mercadolivre.com"
+        )
+    {
         return Ok(());
     }
     if affiliate_host == AWIN_HOST {

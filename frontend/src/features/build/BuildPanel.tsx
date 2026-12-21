@@ -10,7 +10,7 @@ import { CATEGORY_LABELS } from '../../lib/labels'
 import { formatBRL, formatSignedBRL } from '../../lib/money'
 import { recommendPath } from '../../lib/url'
 import { useCatalog } from '../catalog/catalogStore'
-import { formatMoney, pixText, priceNotice } from '../catalog/price'
+import { formatMoney, importText, pixText, priceNotice } from '../catalog/price'
 import { provenanceText } from '../catalog/provenance'
 import { BenchCheckResult } from './BenchCheckResult'
 import { benchIds } from './buildReducer'
@@ -84,6 +84,9 @@ function SlotRow({ entry, index, catalogLoading }: { entry: ResolvedSlot; index:
             ) : null}
             {component?.price_currency && component.pix_price_cents !== null ? (
               <span className={`${styles.slotMeta} num`}>{pixText(component.pix_price_cents, component.price_currency)}</span>
+            ) : null}
+            {component?.price_currency && component.import_tax_cents !== null ? (
+              <span className={`${styles.slotMeta} num`}>{importText(component.import_tax_cents, component.price_currency)}</span>
             ) : null}
             {component && component.price_cents !== null && component.price_freshness === 'aging' ? (
               <span className={styles.slotMeta}>{priceNotice(component.price_updated_at)}</span>

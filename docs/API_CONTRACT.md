@@ -119,10 +119,16 @@ que selecione um componente com conflito não é recomendada, mesmo que os demai
 estados estejam confirmados.
 
 O endpoint expõe os registros individuais de preço em `prices` e os campos do preço em destaque
-(`price_cents`, `pix_price_cents`, `price_currency`, `price_store`, `price_source`, `price_url`,
+(`price_id`, `price_cents`, `pix_price_cents`, `import_tax_cents`, `price_currency`, `price_store`, `price_source`, `price_url`,
 `price_updated_at`, `price_freshness`, `price_in_stock`, `price_note`, `price_origin`). `pix_price_cents`
 é opcional (em centavos, `> 0` e `<= price_cents`) e apenas informativo: orçamento, subtotal, status
-financeiro e ordenação continuam usando sempre `price_cents`. O endpoint não tem paginação.
+financeiro e ordenação continuam usando sempre `price_cents`.
+
+Quando uma peça tem várias ofertas, o destaque e o motor usam a mais barata entre as que estão em estoque e dentro da
+validade; sem nenhuma assim, a mais barata das restantes. `price_id` identifica essa oferta em `/r/{price_id}`.
+`import_tax_cents` é `null` em oferta nacional; em oferta importada, é o imposto **estimado já somado** em
+`price_cents` (ver `docs/process/OFERTAS.md`). `origin` é `manual` (página da loja) ou `api` (API oficial de afiliados).
+O endpoint não tem paginação.
 
 O snapshot embarcado possui **49 componentes e 50 preços**: 6 CPUs, 11 placas-mãe, 9 memórias, 8 SSDs, 5 fontes,
 4 GPUs, 3 coolers e 3 gabinetes, com 40 preços da KaBuM! e 10 da Amazon Brasil. O teste de integração exige

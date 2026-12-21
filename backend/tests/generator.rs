@@ -246,14 +246,14 @@ fn prices_in_another_currency_do_not_fill_a_missing_requested_currency() {
 }
 
 #[test]
-fn first_matching_price_record_is_used_deterministically() {
+fn cheapest_price_record_is_used_deterministically() {
     let catalog = Standard {
         extra_prices: vec![make_price("cpu1", 1)],
         ..Standard::default()
     }
     .build();
     let result = run(&catalog, &request());
-    assert_eq!(cents(0, &result), 280_000);
+    assert_eq!(cents(0, &result), 180_001);
 }
 
 #[test]

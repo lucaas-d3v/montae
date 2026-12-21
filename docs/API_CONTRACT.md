@@ -166,6 +166,14 @@ Campos:
   ordenação/score; não altera os critérios de elegibilidade.
 - Campos desconhecidos são rejeitados com `422 VALIDATION_ERROR`.
 
+A resposta traz, além das listas completas:
+
+- `picks`: até três opções em destaque, da mais barata para a mais cara. `kind` é `cheapest`, `balanced` ou `best`, e
+  `config` tem o mesmo formato de um item de `configs`. Critérios em `docs/DESEMPENHO.md`. Vazia quando nada é recomendado.
+- `cheapest_available`: só quando nada cabe no orçamento, a montagem recomendável mais barata do catálogo; senão, `null`.
+
+Todo componente tem `short_name`, o nome curto para listas. Sem um no catálogo, repete `name`.
+
 Query params de paginação, independentes para as duas listas:
 
 - `config_page` e `config_page_size` (padrão `1` e `20`);

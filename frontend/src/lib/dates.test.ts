@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { daysSince, formatDateBR, formatDateTimeBR, formatDaysAgo, parseIsoDate } from './dates'
+import { daysSince, formatDateBR, formatDateTimeBR, formatDayMonthBR, formatDaysAgo, parseIsoDate } from './dates'
 
 describe('datas', () => {
   it('formata no fuso de São Paulo', () => {
     expect(formatDateBR('2026-10-25T16:47:22Z')).toBe('25/10/2026')
     expect(formatDateBR('2026-10-25T01:00:00Z')).toBe('24/10/2026')
+    expect(formatDayMonthBR('2026-12-21T02:59:59Z')).toBe('20/12')
+    expect(formatDayMonthBR('2026-12-21T03:00:00Z')).toBe('21/12')
     expect(formatDateTimeBR('2026-10-25T20:00:00Z')).toContain('25/10/2026')
   })
 

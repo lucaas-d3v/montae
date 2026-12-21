@@ -72,7 +72,13 @@ function CriteriaList({ config }: { config: BuildConfigOut }) {
     { ok: config.compatibility === 'confirmed', text: COMPAT_LABELS[config.compatibility].label },
     { ok: config.psu_adequacy === 'adequate_by_model' || config.psu_adequacy === 'confirmed', text: PSU_LABELS[config.psu_adequacy].label },
     { ok: config.financial_status === 'within_budget', text: FINANCIAL_LABELS[config.financial_status].label },
-    { ok: config.stale_price_component_ids.length === 0, text: config.stale_price_component_ids.length === 0 ? 'Preços dentro da janela de validade' : 'Há preço desatualizado' },
+    {
+      ok: config.stale_price_component_ids.length === 0,
+      text:
+        config.stale_price_component_ids.length > 0
+          ? 'Há preço desatualizado'
+          : config.price_notice ?? 'Preços dentro da janela de validade',
+    },
     { ok: config.unavailable_component_ids.length === 0 && config.availability_unknown_component_ids.length === 0, text: availabilityText(config) },
     {
       ok: config.missing_price_component_ids.length === 0 && config.incomparable_price_component_ids.length === 0,
@@ -198,6 +204,7 @@ function DataAlerts({ config, catalogById }: { config: BuildConfigOut; catalogBy
   const groups = [
     { title: 'Sem preço na moeda', ids: config.missing_price_component_ids },
     { title: 'Preço desatualizado', ids: config.stale_price_component_ids },
+    { title: 'Preço com aviso para conferir na loja', ids: config.aging_price_component_ids },
     { title: 'Oferta indisponível', ids: config.unavailable_component_ids },
     { title: 'Disponibilidade não informada', ids: config.availability_unknown_component_ids },
     { title: 'Preço apenas em outra moeda', ids: config.incomparable_price_component_ids },

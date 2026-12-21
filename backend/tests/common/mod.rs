@@ -70,6 +70,7 @@ pub fn make_catalog(components: Vec<Component>, prices: Vec<PriceRecord>) -> Cat
     Catalog::new(CatalogParts {
         components,
         prices,
+        fresh_price_days: 36_500,
         max_price_age_days: 36_500,
         ..CatalogParts::default()
     })

@@ -22,7 +22,8 @@ use crate::compatibility::rules::{
 use crate::domain::compat::{CompatResult, RuleCheck};
 use crate::domain::component::Component;
 use crate::domain::enums::{
-    CompatStatus, ComponentType, Currency, FinancialStatus, PsuAdequacy, RecommendationStatus,
+    CompatStatus, ComponentType, Currency, FinancialStatus, PriceFreshness, PsuAdequacy,
+    RecommendationStatus,
 };
 use crate::domain::mount::MountRequest;
 use crate::domain::power::{SAFETY_MARGIN_PERCENT, margin_watts};
@@ -161,7 +162,8 @@ impl<'a> Part<'a> {
             PowerContribution::Missing => (0, true),
         };
         let price = catalog.price_for(&component.id, currency);
-        let stale = price.is_some_and(|price| catalog.is_price_stale(price, now));
+        let stale = price.and_then(|price| catalog.price_freshness(price, now))
+            == Some(PriceFreshness::Stale);
         let unavailable = price.is_some_and(|price| price.in_stock == Some(false));
         let availability_unknown = price.is_some_and(|price| price.in_stock.is_none());
         let conflict = !component.spec_conflicts.is_empty();
@@ -694,6 +696,9 @@ struct Costs<'a> {
     known_subtotal: Money,
     missing: Vec<&'a str>,
     stale: Vec<&'a str>,
+    aging: Vec<&'a str>,
+    freshness: Option<PriceFreshness>,
+    oldest_observed_at: Option<&'a str>,
     unavailable: Vec<&'a str>,
     availability_unknown: Vec<&'a str>,
     incomparable: Vec<&'a str>,
@@ -702,7 +707,7 @@ struct Costs<'a> {
 /// O subtotal conhecido inclui só preços na moeda pedida. Preço ausente nunca vale zero no total, e
 /// preços em outras moedas não contam, não são convertidos e aparecem em `incomparable`.
 fn calculate_costs<'a>(
-    catalog: &Catalog,
+    catalog: &'a Catalog,
     components: &[&'a Component],
     currency: Currency,
     now_utc_micros: i64,
@@ -710,6 +715,9 @@ fn calculate_costs<'a>(
     let mut subtotal = Money::new(0, currency);
     let mut missing = Vec::new();
     let mut stale = Vec::new();
+    let mut aging = Vec::new();
+    let mut freshness: Option<PriceFreshness> = None;
+    let mut oldest: Option<(i64, &'a str)> = None;
     let mut unavailable = Vec::new();
     let mut availability_unknown = Vec::new();
     let mut incomparable = Vec::new();
@@ -725,8 +733,17 @@ fn calculate_costs<'a>(
         subtotal = subtotal
             .checked_add(Money::new(u128::from(price.price_cents), currency))
             .expect("o preço selecionado está na moeda do subtotal");
-        if catalog.is_price_stale(price, now_utc_micros) {
-            stale.push(component.id.as_str());
+        let state = catalog.price_freshness(price, now_utc_micros);
+        match state {
+            Some(PriceFreshness::Stale) => stale.push(component.id.as_str()),
+            Some(PriceFreshness::Aging) => aging.push(component.id.as_str()),
+            Some(PriceFreshness::Fresh) | None => {}
+        }
+        freshness = freshness.max(state);
+        if let Some(observed) = price.observed_utc_micros()
+            && oldest.is_none_or(|(current, _)| observed < current)
+        {
+            oldest = Some((observed, price.last_updated_iso8601.as_str()));
         }
         match price.in_stock {
             Some(true) => {}
@@ -740,6 +757,9 @@ fn calculate_costs<'a>(
         known_subtotal: subtotal,
         missing,
         stale,
+        aging,
+        freshness,
+        oldest_observed_at: oldest.map(|(_, text)| text),
         unavailable,
         availability_unknown,
         incomparable,
@@ -748,7 +768,7 @@ fn calculate_costs<'a>(
 
 /// Monta a configuração completa de um candidato com as regras originais.
 pub fn materialize<'a>(
-    catalog: &Catalog,
+    catalog: &'a Catalog,
     candidate: &Candidate<'a>,
     request: &MountRequest,
     now_utc_micros: i64,
@@ -834,6 +854,9 @@ pub fn materialize<'a>(
         known_subtotal: costs.known_subtotal,
         missing_price_component_ids: costs.missing,
         stale_price_component_ids: costs.stale,
+        aging_price_component_ids: costs.aging,
+        price_freshness: costs.freshness,
+        oldest_price_observed_at: costs.oldest_observed_at,
         unavailable_component_ids: costs.unavailable,
         availability_unknown_component_ids: costs.availability_unknown,
         incomparable_price_component_ids: costs.incomparable,

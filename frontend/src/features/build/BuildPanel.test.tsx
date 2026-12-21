@@ -15,7 +15,7 @@ const CATALOG: CatalogResponse = {
     makeComponent({ id: 'gpu-esgotada', component_type: 'gpu', name: 'GPU Esgotada', price_cents: 62_111, price_currency: 'BRL', price_store: 'KaBuM!', price_in_stock: false, price_origin: 'manual', price_updated_at: '2026-10-25T16:47:22Z' }),
     makeComponent({ id: 'case-sem-estoque', component_type: 'case', name: 'Gabinete Sem Estoque', price_cents: 15_554, price_currency: 'BRL', price_store: 'KaBuM!', price_in_stock: null, price_origin: 'manual', price_updated_at: '2026-10-25T16:47:22Z' }),
   ],
-  catalog: { state: 'loaded', format_version: 1, updated_at: null, component_count: 6, price_count: 5, max_price_age_days: 36_500, explanation: null },
+  catalog: { state: 'loaded', format_version: 1, updated_at: null, component_count: 6, price_count: 5, fresh_price_days: 7, max_price_age_days: 36_500, explanation: null },
   explanation: null,
 }
 

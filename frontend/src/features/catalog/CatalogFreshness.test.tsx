@@ -37,8 +37,22 @@ describe('CatalogFreshness', () => {
     expect(screen.getByText(/origem não informada/)).toBeTruthy()
   })
 
+  it('explica quando há preços aging dentro da janela de 30 dias', () => {
+    const aging = {
+      ...data,
+      components: data.components.map((component) => (component.price_cents !== null ? { ...component, price_freshness: 'aging' as const } : component)),
+    }
+    render(<CatalogFreshness data={aging} now={new Date('2027-01-01T00:00:00Z')} />)
+    expect(screen.getByText(/com aviso para conferir na loja/)).toBeTruthy()
+    expect(screen.queryByText(/desatualizados/)).toBeNull()
+  })
+
   it('explica quando todos os preços venceram', () => {
-    render(<CatalogFreshness data={data} now={new Date('2027-06-01T00:00:00Z')} />)
+    const stale = {
+      ...data,
+      components: data.components.map((component) => (component.price_cents !== null ? { ...component, price_freshness: 'stale' as const } : component)),
+    }
+    render(<CatalogFreshness data={stale} now={new Date('2027-06-01T00:00:00Z')} />)
     expect(screen.getByText('Todos os preços estão desatualizados')).toBeTruthy()
     expect(screen.getByText(/o motor não recomenda configurações com preço desatualizado/)).toBeTruthy()
   })
@@ -48,7 +62,9 @@ describe('CatalogFreshness', () => {
     if (!first) throw new Error('fixture sem preço')
     const partial = {
       ...data,
-      components: data.components.map((component) => (component.price_cents !== null && component.id !== first.id ? { ...component, price_updated_at: '2027-05-30T00:00:00Z' } : component)),
+      components: data.components.map((component) =>
+        component.price_cents !== null ? { ...component, price_freshness: component.id === first.id ? ('stale' as const) : ('fresh' as const) } : component,
+      ),
     }
     render(<CatalogFreshness data={partial} now={new Date('2027-06-01T00:00:00Z')} />)
     expect(screen.getByText('1 preço está desatualizado')).toBeTruthy()

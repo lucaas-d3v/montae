@@ -205,7 +205,10 @@ async fn dispatch(State(state): State<AppState>, request: Request<Body>) -> Resp
     }
     match route {
         Route::Health => health(&state.catalog, state.clock.now_utc_micros()),
-        Route::Catalog => json(&CatalogResponse::from(state.catalog.as_ref())),
+        Route::Catalog => json(&CatalogResponse::at(
+            state.catalog.as_ref(),
+            state.clock.now_utc_micros(),
+        )),
         Route::Recommend => recommend_handler(state, request)
             .await
             .unwrap_or_else(IntoResponse::into_response),
@@ -244,7 +247,11 @@ fn health(catalog: &Catalog, now_utc_micros: i64) -> Response {
     let body = serde_json::to_vec(&HealthResponse {
         status,
         catalog_state: catalog.state,
-        prices: PriceHealthOut::new(&report, catalog.max_price_age_days),
+        prices: PriceHealthOut::new(
+            &report,
+            catalog.fresh_price_days,
+            catalog.max_price_age_days,
+        ),
     })
     .expect("as respostas são sempre serializáveis");
     json_response(code, body)

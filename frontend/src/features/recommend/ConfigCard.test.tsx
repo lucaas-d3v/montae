@@ -46,6 +46,12 @@ describe('ConfigCard', () => {
     expect(screen.getAllByText('Disponibilidade não informada').length).toBeGreaterThan(0)
   })
 
+  it('mostra o aviso de preço aging sem tirar a recomendação', () => {
+    setup({ ...recommended, price_freshness: 'aging', price_notice: 'Preço visto em 20/12, confira na loja', aging_price_component_ids: [recommended.cpu.id] })
+    expect(screen.getByText('Recomendada')).toBeTruthy()
+    expect(screen.getByText('Preço visto em 20/12, confira na loja')).toBeTruthy()
+  })
+
   it('identifica a opção, o total e a diferença para o orçamento', () => {
     setup(recommended)
     expect(screen.getByRole('article', { name: 'Opção 1' })).toBeTruthy()

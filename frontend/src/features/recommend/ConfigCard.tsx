@@ -73,6 +73,7 @@ export function ConfigCard({
                   {difference >= 0 ? `Sobram ${formatBRL(difference)} do orçamento` : `Excede o orçamento em ${formatBRL(-difference)}`}
                 </p>
               ) : null}
+              {config.price_notice ? <p className={styles.priceNotice}>{config.price_notice}</p> : null}
             </>
           ) : (
             <>

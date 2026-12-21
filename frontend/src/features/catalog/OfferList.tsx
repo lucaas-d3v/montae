@@ -2,13 +2,12 @@ import type { PriceOut } from '../../api/dto'
 import { Badge } from '../../components/ui/Badge'
 import { ExternalLink } from '../../components/ui/ExternalLink'
 import { daysSince, formatDaysAgo } from '../../lib/dates'
-import { PRICE_STATE_LABELS, formatMoney, offerPrice, priceStateOf } from './price'
+import { PRICE_STATE_LABELS, formatMoney, offerPrice, priceNotice, priceStateOf } from './price'
 import { provenanceText } from './provenance'
 import styles from './OfferList.module.css'
 
 interface OfferListProps {
   offers: readonly PriceOut[]
-  maxAgeDays: number
   now?: Date
 }
 
@@ -19,7 +18,7 @@ function availability(inStock: boolean | null): string | null {
 }
 
 /** Todas as ofertas registradas; a saída para a loja é explícita e a URL é a exata do catálogo. */
-export function OfferList({ offers, maxAgeDays, now }: OfferListProps) {
+export function OfferList({ offers, now }: OfferListProps) {
   if (offers.length === 0) {
     return <p className="text-secondary">Sem preço registrado. Nenhuma oferta deste componente foi coletada para o catálogo.</p>
   }
@@ -27,8 +26,9 @@ export function OfferList({ offers, maxAgeDays, now }: OfferListProps) {
     <div>
       <ul className={styles.list}>
         {offers.map((offer, index) => {
-          const state = priceStateOf(offerPrice(offer), maxAgeDays, now)
+          const state = priceStateOf(offerPrice(offer))
           const label = PRICE_STATE_LABELS[state]
+          const notice = state === 'aging' ? priceNotice(offer.last_updated_iso8601) : null
           const days = daysSince(offer.last_updated_iso8601, now)
           const stock = availability(offer.in_stock)
           return (
@@ -45,7 +45,7 @@ export function OfferList({ offers, maxAgeDays, now }: OfferListProps) {
                 ) : null}
               </div>
               <div className="row">
-                <Badge tone={label.tone}>{label.label}</Badge>
+                <Badge tone={label.tone}>{notice ?? label.label}</Badge>
                 {stock ? <Badge tone={offer.in_stock ? 'neutral' : 'error'}>{stock}</Badge> : null}
               </div>
               <p className={styles.meta}>

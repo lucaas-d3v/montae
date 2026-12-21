@@ -13,8 +13,8 @@ ser conferido ficou fora do catálogo ativo.
 
 ## Pendências, por prioridade
 
-1. **Renovar os preços antes de 2027-01-19.** Depois dessa data eles passam a `aging` e cada montagem mostra
-   "Preço visto em 20/12/2026 — confira na loja". Em 2027-03-20 ficam `stale` e o motor para de recomendar.
+1. **Renovar os preços antes de 2026-12-27.** Depois de 7 dias eles passam a `aging` e cada montagem mostra
+   "Preço visto em 20/12, confira na loja". Depois de 30 dias (a partir de 2027-01-19) ficam `stale` e o motor para de recomendar.
    Sete preços são de campanhas que terminam em 28/12/2026 ou 31/12/2026, e um de campanha até 31/12/2027 (a nota de
    cada registro diz qual).
 2. **9 preços indisponíveis na observação** (`in_stock: false`): `mb-machinist-mr9a-pro`,

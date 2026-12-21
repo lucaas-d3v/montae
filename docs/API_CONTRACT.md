@@ -26,27 +26,30 @@ Responde se a aplicação tem produto para servir, e não só se o processo est�
   "catalog_state": "loaded",
   "prices": {
     "state": "current",
-    "total": 37,
+    "total": 50,
+    "aging": 0,
     "stale": 0,
     "expiring_soon": 0,
-    "unavailable": 5,
+    "unavailable": 9,
     "availability_unknown": 0,
+    "fresh_days": 7,
     "max_age_days": 30,
-    "oldest_observed_at": "2026-10-25T17:52:00Z"
+    "oldest_observed_at": "2026-12-20T15:37:00Z"
   }
 }
 ```
 
 | HTTP | `status` | Quando | Motivo |
 | --- | --- | --- | --- |
-| `200` | `ok` | Catálogo carregado e nenhum preço vencido | |
+| `200` | `ok` | Catálogo carregado e nenhum preço vencido (`current`, `aging` ou `expiring`) | |
 | `200` | `degraded` | Catálogo carregado, com preço vencido ou sem nenhum preço | O catálogo segue navegável; reiniciar não resolve, quem monitora precisa agir |
 | `503` | `unavailable` | Catálogo ausente ou vazio (`catalog_state`) | Sem produto a servir: a plataforma não deve considerar o serviço saudável |
 
 Um arquivo de catálogo inválido impede o início do processo, então não chega a esse estado.
 
-`prices.state`: `current`, `expiring` (algum preço vence em até 7 dias), `stale` (algum vencido) ou `none` (sem preços).
-Um preço com data de observação no futuro conta como vencido. Para alertar, monitore `"state":"current"`.
+`prices.state`: `current` (todos até 7 dias), `aging` (algum entre 8 e 30 dias, ainda recomendável com aviso),
+`expiring` (algum vence em até 7 dias da janela máxima de 30 dias), `stale` (algum acima de 30 dias) ou `none` (sem preços).
+Um preço com data de observação no futuro conta como vencido (`stale`).
 
 ## GET /api/v1/catalog/components
 
@@ -72,10 +75,11 @@ Response `200`:
   ],
   "catalog": {
     "state": "loaded",
-    "format_version": 1,
-    "updated_at": "2026-10-25T16:48:13Z",
+    "format_version": 2,
+    "updated_at": "2026-12-20T15:47:11Z",
     "component_count": 1,
     "price_count": 1,
+    "fresh_price_days": 7,
     "max_price_age_days": 30,
     "explanation": null
   },
@@ -500,10 +504,19 @@ motivos.
 
 ### Freshness
 
-A freshness é medida contra o **tempo atual**, não contra `updated_at` do
-catálogo. O padrão é 30 dias (`Catalog.max_price_age_days`). Um catálogo antigo
-não faz preços antigos parecerem atuais. Preço desatualizado não entra em
-`configs`, mas permanece visível em `review_candidates` com `stale_price`.
+A freshness é medida contra o **tempo atual**, não contra `updated_at` do catálogo. As janelas são
+configuráveis por `MONTADOR_PRICE_FRESH_DAYS` (padrão `7`) e `MONTADOR_PRICE_MAX_AGE_DAYS` (padrão `30`):
+
+- `fresh` (até 7 dias): recomendável normalmente, sem aviso;
+- `aging` (acima de 7 até 30 dias): continua recomendável em `configs`, com `price_notice` no formato
+  `"Preço visto em DD/MM, confira na loja"` (horário de Brasília, UTC−3) e os componentes listados em
+  `aging_price_component_ids`;
+- `stale` (acima de 30 dias, ou data no futuro): não entra em `configs`, mas permanece visível em
+  `review_candidates` com `stale_price`.
+
+Cada oferta em `prices` expõe `freshness`, cada componente em destaque expõe `price_freshness` e cada
+configuração expõe `price_freshness` (o pior estado entre as peças selecionadas),
+`oldest_price_observed_at`, `price_notice` e `aging_price_component_ids`.
 
 ### Formato de `compatibility_checks`
 

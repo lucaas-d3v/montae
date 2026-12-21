@@ -6,7 +6,9 @@ import { useDocumentTitle } from '../lib/useDocumentTitle'
 export function Component() {
   useDocumentTitle('Como funciona')
   const catalog = useCatalog()
+  const freshDays = catalog.status === 'ready' ? catalog.data.catalog.fresh_price_days : null
   const maxAge = catalog.status === 'ready' ? catalog.data.catalog.max_price_age_days : null
+  const freshText = freshDays !== null ? `${freshDays} dias` : 'a janela recente configurada no backend'
   const windowText = maxAge !== null ? `${maxAge} dias` : 'a janela configurada no backend'
 
   return (
@@ -63,7 +65,7 @@ export function Component() {
         <h2 id="precos">Preços</h2>
         <p>Os preços são registros feitos no catálogo, cada um com loja, URL exata do anúncio, data de observação e fonte. Não há cotação em tempo real, sincronização automática nem conversão de moeda.</p>
         <p>Hoje todos os preços vêm de coleta manual: uma pessoa conferiu cada oferta na página da loja. É uma exceção temporária, até a primeira integração com uma API ou um feed oficial de loja. Por isso, cada preço mostra a origem e a data da última verificação.</p>
-        <p>Um preço fica desatualizado depois de {windowText}, contados da observação até hoje. Ele continua visível, mas uma configuração com preço desatualizado não é recomendada.</p>
+        <p>Os preços são classificados pela idade desde a observação: até {freshText} são tratados como recentes, sem aviso; entre {freshText} e {windowText} continuam recomendáveis com o aviso “Preço visto em DD/MM, confira na loja”; e depois de {windowText} ficam desatualizados e não entram em recomendações, permanecendo visíveis para consulta.</p>
         <p>Quando falta preço, o custo fica indeterminado: o total não é calculado e só o subtotal conhecido aparece. Na bancada, a soma é marcada como incompleta.</p>
 
         <h2 id="dados">Quando faltam dados</h2>

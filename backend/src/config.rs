@@ -4,6 +4,9 @@ use std::path::{Path, PathBuf};
 
 use crate::api::cors::AllowedOrigins;
 use crate::api::limits::DEFAULT_MAX_CONCURRENT_SEARCHES;
+use crate::catalog::{
+    DEFAULT_FRESH_PRICE_DAYS, DEFAULT_MAX_PRICE_AGE_DAYS, validate_price_windows,
+};
 use crate::clock::Clock;
 
 const DEFAULT_HOST: &str = "127.0.0.1";
@@ -17,12 +20,15 @@ pub struct Config {
     pub port: u16,
     pub cors_origins: AllowedOrigins,
     pub max_concurrent_searches: usize,
+    pub fresh_price_days: u32,
+    pub max_price_age_days: u32,
     pub clock: Clock,
 }
 
 impl Config {
-    /// Lê `MONTADOR_CATALOG_PATH`, `MONTADOR_HOST`, `MONTADOR_PORT`, `PORT`, `MONTADOR_CORS_ORIGINS` e
-    /// `MONTADOR_MAX_CONCURRENT_SEARCHES`. Com a feature `e2e-clock`, também `MONTADOR_REFERENCE_TIME`.
+    /// Lê `MONTADOR_CATALOG_PATH`, `MONTADOR_HOST`, `MONTADOR_PORT`, `PORT`, `MONTADOR_CORS_ORIGINS`,
+    /// `MONTADOR_MAX_CONCURRENT_SEARCHES`, `MONTADOR_PRICE_FRESH_DAYS` e
+    /// `MONTADOR_PRICE_MAX_AGE_DAYS`. Com a feature `e2e-clock`, também `MONTADOR_REFERENCE_TIME`.
     /// Valores vazios valem como ausentes. `MONTADOR_PORT` tem precedência sobre `PORT`, a variável
     /// definida por plataformas como o Render.
     pub fn from_lookup(lookup: impl Fn(&str) -> Option<String>) -> Result<Self, String> {
@@ -50,6 +56,16 @@ impl Config {
                     format!("MONTADOR_MAX_CONCURRENT_SEARCHES deve ser maior que zero: {raw:?}")
                 })?,
         };
+        let parse_days = |name: &str, default: u32| match value(name) {
+            None => Ok(default),
+            Some(raw) => raw
+                .parse::<u32>()
+                .map_err(|_| format!("{name} deve ser um inteiro não negativo: {raw:?}")),
+        };
+        let fresh_price_days = parse_days("MONTADOR_PRICE_FRESH_DAYS", DEFAULT_FRESH_PRICE_DAYS)?;
+        let max_price_age_days =
+            parse_days("MONTADOR_PRICE_MAX_AGE_DAYS", DEFAULT_MAX_PRICE_AGE_DAYS)?;
+        validate_price_windows(fresh_price_days, max_price_age_days)?;
         // O relógio fixo só existe em binário de teste E2E; em produção a variável não tem efeito.
         #[cfg(feature = "e2e-clock")]
         let clock = match value("MONTADOR_REFERENCE_TIME") {
@@ -71,6 +87,8 @@ impl Config {
             port,
             cors_origins,
             max_concurrent_searches,
+            fresh_price_days,
+            max_price_age_days,
             clock,
         })
     }

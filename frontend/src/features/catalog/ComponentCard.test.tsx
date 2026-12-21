@@ -20,14 +20,15 @@ const priced = makeComponent({
   price_currency: 'BRL',
   price_store: 'KaBuM!',
   price_updated_at: '2026-10-25T16:47:22Z',
+  price_freshness: 'fresh',
   price_in_stock: true,
   price_origin: 'manual',
 })
 
-function renderCard(component: ComponentOut, now = NOW) {
+function renderCard(component: ComponentOut) {
   return render(
     <MemoryRouter>
-      <ComponentCard component={component} maxAgeDays={30} now={now} action={<button>Ação</button>} />
+      <ComponentCard component={component} action={<button>Ação</button>} />
     </MemoryRouter>,
   )
 }
@@ -51,8 +52,13 @@ describe('ComponentCard', () => {
     expect(screen.queryByText(/R\$/)).toBeNull()
   })
 
-  it('marca preço desatualizado conforme a data', () => {
-    renderCard(priced, new Date('2027-01-15T00:00:00Z'))
+  it('marca preço aging com o aviso da data vista em Brasília', () => {
+    renderCard({ ...priced, price_freshness: 'aging' })
+    expect(screen.getByText('Preço visto em 25/10, confira na loja')).toBeTruthy()
+  })
+
+  it('marca preço desatualizado quando a API informa stale', () => {
+    renderCard({ ...priced, price_freshness: 'stale' })
     expect(screen.getByText('Preço desatualizado')).toBeTruthy()
   })
 
@@ -91,6 +97,7 @@ describe('OfferList', () => {
     price_cents: 69_999,
     currency: 'BRL' as const,
     last_updated_iso8601: '2026-10-25T16:47:22Z',
+    freshness: 'fresh' as const,
     source: 'Página do produto',
     url: 'https://www.kabum.com.br/produto/998284/x',
     in_stock: null,
@@ -99,12 +106,12 @@ describe('OfferList', () => {
   }
 
   it('mostra a origem e a data da verificação (C-02)', () => {
-    render(<OfferList offers={[offer]} maxAgeDays={30} now={NOW} />)
+    render(<OfferList offers={[offer]} now={NOW} />)
     expect(screen.getByText(/^Coleta manual · verificado em 25\/10\/2026/)).toBeTruthy()
   })
 
   it('mostra loja, preço, data, nota e a URL exata, avisando da saída', () => {
-    render(<OfferList offers={[offer]} maxAgeDays={30} now={NOW} />)
+    render(<OfferList offers={[offer]} now={NOW} />)
     const link = screen.getByRole('link', { name: 'Ver na loja KaBuM!' })
     expect(link.getAttribute('href')).toBe(offer.url)
     expect(link.getAttribute('rel')).toBe('noopener noreferrer sponsored')
@@ -115,18 +122,18 @@ describe('OfferList', () => {
   })
 
   it('só fala em disponibilidade quando ela é conhecida', () => {
-    const { rerender } = render(<OfferList offers={[offer]} maxAgeDays={30} now={NOW} />)
+    const { rerender } = render(<OfferList offers={[offer]} now={NOW} />)
     expect(screen.queryByText(/quando observado/)).toBeNull()
-    rerender(<OfferList offers={[{ ...offer, in_stock: true }]} maxAgeDays={30} now={NOW} />)
+    rerender(<OfferList offers={[{ ...offer, in_stock: true }]} now={NOW} />)
     expect(screen.getByText('Disponível quando observado')).toBeTruthy()
-    rerender(<OfferList offers={[{ ...offer, in_stock: false }]} maxAgeDays={30} now={NOW} />)
+    rerender(<OfferList offers={[{ ...offer, in_stock: false }]} now={NOW} />)
     expect(screen.getByText('Indisponível quando observado')).toBeTruthy()
   })
 
   it('sem URL não há botão, e sem ofertas explica', () => {
-    const { rerender } = render(<OfferList offers={[{ ...offer, url: null }]} maxAgeDays={30} now={NOW} />)
+    const { rerender } = render(<OfferList offers={[{ ...offer, url: null }]} now={NOW} />)
     expect(screen.queryByRole('link')).toBeNull()
-    rerender(<OfferList offers={[]} maxAgeDays={30} now={NOW} />)
+    rerender(<OfferList offers={[]} now={NOW} />)
     expect(screen.getByText(/Sem preço registrado/)).toBeTruthy()
   })
 })

@@ -1,40 +1,38 @@
-import type { CatalogResponse, ComponentOut, Currency, PriceOut } from '../../api/dto'
-import { daysSince, parseIsoDate } from '../../lib/dates'
+import type { CatalogResponse, ComponentOut, Currency, PriceFreshness, PriceOut } from '../../api/dto'
+import { daysSince, formatDayMonthBR, parseIsoDate } from '../../lib/dates'
 import { formatBRL } from '../../lib/money'
 import type { Tone } from '../../lib/labels'
 
-const DAY_MS = 86_400_000
-
 /**
- * - `registered`: preço registrado dentro da janela de freshness informada pela API.
- * - `stale`: mais antigo que `catalog.max_price_age_days`.
+ * - `registered`: preço dentro da janela recente da API.
+ * - `aging`: entre a janela recente e a máxima; recomendável, com aviso para conferir na loja.
+ * - `stale`: acima da janela máxima (ou no futuro).
  * - `unavailable`: a oferta foi registrada explicitamente como fora de estoque.
  * - `none`: não há preço.
  */
-export type PriceState = 'registered' | 'stale' | 'unavailable' | 'none'
+export type PriceState = 'registered' | 'aging' | 'stale' | 'unavailable' | 'none'
 
 export const PRICE_STATE_LABELS: Record<PriceState, { label: string; tone: Tone }> = {
   registered: { label: 'Preço registrado', tone: 'neutral' },
+  aging: { label: 'Confira na loja', tone: 'warning' },
   stale: { label: 'Preço desatualizado', tone: 'warning' },
   unavailable: { label: 'Oferta indisponível', tone: 'error' },
   none: { label: 'Sem preço registrado', tone: 'neutral' },
 }
 
-/** Mesma definição do backend: `agora - observado > janela`. A janela vem da API, nunca do código. */
-export function isPriceStale(observedIso: string | null, maxAgeDays: number, now: Date = new Date()): boolean {
-  const observed = parseIsoDate(observedIso)
-  if (!observed) return false
-  return now.getTime() - observed.getTime() > maxAgeDays * DAY_MS
+export function priceNotice(observedIso: string | null): string | null {
+  return observedIso ? `Preço visto em ${formatDayMonthBR(observedIso)}, confira na loja` : null
 }
 
+/** Estado derivado diretamente do campo `freshness` devolvido pela API, sem recalcular a janela. */
 export function priceStateOf(
-  price: { observedIso: string | null; inStock: boolean | null } | null,
-  maxAgeDays: number,
-  now: Date = new Date(),
+  price: { freshness: PriceFreshness | null; inStock: boolean | null } | null,
 ): PriceState {
   if (!price) return 'none'
   if (price.inStock === false) return 'unavailable'
-  return isPriceStale(price.observedIso, maxAgeDays, now) ? 'stale' : 'registered'
+  if (price.freshness === 'stale') return 'stale'
+  if (price.freshness === 'aging') return 'aging'
+  return 'registered'
 }
 
 export interface ComponentPrice {
@@ -43,6 +41,7 @@ export interface ComponentPrice {
   store: string | null
   url: string | null
   observedIso: string | null
+  freshness: PriceFreshness | null
   inStock: boolean | null
   note: string | null
 }
@@ -56,6 +55,7 @@ export function componentPrice(component: ComponentOut): ComponentPrice | null {
     store: component.price_store,
     url: component.price_url,
     observedIso: component.price_updated_at,
+    freshness: component.price_freshness,
     inStock: component.price_in_stock,
     note: component.price_note,
   }
@@ -66,8 +66,8 @@ export function comparablePriceCents(component: ComponentOut): number | null {
   return component.price_currency === 'BRL' ? component.price_cents : null
 }
 
-export function offerPrice(offer: PriceOut): { observedIso: string; inStock: boolean | null } {
-  return { observedIso: offer.last_updated_iso8601, inStock: offer.in_stock }
+export function offerPrice(offer: PriceOut): { freshness: PriceFreshness | null; inStock: boolean | null } {
+  return { freshness: offer.freshness, inStock: offer.in_stock }
 }
 
 /** BRL no padrão brasileiro; outras moedas com o código, sem conversão. */
@@ -79,6 +79,7 @@ export function formatMoney(cents: number, currency: Currency): string {
 export interface CatalogPriceSummary {
   total: number
   withPrice: number
+  aging: number
   stale: number
   oldestIso: string | null
   newestIso: string | null
@@ -88,6 +89,7 @@ export interface CatalogPriceSummary {
 /** Resumo calculado sempre a partir dos dados da API; nada de datas fixas na interface. */
 export function summarizePrices(response: CatalogResponse, now: Date = new Date()): CatalogPriceSummary {
   let withPrice = 0
+  let aging = 0
   let stale = 0
   let oldest: { iso: string; time: number } | null = null
   let newest: { iso: string; time: number } | null = null
@@ -95,7 +97,8 @@ export function summarizePrices(response: CatalogResponse, now: Date = new Date(
     const price = componentPrice(component)
     if (!price) continue
     withPrice += 1
-    if (isPriceStale(price.observedIso, response.catalog.max_price_age_days, now)) stale += 1
+    if (price.freshness === 'aging') aging += 1
+    if (price.freshness === 'stale') stale += 1
     const date = parseIsoDate(price.observedIso)
     if (date && price.observedIso) {
       if (!oldest || date.getTime() < oldest.time) oldest = { iso: price.observedIso, time: date.getTime() }
@@ -105,6 +108,7 @@ export function summarizePrices(response: CatalogResponse, now: Date = new Date(
   return {
     total: response.components.length,
     withPrice,
+    aging,
     stale,
     oldestIso: oldest?.iso ?? null,
     newestIso: newest?.iso ?? null,

@@ -11,6 +11,7 @@ import {
   OFFER_ORIGINS,
   PLATFORMS,
   POWER_VALUE_BASES,
+  PRICE_FRESHNESS,
   PSU_ADEQUACIES,
   RECOMMENDATION_STATUSES,
   type ApiErrorBody,
@@ -136,6 +137,7 @@ const componentType = enumOf(COMPONENT_TYPES)
 const platform = enumOf(PLATFORMS)
 const currency = enumOf(CURRENCIES)
 const optOrigin = optEnumOf(OFFER_ORIGINS)
+const optFreshness = optEnumOf(PRICE_FRESHNESS)
 const optCurrency = optEnumOf(CURRENCIES)
 const compatStatus = enumOf(COMPAT_STATUSES)
 const optCompatStatus = optEnumOf(COMPAT_STATUSES)
@@ -163,11 +165,14 @@ export function parseHealth(value: unknown): HealthResponse {
 export function parsePrice(value: unknown, path = 'price'): PriceOut {
   const o = obj(value, path)
   return {
+    id: str(o, 'id', path),
     component_id: str(o, 'component_id', path),
     store: str(o, 'store', path),
     price_cents: num(o, 'price_cents', path),
+    pix_price_cents: optNum(o, 'pix_price_cents', path),
     currency: currency(o, 'currency', path),
     last_updated_iso8601: str(o, 'last_updated_iso8601', path),
+    freshness: optFreshness(o, 'freshness', path),
     source: str(o, 'source', path),
     url: optStr(o, 'url', path),
     in_stock: optBool(o, 'in_stock', path),
@@ -192,11 +197,13 @@ export function parseComponent(value: unknown, path = 'component'): ComponentOut
     image_source_url: optStr(o, 'image_source_url', path),
     image_verified_at: optStr(o, 'image_verified_at', path),
     price_cents: optNum(o, 'price_cents', path),
+    pix_price_cents: optNum(o, 'pix_price_cents', path),
     price_currency: optCurrency(o, 'price_currency', path),
     price_store: optStr(o, 'price_store', path),
     price_source: optStr(o, 'price_source', path),
     price_url: optStr(o, 'price_url', path),
     price_updated_at: optStr(o, 'price_updated_at', path),
+    price_freshness: optFreshness(o, 'price_freshness', path),
     price_in_stock: optBool(o, 'price_in_stock', path),
     price_note: optStr(o, 'price_note', path),
     price_origin: optOrigin(o, 'price_origin', path),
@@ -212,6 +219,7 @@ function parseCatalogInfo(value: unknown, path: string): CatalogInfoOut {
     updated_at: optStr(o, 'updated_at', path),
     component_count: num(o, 'component_count', path),
     price_count: num(o, 'price_count', path),
+    fresh_price_days: num(o, 'fresh_price_days', path),
     max_price_age_days: num(o, 'max_price_age_days', path),
     explanation: optStr(o, 'explanation', path),
   }
@@ -305,8 +313,12 @@ export function parseBuildConfig(value: unknown, path = 'config'): BuildConfigOu
     total_price_cents: optNum(o, 'total_price_cents', path),
     known_subtotal_cents: num(o, 'known_subtotal_cents', path),
     currency: currency(o, 'currency', path),
+    price_freshness: optFreshness(o, 'price_freshness', path),
+    oldest_price_observed_at: optStr(o, 'oldest_price_observed_at', path),
+    price_notice: optStr(o, 'price_notice', path),
     missing_price_component_ids: strArray(o, 'missing_price_component_ids', path),
     stale_price_component_ids: strArray(o, 'stale_price_component_ids', path),
+    aging_price_component_ids: optStrArray(o, 'aging_price_component_ids', path),
     unavailable_component_ids: optStrArray(o, 'unavailable_component_ids', path),
     availability_unknown_component_ids: optStrArray(o, 'availability_unknown_component_ids', path),
     incomparable_price_component_ids: strArray(o, 'incomparable_price_component_ids', path),

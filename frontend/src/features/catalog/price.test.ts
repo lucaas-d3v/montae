@@ -2,30 +2,24 @@ import { describe, expect, it } from 'vitest'
 import catalogFixture from '../../test/fixtures/catalog.json'
 import { parseCatalogResponse } from '../../api/guards'
 import { makeComponent } from '../../test/factories'
-import { comparablePriceCents, componentPrice, formatMoney, isPriceStale, priceStateOf, summarizePrices } from './price'
+import { comparablePriceCents, componentPrice, formatMoney, priceNotice, priceStateOf, summarizePrices } from './price'
 
-const OBSERVED = '2026-10-25T16:47:22Z'
 const catalog = parseCatalogResponse(catalogFixture)
 
 describe('estado do preço', () => {
-  it('usa a janela informada, com a mesma comparação do backend', () => {
-    expect(isPriceStale(OBSERVED, 30, new Date('2026-11-24T16:47:22Z'))).toBe(false)
-    expect(isPriceStale(OBSERVED, 30, new Date('2026-11-24T16:47:23Z'))).toBe(true)
-    expect(isPriceStale(OBSERVED, 7, new Date('2026-11-24T16:47:22Z'))).toBe(true)
+  it('lê a validade diretamente da API e diferencia registrado, aging, desatualizado, indisponível e sem preço', () => {
+    expect(priceStateOf(null)).toBe('none')
+    expect(priceStateOf({ freshness: 'fresh', inStock: true })).toBe('registered')
+    expect(priceStateOf({ freshness: 'fresh', inStock: null })).toBe('registered')
+    expect(priceStateOf({ freshness: 'aging', inStock: true })).toBe('aging')
+    expect(priceStateOf({ freshness: 'stale', inStock: true })).toBe('stale')
+    expect(priceStateOf({ freshness: 'stale', inStock: false })).toBe('unavailable')
+    expect(priceStateOf({ freshness: 'aging', inStock: false })).toBe('unavailable')
   })
 
-  it('data não interpretável não é vencida', () => {
-    expect(isPriceStale('ontem', 30)).toBe(false)
-    expect(isPriceStale(null, 30)).toBe(false)
-  })
-
-  it('diferencia registrado, desatualizado, indisponível e sem preço', () => {
-    const now = new Date('2026-10-31T12:00:00Z')
-    expect(priceStateOf(null, 30, now)).toBe('none')
-    expect(priceStateOf({ observedIso: OBSERVED, inStock: true }, 30, now)).toBe('registered')
-    expect(priceStateOf({ observedIso: OBSERVED, inStock: null }, 30, now)).toBe('registered')
-    expect(priceStateOf({ observedIso: OBSERVED, inStock: true }, 1, now)).toBe('stale')
-    expect(priceStateOf({ observedIso: OBSERVED, inStock: false }, 30, now)).toBe('unavailable')
+  it('formata o aviso de preço aging no horário de Brasília', () => {
+    expect(priceNotice('2026-12-21T01:00:00Z')).toBe('Preço visto em 20/12, confira na loja')
+    expect(priceNotice(null)).toBeNull()
   })
 })
 
@@ -47,16 +41,27 @@ describe('preço do componente', () => {
 })
 
 describe('resumo do catálogo', () => {
-  it('conta com os dados reais e nunca com valores fixos', () => {
-    const fresh = summarizePrices(catalog, new Date('2026-10-31T12:00:00Z'))
+  it('conta com os dados da API e nunca recalcula a janela no cliente', () => {
+    const fresh = summarizePrices(catalog, new Date('2026-12-20T18:00:00Z'))
     expect(fresh.total).toBe(catalog.catalog.component_count)
     expect(fresh.withPrice).toBe(catalog.components.filter((component) => component.price_cents !== null).length)
+    expect(fresh.aging).toBe(0)
     expect(fresh.stale).toBe(0)
     expect(fresh.newestIso).toBeTruthy()
   })
 
-  it('detecta preços vencidos conforme a data', () => {
-    const later = summarizePrices(catalog, new Date('2027-06-01T00:00:00Z'))
-    expect(later.stale).toBe(later.withPrice)
+  it('conta preços aging e stale vindos da API', () => {
+    const [first, second] = catalog.components.filter((component) => component.price_cents !== null)
+    const mixed = {
+      ...catalog,
+      components: catalog.components.map((component) => {
+        if (component.id === first?.id) return { ...component, price_freshness: 'aging' as const }
+        if (component.id === second?.id) return { ...component, price_freshness: 'stale' as const }
+        return component
+      }),
+    }
+    const summary = summarizePrices(mixed)
+    expect(summary.aging).toBe(1)
+    expect(summary.stale).toBe(1)
   })
 })

@@ -156,6 +156,29 @@ async fn catalog_endpoint_exposes_the_origin_of_each_offer() {
 }
 
 #[tokio::test]
+async fn pix_price_is_exposed_but_never_enters_the_budget() {
+    let mut catalog = standard();
+    for price in &mut catalog.prices {
+        price.pix_price_cents = Some(1);
+    }
+    let app = build_app(catalog);
+
+    let body = get(&app, "/api/v1/catalog/components").await.json();
+    let cpu = &body["components"][0];
+    assert_eq!(cpu["pix_price_cents"], 1);
+    assert_eq!(cpu["prices"][0]["pix_price_cents"], 1);
+
+    let within = recommend(&app, 280_000).await.json();
+    assert_eq!(within["configs"][0]["total_price_cents"], 280_000);
+    let below = recommend(&app, 279_999).await.json();
+    assert_eq!(below["configs"], json!([]));
+    assert_eq!(
+        below["review_candidates"][0]["financial_status"],
+        "over_budget"
+    );
+}
+
+#[tokio::test]
 async fn recommend_returns_ranked_eligible_config() {
     let response = recommend(&client(), 300_000).await;
     assert_eq!(response.status, StatusCode::OK);
@@ -370,21 +393,30 @@ async fn recommend_malformed_json_returns_validation_error() {
 }
 
 #[tokio::test]
-async fn recommend_must_use_existing_is_unsupported() {
-    let response = post_json(
+async fn recommend_must_use_existing_pins_and_validates_parts() {
+    let ok = post_json(
         &client(),
         RECOMMEND,
         json!({"budget_cents": 300_000, "must_use_existing": ["cpu1"]}),
     )
     .await;
-    assert_eq!(response.status, StatusCode::UNPROCESSABLE_ENTITY);
-    let body = response.json();
-    assert_error_shape(&body, "UNSUPPORTED_OPTION");
+    assert_eq!(ok.status, StatusCode::OK);
+    assert_eq!(ok.json()["configs"][0]["cpu"]["id"], "cpu1");
+
+    let missing = post_json(
+        &client(),
+        RECOMMEND,
+        json!({"budget_cents": 300_000, "must_use_existing": ["nao-existe"]}),
+    )
+    .await;
+    assert_eq!(missing.status, StatusCode::UNPROCESSABLE_ENTITY);
+    let body = missing.json();
+    assert_error_shape(&body, "VALIDATION_ERROR");
     assert!(
-        body["message"]
+        body["details"]
             .as_str()
             .unwrap()
-            .contains("must_use_existing")
+            .contains("Peça não encontrada no catálogo.")
     );
 }
 
@@ -503,6 +535,7 @@ async fn openapi_matches_the_routes_actually_served() {
         [
             ("GET", "/api/v1/catalog/components"),
             ("GET", "/health"),
+            ("GET", "/r/{price_id}"),
             ("POST", "/api/v1/mount/check"),
             ("POST", "/api/v1/mount/compare"),
             ("POST", "/api/v1/mount/recommend"),
@@ -512,7 +545,9 @@ async fn openapi_matches_the_routes_actually_served() {
     for (method, path) in &documented {
         let method = Method::from_bytes(method.as_bytes()).unwrap();
         let reply = with_method(&app, method, path).await;
-        assert_ne!(reply.status, StatusCode::NOT_FOUND, "{path}");
+        if !path.contains('{') {
+            assert_ne!(reply.status, StatusCode::NOT_FOUND, "{path}");
+        }
         assert_ne!(reply.status, StatusCode::METHOD_NOT_ALLOWED, "{path}");
     }
     let parameters: Vec<&str> = paths["/api/v1/mount/recommend"]["post"]["parameters"]

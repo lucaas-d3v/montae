@@ -2,8 +2,8 @@ import type { OfferOrigin } from '../../api/dto'
 import { formatDateBR } from '../../lib/dates'
 
 /**
- * Origem do preço, como a API informa. Hoje todo preço é de coleta manual: uma pessoa conferiu a página
- * da loja. É a exceção temporária autorizada pela decisão C-02, que exige mostrar a origem e a data da
+ * Origem do preço, como a API informa. Hoje todo preço é de coleta manual: lido na página do produto
+ * na loja, sem integração automática. É a exceção temporária autorizada pela decisão C-02, que exige mostrar a origem e a data da
  * última verificação sempre que o preço aparece.
  */
 export const ORIGIN_LABELS: Record<OfferOrigin, string> = {

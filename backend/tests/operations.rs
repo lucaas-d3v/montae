@@ -93,10 +93,12 @@ async fn health_is_ok_with_catalog_and_current_prices() {
             "prices": {
                 "state": "current",
                 "total": total,
+                "aging": 0,
                 "stale": 0,
                 "expiring_soon": 0,
                 "unavailable": 0,
                 "availability_unknown": 0,
+                "fresh_days": 36_500,
                 "max_age_days": 36_500,
                 "oldest_observed_at": "2024-01-01T00:00:00Z",
             },
@@ -157,55 +159,66 @@ async fn health_is_degraded_when_the_catalog_has_no_prices() {
 // ---- Idade dos preços
 
 #[test]
-fn price_report_warns_two_days_before_expiry() {
+fn price_report_warns_seven_days_before_expiry() {
     let catalog = catalog_with_window();
     let total = catalog.prices.len();
     let at = |days: i64| catalog.price_report(observed_micros() + days * DAY_MICROS);
 
-    let current = at(27);
+    let current = at(7);
     assert_eq!(current.state(), PriceState::Current);
+    assert_eq!(current.aging, 0);
     assert_eq!(current.expiring_soon, 0);
 
-    let expiring = at(28);
+    let aging = at(8);
+    assert_eq!(aging.state(), PriceState::Aging);
+    assert_eq!(aging.aging, total);
+    assert_eq!(aging.expiring_soon, 0);
+    assert_eq!(aging.stale, 0);
+
+    let expiring = at(23);
     assert_eq!(expiring.state(), PriceState::Expiring);
+    assert_eq!(expiring.aging, total);
     assert_eq!(expiring.expiring_soon, total);
     assert_eq!(expiring.stale, 0);
 
     let last_moment = at(30);
     assert_eq!(last_moment.state(), PriceState::Expiring);
+    assert_eq!(last_moment.aging, total);
     assert_eq!(last_moment.stale, 0);
 
     let stale = catalog.price_report(observed_micros() + 30 * DAY_MICROS + 1);
     assert_eq!(stale.state(), PriceState::Stale);
+    assert_eq!(stale.aging, 0);
     assert_eq!(stale.stale, total);
     assert_eq!(stale.expiring_soon, 0);
     assert_eq!(stale.oldest_observed_at, Some(OBSERVED));
 }
 
-// C-02 (02/11/2026): o dado de coleta manual vencido não entra em recomendação. Ele vence 7 dias
-// depois da verificação, e o aviso começa 2 dias antes.
-
 #[test]
-fn manual_prices_expire_seven_days_after_verification() {
+fn manual_prices_are_fresh_for_seven_days_and_expire_after_thirty() {
     let catalog = catalog_with_default_window();
-    assert_eq!(catalog.max_price_age_days, 7);
+    assert_eq!(catalog.fresh_price_days, 7);
+    assert_eq!(catalog.max_price_age_days, 30);
     let price = &catalog.prices[0];
     assert!(!catalog.is_price_stale(price, observed_micros() + 7 * DAY_MICROS));
-    assert!(catalog.is_price_stale(price, observed_micros() + 7 * DAY_MICROS + 1));
+    assert!(!catalog.is_price_stale(price, observed_micros() + 30 * DAY_MICROS));
+    assert!(catalog.is_price_stale(price, observed_micros() + 30 * DAY_MICROS + 1));
 }
 
 #[test]
-fn the_expiry_warning_starts_two_days_before_the_deadline() {
+fn the_expiry_warning_starts_seven_days_before_the_deadline() {
     let catalog = catalog_with_default_window();
     let at = |micros: i64| catalog.price_report(observed_micros() + micros).state();
-    assert_eq!(at(5 * DAY_MICROS - 1), PriceState::Current);
-    assert_eq!(at(5 * DAY_MICROS), PriceState::Expiring);
-    assert_eq!(at(7 * DAY_MICROS), PriceState::Expiring);
-    assert_eq!(at(7 * DAY_MICROS + 1), PriceState::Stale);
+    assert_eq!(at(7 * DAY_MICROS), PriceState::Current);
+    assert_eq!(at(7 * DAY_MICROS + 1), PriceState::Aging);
+    assert_eq!(at(23 * DAY_MICROS - 1), PriceState::Aging);
+    assert_eq!(at(23 * DAY_MICROS), PriceState::Expiring);
+    assert_eq!(at(30 * DAY_MICROS), PriceState::Expiring);
+    assert_eq!(at(30 * DAY_MICROS + 1), PriceState::Stale);
 }
 
 #[test]
-fn an_offer_older_than_seven_days_is_never_recommended() {
+fn an_offer_older_than_thirty_days_is_never_recommended() {
     let catalog = catalog_with_default_window();
     let request = MountRequest::new(1_000_000);
     let run = |days: i64| {
@@ -224,8 +237,9 @@ fn an_offer_older_than_seven_days_is_never_recommended() {
             .filter(|config| config.recommendation_status == RecommendationStatus::Recommended)
             .count()
     };
-    assert!(recommended(&run(6)) > 0);
-    let expired = run(8);
+    assert!(recommended(&run(7)) > 0);
+    assert!(recommended(&run(30)) > 0);
+    let expired = run(31);
     assert_eq!(recommended(&expired), 0);
     assert!(
         expired
@@ -236,9 +250,10 @@ fn an_offer_older_than_seven_days_is_never_recommended() {
 }
 
 #[tokio::test]
-async fn health_publishes_the_seven_day_window() {
+async fn health_publishes_the_seven_and_thirty_day_windows() {
     let reply = get(&build_app(catalog_with_default_window()), "/health").await;
-    assert_eq!(reply.json()["prices"]["max_age_days"], 7);
+    assert_eq!(reply.json()["prices"]["fresh_days"], 7);
+    assert_eq!(reply.json()["prices"]["max_age_days"], 30);
 }
 
 #[tokio::test]
@@ -495,16 +510,25 @@ fn stdout(output: &Output) -> String {
 #[test]
 fn check_prices_passes_with_current_prices() {
     let file = catalog_file(true);
-    // Dois dias depois da verificação faltam cinco para vencer: fora do aviso de dois dias.
-    let output = check_prices(&file.0, "2026-10-27T00:00:00Z");
+    // Cinco dias depois da verificação: dentro da janela recente de sete dias.
+    let output = check_prices(&file.0, "2026-10-30T00:00:00Z");
     assert_eq!(output.status.code(), Some(0), "{}", stdout(&output));
+}
+
+#[test]
+fn check_prices_passes_with_aging_prices() {
+    let file = catalog_file(true);
+    // Dez dias depois da verificação: com aviso, mas fora dos últimos sete dias.
+    let output = check_prices(&file.0, "2026-11-04T00:00:00Z");
+    assert_eq!(output.status.code(), Some(0), "{}", stdout(&output));
+    assert!(stdout(&output).contains("Com aviso: 1"));
 }
 
 #[test]
 fn check_prices_warns_with_a_distinct_exit_code_before_expiry() {
     let file = catalog_file(true);
-    // Seis dias depois da verificação: vence em menos de dois dias.
-    let output = check_prices(&file.0, "2026-10-31T00:00:00Z");
+    // Vinte e cinco dias depois da verificação: vence em menos de sete dias.
+    let output = check_prices(&file.0, "2026-11-19T00:00:00Z");
     assert_eq!(output.status.code(), Some(2), "{}", stdout(&output));
     assert!(stdout(&output).contains("cpu1"));
 }

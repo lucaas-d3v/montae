@@ -48,16 +48,21 @@ pub fn report(catalog: &Catalog, now_utc_micros: i64) -> (String, u8) {
     let summary = catalog.price_report(now_utc_micros);
     let _ = writeln!(
         out,
-        "Catálogo: {} componentes, {} preços, janela de {} dias",
+        "Catálogo: {} componentes, {} preços, recente até {} dias, máximo {} dias",
         catalog.components.len(),
         summary.total,
+        catalog.fresh_price_days,
         catalog.max_price_age_days
     );
     let _ = writeln!(
         out,
-        "Vencidos: {} · vencem em até {PRICE_EXPIRY_WARNING_DAYS} dias: {} · indisponíveis: {} · \
-         sem informação de estoque: {}",
-        summary.stale, summary.expiring_soon, summary.unavailable, summary.availability_unknown
+        "Com aviso: {} · vencidos: {} · vencem em até {PRICE_EXPIRY_WARNING_DAYS} dias: {} · \
+         indisponíveis: {} · sem informação de estoque: {}",
+        summary.aging,
+        summary.stale,
+        summary.expiring_soon,
+        summary.unavailable,
+        summary.availability_unknown
     );
 
     let next = catalog
@@ -96,7 +101,7 @@ pub fn report(catalog: &Catalog, now_utc_micros: i64) -> (String, u8) {
     }
 
     let code = match summary.state() {
-        PriceState::Current => EXIT_OK,
+        PriceState::Current | PriceState::Aging => EXIT_OK,
         PriceState::Expiring => EXIT_WARNING,
         PriceState::Stale | PriceState::NoPrices => EXIT_PROBLEM,
     };
@@ -118,7 +123,8 @@ pub fn run(args: &[String]) -> ExitCode {
     let result = reference_time(args).and_then(|now| {
         let config = Config::from_env()?;
         let catalog = load_catalog_or_unavailable(&config.catalog_path)
-            .map_err(|error| format!("catálogo inválido: {error}"))?;
+            .map_err(|error| format!("catálogo inválido: {error}"))?
+            .with_price_windows(config.fresh_price_days, config.max_price_age_days)?;
         Ok(report(&catalog, now))
     });
     match result {

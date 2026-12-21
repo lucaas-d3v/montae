@@ -6,6 +6,7 @@ pub mod cors;
 pub mod dto;
 pub mod errors;
 pub mod limits;
+pub mod offer;
 pub mod recommend;
 pub mod validation;
 

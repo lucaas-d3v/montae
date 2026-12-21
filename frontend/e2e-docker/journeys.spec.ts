@@ -22,15 +22,15 @@ function expectSameOriginSuccess(calls: Array<{ url: URL; status: number }>, ori
 test('iniciar com orçamento: da home ao resultado do motor, pelo Nginx', async ({ page, request, baseURL }) => {
   const errors = collectPageErrors(page)
   const calls = collectApiCalls(page)
-  const response = await request.post('/api/v1/mount/recommend', { data: { budget_cents: 300_000 } })
+  const response = await request.post('/api/v1/mount/recommend', { data: { budget_cents: 500_000 } })
   expect(response.ok()).toBe(true)
   const real = (await response.json()) as { configs_pagination: { total: number }; review_candidates_pagination: { total: number } }
 
   await page.goto('/')
-  await page.getByLabel('Quanto você pretende gastar?').fill('3.000')
+  await page.getByLabel('Quanto você pretende gastar?').fill('5.000')
   await page.getByRole('button', { name: 'Começar com orçamento' }).click()
 
-  await expect(page).toHaveURL(/\/montar\/orcamento\?orcamento=300000$/)
+  await expect(page).toHaveURL(/\/montar\/orcamento\?orcamento=500000$/)
   const recommended = page.getByRole('region', { name: /Recomendadas/ })
   await expect(recommended.getByRole('heading', { name: /Recomendadas/ })).toContainText(count(real.configs_pagination.total))
   const review = page.getByRole('region', { name: /Em revisão/ })

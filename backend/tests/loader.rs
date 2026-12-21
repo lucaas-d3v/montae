@@ -204,8 +204,79 @@ fn unknown_keys_are_rejected() {
 #[test]
 fn unsupported_format_version_is_rejected() {
     let mut payload = valid_payload();
+    payload["format_version"] = json!(3);
+    assert_rejected(&payload, "supported versions are 1 and 2");
+}
+
+fn v2_payload() -> Value {
+    let mut payload = valid_payload();
     payload["format_version"] = json!(2);
-    assert_rejected(&payload, "unsupported catalog format_version");
+    payload["prices"][0]["id"] = json!("cpu1-oferta");
+    payload
+}
+
+#[test]
+fn v1_prices_get_ids_derived_from_component_and_store_in_file_order() {
+    let mut payload = valid_payload();
+    let copy = payload["prices"][0].clone();
+    payload["prices"].as_array_mut().unwrap().push(copy);
+    let catalog = load(&payload).unwrap();
+    assert_eq!(catalog.format_version, Some(1));
+    let ids: Vec<&str> = catalog
+        .prices
+        .iter()
+        .map(|price| price.id.as_str())
+        .collect();
+    assert_eq!(ids, ["cpu1-loja-de-teste", "cpu1-loja-de-teste-2"]);
+}
+
+#[test]
+fn v1_price_with_explicit_id_is_rejected() {
+    let mut payload = valid_payload();
+    payload["prices"][0]["id"] = json!("cpu1-oferta");
+    assert_rejected(&payload, "unknown key(s): id");
+}
+
+#[test]
+fn v2_keeps_the_explicit_price_id() {
+    let catalog = load(&v2_payload()).unwrap();
+    assert_eq!(catalog.format_version, Some(2));
+    assert_eq!(catalog.prices[0].id, "cpu1-oferta");
+    assert!(catalog.price_by_id("cpu1-oferta").is_some());
+    assert!(catalog.price_by_id("cpu1-loja-de-teste").is_none());
+}
+
+#[test]
+fn v2_price_requires_a_valid_unique_id() {
+    let mut missing = v2_payload();
+    missing["prices"][0].as_object_mut().unwrap().remove("id");
+    assert_rejected(&missing, "prices[0].id is required");
+
+    for invalid in [
+        "Oferta",
+        "oferta_1",
+        "-oferta",
+        "oferta-",
+        "oferta--1",
+        "oferta/1",
+        "",
+    ] {
+        let mut payload = v2_payload();
+        payload["prices"][0]["id"] = json!(invalid);
+        let error = load(&payload).expect_err(invalid);
+        assert!(error.contains("prices[0].id"), "{invalid}: {error}");
+    }
+    let mut too_long = v2_payload();
+    too_long["prices"][0]["id"] = json!("a".repeat(121));
+    assert_rejected(&too_long, "up to 120 characters");
+
+    let mut duplicated = v2_payload();
+    let copy = duplicated["prices"][0].clone();
+    duplicated["prices"].as_array_mut().unwrap().push(copy);
+    assert_rejected(
+        &duplicated,
+        "prices[1].id duplicates price id 'cpu1-oferta'",
+    );
 }
 
 #[test]
@@ -234,6 +305,93 @@ fn affiliate_url_equal_to_listing_url_is_rejected() {
     let mut payload = valid_payload();
     payload["prices"][0]["affiliate_url"] = payload["prices"][0]["url"].clone();
     assert_rejected(&payload, "distinct affiliate link");
+}
+
+#[test]
+fn affiliate_url_on_store_domain_is_accepted() {
+    for (listing, affiliate) in [
+        (
+            "https://www.amazon.com.br/dp/B097K5J1SB",
+            "https://www.amazon.com.br/dp/B097K5J1SB?tag=montae-20",
+        ),
+        (
+            "https://www.amazon.com.br/dp/B097K5J1SB",
+            "https://m.amazon.com.br/dp/B097K5J1SB?tag=montae-20",
+        ),
+        (
+            "https://www.amazon.com.br/dp/B097K5J1SB",
+            "https://amazon.com.br/dp/B097K5J1SB?tag=montae-20",
+        ),
+        (
+            "https://produto.mercadolivre.com.br/MLB-123",
+            "https://www.mercadolivre.com.br/p/MLB-123?aff=1",
+        ),
+    ] {
+        let mut payload = valid_payload();
+        payload["prices"][0]["url"] = json!(listing);
+        payload["prices"][0]["affiliate_url"] = json!(affiliate);
+        assert!(load(&payload).is_ok(), "{listing} -> {affiliate}");
+    }
+}
+
+#[test]
+fn affiliate_url_on_awin_is_accepted_only_for_valid_kabum_links() {
+    let kabum_url = "https://www.kabum.com.br/produto/998284/cpu-xeon";
+    let encoded = "https%3A%2F%2Fwww.kabum.com.br%2Fproduto%2F998284%2Fcpu-xeon";
+
+    for affiliate in [
+        format!("https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}"),
+        format!("https://www.awin1.com/cread.php?ued={encoded}&awinaffid=3196224&awinmid=17729"),
+        format!(
+            "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&clickref=montae&ued={encoded}"
+        ),
+        format!(
+            "https://www.awin1.com:443/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}"
+        ),
+    ] {
+        let mut payload = valid_payload();
+        payload["prices"][0]["store"] = json!("KaBuM!");
+        payload["prices"][0]["url"] = json!(kabum_url);
+        payload["prices"][0]["affiliate_url"] = json!(affiliate);
+        assert!(load(&payload).is_ok(), "should accept {affiliate}");
+    }
+
+    let invalid_cases = [
+        ("http scheme", "Amazon Brasil", "https://www.amazon.com.br/dp/1", "http://www.amazon.com.br/dp/1?tag=x".to_owned()),
+        ("missing url", "KaBuM!", "", format!("https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}")),
+        ("userinfo", "KaBuM!", kabum_url, "https://user:pass@www.kabum.com.br/produto/998284/cpu-xeon?tag=1".to_owned()),
+        ("other store domain", "Amazon Brasil", "https://www.amazon.com.br/dp/1", "https://amzn.to/abc".to_owned()),
+        ("whitespace", "KaBuM!", kabum_url, "https://www.kabum.com.br/produto/998284/cpu-xeon?tag=a b".to_owned()),
+        ("awin for non-kabum store", "Amazon Brasil", kabum_url, format!("https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}")),
+        ("awin for kabum with non-kabum url", "KaBuM!", "https://www.amazon.com.br/dp/1", "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued=https%3A%2F%2Fwww.amazon.com.br%2Fdp%2F1".to_owned()),
+        ("bare awin1.com", "KaBuM!", kabum_url, format!("https://awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}")),
+        ("wrong path", "KaBuM!", kabum_url, format!("https://www.awin1.com/other.php?awinmid=17729&awinaffid=3196224&ued={encoded}")),
+        ("wrong awinmid", "KaBuM!", kabum_url, format!("https://www.awin1.com/cread.php?awinmid=99999&awinaffid=3196224&ued={encoded}")),
+        ("wrong awinaffid", "KaBuM!", kabum_url, format!("https://www.awin1.com/cread.php?awinmid=17729&awinaffid=123456&ued={encoded}")),
+        ("mismatched ued", "KaBuM!", kabum_url, "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued=https%3A%2F%2Fwww.kabum.com.br%2Fproduto%2Fother".to_owned()),
+        ("missing ued", "KaBuM!", kabum_url, "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224".to_owned()),
+        ("duplicate awinmid", "KaBuM!", kabum_url, format!("https://www.awin1.com/cread.php?awinmid=17729&awinmid=17729&awinaffid=3196224&ued={encoded}")),
+        ("duplicate ued", "KaBuM!", kabum_url, format!("https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}&ued={encoded}")),
+        ("extra query param", "KaBuM!", kabum_url, format!("https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&p=1&ued={encoded}")),
+        ("fragment", "KaBuM!", kabum_url, format!("https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}#top")),
+        ("non-443 port", "KaBuM!", kabum_url, format!("https://www.awin1.com:8443/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}")),
+        ("http awin", "KaBuM!", kabum_url, format!("http://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued={encoded}")),
+    ];
+
+    for (label, store, listing, affiliate) in invalid_cases {
+        let mut payload = valid_payload();
+        payload["prices"][0]["store"] = json!(store);
+        if listing.is_empty() {
+            payload["prices"][0].as_object_mut().unwrap().remove("url");
+        } else {
+            payload["prices"][0]["url"] = json!(listing);
+        }
+        payload["prices"][0]["affiliate_url"] = json!(affiliate);
+        assert!(
+            load(&payload).is_err(),
+            "{label}: should reject {affiliate}"
+        );
+    }
 }
 
 #[test]
@@ -290,4 +448,47 @@ fn an_unsupported_origin_is_rejected() {
     let mut payload = valid_payload();
     payload["prices"][0]["origin"] = json!("scraping");
     assert_rejected(&payload, "origin");
+}
+
+// ---- Preço à vista / PIX
+
+#[test]
+fn pix_price_cents_is_optional_and_validated() {
+    let without = load(&valid_payload()).unwrap();
+    assert_eq!(without.prices[0].pix_price_cents, None);
+
+    let mut equal = valid_payload();
+    let price = equal["prices"][0]["price_cents"].clone();
+    equal["prices"][0]["pix_price_cents"] = price.clone();
+    let loaded = load(&equal).unwrap();
+    assert_eq!(loaded.prices[0].pix_price_cents, price.as_u64());
+
+    let mut lower = valid_payload();
+    lower["prices"][0]["price_cents"] = json!(100_000);
+    lower["prices"][0]["pix_price_cents"] = json!(85_000);
+    assert_eq!(
+        load(&lower).unwrap().prices[0].pix_price_cents,
+        Some(85_000)
+    );
+
+    let mut null_pix = valid_payload();
+    null_pix["prices"][0]["pix_price_cents"] = json!(null);
+    assert_eq!(load(&null_pix).unwrap().prices[0].pix_price_cents, None);
+
+    let mut zero = valid_payload();
+    zero["prices"][0]["pix_price_cents"] = json!(0);
+    assert_rejected(&zero, "pix_price_cents must be positive");
+
+    let mut higher = valid_payload();
+    higher["prices"][0]["price_cents"] = json!(100_000);
+    higher["prices"][0]["pix_price_cents"] = json!(100_001);
+    assert_rejected(&higher, "not exceed price_cents");
+
+    let mut negative = valid_payload();
+    negative["prices"][0]["pix_price_cents"] = json!(-1);
+    assert_rejected(&negative, "must not be negative");
+
+    let mut text = valid_payload();
+    text["prices"][0]["pix_price_cents"] = json!("85000");
+    assert_rejected(&text, "must be an integer");
 }

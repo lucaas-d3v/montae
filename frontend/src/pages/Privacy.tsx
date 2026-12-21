@@ -22,7 +22,8 @@ export function Component() {
         <p>Como em qualquer site, o servidor registra acessos: endereço IP, data, página pedida e tipo de navegador. Quando você abre ou recarrega uma página de resultados, o endereço registrado inclui o orçamento. Esses registros servem para manter o site no ar, investigar falhas e conter abuso. O site está hospedado no Render, que processa os acessos em nome do Montaê e pode fazer isso fora do Brasil.</p>
 
         <h2 id="lojas">Quando você vai para uma loja</h2>
-        <p>Os botões "Ver na loja" levam a sites de terceiros, que têm as próprias políticas e podem usar cookies. Em um link de afiliado, a loja ou a rede de afiliados identifica que a visita veio do Montaê. Podemos receber relatórios de cliques e vendas, sem o seu nome nem os dados do pagamento. Veja o <Link to="/afiliados">aviso de afiliados</Link>.</p>
+        <p>Os botões "Ver na loja" passam por um redirecionamento próprio (<code>/r/</code>) antes de abrir a loja registrada no catálogo. Nessa etapa fazemos apenas uma contagem anônima de cliques (identificador da oferta, componente, loja, se o destino é link direto ou de afiliado e data/hora em UTC), sem guardar IP, navegador, origem da visita, cookie nem qualquer dado pessoal.</p>
+        <p>Depois do redirecionamento você entra no site de terceiros, que tem a própria política e pode usar cookies. Em um link de afiliado, a loja ou a rede de afiliados identifica que a visita veio do Montaê. Podemos receber relatórios de cliques e vendas, sem o seu nome nem os dados do pagamento. Veja o <Link to="/afiliados">aviso de afiliados</Link>.</p>
 
         <h2 id="email">Se você escrever para nós</h2>
         <p>Usamos seu e-mail e o conteúdo da mensagem só para responder e resolver o que você pediu.</p>

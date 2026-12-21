@@ -9,7 +9,7 @@ use super::dto::{
     BuildConfigOut, MountRecommendResponse, PageInfoOut, ReviewCandidateOut, ReviewReasonOut,
 };
 use super::errors::ApiError;
-use super::validation::{PageNumber, Pagination};
+use super::validation::{PageNumber, Pagination, existing_parts_error};
 use crate::catalog::Catalog;
 use crate::domain::enums::{
     CompatStatus, Currency, FinancialStatus, PsuAdequacy, RecommendationStatus,
@@ -17,10 +17,18 @@ use crate::domain::enums::{
 use crate::domain::mount::MountRequest;
 use crate::domain::price::Money;
 use crate::mounting::build::{BuildConfig, GenerationResult};
-use crate::mounting::generator::{
-    Candidate, DEFAULT_MAX_COMBOS, UnsupportedMountOption, materialize, search_at,
-};
-use crate::py::datetime::now_utc_micros;
+use crate::mounting::generator::{Candidate, DEFAULT_MAX_COMBOS, materialize, search_at};
+use crate::py::datetime::{civil_from_days, now_utc_micros};
+
+/// Brasília não tem horário de verão desde 2019: o fuso é UTC−3 fixo.
+const BRASILIA_OFFSET_MICROS: i64 = 3 * 3_600_000_000;
+
+/// `DD/MM` do instante no horário de Brasília (UTC−3).
+pub fn format_day_month_br(utc_micros: i64) -> String {
+    let days = (utc_micros - BRASILIA_OFFSET_MICROS).div_euclid(86_400_000_000);
+    let (_year, month, day) = civil_from_days(days);
+    format!("{day:02}/{month:02}")
+}
 
 /// `R$ 1.234,56` em BRL; `USD 12.34` nas demais moedas.
 pub fn format_money(money: Money) -> String {
@@ -343,7 +351,7 @@ fn paginate<'s, T>(items: &'s [T], page: &PageNumber, page_size: u64) -> (&'s [T
 }
 
 fn materialize_page<'a>(
-    catalog: &Catalog,
+    catalog: &'a Catalog,
     page: &[&Candidate<'a>],
     request: &MountRequest,
     now_utc_micros: i64,
@@ -353,11 +361,15 @@ fn materialize_page<'a>(
         .collect()
 }
 
-fn no_match(result: &GenerationResult<'_>, catalog: &Catalog) -> ApiError {
+fn no_match(result: &GenerationResult<'_>, catalog: &Catalog, request: &MountRequest) -> ApiError {
     ApiError::new(
         StatusCode::UNPROCESSABLE_ENTITY,
         "NO_CONFIG_MATCH",
-        "Não foi possível gerar nenhuma configuração com o catálogo atual.",
+        if request.must_use_existing.is_empty() {
+            "Não foi possível gerar nenhuma configuração com o catálogo atual."
+        } else {
+            "Nenhuma montagem compatível usa todas as peças escolhidas."
+        },
         Some(no_config_details(result, catalog)),
     )
 }
@@ -378,23 +390,15 @@ pub fn recommend_at(
     pagination: &Pagination,
     now_utc_micros: i64,
 ) -> Result<Vec<u8>, ApiError> {
-    let found = search_at(catalog, request, DEFAULT_MAX_COMBOS, now_utc_micros).map_err(
-        |UnsupportedMountOption(message)| {
-            ApiError::new(
-                StatusCode::UNPROCESSABLE_ENTITY,
-                "UNSUPPORTED_OPTION",
-                "A opção must_use_existing ainda não é suportada.",
-                Some(message.to_owned()),
-            )
-        },
-    )?;
+    let found = search_at(catalog, request, DEFAULT_MAX_COMBOS, now_utc_micros)
+        .map_err(|error| existing_parts_error(&error, &request.must_use_existing))?;
     if found.candidates.is_empty() {
         let result = GenerationResult {
             configs: Vec::new(),
             rejected: found.rejected,
             limit_reached: found.limit_reached,
         };
-        return Err(no_match(&result, catalog));
+        return Err(no_match(&result, catalog, request));
     }
 
     let (recommended, reviewed): (Vec<&Candidate<'_>>, Vec<&Candidate<'_>>) =

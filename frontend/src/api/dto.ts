@@ -38,12 +38,21 @@ export interface HealthResponse {
 export const OFFER_ORIGINS = ['manual'] as const
 export type OfferOrigin = (typeof OFFER_ORIGINS)[number]
 
+/** Validade do preço calculada pelo backend: até 7 dias `fresh`, 8–30 `aging`, acima de 30 `stale`. */
+export const PRICE_FRESHNESS = ['fresh', 'aging', 'stale'] as const
+export type PriceFreshness = (typeof PRICE_FRESHNESS)[number]
+
 export interface PriceOut {
+  /** Id estável do registro de preço; usado em `/r/{id}`. */
+  id: string
   component_id: string
   store: string
   price_cents: number
+  /** Valor à vista no PIX, só informativo: orçamento e ordenação usam `price_cents`. */
+  pix_price_cents: number | null
   currency: Currency
   last_updated_iso8601: string
+  freshness: PriceFreshness | null
   source: string
   url: string | null
   in_stock: boolean | null
@@ -67,11 +76,13 @@ export interface ComponentOut {
   image_verified_at: string | null
   /** Preço em destaque (primeiro em BRL ou, sem BRL, o primeiro registrado). `null` dentro de montagens. */
   price_cents: number | null
+  pix_price_cents: number | null
   price_currency: Currency | null
   price_store: string | null
   price_source: string | null
   price_url: string | null
   price_updated_at: string | null
+  price_freshness: PriceFreshness | null
   price_in_stock: boolean | null
   price_note: string | null
   price_origin: OfferOrigin | null
@@ -84,6 +95,7 @@ export interface CatalogInfoOut {
   updated_at: string | null
   component_count: number
   price_count: number
+  fresh_price_days: number
   max_price_age_days: number
   explanation: string | null
 }
@@ -147,8 +159,12 @@ export interface BuildConfigOut {
   total_price_cents: number | null
   known_subtotal_cents: number
   currency: Currency
+  price_freshness: PriceFreshness | null
+  oldest_price_observed_at: string | null
+  price_notice: string | null
   missing_price_component_ids: string[]
   stale_price_component_ids: string[]
+  aging_price_component_ids: string[]
   unavailable_component_ids: string[]
   availability_unknown_component_ids: string[]
   incomparable_price_component_ids: string[]
@@ -186,7 +202,7 @@ export interface MountRecommendResponse {
 
 export interface MountRecommendRequest {
   budget_cents: number
-  /** Ainda não suportado pelo motor (`422 UNSUPPORTED_OPTION` quando não vazio). */
+  /** Peças fixadas pelo usuário (no máximo uma por categoria de montagem). */
   must_use_existing?: string[]
 }
 

@@ -53,6 +53,7 @@ As URLs só existem depois que os serviços são criados, então a configuraçã
 | Variável | Serviço no Render | Quando vale | Valor |
 | --- | --- | --- | --- |
 | `VITE_API_BASE` | Static Site | No build | URL da API |
+| `VITE_SITE_URL` | O que faz o build do site | No build | URL pública, só esquema e domínio; vazia vale `https://montae.onrender.com`. Usada em canonical, `og:image`, sitemap e robots.txt |
 | `MONTADOR_CORS_ORIGINS` | Web Service | Ao iniciar | URL do frontend; várias separadas por vírgula, como domínio próprio e URL do Render |
 
 Regras:

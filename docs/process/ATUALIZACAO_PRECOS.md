@@ -2,12 +2,11 @@
 
 **Responsável: a definir.** O catálogo não se atualiza sozinho. Sem essa rotina, o site para de recomendar.
 
-| Item | Situação em 01/11/2026 |
+| Item | Situação em 21/12/2026 |
 | --- | --- |
-| Preços da KaBuM! (26) | Observados em 01/11/2026; vencem em 01/12/2026 |
-| Preços da Amazon (11) | Observados em 25/10/2026; **vencem em 24/11/2026** e não foram recoletados |
+| Preços da KaBuM! (40) e da Amazon (10) | Observados em 20/12/2026; ganham aviso em 27/12/2026 e **vencem em 19/01/2027** |
 | Fonte autorizada de preços | Decisão pendente (`docs/ROADMAP.md`, seção 12) |
-| Janela de validade | 30 dias. O lançamento comercial prevê 7 dias para peças recomendadas |
+| Janela de validade | Até 7 dias sem aviso; de 8 a 30 dias recomendável com aviso; acima de 30 dias não recomenda |
 
 ## Com que frequência
 
@@ -20,14 +19,16 @@ até 23%. **Olhar só o vencimento em 30 dias não basta.**
 1. Rode `make check-prices` para ver o que venceu, o que vence em breve e o que está sem estoque.
 2. Abra a URL de cada oferta e registre em `data/catalog.json`:
    - `price_cents`: o preço regular, em centavos inteiros;
+   - `pix_price_cents`: o valor no PIX, só quando a página o mostra; é o mesmo valor escrito em `note`;
    - `in_stock`: `true` ou `false`, conforme a página;
    - `observed_at`: o instante da observação, com timezone;
    - `source` e `note`: vendedor, se é marketplace, valor à vista/PIX e importação, quando houver.
 3. Confira se a página ainda é **do mesmo produto**. URL antiga pode apontar para outro item.
 4. Atualize `updated_at` com a observação mais recente.
-5. Rode `make check-prices`, `make test` e `make test-e2e`.
-6. Publique, porque o catálogo faz parte da imagem. **Só atualizar o arquivo não muda a produção.**
-7. Confira `GET /health` no endereço público.
+5. Rode `bash frontend/scripts/capture-guides.sh` para refazer os guias de R$ 4.000 e R$ 5.000.
+6. Rode `make check-prices`, `make test` e `make test-e2e`.
+7. Publique, porque o catálogo faz parte da imagem. **Só atualizar o arquivo não muda a produção.**
+8. Confira `GET /health` no endereço público.
 
 **Regras de coleta:** use só o que a loja permite. Nunca contorne bloqueio, CAPTCHA ou `robots.txt`. Não automatize a
 Amazon sem decidir antes o uso da API oficial: as políticas do Programa de Associados restringem a exibição de preço
@@ -52,6 +53,7 @@ endereço público e alerte quando o corpo não contiver `"state":"current"`.
 | --- | --- |
 | `503`, `"status":"unavailable"` | Catálogo ausente ou vazio |
 | `200`, `"status":"degraded"` | Preço vencido ou nenhum preço; recomendações afetadas |
+| `200`, `"status":"ok"`, `"state":"aging"` | Preços entre 8 e 30 dias; recomendados com aviso |
 | `200`, `"status":"ok"`, `"state":"expiring"` | Preços vencem em até 7 dias |
 | `200`, `"status":"ok"`, `"state":"current"` | Sem pendência de prazo; ver `unavailable` |
 

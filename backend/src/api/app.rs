@@ -22,6 +22,7 @@ use super::cors::{AllowedOrigins, cors};
 use super::dto::{CatalogResponse, HealthResponse, PriceHealthOut};
 use super::errors::{ApiError, json_response};
 use super::limits::SearchLimiter;
+use super::offer::{OFFER_PREFIX, offer_redirect};
 use super::recommend::recommend_at;
 use super::validation::validate_recommend;
 use crate::catalog::{Catalog, PriceState};
@@ -48,20 +49,25 @@ pub struct AppState {
 }
 
 #[derive(Clone, Copy)]
-enum Route {
+enum Route<'a> {
     Health,
     Catalog,
     Recommend,
     Check,
     Compare,
+    Offer(&'a str),
     OpenApi,
     Docs,
     Redoc,
     OAuth2Redirect,
 }
 
-impl Route {
-    fn resolve(path: &str) -> Option<Self> {
+impl<'a> Route<'a> {
+    fn resolve(path: &'a str) -> Option<Self> {
+        if let Some(price_id) = path.strip_prefix(OFFER_PREFIX) {
+            return (!price_id.is_empty() && !price_id.contains('/'))
+                .then_some(Self::Offer(price_id));
+        }
         Some(match path {
             "/health" => Self::Health,
             "/api/v1/catalog/components" => Self::Catalog,
@@ -78,7 +84,7 @@ impl Route {
 
     fn allows(self, method: &Method) -> bool {
         match self {
-            Self::Health | Self::Catalog => method == Method::GET,
+            Self::Health | Self::Catalog | Self::Offer(_) => method == Method::GET,
             Self::Recommend | Self::Check | Self::Compare => method == Method::POST,
             Self::OpenApi | Self::Docs | Self::Redoc | Self::OAuth2Redirect => {
                 method == Method::GET || method == Method::HEAD
@@ -88,7 +94,7 @@ impl Route {
 
     const fn allow_header(self) -> &'static str {
         match self {
-            Self::Health | Self::Catalog => "GET",
+            Self::Health | Self::Catalog | Self::Offer(_) => "GET",
             Self::Recommend | Self::Check | Self::Compare => "POST",
             Self::OpenApi | Self::Docs | Self::Redoc | Self::OAuth2Redirect => "GET, HEAD",
         }
@@ -157,7 +163,7 @@ fn internal_server_error() -> Response {
 }
 
 /// `quote(url, safe=":/%#?=@[]!$&'()*+,;")` do `RedirectResponse`.
-fn quote_url(url: &str) -> String {
+pub(super) fn quote_url(url: &str) -> String {
     let mut out = String::with_capacity(url.len());
     for byte in url.bytes() {
         if byte.is_ascii_alphanumeric() || b"_.-~:/%#?=@[]!$&'()*+,;".contains(&byte) {
@@ -205,7 +211,10 @@ async fn dispatch(State(state): State<AppState>, request: Request<Body>) -> Resp
     }
     match route {
         Route::Health => health(&state.catalog, state.clock.now_utc_micros()),
-        Route::Catalog => json(&CatalogResponse::from(state.catalog.as_ref())),
+        Route::Catalog => json(&CatalogResponse::at(
+            state.catalog.as_ref(),
+            state.clock.now_utc_micros(),
+        )),
         Route::Recommend => recommend_handler(state, request)
             .await
             .unwrap_or_else(IntoResponse::into_response),
@@ -222,6 +231,9 @@ async fn dispatch(State(state): State<AppState>, request: Request<Body>) -> Resp
             ),
         )
         .into_response(),
+        Route::Offer(price_id) => {
+            offer_redirect(&state.catalog, price_id, state.clock.now_utc_micros())
+        }
         Route::OpenApi => asset(OPENAPI_JSON, "application/json"),
         Route::Docs => asset(DOCS_HTML, "text/html; charset=utf-8"),
         Route::Redoc => asset(REDOC_HTML, "text/html; charset=utf-8"),
@@ -244,7 +256,11 @@ fn health(catalog: &Catalog, now_utc_micros: i64) -> Response {
     let body = serde_json::to_vec(&HealthResponse {
         status,
         catalog_state: catalog.state,
-        prices: PriceHealthOut::new(&report, catalog.max_price_age_days),
+        prices: PriceHealthOut::new(
+            &report,
+            catalog.fresh_price_days,
+            catalog.max_price_age_days,
+        ),
     })
     .expect("as respostas são sempre serializáveis");
     json_response(code, body)

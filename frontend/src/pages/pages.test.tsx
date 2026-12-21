@@ -11,7 +11,7 @@ import catalogFixture from '../test/fixtures/catalog.json'
 import catalogUnavailable from '../test/fixtures/catalog-unavailable.json'
 import errorNoConfig from '../test/fixtures/error-no-config-match.json'
 import errorValidation from '../test/fixtures/error-validation.json'
-import recommendFixture from '../test/fixtures/recommend-300000.json'
+import recommendFixture from '../test/fixtures/recommend-500000.json'
 import reviewFixture from '../test/fixtures/recommend-100000-review-only.json'
 import { formatBRL } from '../lib/money'
 import { jsonResponse, renderRoute, resetStores, stubApi } from '../test/helpers'
@@ -74,9 +74,9 @@ describe('Montagem por orçamento', () => {
   it('atalho de orçamento consulta direto', async () => {
     const fetchMock = stubApi({ recommend: () => jsonResponse(recommendFixture) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento' })
-    await userEvent.click(screen.getByRole('button', { name: 'R$ 2.500' }))
+    await userEvent.click(screen.getByRole('button', { name: 'R$ 5.000' }))
     await screen.findByRole('heading', { name: /Recomendadas/ })
-    expect(recommendBody(fetchMock.mock.calls.find(([url]) => String(url).includes('recommend')))).toEqual({ budget_cents: 250_000 })
+    expect(recommendBody(fetchMock.mock.calls.find(([url]) => String(url).includes('recommend')))).toEqual({ budget_cents: 500_000 })
   })
 
   it('separa recomendadas de revisão, com totais reais da API', async () => {
@@ -84,7 +84,7 @@ describe('Montagem por orçamento', () => {
     renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=300000' })
     const recommended = await screen.findByRole('region', { name: /Recomendadas/ })
     expect(within(recommended).getAllByRole('article')).toHaveLength(recommendFixture.configs.length)
-    expect(within(recommended).getByText(String(recommendFixture.configs_pagination.total))).toBeTruthy()
+    expect(within(recommended).getByText(recommendFixture.configs_pagination.total.toLocaleString('pt-BR'))).toBeTruthy()
     const review = screen.getByRole('region', { name: /Em revisão/ })
     expect(within(review).queryByRole('article')).toBeNull()
     await userEvent.click(within(review).getByRole('button', { name: 'Mostrar em revisão' }))
@@ -101,10 +101,11 @@ describe('Montagem por orçamento', () => {
     expect(within(review).getAllByRole('article').length).toBeGreaterThan(0)
     const over = reviewFixture.review_candidates.find((candidate) => candidate.financial_status === 'over_budget')
     const suggestion = await screen.findByRole('button', { name: /^Consultar com R\$/ })
-    expect(suggestion.textContent).toContain('2.649,57')
-    expect(over?.total_price_cents).toBe(264_957)
+    expect(over?.total_price_cents).toBeTruthy()
+    const cents = over?.total_price_cents as number
+    expect(suggestion.textContent).toContain(formatBRL(cents))
     await userEvent.click(suggestion)
-    await waitFor(() => expect(location()).toBe('/montar/orcamento?orcamento=264957'))
+    await waitFor(() => expect(location()).toBe(`/montar/orcamento?orcamento=${cents}`))
     await waitFor(() => expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('recommend')).length).toBeGreaterThanOrEqual(2))
   })
 
@@ -181,12 +182,25 @@ describe('Montagem por orçamento', () => {
     expect(screen.getByText('Duas configurações lado a lado')).toBeTruthy()
   })
 
-  it('com peças manuais, deixa claro que não são requisito e só conta coincidências', async () => {
+  it('com peças manuais na bancada sem fixar na URL, oferece usá-las como requisito', async () => {
     const first = recommendFixture.configs[0]
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
-    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=300000', build: { slots: { cpu: first?.cpu.id ?? '' } } })
-    expect(await screen.findByText('Suas peças não entram como requisito')).toBeTruthy()
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000', build: { slots: { cpu: first?.cpu.id ?? '' } } })
+    expect(await screen.findByText('Sua bancada tem peças escolhidas manualmente')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Usar as peças da bancada' })).toBeTruthy()
     expect((await screen.findAllByText('1 de 1 peça da bancada coincide')).length).toBeGreaterThan(0)
+  })
+
+  it('envia pecas da URL como must_use_existing e permite limpar o filtro', async () => {
+    const first = recommendFixture.configs[0]
+    const cpuId = first?.cpu.id ?? ''
+    const fetchMock = stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: `/montar/orcamento?orcamento=500000&pecas=${cpuId}` })
+    expect(await screen.findByText('Completando com 1 peça escolhida')).toBeTruthy()
+    const call = fetchMock.mock.calls.find(([url]) => String(url).includes('recommend'))
+    expect(recommendBody(call)).toEqual({ budget_cents: 500_000, must_use_existing: [cpuId] })
+    await userEvent.click(screen.getByRole('button', { name: 'Consultar sem as peças' }))
+    await waitFor(() => expect(location()).toBe('/montar/orcamento?orcamento=500000'))
   })
 })
 
@@ -221,7 +235,7 @@ describe('Catálogo', () => {
     await waitFor(() => expect(location()).toContain('preco=com'))
     await userEvent.selectOptions(screen.getByLabelText('Ordenar por'), 'preco_asc')
     await waitFor(() => expect(location()).toContain('ordem=preco_asc'))
-    const prices = screen.getAllByRole('article').map((article) => within(article).getByText(/^R\$/).textContent)
+    const prices = screen.getAllByRole('article').map((article) => within(article).getByText(/^R\$ [\d.,]+$/).textContent)
     const cpuPrices = catalogFixture.components.filter((component) => component.component_type === 'cpu' && component.price_cents !== null).map((component) => component.price_cents as number)
     expect(prices).toHaveLength(cpuPrices.length)
     expect(prices[0]).toBe(formatBRL(Math.min(...cpuPrices)))
@@ -306,7 +320,8 @@ describe('Detalhe do componente', () => {
     expect(screen.getByRole('link', { name: /página de origem/ }).getAttribute('rel')).toBe('noopener noreferrer')
     const store = screen.getByRole('link', { name: /Ver na loja KaBuM!/ })
     const offer = catalogFixture.components.find((component) => component.id === 'cpu-intel-xeon-e5-2650-v4')?.prices[0]
-    expect(store.getAttribute('href')).toBe(offer?.url)
+    expect(store.getAttribute('href')).toBe(`/r/${offer?.id}`)
+    expect(store.getAttribute('rel')).toBe('sponsored noopener')
     expect(screen.getByRole('img', { name: /Ilustração da categoria/ }).getAttribute('src')).toContain('fallback-cpu')
     expect(document.title).toContain('E5-2650')
   })
@@ -320,8 +335,12 @@ describe('Detalhe do componente', () => {
   })
 
   it('componente sem oferta diz que não tem preço', async () => {
-    stubApi()
-    renderRoute(<ComponentDetailPage />, route('cpu-intel-xeon-e3-1220-v2'))
+    const first = catalogFixture.components.find((component) => component.component_type === 'cpu')
+    const components = catalogFixture.components.map((component) =>
+      component.id === first?.id ? { ...component, price_cents: null, price_currency: null, price_store: null, price_source: null, price_url: null, price_updated_at: null, price_in_stock: null, price_note: null, price_origin: null, prices: [] } : component,
+    )
+    stubApi({ catalog: () => jsonResponse({ ...catalogFixture, components }) })
+    renderRoute(<ComponentDetailPage />, route(first?.id ?? 'sem-preco'))
     expect(await screen.findByText(/Nenhuma oferta deste componente/)).toBeTruthy()
     expect(screen.queryByRole('link', { name: /Ver na loja/ })).toBeNull()
   })
@@ -358,7 +377,7 @@ describe('Montagem por peças', () => {
   it('escolhe uma peça por slot, preserva as demais e permite conflito', async () => {
     stubApi()
     const { store } = renderRoute(<PartsPage />, { path: '/montar/pecas', route: '/montar/pecas?tipo=motherboard' })
-    const conflict = await screen.findByRole('button', { name: /Adicionar à bancada: Placa Mãe Machinist PR9/ })
+    const conflict = await screen.findByRole('button', { name: /Adicionar à bancada: Placa[- ]Mãe Machinist PR9/i })
     await userEvent.click(conflict)
     expect(store.getState().slots.motherboard).toBe('mb-machinist-pr9-x99')
     await userEvent.click(screen.getByRole('tab', { name: /Fontes/ }))
@@ -367,21 +386,21 @@ describe('Montagem por peças', () => {
     expect(Object.keys(store.getState().slots).sort()).toEqual(['motherboard', 'psu'])
   })
 
-  it('a ponte para o motor não envia as peças como requisito', async () => {
+  it('a ponte para o motor envia as peças da bancada como must_use_existing', async () => {
     const fetchMock = stubApi({ recommend: () => jsonResponse(recommendFixture) })
     const { store } = renderRoute(<PartsPage />, {
       path: '/montar/pecas',
       build: { slots: { cpu: 'cpu-intel-xeon-e5-2650-v4' } },
       extraRoutes: [{ path: '/montar/orcamento', element: <BudgetPage /> }],
     })
-    await userEvent.click(screen.getByRole('button', { name: 'Comparar com as recomendações do motor' }))
-    expect(screen.getByText(/não recebe estas peças como requisito/)).toBeTruthy()
-    await userEvent.type(screen.getByLabelText('Quanto você pretende gastar?'), '3000')
-    await userEvent.click(screen.getByRole('button', { name: 'Ver recomendações' }))
-    expect(await screen.findByText('Suas peças não entram como requisito')).toBeTruthy()
-    expect(store.getState().budgetCents).toBe(300_000)
+    await userEvent.click(screen.getByRole('button', { name: 'Completar a montagem com o motor' }))
+    expect(screen.getByText(/mantendo todas as peças que já estão na bancada/)).toBeTruthy()
+    await userEvent.type(screen.getByLabelText('Quanto você pretende gastar?'), '5000')
+    await userEvent.click(screen.getByRole('button', { name: 'Completar montagem' }))
+    expect(await screen.findByText('Completando com 1 peça escolhida')).toBeTruthy()
+    expect(store.getState().budgetCents).toBe(500_000)
     const call = fetchMock.mock.calls.find(([url]) => String(url).includes('recommend'))
-    expect(recommendBody(call)).toEqual({ budget_cents: 300_000 })
+    expect(recommendBody(call)).toEqual({ budget_cents: 500_000, must_use_existing: ['cpu-intel-xeon-e5-2650-v4'] })
   })
 })
 

@@ -19,6 +19,8 @@ fn defaults_match_the_development_setup() {
     let config = config(&[]).unwrap();
     assert_eq!(config.host, "127.0.0.1");
     assert_eq!(config.port, 8080);
+    assert_eq!(config.fresh_price_days, 7);
+    assert_eq!(config.max_price_age_days, 30);
     assert_eq!(config.catalog_path, default_catalog_path());
     assert!(default_catalog_path().ends_with("data/catalog.json"));
 }
@@ -106,6 +108,28 @@ fn invalid_concurrent_searches_are_rejected() {
             error.contains("MONTADOR_MAX_CONCURRENT_SEARCHES"),
             "{error}"
         );
+    }
+}
+
+#[test]
+fn price_windows_are_configurable_and_validated() {
+    let parsed = config(&[
+        ("MONTADOR_PRICE_FRESH_DAYS", "10"),
+        ("MONTADOR_PRICE_MAX_AGE_DAYS", "45"),
+    ])
+    .unwrap();
+    assert_eq!(parsed.fresh_price_days, 10);
+    assert_eq!(parsed.max_price_age_days, 45);
+
+    let inverted = config(&[
+        ("MONTADOR_PRICE_FRESH_DAYS", "31"),
+        ("MONTADOR_PRICE_MAX_AGE_DAYS", "30"),
+    ]);
+    assert!(inverted.is_err());
+
+    for invalid in ["-1", "sete"] {
+        assert!(config(&[("MONTADOR_PRICE_FRESH_DAYS", invalid)]).is_err());
+        assert!(config(&[("MONTADOR_PRICE_MAX_AGE_DAYS", invalid)]).is_err());
     }
 }
 

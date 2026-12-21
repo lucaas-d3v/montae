@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { BuildConfigOut, ComponentOut, ReviewCandidateOut } from '../../api/dto'
 import { parseCatalogResponse, parseRecommendResponse } from '../../api/guards'
 import catalogFixture from '../../test/fixtures/catalog.json'
-import recommendFixture from '../../test/fixtures/recommend-300000.json'
+import recommendFixture from '../../test/fixtures/recommend-500000.json'
 import reviewFixture from '../../test/fixtures/recommend-100000-review-only.json'
 import { CompareView } from './CompareView'
 import { ConfigCard } from './ConfigCard'
@@ -20,7 +20,7 @@ function setup(config: BuildConfigOut, overrides: Partial<Parameters<typeof Conf
   const handlers = { onToggleExpanded: vi.fn(), onToggleCompare: vi.fn(), onApply: vi.fn() }
   render(
     <MemoryRouter>
-      <ConfigCard config={config} position={1} budgetCents={300_000} catalogById={byId} bench={{}} expanded={false} compareSelected={false} compareDisabled={false} {...handlers} {...overrides} />
+      <ConfigCard config={config} position={1} budgetCents={500_000} catalogById={byId} bench={{}} expanded={false} compareSelected={false} compareDisabled={false} {...handlers} {...overrides} />
     </MemoryRouter>,
   )
   return handlers
@@ -33,25 +33,31 @@ describe('ConfigCard', () => {
   })
 
   it('nunca apresenta oferta indisponível como disponível', () => {
-    setup({ ...candidate, unavailable_component_ids: [candidate.cpu.id] }, { expanded: true })
+    setup({ ...candidate, unavailable_component_ids: [candidate.cpu.id], availability_unknown_component_ids: [] }, { expanded: true })
     expect(screen.queryByText('Ofertas disponíveis na última observação')).toBeNull()
     expect(screen.getByText('Há oferta indisponível na última observação')).toBeTruthy()
-    expect(screen.getByText('Oferta indisponível')).toBeTruthy()
+    expect(screen.getAllByText('Oferta indisponível').length).toBeGreaterThan(0)
   })
 
   it('não trata estoque desconhecido como disponível', () => {
-    setup({ ...candidate, availability_unknown_component_ids: [candidate.cpu.id] }, { expanded: true })
+    setup({ ...candidate, unavailable_component_ids: [], availability_unknown_component_ids: [candidate.cpu.id] }, { expanded: true })
     expect(screen.queryByText('Ofertas disponíveis na última observação')).toBeNull()
     expect(screen.getByText('Há oferta sem informação de estoque')).toBeTruthy()
-    expect(screen.getByText('Disponibilidade não informada')).toBeTruthy()
+    expect(screen.getAllByText('Disponibilidade não informada').length).toBeGreaterThan(0)
+  })
+
+  it('mostra o aviso de preço aging sem tirar a recomendação', () => {
+    setup({ ...recommended, price_freshness: 'aging', price_notice: 'Preço visto em 20/12, confira na loja', aging_price_component_ids: [recommended.cpu.id] })
+    expect(screen.getByText('Recomendada')).toBeTruthy()
+    expect(screen.getByText('Preço visto em 20/12, confira na loja')).toBeTruthy()
   })
 
   it('identifica a opção, o total e a diferença para o orçamento', () => {
     setup(recommended)
     expect(screen.getByRole('article', { name: 'Opção 1' })).toBeTruthy()
     expect(screen.getByText('OPÇÃO 01')).toBeTruthy()
-    expect(screen.getByText('R$ 2.814,84')).toBeTruthy()
-    expect(screen.getByText('Sobram R$ 185,16 do orçamento')).toBeTruthy()
+    expect(screen.getByText('R$ 3.513,46')).toBeTruthy()
+    expect(screen.getByText('Sobram R$ 1.486,54 do orçamento')).toBeTruthy()
   })
 
   it('mostra os oito slots e os três estados independentes', () => {
@@ -67,7 +73,7 @@ describe('ConfigCard', () => {
   it('o preço de cada peça vem do catálogo e fica ausente sem ele', () => {
     setup(recommended, { catalogById: new Map() })
     expect(screen.queryByText(/KaBuM!/)).toBeNull()
-    expect(screen.getByText('R$ 2.814,84')).toBeTruthy()
+    expect(screen.getByText('R$ 3.513,46')).toBeTruthy()
   })
 
   it('cada peça diz se estava indisponível ou sem estoque informado', () => {
@@ -99,7 +105,7 @@ describe('ConfigCard', () => {
     setup({ ...recommended, total_price_cents: null, known_subtotal_cents: 120_000, financial_status: 'indeterminate' })
     expect(screen.getAllByText('Custo indeterminado').length).toBeGreaterThan(0)
     expect(screen.getByText('Subtotal conhecido: R$ 1.200,00')).toBeTruthy()
-    expect(screen.queryByText('R$ 2.814,84')).toBeNull()
+    expect(screen.queryByText('R$ 3.513,46')).toBeNull()
   })
 
   it('sem GPU, explica que o processador documenta gráficos integrados', () => {
@@ -174,8 +180,8 @@ describe('Por que esta configuração?', () => {
     setup(recommended, { expanded: true })
     await userEvent.click(screen.getByRole('button', { name: 'Onde comprar' }))
     const link = screen.getByRole('link', { name: `Ver na loja KaBuM!: ${recommended.cpu.name}` })
-    expect(link.getAttribute('href')).toBe(byId.get(recommended.cpu.id)?.prices[0]?.url)
-    expect(link.getAttribute('rel')).toContain('sponsored')
+    expect(link.getAttribute('href')).toBe(`/r/${byId.get(recommended.cpu.id)?.prices[0]?.id}`)
+    expect(link.getAttribute('rel')).toBe('sponsored noopener')
   })
 
   it('em "Onde comprar", cada oferta mostra a origem e a data da verificação (C-02)', async () => {
@@ -199,7 +205,7 @@ describe('CompareView', () => {
             { config: recommended, position: 1 },
             { config: second, position: 2 },
           ]}
-          budgetCents={300_000}
+          budgetCents={500_000}
           onRemove={() => undefined}
           onClear={() => undefined}
         />
@@ -208,7 +214,7 @@ describe('CompareView', () => {
     expect(screen.getByText('Duas configurações lado a lado')).toBeTruthy()
     expect(screen.getByText('OPÇÃO 01')).toBeTruthy()
     expect(screen.getByText('OPÇÃO 02')).toBeTruthy()
-    expect(screen.getByText('R$ 2.814,84')).toBeTruthy()
+    expect(screen.getByText('R$ 3.513,46')).toBeTruthy()
     for (const title of ['Preço total', 'Em relação ao orçamento', 'Compatibilidade', 'Adequação da fonte', 'Estado financeiro', 'Processador', 'Placa-mãe', 'Memória RAM', 'Armazenamento', 'Placa de vídeo', 'Cooler', 'Gabinete', 'Fonte']) {
       expect(screen.getByRole('columnheader', { name: new RegExp(`^${title}`) })).toBeTruthy()
     }
@@ -219,7 +225,7 @@ describe('CompareView', () => {
   it('com uma só, pede a segunda', () => {
     render(
       <MemoryRouter>
-        <CompareView entries={[{ config: recommended, position: 1 }]} budgetCents={300_000} onRemove={() => undefined} onClear={() => undefined} />
+        <CompareView entries={[{ config: recommended, position: 1 }]} budgetCents={500_000} onRemove={() => undefined} onClear={() => undefined} />
       </MemoryRouter>,
     )
     expect(screen.getByText('Escolha mais uma configuração')).toBeTruthy()

@@ -152,7 +152,7 @@ fn real_catalog_finds_every_possible_recommendation_within_the_limit() {
     })
     .unwrap();
 
-    for budget in [300_000, 500_000, 5_000_000] {
+    for budget in [300_000, 400_000, 500_000, 5_000_000] {
         let request = MountRequest::new(budget);
         let everything = search_at(&reduced, &request, 0, at).unwrap();
         let limited = search_at(&catalog, &request, DEFAULT_MAX_COMBOS, at).unwrap();

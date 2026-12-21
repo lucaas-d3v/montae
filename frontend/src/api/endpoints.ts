@@ -28,7 +28,7 @@ export interface RecommendParams {
   configPageSize?: number
   reviewPage?: number
   reviewPageSize?: number
-  /** Enviado só quando não vazio; o motor atual responde `422 UNSUPPORTED_OPTION`. */
+  /** Peças fixadas (enviado só quando não vazio). */
   mustUseExisting?: string[]
 }
 

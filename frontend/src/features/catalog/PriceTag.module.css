@@ -12,6 +12,11 @@
   line-height: var(--leading-tight);
 }
 
+.pix {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
 .meta {
   font-size: var(--text-xs);
   color: var(--color-text-secondary);

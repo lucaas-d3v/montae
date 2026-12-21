@@ -2,16 +2,16 @@ import { expect, test } from './fixtures.ts'
 import { collectPageErrors, count, realCatalog, realRecommend } from './helpers.ts'
 
 test.describe('Montagem por orçamento', () => {
-  test('da home ao resultado de R$ 3.000, com os dados reais do motor', async ({ page, request }) => {
+  test('da home ao resultado de R$ 5.000, com os dados reais do motor', async ({ page, request }) => {
     const errors = collectPageErrors(page)
-    const real = await realRecommend(request, 300_000)
+    const real = await realRecommend(request, 500_000)
 
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1, name: 'Monte seu PC com inteligência.' })).toBeVisible()
-    await page.getByLabel('Quanto você pretende gastar?').fill('3.000')
+    await page.getByLabel('Quanto você pretende gastar?').fill('5.000')
     await page.getByRole('button', { name: 'Começar com orçamento' }).click()
 
-    await expect(page).toHaveURL(/\/montar\/orcamento\?orcamento=300000$/)
+    await expect(page).toHaveURL(/\/montar\/orcamento\?orcamento=500000$/)
     const recommended = page.getByRole('region', { name: /Recomendadas/ })
     await expect(recommended.getByRole('heading', { name: /Recomendadas/ })).toContainText(count(real.configs_pagination.total))
     const review = page.getByRole('region', { name: /Em revisão/ })
@@ -107,20 +107,20 @@ test.describe('Montagem por orçamento', () => {
   })
 
   test('voltar pelo menu reabre a última consulta', async ({ page }) => {
-    await page.goto('/montar/orcamento?orcamento=300000')
+    await page.goto('/montar/orcamento?orcamento=500000')
     await expect(page.getByRole('heading', { name: /Recomendadas/ })).toBeVisible()
     const nav = page.getByRole('navigation', { name: 'Navegação principal' })
     await nav.getByRole('link', { name: 'Catálogo' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Catálogo de componentes' })).toBeVisible()
     await nav.getByRole('link', { name: 'Orçamento' }).click()
-    await expect(page).toHaveURL(/orcamento=300000/)
+    await expect(page).toHaveURL(/orcamento=500000/)
     await expect(page.getByRole('heading', { name: /Recomendadas/ })).toBeVisible()
   })
 
   test('leva a configuração para a bancada, com desfazer', async ({ page, request }) => {
-    const real = await realRecommend(request, 300_000)
+    const real = await realRecommend(request, 500_000)
     expect(real.configs.length, 'o catálogo de referência precisa de recomendação').toBeGreaterThan(0)
-    await page.goto('/montar/orcamento?orcamento=300000')
+    await page.goto('/montar/orcamento?orcamento=500000')
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
     await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).click()
     await expect(bench.getByText('8/8 slots')).toBeVisible()
@@ -151,9 +151,12 @@ test.describe('Catálogo', () => {
 
     const offer = target.prices[0]
     const store = page.getByRole('link', { name: `Ver na loja ${offer?.store}` })
-    await expect(store).toHaveAttribute('href', offer?.url ?? '')
+    await expect(store).toHaveAttribute('href', `/r/${offer?.id ?? ''}`)
     await expect(store).toHaveAttribute('target', '_blank')
-    await expect(store).toHaveAttribute('rel', 'noopener noreferrer sponsored')
+    await expect(store).toHaveAttribute('rel', 'sponsored noopener')
+    const redirect = await page.request.get(`/r/${offer?.id ?? ''}`, { maxRedirects: 0 })
+    expect(redirect.status()).toBe(302)
+    expect(redirect.headers()['location']).toBe(offer?.url)
     await expect(page.getByText(/você sai do Montaê/)).toBeVisible()
     // C-02: a oferta diz que é de coleta manual e quando foi verificada.
     await expect(page.getByText(/^Coleta manual · verificado em \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible()
@@ -234,11 +237,12 @@ test.describe('Bancada', () => {
 
   test('o motor aponta peças incompatíveis e reconhece uma montagem completa', async ({ page, request }) => {
     const { components } = await realCatalog(request)
-    const { configs } = await realRecommend(request, 300_000)
+    const { configs } = await realRecommend(request, 500_000)
     const parts = new Map(components.map((component) => [component.id, component]))
-    const wrongBoard = components.find((component) => component.component_type === 'motherboard' && component.id === 'mb-msi-b550-a-pro')
     const chosen = (configs[0]?.id ?? '').split('|').map((id) => parts.get(id))
-    if (!wrongBoard || chosen.length !== 8) throw new Error('o catálogo de referência mudou: o teste precisa de uma placa AM4 e de uma recomendação')
+    const cpuSocket = chosen.find((component) => component?.component_type === 'cpu')?.socket
+    const wrongBoard = components.find((component) => component.component_type === 'motherboard' && component.socket && component.socket !== cpuSocket)
+    if (!wrongBoard || chosen.length < 7) throw new Error('o catálogo de referência mudou: o teste precisa de uma placa incompatível e de uma recomendação')
     const slots = Object.fromEntries(chosen.map((component) => [component?.component_type, component?.id]))
     const store = (value: Record<string, unknown>) =>
       page.evaluate((stored) => window.sessionStorage.setItem('montae.build', JSON.stringify({ version: 1, budgetCents: null, origin: { type: 'manual' }, slots: stored })), value)
@@ -269,6 +273,16 @@ test.describe('Bancada', () => {
   })
 
   test('peça sem preço deixa o subtotal incompleto', async ({ page }) => {
+    // O catálogo ativo só tem peças com preço; a resposta real é alterada para tirar o preço de uma CPU.
+    await page.route('**/api/v1/catalog/components', async (route) => {
+      const response = await route.fetch()
+      const body = (await response.json()) as { components: Array<Record<string, unknown>> }
+      const cpu = body.components.find((component) => component['component_type'] === 'cpu')
+      if (cpu) {
+        Object.assign(cpu, { price_cents: null, price_currency: null, price_store: null, price_source: null, price_url: null, price_updated_at: null, price_in_stock: null, price_note: null, price_origin: null, prices: [] })
+      }
+      await route.fulfill({ response, json: body })
+    })
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
     await page.goto('/montar/pecas?tipo=cpu&preco=sem')
     await page.getByRole('button', { name: /^Adicionar à bancada: / }).first().click()
@@ -285,16 +299,17 @@ test.describe('Bancada', () => {
     expect(errors).toEqual([])
   })
 
-  test('a ponte para o motor não envia as peças como requisito', async ({ page }) => {
+  test('a ponte para o motor envia as peças da bancada como must_use_existing', async ({ page }) => {
     await page.goto('/montar/pecas?tipo=psu&preco=com')
     await page.getByRole('button', { name: /^Adicionar à bancada: / }).first().click()
-    await page.getByRole('button', { name: 'Comparar com as recomendações do motor' }).click()
-    await page.getByLabel('Quanto você pretende gastar?').fill('3000')
+    await page.getByRole('button', { name: 'Completar a montagem com o motor' }).click()
+    await page.getByLabel('Quanto você pretende gastar?').fill('5000')
     const requestPromise = page.waitForRequest((r) => r.url().includes('/mount/recommend'))
-    await page.getByRole('button', { name: 'Ver recomendações', exact: true }).click()
+    await page.getByRole('button', { name: 'Completar montagem', exact: true }).click()
     const sent = await requestPromise
-    expect(sent.postDataJSON()).toEqual({ budget_cents: 300_000 })
-    await expect(page.getByText('Suas peças não entram como requisito')).toBeVisible()
+    expect(sent.postDataJSON().budget_cents).toBe(500_000)
+    expect(sent.postDataJSON().must_use_existing).toHaveLength(1)
+    await expect(page.getByText('Completando com 1 peça escolhida')).toBeVisible()
   })
 })
 
@@ -315,8 +330,8 @@ test.describe('Rotas', () => {
   }
 
   test('redirecionamento antigo preserva a query', async ({ page }) => {
-    await page.goto('/montar-orcamento?orcamento=300000')
-    await expect(page).toHaveURL(/\/montar\/orcamento\?orcamento=300000$/)
+    await page.goto('/montar-orcamento?orcamento=500000')
+    await expect(page).toHaveURL(/\/montar\/orcamento\?orcamento=500000$/)
     await expect(page.getByRole('heading', { name: /Recomendadas/ })).toBeVisible()
   })
 
@@ -342,5 +357,26 @@ test.describe('Rotas', () => {
     await expect(skip).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('main')).toBeFocused()
+  })
+})
+
+test.describe('Páginas de busca', () => {
+  for (const budget of [400_000, 500_000]) {
+    test(`o guia de ${budget / 100} reais mostra a montagem do motor e abre na consulta`, async ({ page, request }) => {
+      const real = await realRecommend(request, budget)
+      await page.goto('/')
+      await page.getByRole('contentinfo').getByRole('link', { name: `PC até R$ ${budget / 100_000}.000` }).click()
+      await expect(page).toHaveURL(new RegExp(`/pc-ate-${budget / 100}-reais$`))
+      await expect(page.getByText(`${count(real.configs_pagination.total)} montagens recomendadas`)).toBeVisible()
+      await expect(page.locator('.parts li').first()).toContainText(real.configs[0]?.cpu.name ?? 'sem recomendação')
+      await page.getByRole('link', { name: 'Abrir esta montagem no Montaê' }).click()
+      await expect(page.getByRole('region', { name: /Recomendadas/ }).getByRole('article')).toHaveCount(1)
+    })
+  }
+
+  test('robots.txt, sitemap e og:image usam a URL pública', async ({ request }) => {
+    expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /r/')
+    expect(await (await request.get('/sitemap.xml')).text()).toContain('/pc-ate-4000-reais</loc>')
+    expect(await (await request.get('/')).text()).toMatch(/property="og:image" content="https:\/\/[^"]+\/apple-touch-icon\.png"/)
   })
 })

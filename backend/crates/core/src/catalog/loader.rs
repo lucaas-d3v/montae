@@ -8,13 +8,16 @@ use std::path::{Path, PathBuf};
 use super::{Catalog, CatalogParts};
 use crate::domain::component::{Component, Specs};
 use crate::domain::enums::{CatalogState, ComponentType, Currency, OfferOrigin, Platform};
-use crate::domain::price::{PriceRecord, parse_utc_micros};
+use crate::domain::price::{MAX_PRICE_ID_LEN, PriceRecord, is_valid_price_id, parse_utc_micros};
 use crate::py::datetime::{from_iso_format, is_canonical_date};
 use crate::py::json::{JsonError, PyValue, loads_str};
 use crate::py::text::{is_blank, str_repr};
 use crate::py::url::scheme_and_netloc;
 
-const SUPPORTED_FORMAT_VERSION: u32 = 1;
+/// Versão escrita pelos arquivos atuais: cada preço tem `id` explícito.
+pub const CURRENT_FORMAT_VERSION: u32 = 2;
+/// Versão anterior, ainda aceita: os ids de preço são derivados de componente e loja.
+pub const LEGACY_FORMAT_VERSION: u32 = 1;
 
 const COMPONENT_KEYS: &[&str] = &[
     "id",
@@ -30,10 +33,28 @@ const COMPONENT_KEYS: &[&str] = &[
     "image_source_url",
     "image_verified_at",
 ];
-const PRICE_KEYS: &[&str] = &[
+const PRICE_KEYS_V1: &[&str] = &[
     "component_id",
     "store",
     "price_cents",
+    "pix_price_cents",
+    "currency",
+    "url",
+    "affiliate_url",
+    "in_stock",
+    "shipping_available",
+    "shipping_note",
+    "observed_at",
+    "origin",
+    "source",
+    "note",
+];
+const PRICE_KEYS_V2: &[&str] = &[
+    "id",
+    "component_id",
+    "store",
+    "price_cents",
+    "pix_price_cents",
     "currency",
     "url",
     "affiliate_url",
@@ -320,10 +341,27 @@ fn parse_components(raw: &PyValue, path: &str) -> Result<Vec<Component>, Catalog
 fn parse_price(
     raw: &PyValue,
     known_ids: &HashSet<&str>,
+    format_version: u32,
     context: &str,
 ) -> Result<PriceRecord, CatalogLoadError> {
     let data = require_mapping(raw, context)?;
-    reject_unknown_keys(data, PRICE_KEYS, context)?;
+    let keys = if format_version == LEGACY_FORMAT_VERSION {
+        PRICE_KEYS_V1
+    } else {
+        PRICE_KEYS_V2
+    };
+    reject_unknown_keys(data, keys, context)?;
+    let explicit_id = if format_version == LEGACY_FORMAT_VERSION {
+        None
+    } else {
+        let id = require_string(data, "id", context)?;
+        if !is_valid_price_id(&id) {
+            return fail(format!(
+                "{context}.id must use lowercase letters, digits and single hyphens, up to {MAX_PRICE_ID_LEN} characters"
+            ));
+        }
+        Some(id)
+    };
 
     let component_id = require_string(data, "component_id", context)?;
     if !known_ids.contains(component_id.as_str()) {
@@ -351,6 +389,25 @@ fn parse_price(
         Some(_) => {
             return fail(format!(
                 "{context}.price_cents must be an integer number of cents"
+            ));
+        }
+    };
+    let pix_price_cents = match lookup(data, "pix_price_cents") {
+        None | Some(PyValue::Null) => None,
+        Some(PyValue::Int(digits)) if digits.starts_with('-') => {
+            return fail(format!("{context}.pix_price_cents must not be negative"));
+        }
+        Some(PyValue::Int(digits)) => match digits.parse::<u64>() {
+            Ok(value) => Some(value),
+            Err(_) => {
+                return fail(format!(
+                    "{context}.pix_price_cents exceeds the supported range"
+                ));
+            }
+        },
+        Some(_) => {
+            return fail(format!(
+                "{context}.pix_price_cents must be an integer number of cents or null"
             ));
         }
     };
@@ -396,6 +453,9 @@ fn parse_price(
         observed_at,
         source,
     );
+    if let Some(id) = explicit_id {
+        record.id = id;
+    }
     record.url = url;
     record.affiliate_url = affiliate_url;
     record.in_stock = in_stock;
@@ -403,6 +463,7 @@ fn parse_price(
     record.shipping_note = shipping_note;
     record.note = note;
     record.origin = origin;
+    record.pix_price_cents = pix_price_cents;
     if let Err(error) = record.validate() {
         return fail(format!("{context} is invalid: {error}"));
     }
@@ -412,6 +473,7 @@ fn parse_price(
 fn parse_prices(
     raw: &PyValue,
     components: &[Component],
+    format_version: u32,
     path: &str,
 ) -> Result<Vec<PriceRecord>, CatalogLoadError> {
     let context = format!("{path}: prices");
@@ -419,11 +481,30 @@ fn parse_prices(
         return fail(format!("{context} must be an array"));
     };
     let known_ids: HashSet<&str> = components.iter().map(|c| c.id.as_str()).collect();
-    items
+    let prices: Vec<PriceRecord> = items
         .iter()
         .enumerate()
-        .map(|(index, item)| parse_price(item, &known_ids, &format!("{context}[{index}]")))
-        .collect()
+        .map(|(index, item)| {
+            parse_price(
+                item,
+                &known_ids,
+                format_version,
+                &format!("{context}[{index}]"),
+            )
+        })
+        .collect::<Result<_, _>>()?;
+    if format_version != LEGACY_FORMAT_VERSION {
+        let mut seen = HashSet::new();
+        for (index, price) in prices.iter().enumerate() {
+            if !seen.insert(price.id.as_str()) {
+                return fail(format!(
+                    "{context}[{index}].id duplicates price id {}",
+                    str_repr(&price.id)
+                ));
+            }
+        }
+    }
+    Ok(prices)
 }
 
 fn parse_catalog(text: &str, path: &str) -> Result<Catalog, CatalogLoadError> {
@@ -452,12 +533,15 @@ fn parse_catalog(text: &str, path: &str) -> Result<Catalog, CatalogLoadError> {
         Some(PyValue::Int(digits)) => digits,
         Some(_) => return fail(format!("{path}: format_version must be an integer")),
     };
-    if format_version.parse::<u32>().ok() != Some(SUPPORTED_FORMAT_VERSION) {
-        return fail(format!(
-            "{path}: unsupported catalog format_version {format_version}; \
-             supported version is {SUPPORTED_FORMAT_VERSION}"
-        ));
-    }
+    let format_version = match format_version.parse::<u32>() {
+        Ok(version @ (LEGACY_FORMAT_VERSION | CURRENT_FORMAT_VERSION)) => version,
+        _ => {
+            return fail(format!(
+                "{path}: unsupported catalog format_version {format_version}; \
+                 supported versions are {LEGACY_FORMAT_VERSION} and {CURRENT_FORMAT_VERSION}"
+            ));
+        }
+    };
 
     let updated_at = require_string(data, "updated_at", path)?;
     validate_datetime(&updated_at, &format!("{path}: updated_at"))?;
@@ -469,7 +553,7 @@ fn parse_catalog(text: &str, path: &str) -> Result<Catalog, CatalogLoadError> {
     };
 
     let components = parse_components(raw_components, path)?;
-    let prices = parse_prices(raw_prices, &components, path)?;
+    let prices = parse_prices(raw_prices, &components, format_version, path)?;
     if components.is_empty() && !prices.is_empty() {
         return fail(format!("{path}: prices cannot exist without components"));
     }
@@ -485,7 +569,7 @@ fn parse_catalog(text: &str, path: &str) -> Result<Catalog, CatalogLoadError> {
     Catalog::new(CatalogParts {
         components,
         prices,
-        format_version: Some(SUPPORTED_FORMAT_VERSION),
+        format_version: Some(format_version),
         updated_at: Some(updated_at),
         state,
         explanation,

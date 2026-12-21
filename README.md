@@ -24,23 +24,23 @@ make install-py       # opcional: backend Python de referência
 O catálogo real fica em `data/catalog.json` e é carregado no startup. Ele é um
 snapshot versionável, não um banco de dados e não é atualizado automaticamente.
 
-O snapshot atual contém **163 componentes e 37 preços**. Os 26 preços da KaBuM! foram observados em
-**2026-11-01**, e os 11 da Amazon Brasil, em **2026-10-25**. Cada preço é de um componente diferente, então 126
-componentes estão sem preço:
+O snapshot atual contém **49 componentes e 50 preços**, 40 da KaBuM! e 10 da Amazon Brasil, observados em
+**2026-12-20**. Todo componente ativo tem preço; as peças sem preço ou fora de linha ficam em
+`data/catalog-archive.json`, que a aplicação não carrega.
 
-| Categoria | Componentes | Com preço |
-| --- | --- | --- |
-| Processadores | 106 | 3 |
-| SSDs | 14 | 8 |
-| Placas-mãe | 13 | 8 |
-| Módulos de memória | 12 | 7 |
-| Fontes | 8 | 6 |
-| Gabinetes | 4 | 2 |
-| Placas de vídeo | 4 | 2 |
-| Coolers | 2 | 1 |
+| Categoria | Componentes |
+| --- | --- |
+| Placas-mãe | 11 |
+| Módulos de memória | 9 |
+| SSDs | 8 |
+| Processadores | 6 |
+| Fontes | 5 |
+| Placas de vídeo | 4 |
+| Coolers | 3 |
+| Gabinetes | 3 |
 
 Todos os preços são do mercado brasileiro, em BRL. O preço regular/principal exibido é o valor usado
-no total; valor à vista/PIX, vendedor do marketplace e tributos de importação ficam na nota do registro de preço.
+no total; o valor no PIX, quando informado, fica em `pix_price_cents` e é só informativo. Vendedor do marketplace e tributos de importação ficam na nota do registro de preço.
 Cada registro tem URL exata, loja, `observed_at`, fonte e estoque observado. Não há links de afiliado inventados.
 A rotina de atualização está em `docs/process/ATUALIZACAO_PRECOS.md`; `make check-prices` confere idade e estoque.
 
@@ -138,8 +138,9 @@ todos os preços.
 ### Freshness e preços desatualizados
 
 O motor compara a data de observação do preço com o **tempo atual**, não com o
-`updated_at` do arquivo. O catálogo usa uma janela padrão de 30 dias. Preços
-mais antigos, ou com data no futuro, continuam visíveis em `review_candidates` com o motivo
+`updated_at` do arquivo. Até 7 dias o preço é usado sem
+aviso; de 8 a 30 dias a montagem continua recomendável, com o aviso "Preço visto em DD/MM, confira na loja". Preços
+com mais de 30 dias, ou com data no futuro, continuam visíveis em `review_candidates` com o motivo
 `stale_price`, mas não entram em `configs` como recomendação. Ofertas indisponíveis ou
 sem estoque registrado também ficam em revisão, com `unavailable_offer` ou
 `availability_unknown`.
@@ -347,9 +348,6 @@ configurações por objetivo depende da fase dois de `docs/ROADMAP.md`.
 - A Intel ARK recusou algumas requisições diretas com HTTP 403; as URLs oficiais
   usadas como fonte técnica estão registradas em `notes`, junto com os valores
   publicados.
-- O catálogo não tem endpoint de preços individuais nesta etapa; os registros
-  completos, incluindo URL, loja, `observed_at` e nota, estão em
-  `data/catalog.json`.
 - Não há persistência, histórico, integração com lojas, scraping contínuo,
   afiliados automáticos ou frontend.
 - Vale a primeira oferta de cada componente, mesmo que outra tenha estoque; a multiplicidade de ofertas é da fase um de
@@ -357,8 +355,6 @@ configurações por objetivo depende da fase dois de `docs/ROADMAP.md`.
 - A compatibilidade ainda não valida dimensões físicas de GPU/cooler, altura de
   RAM, canais de memória, interfaces de armazenamento nem potência de pico
   transitória.
-- `must_use_existing` é aceito no contrato, mas ainda não é suportado; valores
-  não vazios retornam `422 UNSUPPORTED_OPTION`.
 - `POST /api/v1/mount/compare` continua retornando `501 NOT_IMPLEMENTED`
   porque não existe armazenamento de configurações nesta etapa.
 - `prefer_lower_price=false` mantém o mesmo desempate por preço; não altera os

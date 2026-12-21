@@ -7,6 +7,12 @@ const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo',
 })
 
+const dayMonthFormatter = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  timeZone: 'America/Sao_Paulo',
+})
+
 const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
   day: '2-digit',
   month: '2-digit',
@@ -26,6 +32,12 @@ export function parseIsoDate(iso: string | null | undefined): Date | null {
 export function formatDateBR(iso: string | null | undefined): string {
   const date = parseIsoDate(iso)
   return date ? dateFormatter.format(date) : (iso ?? '')
+}
+
+/** "25/10" no horário de Brasília, ou o texto original quando a data não é interpretável. */
+export function formatDayMonthBR(iso: string | null | undefined): string {
+  const date = parseIsoDate(iso)
+  return date ? dayMonthFormatter.format(date) : (iso ?? '')
 }
 
 export function formatDateTimeBR(iso: string | null | undefined): string {

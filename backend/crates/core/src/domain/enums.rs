@@ -63,6 +63,35 @@ string_enum!(
     }
 );
 
+/// Validade de um preço no instante consultado. A ordem vai da melhor para a pior situação, para
+/// que o maior valor represente o preço mais antigo de uma montagem.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PriceFreshness {
+    Fresh,
+    Aging,
+    Stale,
+}
+
+impl PriceFreshness {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Fresh => "fresh",
+            Self::Aging => "aging",
+            Self::Stale => "stale",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "fresh" => Some(Self::Fresh),
+            "aging" => Some(Self::Aging),
+            "stale" => Some(Self::Stale),
+            _ => None,
+        }
+    }
+}
+
 string_enum!(CompatStatus {
     Confirmed => "confirmed",
     Unknown => "unknown",

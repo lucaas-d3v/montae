@@ -45,7 +45,8 @@ Não há Zustand nem TanStack Query: são dois endpoints de dados, e os stores a
 | Recomendações | `POST /api/v1/mount/recommend`, com `budget_cents` e paginação independente |
 
 `/api/v1/mount/compare` responde `501` e não é usado: a comparação acontece no navegador, sobre o que já foi carregado.
-`must_use_existing` não é enviado, porque responde `422 UNSUPPORTED_OPTION` (B2 em `docs/BACKLOG.md`).
+`must_use_existing` leva as peças fixadas (`pecas` na URL de `/montar/orcamento`); a avaliação da bancada continua em
+`POST /api/v1/mount/check`. Os botões de loja usam `GET /r/{price_id}`.
 
 Erros seguem `{ error_code, message, details }`. `describeFailure` traduz cada caso em título, descrição, ação de
 recuperação e erros por campo. Diagnósticos técnicos, como caminhos do servidor, ficam em "Detalhes técnicos".

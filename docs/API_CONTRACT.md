@@ -12,6 +12,7 @@ confirmação inventada.
 | --- | --- | --- |
 | GET | `/health` | Implementado |
 | GET | `/api/v1/catalog/components` | Implementado; lê o catálogo local |
+| GET | `/r/{price_id}` | Implementado; registra clique anônimo e redireciona (`302`) |
 | POST | `/api/v1/mount/recommend` | Implementado |
 | POST | `/api/v1/mount/check` | Implementado |
 | POST | `/api/v1/mount/compare` | `501 NOT_IMPLEMENTED` |
@@ -26,27 +27,30 @@ Responde se a aplicação tem produto para servir, e não só se o processo est�
   "catalog_state": "loaded",
   "prices": {
     "state": "current",
-    "total": 37,
+    "total": 50,
+    "aging": 0,
     "stale": 0,
     "expiring_soon": 0,
-    "unavailable": 5,
+    "unavailable": 9,
     "availability_unknown": 0,
+    "fresh_days": 7,
     "max_age_days": 30,
-    "oldest_observed_at": "2026-10-25T17:52:00Z"
+    "oldest_observed_at": "2026-12-20T15:37:00Z"
   }
 }
 ```
 
 | HTTP | `status` | Quando | Motivo |
 | --- | --- | --- | --- |
-| `200` | `ok` | Catálogo carregado e nenhum preço vencido | |
+| `200` | `ok` | Catálogo carregado e nenhum preço vencido (`current`, `aging` ou `expiring`) | |
 | `200` | `degraded` | Catálogo carregado, com preço vencido ou sem nenhum preço | O catálogo segue navegável; reiniciar não resolve, quem monitora precisa agir |
 | `503` | `unavailable` | Catálogo ausente ou vazio (`catalog_state`) | Sem produto a servir: a plataforma não deve considerar o serviço saudável |
 
 Um arquivo de catálogo inválido impede o início do processo, então não chega a esse estado.
 
-`prices.state`: `current`, `expiring` (algum preço vence em até 7 dias), `stale` (algum vencido) ou `none` (sem preços).
-Um preço com data de observação no futuro conta como vencido. Para alertar, monitore `"state":"current"`.
+`prices.state`: `current` (todos até 7 dias), `aging` (algum entre 8 e 30 dias, ainda recomendável com aviso),
+`expiring` (algum vence em até 7 dias da janela máxima de 30 dias), `stale` (algum acima de 30 dias) ou `none` (sem preços).
+Um preço com data de observação no futuro conta como vencido (`stale`).
 
 ## GET /api/v1/catalog/components
 
@@ -72,10 +76,11 @@ Response `200`:
   ],
   "catalog": {
     "state": "loaded",
-    "format_version": 1,
-    "updated_at": "2026-10-25T16:48:13Z",
+    "format_version": 2,
+    "updated_at": "2026-12-20T15:47:11Z",
     "component_count": 1,
     "price_count": 1,
+    "fresh_price_days": 7,
     "max_price_age_days": 30,
     "explanation": null
   },
@@ -113,14 +118,25 @@ entre título, descrição, especificações e FAQ da mesma página. Uma configu
 que selecione um componente com conflito não é recomendada, mesmo que os demais
 estados estejam confirmados.
 
-O endpoint não expõe os registros individuais de preço nesta etapa. Os preços,
-URLs exatas, disponibilidade, vendedor e `observed_at` ficam em
-`data/catalog.json`. O endpoint não tem paginação.
+O endpoint expõe os registros individuais de preço em `prices` e os campos do preço em destaque
+(`price_cents`, `pix_price_cents`, `price_currency`, `price_store`, `price_source`, `price_url`,
+`price_updated_at`, `price_freshness`, `price_in_stock`, `price_note`, `price_origin`). `pix_price_cents`
+é opcional (em centavos, `> 0` e `<= price_cents`) e apenas informativo: orçamento, subtotal, status
+financeiro e ordenação continuam usando sempre `price_cents`. O endpoint não tem paginação.
 
-O snapshot embarcado possui **35 componentes e 35 preços**: 3 CPUs, 8
-placas-mãe, 7 memórias, 8 SSDs, 6 fontes, 1 GPU, 1 cooler e 1 gabinete, em 24
-registros KaBuM! e 11 Amazon Brasil. O teste de integração confere essas
-contagens e a integridade referencial.
+O snapshot embarcado possui **49 componentes e 50 preços**: 6 CPUs, 11 placas-mãe, 9 memórias, 8 SSDs, 5 fontes,
+4 GPUs, 3 coolers e 3 gabinetes, com 40 preços da KaBuM! e 10 da Amazon Brasil. O teste de integração exige
+pelo menos 49 componentes e confere a integridade referencial.
+
+## GET /r/{price_id}
+
+Redireciona para a oferta registrada no catálogo (`affiliate_url` quando válido, senão `url`), sem aceitar destino externo via query string ou header.
+
+- `302 Found`: cabeçalhos `Location` (URL exata do catálogo), `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow` e corpo vazio.
+- `404 Not Found`: `{ "error_code": "NOT_FOUND", "message": "Oferta não encontrada." | "Oferta sem link registrado.", "details": null }`.
+- Outros métodos: `405 Method Not Allowed` com `Allow: GET`.
+
+Cada redirecionamento emite uma linha JSON estruturada no alvo de log `montae::offer_click` com `event`, `price_id`, `component_id`, `store`, `destination` (`"affiliate"` ou `"listing"`) e `at` (UTC ISO 8601). Nenhum IP, user agent, referrer, cookie ou identificador pessoal é gravado.
 
 ## POST /api/v1/mount/recommend
 
@@ -139,8 +155,7 @@ Campos:
 
 - `budget_cents` (obrigatório): inteiro `>= 0`, em centavos.
 - `currency` (opcional): `BRL` (padrão), `USD` ou `EUR`. Não há conversão.
-- `must_use_existing` (opcional): lista de IDs. Ainda não suportado; lista não
-  vazia retorna `422 UNSUPPORTED_OPTION`.
+- `must_use_existing` (opcional): lista de IDs do catálogo (no máximo um por categoria de montagem) que devem estar presentes em toda configuração gerada; o motor completa as demais peças com as mesmas regras. IDs inexistentes, repetidos, categoria repetida ou peça que não participa da montagem retornam `422 VALIDATION_ERROR`. Quando nenhuma montagem compatível combina todas as peças fixadas, retorna `422 NO_CONFIG_MATCH`.
 - `prefer_lower_price` (opcional): booleano, padrão `true`. Preservado para a
   ordenação/score; não altera os critérios de elegibilidade.
 - Campos desconhecidos são rejeitados com `422 VALIDATION_ERROR`.
@@ -500,10 +515,19 @@ motivos.
 
 ### Freshness
 
-A freshness é medida contra o **tempo atual**, não contra `updated_at` do
-catálogo. O padrão é 30 dias (`Catalog.max_price_age_days`). Um catálogo antigo
-não faz preços antigos parecerem atuais. Preço desatualizado não entra em
-`configs`, mas permanece visível em `review_candidates` com `stale_price`.
+A freshness é medida contra o **tempo atual**, não contra `updated_at` do catálogo. As janelas são
+configuráveis por `MONTADOR_PRICE_FRESH_DAYS` (padrão `7`) e `MONTADOR_PRICE_MAX_AGE_DAYS` (padrão `30`):
+
+- `fresh` (até 7 dias): recomendável normalmente, sem aviso;
+- `aging` (acima de 7 até 30 dias): continua recomendável em `configs`, com `price_notice` no formato
+  `"Preço visto em DD/MM, confira na loja"` (horário de Brasília, UTC−3) e os componentes listados em
+  `aging_price_component_ids`;
+- `stale` (acima de 30 dias, ou data no futuro): não entra em `configs`, mas permanece visível em
+  `review_candidates` com `stale_price`.
+
+Cada oferta em `prices` expõe `freshness`, cada componente em destaque expõe `price_freshness` e cada
+configuração expõe `price_freshness` (o pior estado entre as peças selecionadas),
+`oldest_price_observed_at`, `price_notice` e `aging_price_component_ids`.
 
 ### Formato de `compatibility_checks`
 
@@ -571,9 +595,8 @@ contados somente em `fonte adequada pelo modelo`, nunca em `fonte confirmada` ou
 `fonte desconhecida`.
 
 `422 VALIDATION_ERROR` para JSON inválido, campos ausentes, orçamento negativo,
-moeda desconhecida, campos extras ou tipos incorretos.
-
-`422 UNSUPPORTED_OPTION` para `must_use_existing` não vazio.
+moeda desconhecida, campos extras, tipos incorretos ou `must_use_existing` com ID
+inexistente, repetido, categoria repetida ou peça fora da montagem.
 
 ## POST /api/v1/mount/check
 
@@ -663,7 +686,6 @@ Códigos usados:
 
 - `VALIDATION_ERROR`
 - `NO_CONFIG_MATCH`
-- `UNSUPPORTED_OPTION`
 - `NOT_IMPLEMENTED`
 - `NOT_FOUND`
 - `METHOD_NOT_ALLOWED`

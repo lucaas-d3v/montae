@@ -9,7 +9,7 @@ function originStatement(data: CatalogResponse): string {
   const priced = data.components.filter((component) => component.price_cents !== null)
   const manual = priced.filter((component) => component.price_origin === 'manual').length
   if (priced.length > 0 && manual === priced.length) {
-    return 'Todos os preços são de coleta manual: uma pessoa conferiu cada um na página da loja.'
+    return 'Todos os preços são de coleta manual: cada um foi lido na página do produto na loja, na data indicada.'
   }
   if (manual > 0) {
     return `${manual} de ${priced.length} preços são de coleta manual; os demais estão com origem não informada.`
@@ -51,6 +51,11 @@ export function CatalogFreshness({ data, now }: { data: CatalogResponse; now?: D
         {originStatement(data)} Os preços são registros do catálogo, não cotações em tempo real.
         {data.catalog.updated_at ? ` Catálogo atualizado em ${formatDateTimeBR(data.catalog.updated_at)}.` : ''}
       </p>
+      {summary.aging > 0 ? (
+        <Alert tone="info" title={summary.aging === 1 ? '1 preço está com aviso para conferir na loja' : `${summary.aging} preços estão com aviso para conferir na loja`} live="none">
+          Eles passaram de {data.catalog.fresh_price_days} dias, mas ainda estão dentro da janela de {maxAge} dias e podem ser recomendados com aviso.
+        </Alert>
+      ) : null}
       {summary.stale > 0 ? (
         <Alert tone="warning" title={summary.stale === summary.withPrice ? 'Todos os preços estão desatualizados' : summary.stale === 1 ? '1 preço está desatualizado' : `${summary.stale} preços estão desatualizados`} live="none">
           Eles têm mais de {maxAge} dias. Continuam visíveis para consulta, mas o motor não recomenda configurações com preço desatualizado.

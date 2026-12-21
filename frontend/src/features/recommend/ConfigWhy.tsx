@@ -7,7 +7,9 @@ import { ExternalLink } from '../../components/ui/ExternalLink'
 import { Icon } from '../../components/ui/Icon'
 import { StatusPill } from '../../components/ui/StatusPill'
 import { BASIS_LABELS, CATEGORY_LABELS, COMPAT_LABELS, FINANCIAL_LABELS, PSU_LABELS, checkText, reviewReasonLabel, ruleLabel } from '../../lib/labels'
-import { componentPrice, formatMoney } from '../catalog/price'
+import { offerHref } from '../../api/client'
+import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
+import { componentPrice, formatMoney, pixText } from '../catalog/price'
 import { provenanceInline } from '../catalog/provenance'
 import { configComponentIds } from './configHelpers'
 import { plainPsuReason } from './psuReason'
@@ -72,7 +74,13 @@ function CriteriaList({ config }: { config: BuildConfigOut }) {
     { ok: config.compatibility === 'confirmed', text: COMPAT_LABELS[config.compatibility].label },
     { ok: config.psu_adequacy === 'adequate_by_model' || config.psu_adequacy === 'confirmed', text: PSU_LABELS[config.psu_adequacy].label },
     { ok: config.financial_status === 'within_budget', text: FINANCIAL_LABELS[config.financial_status].label },
-    { ok: config.stale_price_component_ids.length === 0, text: config.stale_price_component_ids.length === 0 ? 'Preços dentro da janela de validade' : 'Há preço desatualizado' },
+    {
+      ok: config.stale_price_component_ids.length === 0,
+      text:
+        config.stale_price_component_ids.length > 0
+          ? 'Há preço desatualizado'
+          : config.price_notice ?? 'Preços dentro da janela de validade',
+    },
     { ok: config.unavailable_component_ids.length === 0 && config.availability_unknown_component_ids.length === 0, text: availabilityText(config) },
     {
       ok: config.missing_price_component_ids.length === 0 && config.incomparable_price_component_ids.length === 0,
@@ -198,6 +206,7 @@ function DataAlerts({ config, catalogById }: { config: BuildConfigOut; catalogBy
   const groups = [
     { title: 'Sem preço na moeda', ids: config.missing_price_component_ids },
     { title: 'Preço desatualizado', ids: config.stale_price_component_ids },
+    { title: 'Preço com aviso para conferir na loja', ids: config.aging_price_component_ids },
     { title: 'Oferta indisponível', ids: config.unavailable_component_ids },
     { title: 'Disponibilidade não informada', ids: config.availability_unknown_component_ids },
     { title: 'Preço apenas em outra moeda', ids: config.incomparable_price_component_ids },
@@ -233,6 +242,7 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
         {entries.map((component) => {
           // A oferta em destaque é a que o backend escolheu (`price_*`), a mesma que o motor soma.
           const price = componentPrice(component)
+          const selectedOffer = component.prices.find((offer) => offer.currency === config.currency) ?? component.prices[0]
           return (
             <li key={component.id} className={styles.offer}>
               <div className={styles.offerInfo}>
@@ -241,14 +251,15 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
                 {price ? (
                   <span className={`${styles.note} num`}>
                     {formatMoney(price.cents, price.currency)}
+                    {price.pixCents !== null ? ` · ${pixText(price.pixCents, price.currency)}` : ''}
                     {price.store ? ` · ${price.store}` : ''} · {provenanceInline(component.price_origin, price.observedIso)}
                   </span>
                 ) : (
                   <span className={styles.note}>Sem preço registrado.</span>
                 )}
               </div>
-              {price?.url ? (
-                <ExternalLink href={price.url} sponsored aria-label={`Ver na loja ${price.store ?? ''}: ${component.name}`}>
+              {selectedOffer?.url ? (
+                <ExternalLink href={offerHref(selectedOffer.id)} sponsored aria-label={`Ver na loja ${price?.store ?? selectedOffer.store}: ${component.name}`}>
                   Ver na loja
                 </ExternalLink>
               ) : null}
@@ -256,7 +267,9 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
           )
         })}
       </ul>
-      <p className={styles.note}>Ao abrir a loja você sai do Montaê. O preço e a disponibilidade podem ter mudado desde a observação.</p>
+      <p className={styles.note}>
+        Ao abrir a loja você sai do Montaê. O preço e a disponibilidade podem ter mudado desde a observação. {AFFILIATE_DISCLOSURE}
+      </p>
     </div>
   )
 }

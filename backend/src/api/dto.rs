@@ -3,15 +3,16 @@
 use serde::Serialize;
 use serde_json::value::RawValue;
 
+use super::recommend::format_day_month_br;
 use crate::catalog::{Catalog, PriceReport, PriceState};
 use crate::domain::compat::RuleCheck;
 use crate::domain::component::{Component, Specs};
 use crate::domain::enums::{
     CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, OfferOrigin, Platform,
-    PsuAdequacy, RecommendationStatus,
+    PriceFreshness, PsuAdequacy, RecommendationStatus,
 };
 use crate::domain::power::PowerAssessment;
-use crate::domain::price::PriceRecord;
+use crate::domain::price::{PriceRecord, parse_utc_micros};
 use crate::mounting::build::BuildConfig;
 
 #[derive(Serialize)]
@@ -25,23 +26,27 @@ pub struct HealthResponse<'a> {
 pub struct PriceHealthOut<'a> {
     state: PriceState,
     total: usize,
+    aging: usize,
     stale: usize,
     expiring_soon: usize,
     unavailable: usize,
     availability_unknown: usize,
+    fresh_days: u32,
     max_age_days: u32,
     oldest_observed_at: Option<&'a str>,
 }
 
 impl<'a> PriceHealthOut<'a> {
-    pub const fn new(report: &PriceReport<'a>, max_age_days: u32) -> Self {
+    pub const fn new(report: &PriceReport<'a>, fresh_days: u32, max_age_days: u32) -> Self {
         Self {
             state: report.state(),
             total: report.total,
+            aging: report.aging,
             stale: report.stale,
             expiring_soon: report.expiring_soon,
             unavailable: report.unavailable,
             availability_unknown: report.availability_unknown,
+            fresh_days,
             max_age_days,
             oldest_observed_at: report.oldest_observed_at,
         }
@@ -50,11 +55,14 @@ impl<'a> PriceHealthOut<'a> {
 
 #[derive(Serialize)]
 pub struct PriceOut<'a> {
+    id: &'a str,
     component_id: &'a str,
     store: &'a str,
     price_cents: u64,
+    pix_price_cents: Option<u64>,
     currency: Currency,
     last_updated_iso8601: &'a str,
+    freshness: Option<PriceFreshness>,
     source: &'a str,
     url: Option<&'a str>,
     in_stock: Option<bool>,
@@ -63,14 +71,17 @@ pub struct PriceOut<'a> {
     origin: Option<OfferOrigin>,
 }
 
-impl<'a> From<&'a PriceRecord> for PriceOut<'a> {
-    fn from(price: &'a PriceRecord) -> Self {
+impl<'a> PriceOut<'a> {
+    fn from_record(price: &'a PriceRecord, catalog: &Catalog, now_utc_micros: i64) -> Self {
         Self {
+            id: &price.id,
             component_id: &price.component_id,
             store: &price.store,
             price_cents: price.price_cents,
+            pix_price_cents: price.pix_price_cents,
             currency: price.currency,
             last_updated_iso8601: &price.last_updated_iso8601,
+            freshness: catalog.price_freshness(price, now_utc_micros),
             source: &price.source,
             url: price.url.as_deref(),
             in_stock: price.in_stock,
@@ -95,11 +106,13 @@ pub struct ComponentOut<'a> {
     image_source_url: Option<&'a str>,
     image_verified_at: Option<&'a str>,
     price_cents: Option<u64>,
+    pix_price_cents: Option<u64>,
     price_currency: Option<Currency>,
     price_store: Option<&'a str>,
     price_source: Option<&'a str>,
     price_url: Option<&'a str>,
     price_updated_at: Option<&'a str>,
+    price_freshness: Option<PriceFreshness>,
     price_in_stock: Option<bool>,
     price_note: Option<&'a str>,
     price_origin: Option<OfferOrigin>,
@@ -123,11 +136,13 @@ impl<'a> ComponentOut<'a> {
             image_source_url: component.image_source_url.as_deref(),
             image_verified_at: component.image_verified_at.as_deref(),
             price_cents: None,
+            pix_price_cents: None,
             price_currency: None,
             price_store: None,
             price_source: None,
             price_url: None,
             price_updated_at: None,
+            price_freshness: None,
             price_in_stock: None,
             price_note: None,
             price_origin: None,
@@ -137,22 +152,28 @@ impl<'a> ComponentOut<'a> {
 
     /// Forma do catálogo: todos os preços e, em destaque, o primeiro em BRL ou, se não houver, o
     /// primeiro registrado.
-    pub fn with_prices(component: &'a Component, catalog: &'a Catalog) -> Self {
+    pub fn with_prices(
+        component: &'a Component,
+        catalog: &'a Catalog,
+        now_utc_micros: i64,
+    ) -> Self {
         let mut out = Self::without_prices(component);
         out.prices = catalog
             .prices_of(&component.id)
-            .map(PriceOut::from)
+            .map(|price| PriceOut::from_record(price, catalog, now_utc_micros))
             .collect();
         let selected = catalog
             .price_for(&component.id, Currency::Brl)
             .or_else(|| catalog.prices_of(&component.id).next());
         if let Some(price) = selected {
             out.price_cents = Some(price.price_cents);
+            out.pix_price_cents = price.pix_price_cents;
             out.price_currency = Some(price.currency);
             out.price_store = Some(&price.store);
             out.price_source = Some(&price.source);
             out.price_url = price.url.as_deref();
             out.price_updated_at = Some(&price.last_updated_iso8601);
+            out.price_freshness = catalog.price_freshness(price, now_utc_micros);
             out.price_in_stock = price.in_stock;
             out.price_note = price.note.as_deref();
             out.price_origin = price.origin;
@@ -168,6 +189,7 @@ pub struct CatalogInfoOut<'a> {
     updated_at: Option<&'a str>,
     component_count: usize,
     price_count: usize,
+    fresh_price_days: u32,
     max_price_age_days: u32,
     explanation: Option<&'a str>,
 }
@@ -179,13 +201,13 @@ pub struct CatalogResponse<'a> {
     explanation: Option<&'a str>,
 }
 
-impl<'a> From<&'a Catalog> for CatalogResponse<'a> {
-    fn from(catalog: &'a Catalog) -> Self {
+impl<'a> CatalogResponse<'a> {
+    pub fn at(catalog: &'a Catalog, now_utc_micros: i64) -> Self {
         Self {
             components: catalog
                 .components
                 .iter()
-                .map(|component| ComponentOut::with_prices(component, catalog))
+                .map(|component| ComponentOut::with_prices(component, catalog, now_utc_micros))
                 .collect(),
             catalog: CatalogInfoOut {
                 state: catalog.state,
@@ -193,6 +215,7 @@ impl<'a> From<&'a Catalog> for CatalogResponse<'a> {
                 updated_at: catalog.updated_at.as_deref(),
                 component_count: catalog.components.len(),
                 price_count: catalog.prices.len(),
+                fresh_price_days: catalog.fresh_price_days,
                 max_price_age_days: catalog.max_price_age_days,
                 explanation: catalog.explanation.as_deref(),
             },
@@ -222,8 +245,12 @@ pub struct BuildConfigOut<'a> {
     total_price_cents: Option<u128>,
     known_subtotal_cents: u128,
     currency: Currency,
+    price_freshness: Option<PriceFreshness>,
+    oldest_price_observed_at: Option<&'a str>,
+    price_notice: Option<String>,
     missing_price_component_ids: &'a [&'a str],
     stale_price_component_ids: &'a [&'a str],
+    aging_price_component_ids: &'a [&'a str],
     unavailable_component_ids: &'a [&'a str],
     availability_unknown_component_ids: &'a [&'a str],
     incomparable_price_component_ids: &'a [&'a str],
@@ -259,8 +286,21 @@ impl<'a> From<&'a BuildConfig<'a>> for BuildConfigOut<'a> {
             total_price_cents: config.total.map(|total| total.amount_cents),
             known_subtotal_cents: config.known_subtotal.amount_cents,
             currency: config.currency,
+            price_freshness: config.price_freshness,
+            oldest_price_observed_at: config.oldest_price_observed_at,
+            price_notice: (config.price_freshness == Some(PriceFreshness::Aging))
+                .then_some(config.oldest_price_observed_at)
+                .flatten()
+                .and_then(parse_utc_micros)
+                .map(|micros| {
+                    format!(
+                        "Preço visto em {}, confira na loja",
+                        format_day_month_br(micros)
+                    )
+                }),
             missing_price_component_ids: &config.missing_price_component_ids,
             stale_price_component_ids: &config.stale_price_component_ids,
+            aging_price_component_ids: &config.aging_price_component_ids,
             unavailable_component_ids: &config.unavailable_component_ids,
             availability_unknown_component_ids: &config.availability_unknown_component_ids,
             incomparable_price_component_ids: &config.incomparable_price_component_ids,

@@ -6,7 +6,9 @@ import { useDocumentTitle } from '../lib/useDocumentTitle'
 export function Component() {
   useDocumentTitle('Como funciona')
   const catalog = useCatalog()
+  const freshDays = catalog.status === 'ready' ? catalog.data.catalog.fresh_price_days : null
   const maxAge = catalog.status === 'ready' ? catalog.data.catalog.max_price_age_days : null
+  const freshText = freshDays !== null ? `${freshDays} dias` : 'a janela recente configurada no backend'
   const windowText = maxAge !== null ? `${maxAge} dias` : 'a janela configurada no backend'
 
   return (
@@ -62,20 +64,20 @@ export function Component() {
 
         <h2 id="precos">Preços</h2>
         <p>Os preços são registros feitos no catálogo, cada um com loja, URL exata do anúncio, data de observação e fonte. Não há cotação em tempo real, sincronização automática nem conversão de moeda.</p>
-        <p>Hoje todos os preços vêm de coleta manual: uma pessoa conferiu cada oferta na página da loja. É uma exceção temporária, até a primeira integração com uma API ou um feed oficial de loja. Por isso, cada preço mostra a origem e a data da última verificação.</p>
-        <p>Um preço fica desatualizado depois de {windowText}, contados da observação até hoje. Ele continua visível, mas uma configuração com preço desatualizado não é recomendada.</p>
+        <p>Hoje todos os preços vêm de coleta manual: cada um foi lido na página do produto na loja, na data indicada. É uma exceção temporária, até a primeira integração com uma API ou um feed oficial de loja. Por isso, cada preço mostra a origem e a data da última verificação.</p>
+        <p>Os preços são classificados pela idade desde a observação: até {freshText} são tratados como recentes, sem aviso; entre {freshText} e {windowText} continuam recomendáveis com o aviso “Preço visto em DD/MM, confira na loja”; e depois de {windowText} ficam desatualizados e não entram em recomendações, permanecendo visíveis para consulta.</p>
         <p>Quando falta preço, o custo fica indeterminado: o total não é calculado e só o subtotal conhecido aparece. Na bancada, a soma é marcada como incompleta.</p>
 
         <h2 id="dados">Quando faltam dados</h2>
         <p>A regra é a mesma em todo o produto: informação desconhecida permanece desconhecida. Uma especificação que diverge entre título, descrição e ficha da mesma página fica registrada como conflito de especificação, e o motor não escolhe a versão mais conveniente.</p>
 
         <h2 id="lojas">Links para lojas</h2>
-        <p>O Montaê não vende peças, não tem estoque e não processa pagamentos. A compra acontece na loja. Cada botão "Ver na loja" abre em nova aba a URL exata registrada no catálogo, e o preço e a disponibilidade podem ter mudado desde a observação.</p>
+        <p>O Montaê não vende peças, não tem estoque e não processa pagamentos. A compra acontece na loja. Cada botão "Ver na loja" passa por <code>/r/</code>, que faz uma contagem anônima do clique (oferta, componente, loja, tipo de destino e data/hora, sem IP nem dados pessoais) e redireciona para a URL exata registrada no catálogo. O preço e a disponibilidade podem ter mudado desde a observação.</p>
         <p>O modelo de negócio do Montaê é o encaminhamento com links de afiliado. Comissão não entra no cálculo do motor nem muda a ordem dos resultados. Veja o <Link to="/afiliados">aviso de afiliados</Link>.</p>
 
         <h2 id="limitacoes">Limitações atuais</h2>
         <ul>
-          <li><Link to="/montar/pecas">Montagem por peças</Link>: o motor avalia as peças que você escolheu, mas ainda não completa a montagem a partir delas.</li>
+          <li><Link to="/montar/pecas">Montagem por peças</Link>: o motor verifica as peças escolhidas em tempo real e também pode completar o restante da montagem dentro de um orçamento (via <code>must_use_existing</code>).</li>
           <li>Cada consulta avalia até 50.000 combinações. As peças que podem ser recomendadas vêm primeiro; o corte pode atingir a lista em revisão, e a resposta ainda não indica quando isso aconteceu.</li>
           <li>Cada configuração usa uma memória e um armazenamento; o motor não trabalha com múltiplas unidades.</li>
           <li>O catálogo é um arquivo atualizado manualmente. Nem todas as lojas puderam ser verificadas e muitos componentes ainda não têm preço.</li>

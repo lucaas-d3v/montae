@@ -8,14 +8,14 @@ import { BuildPanel } from './BuildPanel'
 
 const CATALOG: CatalogResponse = {
   components: [
-    makeComponent({ id: 'cpu-a', name: 'CPU Alfa', price_cents: 69_999, price_currency: 'BRL', price_store: 'KaBuM!', price_updated_at: '2026-10-25T16:47:22Z', price_in_stock: true, price_origin: 'manual' }),
+    makeComponent({ id: 'cpu-a', name: 'CPU Alfa', price_cents: 69_999, pix_price_cents: 59_499, price_currency: 'BRL', price_store: 'KaBuM!', price_updated_at: '2026-10-25T16:47:22Z', price_in_stock: true, price_origin: 'manual' }),
     makeComponent({ id: 'ram-a', component_type: 'ram', name: 'RAM Sem Preço', specs: { ram_type: 'DDR4' } }),
     makeComponent({ id: 'mb-a', component_type: 'motherboard', name: 'Placa Conflito', price_cents: 31_200, price_currency: 'BRL', spec_conflicts: ['Título diverge.'] }),
     makeComponent({ id: 'psu-a', component_type: 'psu', name: 'Fonte Alfa', price_cents: 19_711, price_currency: 'BRL' }),
     makeComponent({ id: 'gpu-esgotada', component_type: 'gpu', name: 'GPU Esgotada', price_cents: 62_111, price_currency: 'BRL', price_store: 'KaBuM!', price_in_stock: false, price_origin: 'manual', price_updated_at: '2026-10-25T16:47:22Z' }),
     makeComponent({ id: 'case-sem-estoque', component_type: 'case', name: 'Gabinete Sem Estoque', price_cents: 15_554, price_currency: 'BRL', price_store: 'KaBuM!', price_in_stock: null, price_origin: 'manual', price_updated_at: '2026-10-25T16:47:22Z' }),
   ],
-  catalog: { state: 'loaded', format_version: 1, updated_at: null, component_count: 6, price_count: 5, max_price_age_days: 36_500, explanation: null },
+  catalog: { state: 'loaded', format_version: 1, updated_at: null, component_count: 6, price_count: 5, fresh_price_days: 7, max_price_age_days: 36_500, explanation: null },
   explanation: null,
 }
 
@@ -42,6 +42,8 @@ describe('BuildPanel', () => {
     expect(await screen.findByRole('link', { name: 'CPU Alfa' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'CPU Alfa' }).getAttribute('href')).toBe('/catalogo/cpu-a')
     expect(screen.getByText(/R\$ 699,99 · KaBuM!/)).toBeTruthy()
+    // O PIX aparece ao lado, e a soma continua no preço normal.
+    expect(screen.getByText('R$ 594,99 no PIX')).toBeTruthy()
     expect(screen.getAllByText('R$ 897,10').length).toBeGreaterThan(0)
     expect(screen.getByText('Sobra no orçamento')).toBeTruthy()
     expect(screen.getByText('+R$ 102,90')).toBeTruthy()

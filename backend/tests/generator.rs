@@ -618,12 +618,13 @@ fn zero_max_combos_means_unlimited() {
 }
 
 #[test]
-fn must_use_existing_is_rejected_explicitly() {
+fn must_use_existing_pins_the_requested_component() {
     let catalog = standard();
     let mut mount = request();
     mount.must_use_existing = vec!["cpu1".to_owned()];
-    let error = generate(&catalog, &mount, DEFAULT_MAX_COMBOS).unwrap_err();
-    assert!(error.0.contains("must_use_existing"));
+    let result = generate(&catalog, &mount, DEFAULT_MAX_COMBOS).unwrap();
+    assert_eq!(result.configs.len(), 1);
+    assert_eq!(result.configs[0].cpu.id, "cpu1");
 }
 
 #[test]

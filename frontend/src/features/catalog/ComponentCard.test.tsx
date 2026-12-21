@@ -17,17 +17,19 @@ const priced = makeComponent({
   platform: 'intel_xeon_lga2011_3',
   specs: { cores: '12', threads: '24', tdp_watts: '105' },
   price_cents: 69_999,
+  pix_price_cents: 59_499,
   price_currency: 'BRL',
   price_store: 'KaBuM!',
   price_updated_at: '2026-10-25T16:47:22Z',
+  price_freshness: 'fresh',
   price_in_stock: true,
   price_origin: 'manual',
 })
 
-function renderCard(component: ComponentOut, now = NOW) {
+function renderCard(component: ComponentOut) {
   return render(
     <MemoryRouter>
-      <ComponentCard component={component} maxAgeDays={30} now={now} action={<button>Ação</button>} />
+      <ComponentCard component={component} action={<button>Ação</button>} />
     </MemoryRouter>,
   )
 }
@@ -51,8 +53,22 @@ describe('ComponentCard', () => {
     expect(screen.queryByText(/R\$/)).toBeNull()
   })
 
-  it('marca preço desatualizado conforme a data', () => {
-    renderCard(priced, new Date('2027-01-15T00:00:00Z'))
+  it('mostra o valor no PIX junto do preço normal, e nada quando ele é desconhecido', () => {
+    const { unmount } = renderCard(priced)
+    expect(screen.getByText('R$ 699,99')).toBeTruthy()
+    expect(screen.getByText('R$ 594,99 no PIX')).toBeTruthy()
+    unmount()
+    renderCard({ ...priced, pix_price_cents: null })
+    expect(screen.queryByText(/no PIX/)).toBeNull()
+  })
+
+  it('marca preço aging com o aviso da data vista em Brasília', () => {
+    renderCard({ ...priced, price_freshness: 'aging' })
+    expect(screen.getByText('Preço visto em 25/10, confira na loja')).toBeTruthy()
+  })
+
+  it('marca preço desatualizado quando a API informa stale', () => {
+    renderCard({ ...priced, price_freshness: 'stale' })
     expect(screen.getByText('Preço desatualizado')).toBeTruthy()
   })
 
@@ -85,11 +101,14 @@ describe('ComponentImage', () => {
 
 describe('OfferList', () => {
   const offer = {
+    id: 'cpu-a-kabum',
     component_id: 'cpu-a',
     store: 'KaBuM!',
     price_cents: 69_999,
+    pix_price_cents: 59_499,
     currency: 'BRL' as const,
     last_updated_iso8601: '2026-10-25T16:47:22Z',
+    freshness: 'fresh' as const,
     source: 'Página do produto',
     url: 'https://www.kabum.com.br/produto/998284/x',
     in_stock: null,
@@ -98,34 +117,35 @@ describe('OfferList', () => {
   }
 
   it('mostra a origem e a data da verificação (C-02)', () => {
-    render(<OfferList offers={[offer]} maxAgeDays={30} now={NOW} />)
+    render(<OfferList offers={[offer]} now={NOW} />)
     expect(screen.getByText(/^Coleta manual · verificado em 25\/10\/2026/)).toBeTruthy()
   })
 
   it('mostra loja, preço, data, nota e a URL exata, avisando da saída', () => {
-    render(<OfferList offers={[offer]} maxAgeDays={30} now={NOW} />)
+    render(<OfferList offers={[offer]} now={NOW} />)
     const link = screen.getByRole('link', { name: 'Ver na loja KaBuM!' })
-    expect(link.getAttribute('href')).toBe(offer.url)
-    expect(link.getAttribute('rel')).toBe('noopener noreferrer sponsored')
+    expect(link.getAttribute('href')).toBe(`/r/${offer.id}`)
+    expect(link.getAttribute('rel')).toBe('sponsored noopener')
     expect(screen.getByText('R$ 699,99')).toBeTruthy()
+    expect(screen.getByText('R$ 594,99 no PIX')).toBeTruthy()
     expect(screen.getByText(/Coleta manual · verificado em 25\/10\/2026 \(há 5 dias\)/)).toBeTruthy()
     expect(screen.getByText(offer.note)).toBeTruthy()
     expect(screen.getByText(/você sai do Montaê/)).toBeTruthy()
   })
 
   it('só fala em disponibilidade quando ela é conhecida', () => {
-    const { rerender } = render(<OfferList offers={[offer]} maxAgeDays={30} now={NOW} />)
+    const { rerender } = render(<OfferList offers={[offer]} now={NOW} />)
     expect(screen.queryByText(/quando observado/)).toBeNull()
-    rerender(<OfferList offers={[{ ...offer, in_stock: true }]} maxAgeDays={30} now={NOW} />)
+    rerender(<OfferList offers={[{ ...offer, in_stock: true }]} now={NOW} />)
     expect(screen.getByText('Disponível quando observado')).toBeTruthy()
-    rerender(<OfferList offers={[{ ...offer, in_stock: false }]} maxAgeDays={30} now={NOW} />)
+    rerender(<OfferList offers={[{ ...offer, in_stock: false }]} now={NOW} />)
     expect(screen.getByText('Indisponível quando observado')).toBeTruthy()
   })
 
   it('sem URL não há botão, e sem ofertas explica', () => {
-    const { rerender } = render(<OfferList offers={[{ ...offer, url: null }]} maxAgeDays={30} now={NOW} />)
+    const { rerender } = render(<OfferList offers={[{ ...offer, url: null }]} now={NOW} />)
     expect(screen.queryByRole('link')).toBeNull()
-    rerender(<OfferList offers={[]} maxAgeDays={30} now={NOW} />)
+    rerender(<OfferList offers={[]} now={NOW} />)
     expect(screen.getByText(/Sem preço registrado/)).toBeTruthy()
   })
 })

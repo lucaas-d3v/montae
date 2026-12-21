@@ -359,3 +359,24 @@ test.describe('Rotas', () => {
     await expect(page.getByRole('main')).toBeFocused()
   })
 })
+
+test.describe('Páginas de busca', () => {
+  for (const budget of [400_000, 500_000]) {
+    test(`o guia de ${budget / 100} reais mostra a montagem do motor e abre na consulta`, async ({ page, request }) => {
+      const real = await realRecommend(request, budget)
+      await page.goto('/')
+      await page.getByRole('contentinfo').getByRole('link', { name: `PC até R$ ${budget / 100_000}.000` }).click()
+      await expect(page).toHaveURL(new RegExp(`/pc-ate-${budget / 100}-reais$`))
+      await expect(page.getByText(`${count(real.configs_pagination.total)} montagens recomendadas`)).toBeVisible()
+      await expect(page.locator('.parts li').first()).toContainText(real.configs[0]?.cpu.name ?? 'sem recomendação')
+      await page.getByRole('link', { name: 'Abrir esta montagem no Montaê' }).click()
+      await expect(page.getByRole('region', { name: /Recomendadas/ }).getByRole('article')).toHaveCount(1)
+    })
+  }
+
+  test('robots.txt, sitemap e og:image usam a URL pública', async ({ request }) => {
+    expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /r/')
+    expect(await (await request.get('/sitemap.xml')).text()).toContain('/pc-ate-4000-reais</loc>')
+    expect(await (await request.get('/')).text()).toMatch(/property="og:image" content="https:\/\/[^"]+\/apple-touch-icon\.png"/)
+  })
+})

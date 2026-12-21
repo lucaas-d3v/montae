@@ -6,6 +6,8 @@ WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
+# URL pública usada em canonical, og:image e sitemap. Vazia vale o padrão de guides/render.ts.
+ARG VITE_SITE_URL=
 RUN npm run build
 
 FROM nginx:1.31.5-alpine

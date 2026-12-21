@@ -25,9 +25,10 @@ até 23%. **Olhar só o vencimento em 30 dias não basta.**
    - `source` e `note`: vendedor, se é marketplace, valor à vista/PIX e importação, quando houver.
 3. Confira se a página ainda é **do mesmo produto**. URL antiga pode apontar para outro item.
 4. Atualize `updated_at` com a observação mais recente.
-5. Rode `make check-prices`, `make test` e `make test-e2e`.
-6. Publique, porque o catálogo faz parte da imagem. **Só atualizar o arquivo não muda a produção.**
-7. Confira `GET /health` no endereço público.
+5. Rode `bash frontend/scripts/capture-guides.sh` para refazer os guias de R$ 4.000 e R$ 5.000.
+6. Rode `make check-prices`, `make test` e `make test-e2e`.
+7. Publique, porque o catálogo faz parte da imagem. **Só atualizar o arquivo não muda a produção.**
+8. Confira `GET /health` no endereço público.
 
 **Regras de coleta:** use só o que a loja permite. Nunca contorne bloqueio, CAPTCHA ou `robots.txt`. Não automatize a
 Amazon sem decidir antes o uso da API oficial: as políticas do Programa de Associados restringem a exibição de preço

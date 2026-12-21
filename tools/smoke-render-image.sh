@@ -57,6 +57,13 @@ else
   fail "o site não foi servido como esperado ($home)"
 fi
 
+guide="$(curl -s -o "$WORK/guide.html" -w '%{http_code} %{content_type}' "$BASE/pc-ate-4000-reais")"
+if [[ "$guide" == 200\ text/html* ]] && grep -q 'rel="canonical"' "$WORK/guide.html"; then
+  pass "o guia estático é servido sem extensão"
+else
+  fail "o guia /pc-ate-4000-reais não foi servido ($guide)"
+fi
+
 price_id="$(curl -s "$BASE/api/v1/catalog/components" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(p["id"] for c in d["components"] for p in c["prices"] if p.get("url")))')"
 redirect_headers="$(curl -s -D - -o /dev/null "$BASE/r/${price_id}")"
 if echo "$redirect_headers" | head -n 1 | grep -q ' 302' && echo "$redirect_headers" | grep -iq '^cache-control:.*no-store'; then

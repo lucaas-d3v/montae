@@ -23,6 +23,8 @@ const SCREENS: Screen[] = [
   { name: 'orcamento-vazio', url: '/montar/orcamento', ready: (page) => heading(page, 'Como ler os resultados') },
   { name: 'orcamento-5000', url: '/montar/orcamento?orcamento=500000', ready: (page) => heading(page, /Recomendadas/) },
   { name: 'orcamento-1000-sem-recomendacao', url: '/montar/orcamento?orcamento=100000', ready: (page) => heading(page, /Em revisão/) },
+  { name: 'guia-4000', url: '/pc-ate-4000-reais', ready: (page) => heading(page, /^PC até R\$ 4\.000/) },
+  { name: 'guia-5000', url: '/pc-ate-5000-reais', ready: (page) => heading(page, /^PC até R\$ 5\.000/) },
   { name: 'pecas', url: '/montar/pecas?tipo=motherboard', ready: (page) => heading(page, 'Montagem por peças') },
   { name: 'catalogo', url: '/catalogo?tipo=cpu', ready: async (page) => { await expect(page.getByRole('article').first()).toBeVisible() } },
   { name: 'catalogo-sem-resultado', url: '/catalogo?q=nao-existe-xyz', ready: (page) => heading(page, 'Nenhum componente com esses filtros') },

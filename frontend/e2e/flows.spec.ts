@@ -383,3 +383,19 @@ test.describe('Rotas', () => {
     await expect(page.getByRole('main')).toBeFocused()
   })
 })
+
+test.describe('Páginas de busca', () => {
+  test('mostram a mesma montagem que o motor recomenda e abrem na bancada', async ({ page, request }) => {
+    const real = await realRecommend(request, 500_000)
+    await page.goto('/pc-ate-5000-reais')
+    await expect(page.getByRole('heading', { level: 1, name: /^PC até R\$ 5\.000/ })).toBeVisible()
+    await expect(page.locator('.parts li').first()).toContainText(real.configs[0]?.cpu.name ?? 'sem recomendação')
+    await page.getByRole('link', { name: 'Abrir esta montagem no Montaê' }).click()
+    await expect(page.getByRole('region', { name: /Recomendadas/ }).getByRole('article')).toHaveCount(1)
+  })
+
+  test('sem analytics configurado, nenhum script de medição é carregado', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('script[data-website-id]')).toHaveCount(0)
+  })
+})

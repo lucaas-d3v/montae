@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { offerHref } from '../../api/client'
+import { trackOffer } from '../../lib/analytics'
 import type { BuildConfigOut, ComponentOut, PowerAssessment, ReviewReasonOut } from '../../api/dto'
 import { Badge } from '../../components/ui/Badge'
 import { DefinitionList } from '../../components/ui/DefinitionList'
@@ -268,7 +269,7 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
                 )}
               </div>
               {offer?.url ? (
-                <ExternalLink href={offerHref(offer.id)} sponsored aria-label={`Ver na loja ${offer.store}: ${component.name}`}>
+                <ExternalLink href={offerHref(offer.id)} sponsored onClick={() => trackOffer(offer.store, component.component_type)} aria-label={`Ver na loja ${offer.store}: ${component.name}`}>
                   Ver na loja
                 </ExternalLink>
               ) : null}

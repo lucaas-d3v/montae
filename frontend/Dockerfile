@@ -6,6 +6,10 @@ WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
+# Analytics fica desligado sem as duas variáveis.
+ARG VITE_ANALYTICS_SRC=
+ARG VITE_ANALYTICS_WEBSITE_ID=
+ARG VITE_SITE_URL=
 RUN npm run build
 
 FROM nginx:1.31.5-alpine

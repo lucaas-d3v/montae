@@ -17,6 +17,7 @@ import { configLabel, configToBuildSlots } from '../features/recommend/configHel
 import { RecommendResults } from '../features/recommend/RecommendResults'
 import { useRecommend } from '../features/recommend/useRecommend'
 import { COMPAT_LABELS, FINANCIAL_LABELS, PSU_LABELS } from '../lib/labels'
+import { trackRecommendation } from '../lib/analytics'
 import { readIds, readInt, readPage, withParams } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './Budget.module.css'
@@ -93,6 +94,15 @@ export function Component() {
   useEffect(() => {
     if (evaluated && budgetCents !== null) dispatch({ type: 'markEvaluated', componentIds: pins, budgetCents })
   }, [evaluated, budgetCents, pins, currentBench, dispatch])
+
+  // Uma recomendação por orçamento e conjunto de peças; paginar não conta de novo.
+  const recommendedScope = result.status === 'success' && budgetCents !== null ? `${budgetCents}|${pinKey(pins)}` : null
+  const trackedScope = useRef<string | null>(null)
+  useEffect(() => {
+    if (recommendedScope === null || recommendedScope === trackedScope.current) return
+    trackedScope.current = recommendedScope
+    trackRecommendation(Number.parseInt(recommendedScope, 10))
+  }, [recommendedScope])
 
   // Link direto para uma configuração expandida: rola até ela quando os dados chegam.
   // Vale só para o id da abertura da página: expandir manualmente não deve rolar.

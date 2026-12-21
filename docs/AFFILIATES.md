@@ -75,7 +75,7 @@ Uma linha por clique, no log do backend, no alvo `montae::offer_click`. A mensag
 Para contar cliques por loja num servidor com Docker Compose:
 
 ```bash
-docker compose logs backend --no-log-prefix \
+docker compose logs montae-api --no-log-prefix \
   | grep -o '{"event":"offer_click".*}' \
   | jq -r '.store' | sort | uniq -c | sort -rn
 ```

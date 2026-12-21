@@ -113,7 +113,7 @@ describe('OfferList', () => {
   }
 
   it('mostra loja, preço, data e nota; o link passa pelo redirecionamento e avisa da saída e da comissão', () => {
-    render(<OfferList offers={[offer]} now={NOW} />)
+    render(<OfferList category="cpu" offers={[offer]} now={NOW} />)
     const link = screen.getByRole('link', { name: 'Ver na loja KaBuM!' })
     expect(link.getAttribute('href')).toBe('/r/cpu-a-kabum')
     expect(link.getAttribute('rel')).toBe('sponsored noopener')
@@ -126,18 +126,18 @@ describe('OfferList', () => {
   })
 
   it('só fala em disponibilidade quando ela é conhecida', () => {
-    const { rerender } = render(<OfferList offers={[offer]} now={NOW} />)
+    const { rerender } = render(<OfferList category="cpu" offers={[offer]} now={NOW} />)
     expect(screen.queryByText(/quando observado/)).toBeNull()
-    rerender(<OfferList offers={[{ ...offer, in_stock: true }]} now={NOW} />)
+    rerender(<OfferList category="cpu" offers={[{ ...offer, in_stock: true }]} now={NOW} />)
     expect(screen.getByText('Disponível quando observado')).toBeTruthy()
-    rerender(<OfferList offers={[{ ...offer, in_stock: false }]} now={NOW} />)
+    rerender(<OfferList category="cpu" offers={[{ ...offer, in_stock: false }]} now={NOW} />)
     expect(screen.getByText('Indisponível quando observado')).toBeTruthy()
   })
 
   it('sem URL não há botão, e sem ofertas explica', () => {
-    const { rerender } = render(<OfferList offers={[{ ...offer, url: null }]} now={NOW} />)
+    const { rerender } = render(<OfferList category="cpu" offers={[{ ...offer, url: null }]} now={NOW} />)
     expect(screen.queryByRole('link')).toBeNull()
-    rerender(<OfferList offers={[]} now={NOW} />)
+    rerender(<OfferList category="cpu" offers={[]} now={NOW} />)
     expect(screen.getByText(/Sem preço registrado/)).toBeTruthy()
   })
 })

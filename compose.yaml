@@ -40,6 +40,10 @@ services:
     image: montae-frontend:latest
     build:
       context: ./frontend
+      args:
+        VITE_ANALYTICS_SRC: ${VITE_ANALYTICS_SRC:-}
+        VITE_ANALYTICS_WEBSITE_ID: ${VITE_ANALYTICS_WEBSITE_ID:-}
+        VITE_SITE_URL: ${VITE_SITE_URL:-}
     depends_on:
       montae-api:
         condition: service_healthy

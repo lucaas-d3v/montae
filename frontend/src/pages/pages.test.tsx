@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RouterProvider, createMemoryRouter } from 'react-router-dom'
 import { render } from '@testing-library/react'
@@ -194,6 +194,18 @@ describe('Montagem por orçamento', () => {
     const call = fetchMock.mock.calls.findLast(([url]) => String(url).includes('recommend'))
     expect(recommendBody(call)).toEqual({ budget_cents: 500_000, must_use_existing: [id] })
     await waitFor(() => expect(store.getState().evaluatedBudget).toBe(500_000))
+  })
+
+  it('registra uma recomendação por consulta, sem contar a paginação', async () => {
+    const track = vi.fn()
+    window.umami = { track }
+    stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    const { router } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
+    await waitFor(() => expect(track).toHaveBeenCalledTimes(1))
+    await act(() => router.navigate('/montar/orcamento?orcamento=500000&config_page=2'))
+    await screen.findByRole('region', { name: /Recomendadas/ })
+    expect(track.mock.calls).toEqual([['recomendacao', { faixa: 'R$ 5.000 a R$ 5.999' }]])
+    delete window.umami
   })
 
   it('peças sem montagem possível: explica e permite consultar sem elas', async () => {

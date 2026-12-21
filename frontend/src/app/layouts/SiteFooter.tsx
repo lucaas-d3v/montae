@@ -40,6 +40,10 @@ export function SiteFooter() {
           <Link to="/montar/pecas">Montar por peças</Link>
           <Link to="/catalogo">Catálogo</Link>
           <Link to="/como-funciona">Como funciona</Link>
+          {/* Páginas estáticas geradas no build, fora do React Router. */}
+          <a href="/pc-ate-4000-reais">PC até R$ 4.000</a>
+          <a href="/pc-ate-5000-reais">PC até R$ 5.000</a>
+          <a href="/pc-com-xeon">PC com Xeon</a>
         </nav>
         <EngineStatus />
       </div>

@@ -1,0 +1,342 @@
+{
+  "cheapest": {
+    "totalCents": 351346,
+    "requiredWatts": 390,
+    "psuWatts": 600,
+    "parts": [
+      {
+        "id": "cpu-amd-ryzen-5-5500",
+        "type": "cpu",
+        "name": "Processador AMD Ryzen 5 5500, 3.6GHz (4.2GHz Max Turbo), Cache 19MB, 6 Núcleos, 12 Threads, AM4, Sem Vídeo Integrado - 100-100000457BOX",
+        "priceId": "cpu-amd-ryzen-5-5500-kabum",
+        "priceCents": 70587,
+        "store": "KaBuM!",
+        "observedAt": "2026-12-20T15:46:08Z"
+      },
+      {
+        "id": "mb-msi-a520m-a-pro",
+        "type": "motherboard",
+        "name": "Placa-Mãe MSI A520M-A PRO, AMD AM4, mATX, DDR4, Preto - A520M-A PRO",
+        "priceId": "mb-msi-a520m-a-pro-kabum",
+        "priceCents": 42221,
+        "store": "KaBuM!",
+        "observedAt": "2026-12-20T15:46:19Z"
+      },
+      {
+        "id": "ram-lexar-ld4au008g-b3200gsst",
+        "type": "ram",
+        "name": "Memória RAM Lexar 8GB, 3200MHz, DDR4, CL22, Preto - LD4AU008G-B3200GSST",
+        "priceId": "ram-lexar-ld4au008g-b3200gsst-kabum",
+        "priceCents": 55681,
+        "store": "KaBuM!",
+        "observedAt": "2026-12-20T15:46:31Z"
+      },
+      {
+        "id": "ssd-s3-plus-s3ssdc120",
+        "type": "storage",
+        "name": "SSD S3+ S3SSDC120 120 GB SATA III 2,5 polegadas",
+        "priceId": "ssd-s3-plus-s3ssdc120-kabum",
+        "priceCents": 16900,
+        "store": "KaBuM!",
+        "observedAt": "2026-12-20T15:39:31Z"
+      },
+      {
+        "id": "gpu-husky-alpha-rx580-8gb",
+        "type": "gpu",
+        "name": "Placa De Vídeo Husky Alpha RX 580, AMD, 8GB, GDDR5, 256-Bit, HDMI, DVI, DisplayPort - HVG580",
+        "priceId": "gpu-husky-alpha-rx580-8gb-kabum",
+        "priceCents": 129411,
+        "store": "KaBuM!",
+        "observedAt": "2026-12-20T15:46:42Z"
+      },
+      {
+        "id": "cooler-brazilpc-cl-823",
+        "type": "cooler",
+        "name": "Air Cooler Brazil PC CL-823, AMD e Intel, 80mm, Vermelho e Preto - BPC-CL-823",
+        "priceId": "cooler-brazilpc-cl-823-kabum",
+        "priceCents": 2777,
+        "store": "KaBuM!",
+        "observedAt": "2026-12-20T15:47:01Z"
+      },
+      {
+        "id": "case-keytime-edge",
+        "type": "case",
+        "name": "Gabinete Keytime Edge, Micro-ATX, Painel Lateral Ventilado, Sem Fans, Preto - KYT00045",
+        "priceId": "case-keytime-edge-kabum",
+        "priceCents": 7888,
+        "store": "KaBuM!",
+        "observedAt": "2026-12-20T15:47:04Z"
+      },
+      {
+        "id": "psu-gamemax-gs600",
+        "type": "psu",
+        "name": "Fonte Gamemax GS600 600 W 80 Plus White",
+        "priceId": "psu-gamemax-gs600-amazon-brasil",
+        "priceCents": 25881,
+        "store": "Amazon Brasil",
+        "observedAt": "2026-12-20T15:39:22Z"
+      }
+    ]
+  },
+  "budgets": [
+    {
+      "budgetCents": 200000,
+      "recommended": 0,
+      "build": null
+    },
+    {
+      "budgetCents": 300000,
+      "recommended": 0,
+      "build": null
+    },
+    {
+      "budgetCents": 400000,
+      "recommended": 208,
+      "build": {
+        "totalCents": 351346,
+        "requiredWatts": 390,
+        "psuWatts": 600,
+        "parts": [
+          {
+            "id": "cpu-amd-ryzen-5-5500",
+            "type": "cpu",
+            "name": "Processador AMD Ryzen 5 5500, 3.6GHz (4.2GHz Max Turbo), Cache 19MB, 6 Núcleos, 12 Threads, AM4, Sem Vídeo Integrado - 100-100000457BOX",
+            "priceId": "cpu-amd-ryzen-5-5500-kabum",
+            "priceCents": 70587,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:08Z"
+          },
+          {
+            "id": "mb-msi-a520m-a-pro",
+            "type": "motherboard",
+            "name": "Placa-Mãe MSI A520M-A PRO, AMD AM4, mATX, DDR4, Preto - A520M-A PRO",
+            "priceId": "mb-msi-a520m-a-pro-kabum",
+            "priceCents": 42221,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:19Z"
+          },
+          {
+            "id": "ram-lexar-ld4au008g-b3200gsst",
+            "type": "ram",
+            "name": "Memória RAM Lexar 8GB, 3200MHz, DDR4, CL22, Preto - LD4AU008G-B3200GSST",
+            "priceId": "ram-lexar-ld4au008g-b3200gsst-kabum",
+            "priceCents": 55681,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:31Z"
+          },
+          {
+            "id": "ssd-s3-plus-s3ssdc120",
+            "type": "storage",
+            "name": "SSD S3+ S3SSDC120 120 GB SATA III 2,5 polegadas",
+            "priceId": "ssd-s3-plus-s3ssdc120-kabum",
+            "priceCents": 16900,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:39:31Z"
+          },
+          {
+            "id": "gpu-husky-alpha-rx580-8gb",
+            "type": "gpu",
+            "name": "Placa De Vídeo Husky Alpha RX 580, AMD, 8GB, GDDR5, 256-Bit, HDMI, DVI, DisplayPort - HVG580",
+            "priceId": "gpu-husky-alpha-rx580-8gb-kabum",
+            "priceCents": 129411,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:42Z"
+          },
+          {
+            "id": "cooler-brazilpc-cl-823",
+            "type": "cooler",
+            "name": "Air Cooler Brazil PC CL-823, AMD e Intel, 80mm, Vermelho e Preto - BPC-CL-823",
+            "priceId": "cooler-brazilpc-cl-823-kabum",
+            "priceCents": 2777,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:47:01Z"
+          },
+          {
+            "id": "case-keytime-edge",
+            "type": "case",
+            "name": "Gabinete Keytime Edge, Micro-ATX, Painel Lateral Ventilado, Sem Fans, Preto - KYT00045",
+            "priceId": "case-keytime-edge-kabum",
+            "priceCents": 7888,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:47:04Z"
+          },
+          {
+            "id": "psu-gamemax-gs600",
+            "type": "psu",
+            "name": "Fonte Gamemax GS600 600 W 80 Plus White",
+            "priceId": "psu-gamemax-gs600-amazon-brasil",
+            "priceCents": 25881,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-20T15:39:22Z"
+          }
+        ]
+      }
+    },
+    {
+      "budgetCents": 500000,
+      "recommended": 1278,
+      "build": {
+        "totalCents": 351346,
+        "requiredWatts": 390,
+        "psuWatts": 600,
+        "parts": [
+          {
+            "id": "cpu-amd-ryzen-5-5500",
+            "type": "cpu",
+            "name": "Processador AMD Ryzen 5 5500, 3.6GHz (4.2GHz Max Turbo), Cache 19MB, 6 Núcleos, 12 Threads, AM4, Sem Vídeo Integrado - 100-100000457BOX",
+            "priceId": "cpu-amd-ryzen-5-5500-kabum",
+            "priceCents": 70587,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:08Z"
+          },
+          {
+            "id": "mb-msi-a520m-a-pro",
+            "type": "motherboard",
+            "name": "Placa-Mãe MSI A520M-A PRO, AMD AM4, mATX, DDR4, Preto - A520M-A PRO",
+            "priceId": "mb-msi-a520m-a-pro-kabum",
+            "priceCents": 42221,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:19Z"
+          },
+          {
+            "id": "ram-lexar-ld4au008g-b3200gsst",
+            "type": "ram",
+            "name": "Memória RAM Lexar 8GB, 3200MHz, DDR4, CL22, Preto - LD4AU008G-B3200GSST",
+            "priceId": "ram-lexar-ld4au008g-b3200gsst-kabum",
+            "priceCents": 55681,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:31Z"
+          },
+          {
+            "id": "ssd-s3-plus-s3ssdc120",
+            "type": "storage",
+            "name": "SSD S3+ S3SSDC120 120 GB SATA III 2,5 polegadas",
+            "priceId": "ssd-s3-plus-s3ssdc120-kabum",
+            "priceCents": 16900,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:39:31Z"
+          },
+          {
+            "id": "gpu-husky-alpha-rx580-8gb",
+            "type": "gpu",
+            "name": "Placa De Vídeo Husky Alpha RX 580, AMD, 8GB, GDDR5, 256-Bit, HDMI, DVI, DisplayPort - HVG580",
+            "priceId": "gpu-husky-alpha-rx580-8gb-kabum",
+            "priceCents": 129411,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:42Z"
+          },
+          {
+            "id": "cooler-brazilpc-cl-823",
+            "type": "cooler",
+            "name": "Air Cooler Brazil PC CL-823, AMD e Intel, 80mm, Vermelho e Preto - BPC-CL-823",
+            "priceId": "cooler-brazilpc-cl-823-kabum",
+            "priceCents": 2777,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:47:01Z"
+          },
+          {
+            "id": "case-keytime-edge",
+            "type": "case",
+            "name": "Gabinete Keytime Edge, Micro-ATX, Painel Lateral Ventilado, Sem Fans, Preto - KYT00045",
+            "priceId": "case-keytime-edge-kabum",
+            "priceCents": 7888,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:47:04Z"
+          },
+          {
+            "id": "psu-gamemax-gs600",
+            "type": "psu",
+            "name": "Fonte Gamemax GS600 600 W 80 Plus White",
+            "priceId": "psu-gamemax-gs600-amazon-brasil",
+            "priceCents": 25881,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-20T15:39:22Z"
+          }
+        ]
+      }
+    }
+  ],
+  "xeon": {
+    "cpuCount": 3,
+    "recommended": 1296,
+    "build": {
+      "totalCents": 360596,
+      "requiredWatts": 416,
+      "psuWatts": 600,
+      "parts": [
+        {
+          "id": "cpu-intel-xeon-e5-2620-v3",
+          "type": "cpu",
+          "name": "Processador Intel Xeon E5-2620 v3 2,4 GHz 15 MB Cache LGA 2011-3 - SR207",
+          "priceId": "cpu-intel-xeon-e5-2620-v3-amazon-brasil",
+          "priceCents": 66345,
+          "store": "Amazon Brasil",
+          "observedAt": "2026-12-20T15:38:32Z"
+        },
+        {
+          "id": "mb-revenger-g-x99c-50v4",
+          "type": "motherboard",
+          "name": "Placa-mãe Revenger G-X99C-50V4 Micro-ATX X99 LGA 2011-V3 DDR4 2666 MHz com M.2 NVMe",
+          "priceId": "mb-revenger-g-x99c-50v4-kabum",
+          "priceCents": 32200,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-20T15:39:27Z"
+        },
+        {
+          "id": "ram-lexar-ld4au008g-b3200gsst",
+          "type": "ram",
+          "name": "Memória RAM Lexar 8GB, 3200MHz, DDR4, CL22, Preto - LD4AU008G-B3200GSST",
+          "priceId": "ram-lexar-ld4au008g-b3200gsst-kabum",
+          "priceCents": 55681,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-20T15:46:31Z"
+        },
+        {
+          "id": "ssd-s3-plus-s3ssdc120",
+          "type": "storage",
+          "name": "SSD S3+ S3SSDC120 120 GB SATA III 2,5 polegadas",
+          "priceId": "ssd-s3-plus-s3ssdc120-kabum",
+          "priceCents": 16900,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-20T15:39:31Z"
+        },
+        {
+          "id": "gpu-husky-alpha-rx580-8gb",
+          "type": "gpu",
+          "name": "Placa De Vídeo Husky Alpha RX 580, AMD, 8GB, GDDR5, 256-Bit, HDMI, DVI, DisplayPort - HVG580",
+          "priceId": "gpu-husky-alpha-rx580-8gb-kabum",
+          "priceCents": 129411,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-20T15:46:42Z"
+        },
+        {
+          "id": "cooler-redragon-rind-cc-1054",
+          "type": "cooler",
+          "name": "Air Cooler Redragon Rind, Preto Cc-1054, RGB - 120mm",
+          "priceId": "cooler-redragon-rind-cc-1054-kabum",
+          "priceCents": 26290,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-20T15:39:38Z"
+        },
+        {
+          "id": "case-keytime-edge",
+          "type": "case",
+          "name": "Gabinete Keytime Edge, Micro-ATX, Painel Lateral Ventilado, Sem Fans, Preto - KYT00045",
+          "priceId": "case-keytime-edge-kabum",
+          "priceCents": 7888,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-20T15:47:04Z"
+        },
+        {
+          "id": "psu-gamemax-gs600",
+          "type": "psu",
+          "name": "Fonte Gamemax GS600 600 W 80 Plus White",
+          "priceId": "psu-gamemax-gs600-amazon-brasil",
+          "priceCents": 25881,
+          "store": "Amazon Brasil",
+          "observedAt": "2026-12-20T15:39:22Z"
+        }
+      ]
+    }
+  }
+}

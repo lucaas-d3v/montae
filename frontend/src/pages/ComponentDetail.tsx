@@ -57,7 +57,7 @@ function Detail({ component }: { component: ComponentOut }) {
           <h2 id="titulo-ofertas" className={styles.sectionTitle}>
             Ofertas registradas
           </h2>
-          <OfferList offers={component.prices} />
+          <OfferList offers={component.prices} category={component.component_type} />
         </section>
 
         <section aria-labelledby="titulo-specs" className={styles.specs}>

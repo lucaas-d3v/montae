@@ -77,3 +77,13 @@ do rodapé durante o carregamento. Resultados medidos em `FRONTEND_REBUILD_STATU
 `npm run build`, `npm run lint`, `npm test` e `npm run test:e2e` precisam passar. `static-checks/` falha se aparecer cor
 literal fora de `styles/tokens.css`, contraste abaixo de AA ou `any` no código de produção. Os testes E2E rodam axe em 14
 telas e estados, nas larguras 360, 768, 1024 e 1440 px.
+
+## Páginas de busca e analytics
+
+`frontend/guides/` gera, no build, páginas HTML sem JavaScript (`/pc-ate-4000-reais`, `/pc-com-xeon` e outras),
+`sitemap.xml` e `robots.txt`, a partir de `guides.json`. Esse arquivo é capturado do motor por
+`scripts/capture-guides.sh`; um teste falha se os preços divergirem do catálogo. As páginas não existem em `npm run dev`:
+use `npm run build && npm run preview`.
+
+`src/lib/analytics.ts` carrega o Umami só quando `VITE_ANALYTICS_SRC` e `VITE_ANALYTICS_WEBSITE_ID` estão definidas no build.
+Eventos: `recomendacao` (faixa de orçamento) e `oferta` (loja e categoria).

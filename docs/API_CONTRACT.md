@@ -153,8 +153,16 @@ Campos:
 
 - `budget_cents` (obrigatório): inteiro `>= 0`, em centavos.
 - `currency` (opcional): `BRL` (padrão), `USD` ou `EUR`. Não há conversão.
-- `must_use_existing` (opcional): lista de IDs. Ainda não suportado; lista não
-  vazia retorna `422 UNSUPPORTED_OPTION`.
+- `must_use_existing` (opcional): lista de IDs do catálogo, no máximo um por
+  categoria. Cada peça entra em toda montagem gerada, e o motor completa o resto
+  com as mesmas regras de compatibilidade, fonte, preço e freshness. Uma GPU
+  fixada é usada mesmo com CPU que documenta iGPU. Peça sem preço, vencida,
+  indisponível ou acima do orçamento não é trocada: a montagem vai para
+  `review_candidates` com o motivo. Se as peças forem incompatíveis entre si ou
+  com o resto do catálogo, a resposta é `422 NO_CONFIG_MATCH`. ID inexistente,
+  repetido, segunda peça da mesma categoria ou componente que não faz parte de
+  uma montagem retornam `422 VALIDATION_ERROR` com `loc`
+  `["body", "must_use_existing", índice]`.
 - `prefer_lower_price` (opcional): booleano, padrão `true`. Preservado para a
   ordenação/score; não altera os critérios de elegibilidade.
 - Campos desconhecidos são rejeitados com `422 VALIDATION_ERROR`.
@@ -648,8 +656,6 @@ contados somente em `fonte adequada pelo modelo`, nunca em `fonte confirmada` ou
 `422 VALIDATION_ERROR` para JSON inválido, campos ausentes, orçamento negativo,
 moeda desconhecida, campos extras ou tipos incorretos.
 
-`422 UNSUPPORTED_OPTION` para `must_use_existing` não vazio.
-
 ## GET /r/{price_id}
 
 Saída para a loja. Toda oferta exibida pelo frontend aponta para esta rota, nunca
@@ -712,7 +718,6 @@ Códigos usados:
 
 - `VALIDATION_ERROR`
 - `NO_CONFIG_MATCH`
-- `UNSUPPORTED_OPTION`
 - `NOT_IMPLEMENTED`
 - `NOT_FOUND`
 - `METHOD_NOT_ALLOWED`

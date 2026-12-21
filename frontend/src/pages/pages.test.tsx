@@ -183,12 +183,27 @@ describe('Montagem por orçamento', () => {
     expect(screen.getByText('Duas configurações lado a lado')).toBeTruthy()
   })
 
-  it('com peças manuais, deixa claro que não são requisito e só conta coincidências', async () => {
+  it('envia as peças da bancada como requisito quando a pessoa pede e registra a avaliação', async () => {
     const first = recommendFixture.configs[0]
-    stubApi({ recommend: () => jsonResponse(recommendFixture) })
-    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000', build: { slots: { cpu: first?.cpu.id ?? '' } } })
-    expect(await screen.findByText('Suas peças não entram como requisito')).toBeTruthy()
-    expect((await screen.findAllByText('1 de 1 peça da bancada coincide')).length).toBeGreaterThan(0)
+    const id = first?.cpu.id ?? ''
+    const fetchMock = stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    const { store } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000', build: { slots: { cpu: id } } })
+    await userEvent.click(await screen.findByRole('button', { name: 'Usar as peças da bancada' }))
+    expect(location()).toBe(`/montar/orcamento?orcamento=500000&pecas=${id}`)
+    expect(await screen.findByText('A peça escolhida é obrigatória nesta consulta')).toBeTruthy()
+    const call = fetchMock.mock.calls.findLast(([url]) => String(url).includes('recommend'))
+    expect(recommendBody(call)).toEqual({ budget_cents: 500_000, must_use_existing: [id] })
+    await waitFor(() => expect(store.getState().evaluatedBudget).toBe(500_000))
+  })
+
+  it('peças sem montagem possível: explica e permite consultar sem elas', async () => {
+    const message = 'Nenhuma montagem compatível usa todas as peças escolhidas.'
+    stubApi({ recommend: () => jsonResponse({ error_code: 'NO_CONFIG_MATCH', message, details: 'x' }, 422) })
+    const { store } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&pecas=a,b', build: { slots: { cpu: 'a', psu: 'b' } } })
+    expect(await screen.findByText(message)).toBeTruthy()
+    expect(store.getState().evaluatedBudget).toBe(500_000)
+    await userEvent.click(screen.getByRole('button', { name: 'Consultar sem as peças' }))
+    expect(location()).toBe('/montar/orcamento?orcamento=500000')
   })
 })
 
@@ -377,21 +392,21 @@ describe('Montagem por peças', () => {
     expect(Object.keys(store.getState().slots).sort()).toEqual(['motherboard', 'psu'])
   })
 
-  it('a ponte para o motor não envia as peças como requisito', async () => {
+  it('a ponte para o motor envia as peças como requisito', async () => {
     const fetchMock = stubApi({ recommend: () => jsonResponse(recommendFixture) })
     const { store } = renderRoute(<PartsPage />, {
       path: '/montar/pecas',
       build: { slots: { cpu: 'cpu-intel-xeon-e5-2650-v4' } },
       extraRoutes: [{ path: '/montar/orcamento', element: <BudgetPage /> }],
     })
-    await userEvent.click(screen.getByRole('button', { name: 'Comparar com as recomendações do motor' }))
-    expect(screen.getByText(/não recebe estas peças como requisito/)).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Completar a montagem com o motor' }))
+    expect(screen.getByText(/usa todas as peças da bancada como requisito/)).toBeTruthy()
     await userEvent.type(screen.getByLabelText('Quanto você pretende gastar?'), '3000')
-    await userEvent.click(screen.getByRole('button', { name: 'Ver recomendações' }))
-    expect(await screen.findByText('Suas peças não entram como requisito')).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Completar montagem' }))
+    expect(await screen.findByText('A peça escolhida é obrigatória nesta consulta')).toBeTruthy()
     expect(store.getState().budgetCents).toBe(300_000)
     const call = fetchMock.mock.calls.find(([url]) => String(url).includes('recommend'))
-    expect(recommendBody(call)).toEqual({ budget_cents: 300_000 })
+    expect(recommendBody(call)).toEqual({ budget_cents: 300_000, must_use_existing: ['cpu-intel-xeon-e5-2650-v4'] })
   })
 })
 

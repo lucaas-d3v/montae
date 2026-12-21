@@ -204,7 +204,7 @@ test.describe('Bancada', () => {
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
 
     await page.goto('/montar/pecas?tipo=psu&preco=com')
-    await expect(page.getByText('Compatibilidade não verificada. O motor ainda não avalia montagens manuais.').first()).toBeVisible()
+    await expect(page.getByText('Compatibilidade não verificada. Peça ao motor para avaliar estas peças.').first()).toBeVisible()
     const adds = page.getByRole('button', { name: /^Adicionar à bancada: / })
     const firstName = ((await adds.first().getAttribute('aria-label')) ?? '').replace('Adicionar à bancada: ', '')
     await adds.first().click()
@@ -266,16 +266,74 @@ test.describe('Bancada', () => {
     expect(errors).toEqual([])
   })
 
-  test('a ponte para o motor não envia as peças como requisito', async ({ page }) => {
+  test('completa a montagem com a peça da bancada e o aviso some', async ({ page }) => {
     await page.goto('/montar/pecas?tipo=psu&preco=com')
     await page.getByRole('button', { name: /^Adicionar à bancada: / }).first().click()
-    await page.getByRole('button', { name: 'Comparar com as recomendações do motor' }).click()
-    await page.getByLabel('Quanto você pretende gastar?').fill('3000')
-    const requestPromise = page.waitForRequest((r) => r.url().includes('/mount/recommend'))
-    await page.getByRole('button', { name: 'Ver recomendações', exact: true }).click()
-    const sent = await requestPromise
-    expect(sent.postDataJSON()).toEqual({ budget_cents: 300_000 })
-    await expect(page.getByText('Suas peças não entram como requisito')).toBeVisible()
+    await page.getByRole('button', { name: 'Completar a montagem com o motor' }).click()
+    await page.getByLabel('Quanto você pretende gastar?').fill('5000')
+    const responsePromise = page.waitForResponse((r) => r.url().includes('/mount/recommend'))
+    await page.getByRole('button', { name: 'Completar montagem', exact: true }).click()
+    const response = await responsePromise
+    const pins = response.request().postDataJSON().must_use_existing as string[]
+    expect(pins).toHaveLength(1)
+    const body = (await response.json()) as { configs: { psu: { id: string } }[]; review_candidates: { psu: { id: string } }[] }
+    const builds = [...body.configs, ...body.review_candidates]
+    expect(builds.length).toBeGreaterThan(0)
+    expect(builds.every((build) => build.psu.id === pins[0])).toBe(true)
+    await expect(page.getByText('A peça escolhida é obrigatória nesta consulta')).toBeVisible()
+    await expect(page.getByText('Peças avaliadas pelo motor')).toBeVisible()
+    await expect(page.getByText('Compatibilidade não verificada', { exact: false })).toHaveCount(0)
+  })
+
+  test('peças incompatíveis: o motor explica que não há montagem', async ({ page, request }) => {
+    const { components } = await realCatalog(request)
+    const cpu = components.find((part) => part.component_type === 'cpu' && part.socket)
+    const board = components.find((part) => part.component_type === 'motherboard' && part.socket && part.socket !== cpu?.socket)
+    await page.goto(`/montar/orcamento?orcamento=500000&pecas=${cpu?.id},${board?.id}`)
+    await expect(page.getByText('Nenhuma montagem compatível usa todas as peças escolhidas.')).toBeVisible()
+    await page.getByRole('button', { name: 'Consultar sem as peças' }).click()
+    await expect(page.getByRole('heading', { name: /Recomendadas/ })).toBeVisible()
+  })
+
+  test('peça sem preço fixada vai para revisão, sem total', async ({ page, request }) => {
+    // O catálogo ativo só tem peças com preço: a resposta real é alterada para tirar o preço da peça.
+    const { components } = await realCatalog(request)
+    const pin = components.find((part) => part.component_type === 'psu')?.id ?? ''
+    await page.route('**/api/v1/mount/recommend**', async (route) => {
+      const response = await route.fetch()
+      const body = await response.json()
+      const source = body.review_candidates[0] ?? { ...body.configs[0], review_reasons: [] }
+      const config = {
+        ...source,
+        total_price_cents: null,
+        financial_status: 'indeterminate',
+        recommendation_status: 'review',
+        missing_price_component_ids: [pin],
+        review_reasons: [{ code: 'cost_indeterminate', message: `Sem preço: ${pin}.`, rule: null, component_ids: [pin] }],
+      }
+      await route.fulfill({
+        response,
+        json: {
+          ...body,
+          configs: [],
+          configs_pagination: { ...body.configs_pagination, total: 0, total_pages: 0, has_next: false, next_page: null },
+          review_candidates: [config],
+          review_candidates_pagination: { ...body.review_candidates_pagination, total: 1, total_pages: 1, has_next: false, next_page: null },
+          explanation: 'Nenhuma configuração recomendada.',
+        },
+      })
+    })
+    await page.goto(`/montar/orcamento?orcamento=500000&pecas=${pin}`)
+    await expect(page.getByText('Nenhuma configuração recomendada para este orçamento')).toBeVisible()
+    await expect(page.getByRole('region', { name: /Em revisão/ }).getByRole('article')).toHaveCount(1)
+  })
+
+  test('montagem completa só com peças fixadas é avaliada sozinha', async ({ page }) => {
+    await page.goto('/montar/orcamento?orcamento=500000')
+    await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).click()
+    await page.getByRole('link', { name: 'Ver a avaliação do motor' }).click()
+    await expect(page).toHaveURL(/pecas=/)
+    await expect(page.getByRole('region', { name: /Recomendadas/ }).getByRole('article')).toHaveCount(1)
   })
 })
 

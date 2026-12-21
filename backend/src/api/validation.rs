@@ -9,6 +9,7 @@ use axum::http::{HeaderMap, header};
 use super::errors::ApiError;
 use crate::domain::enums::Currency;
 use crate::domain::mount::MountRequest;
+use crate::mounting::generator::MountOptionError;
 use crate::py::json::{JsonError, PyValue, dumps, loads_bytes};
 use crate::py::text::{bytes_repr, is_blank, parse_query};
 
@@ -362,6 +363,47 @@ fn validate_existing(value: Option<&PyValue>, errors: &mut Vec<PyValue>) -> Vec<
         ));
     }
     ids
+}
+
+/// Peças fixadas que o catálogo ou o motor não aceitam, no mesmo formato dos outros erros de campo.
+pub fn existing_parts_error(error_kind: &MountOptionError, ids: &[String]) -> ApiError {
+    const FIELD: &str = "must_use_existing";
+    let item = |index: usize, id: &str, message: &str| {
+        error(
+            "value_error",
+            loc("body", &[PyValue::str(FIELD), PyValue::int(index)]),
+            message,
+            PyValue::str(id),
+        )
+    };
+    let position = |id: &str| ids.iter().position(|other| other == id).unwrap_or(0);
+    let errors: Vec<PyValue> = match error_kind {
+        MountOptionError::UnknownIds(unknown) => unknown
+            .iter()
+            .map(|(index, id)| item(*index, id, "Peça não encontrada no catálogo."))
+            .collect(),
+        MountOptionError::DuplicateIds(duplicates) => duplicates
+            .iter()
+            .map(|(index, id)| item(*index, id, "Peça repetida."))
+            .collect(),
+        MountOptionError::MoreThanOne { ids: same, .. } => same
+            .iter()
+            .skip(1)
+            .map(|id| {
+                item(
+                    position(id),
+                    id,
+                    "Só é possível usar uma peça por categoria.",
+                )
+            })
+            .collect(),
+        MountOptionError::NotABuildPart(id) => vec![item(
+            position(id),
+            id,
+            "Esta peça não faz parte de uma montagem.",
+        )],
+    };
+    ApiError::validation(dumps(&PyValue::Array(errors)))
 }
 
 fn validate_prefer_lower_price(value: Option<&PyValue>, errors: &mut Vec<PyValue>) -> bool {

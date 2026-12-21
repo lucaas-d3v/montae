@@ -43,9 +43,61 @@ const REQUIRED_ORDER: [ComponentType; 7] = [
     ComponentType::Case,
 ];
 
-/// O pedido usa uma opção que o motor ainda não honra.
+/// `must_use_existing` que o motor não pode honrar. Os índices são as posições na lista do pedido.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UnsupportedMountOption(pub &'static str);
+pub enum MountOptionError {
+    UnknownIds(Vec<(usize, String)>),
+    DuplicateIds(Vec<(usize, String)>),
+    /// Uma montagem tem uma peça por categoria.
+    MoreThanOne {
+        component_type: ComponentType,
+        ids: Vec<String>,
+    },
+    /// O componente existe, mas a categoria não faz parte de uma montagem.
+    NotABuildPart(String),
+}
+
+/// Resolve as peças fixadas, na ordem do pedido.
+fn resolve_pins<'a>(
+    catalog: &'a Catalog,
+    ids: &[String],
+) -> Result<Vec<&'a Component>, MountOptionError> {
+    let mut pins: Vec<&'a Component> = Vec::with_capacity(ids.len());
+    let mut unknown = Vec::new();
+    let mut duplicates = Vec::new();
+    let mut seen = HashSet::new();
+    for (index, id) in ids.iter().enumerate() {
+        match catalog.component_by_id(id) {
+            None => unknown.push((index, id.clone())),
+            Some(_) if !seen.insert(id) => duplicates.push((index, id.clone())),
+            Some(component) => pins.push(component),
+        }
+    }
+    if !unknown.is_empty() {
+        return Err(MountOptionError::UnknownIds(unknown));
+    }
+    if !duplicates.is_empty() {
+        return Err(MountOptionError::DuplicateIds(duplicates));
+    }
+    for pin in &pins {
+        let component_type = pin.component_type;
+        if component_type != ComponentType::Gpu && !REQUIRED_ORDER.contains(&component_type) {
+            return Err(MountOptionError::NotABuildPart(pin.id.clone()));
+        }
+        let same: Vec<String> = pins
+            .iter()
+            .filter(|other| other.component_type == component_type)
+            .map(|other| other.id.clone())
+            .collect();
+        if same.len() > 1 {
+            return Err(MountOptionError::MoreThanOne {
+                component_type,
+                ids: same,
+            });
+        }
+    }
+    Ok(pins)
+}
 
 /// Os componentes de uma combinação.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -234,6 +286,8 @@ struct Lists<'a> {
     coolers: Vec<Part<'a>>,
     cases: Vec<Part<'a>>,
     psus: Vec<(Part<'a>, PsuWattage)>,
+    /// A placa de vídeo foi fixada: entra na montagem mesmo com CPU que documenta iGPU.
+    gpu_pinned: bool,
 }
 
 impl<'a> Lists<'a> {
@@ -254,7 +308,36 @@ impl<'a> Lists<'a> {
                     (part, wattage)
                 })
                 .collect(),
+            gpu_pinned: false,
         }
+    }
+
+    /// A categoria de cada peça fixada passa a ter só ela; as outras continuam inteiras.
+    fn pin(&mut self, pins: &[&Component]) {
+        for pin in pins {
+            let list = match pin.component_type {
+                ComponentType::Cpu => &mut self.cpus,
+                ComponentType::Motherboard => &mut self.motherboards,
+                ComponentType::Ram => &mut self.rams,
+                ComponentType::Storage => &mut self.storages,
+                ComponentType::Cooler => &mut self.coolers,
+                ComponentType::Case => &mut self.cases,
+                ComponentType::Gpu => {
+                    self.gpu_pinned = true;
+                    &mut self.gpus
+                }
+                ComponentType::Psu => {
+                    self.psus.retain(|(part, _)| part.component.id == pin.id);
+                    continue;
+                }
+                ComponentType::Other => continue,
+            };
+            list.retain(|part| part.component.id == pin.id);
+        }
+    }
+
+    fn uses_gpu(&self, cpu: &Part<'_>) -> bool {
+        self.gpu_pinned || needs_gpu(cpu)
     }
 
     /// Só as peças que não impedem a recomendação: com preço na moeda pedida, não `stale`, sem
@@ -278,6 +361,7 @@ impl<'a> Lists<'a> {
                 .filter(|(part, _)| !part.blocked)
                 .copied()
                 .collect(),
+            gpu_pinned: self.gpu_pinned,
         };
         (!lists.required_empty()).then_some(lists)
     }
@@ -290,6 +374,7 @@ impl<'a> Lists<'a> {
             || self.coolers.is_empty()
             || self.cases.is_empty()
             || self.psus.is_empty()
+            || (self.gpu_pinned && self.gpus.is_empty())
     }
 
     fn len(&self) -> usize {
@@ -351,7 +436,7 @@ impl<'a> Lists<'a> {
     fn within_budget(&self, budget_cents: u128) -> Option<Self> {
         let gpu_floor = floor_of(&self.gpus);
         let head_cost =
-            |cpu: &Part<'_>| cpu.floor_cents() + if needs_gpu(cpu) { gpu_floor } else { 0 };
+            |cpu: &Part<'_>| cpu.floor_cents() + if self.uses_gpu(cpu) { gpu_floor } else { 0 };
         let head_floor = self.cpus.iter().map(head_cost).min().unwrap_or(0);
         let psu_floor = self
             .psus
@@ -379,7 +464,7 @@ impl<'a> Lists<'a> {
         let gpu_cpu_floor = self
             .cpus
             .iter()
-            .filter(|cpu| needs_gpu(cpu))
+            .filter(|cpu| self.uses_gpu(cpu))
             .map(Part::floor_cents)
             .min();
         let pruned = Self {
@@ -407,6 +492,7 @@ impl<'a> Lists<'a> {
                 .filter(|(part, _)| fits(part.floor_cents(), psu_floor))
                 .copied()
                 .collect(),
+            gpu_pinned: self.gpu_pinned,
         };
         (!pruned.required_empty()).then_some(pruned)
     }
@@ -449,12 +535,15 @@ pub fn search<'a>(
     catalog: &'a Catalog,
     request: &MountRequest,
     max_combos: u64,
-) -> Result<Search<'a>, UnsupportedMountOption> {
+) -> Result<Search<'a>, MountOptionError> {
     search_at(catalog, request, max_combos, now_utc_micros())
 }
 
 /// Produto cartesiano com poda; `max_combos == 0` significa ilimitado. Cada combinação incompatível
 /// gera uma rejeição, inclusive repetida: as contagens aparecem em `NO_CONFIG_MATCH`.
+///
+/// As peças de `must_use_existing` são as únicas candidatas da sua categoria, então estão em toda
+/// montagem; o resto é completado com as mesmas regras.
 ///
 /// O resultado não depende da ordem do catálogo:
 ///
@@ -474,12 +563,8 @@ pub fn search_at<'a>(
     request: &MountRequest,
     max_combos: u64,
     now_utc_micros: i64,
-) -> Result<Search<'a>, UnsupportedMountOption> {
-    if !request.must_use_existing.is_empty() {
-        return Err(UnsupportedMountOption(
-            "must_use_existing is not supported yet",
-        ));
-    }
+) -> Result<Search<'a>, MountOptionError> {
+    let pins = resolve_pins(catalog, &request.must_use_existing)?;
     for required in REQUIRED_ORDER {
         if catalog.components_of_type(required).next().is_none() {
             return Ok(Search {
@@ -492,7 +577,8 @@ pub fn search_at<'a>(
         }
     }
 
-    let lists = Lists::new(catalog, request.currency, now_utc_micros);
+    let mut lists = Lists::new(catalog, request.currency, now_utc_micros);
+    lists.pin(&pins);
     Ok(Walk::run(
         passes(lists, request.budget_cents),
         request.budget_cents,
@@ -656,7 +742,7 @@ impl<'a> Walk<'a> {
         cpu: &Part<'a>,
         quota: Option<u64>,
     ) -> u64 {
-        if !needs_gpu(cpu) {
+        if !lists.uses_gpu(cpu) {
             // A CPU documenta gráficos integrados: nenhuma placa é exigida nem somada ao preço.
             return self.builds(lists, checks, cpu, None, quota);
         }
@@ -883,7 +969,7 @@ fn branch_size(lists: &Lists<'_>, checks: &Checks, cpu: &Part<'_>) -> u64 {
             .filter(|result| result.status != CompatStatus::Incompatible)
             .count() as u64
     };
-    let gpus = if needs_gpu(cpu) {
+    let gpus = if lists.uses_gpu(cpu) {
         compatible(&checks.gpu)
     } else {
         1
@@ -1128,7 +1214,7 @@ pub fn generate<'a>(
     catalog: &'a Catalog,
     request: &MountRequest,
     max_combos: u64,
-) -> Result<GenerationResult<'a>, UnsupportedMountOption> {
+) -> Result<GenerationResult<'a>, MountOptionError> {
     generate_at(catalog, request, max_combos, now_utc_micros())
 }
 
@@ -1138,7 +1224,7 @@ pub fn generate_at<'a>(
     request: &MountRequest,
     max_combos: u64,
     now_utc_micros: i64,
-) -> Result<GenerationResult<'a>, UnsupportedMountOption> {
+) -> Result<GenerationResult<'a>, MountOptionError> {
     let found = search_at(catalog, request, max_combos, now_utc_micros)?;
     Ok(GenerationResult {
         configs: found

@@ -41,6 +41,11 @@ export function useFilledSlotCount(): number {
   return useBuildSelector((state) => Object.keys(state.slots).length)
 }
 
+/** Orçamento em que o motor avaliou exatamente as peças atuais, ou `null`. */
+export function useEvaluatedBudget(): number | null {
+  return useBuildSelector((state) => state.evaluatedBudget)
+}
+
 export function useCanUndo(): boolean {
   return useBuildSelector((state) => state.undo !== null)
 }

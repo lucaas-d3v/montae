@@ -5,17 +5,19 @@ import type { RecommendParams } from '../api/endpoints'
 import { describeFailure } from '../api/errors'
 import { ApiErrorState } from '../components/ApiErrorState'
 import { Alert } from '../components/ui/Alert'
+import { Button } from '../components/ui/Button'
 import { Panel } from '../components/ui/Panel'
 import { Skeleton } from '../components/ui/Skeleton'
 import { StatusPill } from '../components/ui/StatusPill'
 import { useCatalogIndex } from '../features/catalog/catalogStore'
+import { benchIds, pinKey } from '../features/build/buildReducer'
 import { useBuildBudget, useBuildDispatch, useBuildOrigin, useBuildSlots } from '../features/build/useBuild'
 import { BudgetForm } from '../features/recommend/BudgetForm'
 import { configLabel, configToBuildSlots } from '../features/recommend/configHelpers'
 import { RecommendResults } from '../features/recommend/RecommendResults'
 import { useRecommend } from '../features/recommend/useRecommend'
 import { COMPAT_LABELS, FINANCIAL_LABELS, PSU_LABELS } from '../lib/labels'
-import { readInt, readPage, withParams } from '../lib/url'
+import { readIds, readInt, readPage, withParams } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './Budget.module.css'
 
@@ -63,11 +65,13 @@ export function Component() {
   const budgetCents = readInt(params, 'orcamento')
   const configPage = readPage(params, 'config_page')
   const reviewPage = readPage(params, 'review_page')
+  const pinsParam = params.get('pecas') ?? ''
+  const pins = useMemo(() => readIds(new URLSearchParams({ pecas: pinsParam }), 'pecas'), [pinsParam])
   const expandedId = params.get('config')
 
   const query: RecommendParams | null = useMemo(
-    () => (budgetCents === null ? null : { budgetCents, configPage, configPageSize: PAGE_SIZE, reviewPage, reviewPageSize: PAGE_SIZE }),
-    [budgetCents, configPage, reviewPage],
+    () => (budgetCents === null ? null : { budgetCents, configPage, configPageSize: PAGE_SIZE, reviewPage, reviewPageSize: PAGE_SIZE, mustUseExisting: pins }),
+    [budgetCents, configPage, reviewPage, pins],
   )
   const result = useRecommend(query)
   const catalogById = useCatalogIndex()
@@ -81,6 +85,14 @@ export function Component() {
   useEffect(() => {
     if (budgetCents !== null) dispatch({ type: 'setBudget', budgetCents })
   }, [budgetCents, dispatch])
+
+  // Sucesso ou "nenhuma montagem usa estas peças": nos dois casos o motor avaliou as peças da consulta.
+  const evaluated =
+    pins.length > 0 && (result.status === 'success' || (result.failure?.kind === 'http' && result.failure.errorCode === 'NO_CONFIG_MATCH'))
+  const currentBench = pinKey(benchIds(bench))
+  useEffect(() => {
+    if (evaluated && budgetCents !== null) dispatch({ type: 'markEvaluated', componentIds: pins, budgetCents })
+  }, [evaluated, budgetCents, pins, currentBench, dispatch])
 
   // Link direto para uma configuração expandida: rola até ela quando os dados chegam.
   // Vale só para o id da abertura da página: expandir manualmente não deve rolar.
@@ -107,7 +119,9 @@ export function Component() {
 
   const failure = result.status === 'error' ? result.failure : null
   const serverFieldError = failure ? (describeFailure(failure).fieldErrors['budget'] ?? null) : null
-  const manualBench = origin.type === 'manual' && Object.keys(bench).length > 0
+  const setPins = (ids: string[]) =>
+    setParams((current) => withParams(current, { pecas: ids.join(','), config_page: null, review_page: null, config: null }))
+  const benchNotPinned = origin.type === 'manual' && currentBench !== '' && currentBench !== pinKey(pins)
 
   return (
     <div className={styles.page}>
@@ -120,19 +134,35 @@ export function Component() {
         <BudgetForm budgetCents={budgetCents ?? benchBudget} onSubmit={submitBudget} busy={result.isFetching} serverError={serverFieldError} />
       </Panel>
 
-      {manualBench && budgetCents !== null ? (
-        <Alert tone="info" live="none" title="Suas peças não entram como requisito">
-          A API ainda não recebe peças obrigatórias. O selo em cada configuração só conta quantas peças da bancada aparecem nela, entre as configurações carregadas.
+      {pins.length > 0 && !failure ? (
+        <Alert tone="info" live="none" title={pins.length === 1 ? 'A peça escolhida é obrigatória nesta consulta' : `As ${pins.length} peças escolhidas são obrigatórias nesta consulta`}>
+          <p>Toda montagem abaixo usa {pins.length === 1 ? 'essa peça' : 'essas peças'}; o motor completa o resto com as mesmas regras.</p>
+          <Button size="sm" onClick={() => setPins([])}>
+            Consultar sem as peças
+          </Button>
+        </Alert>
+      ) : null}
+      {benchNotPinned && budgetCents !== null ? (
+        <Alert tone="info" live="none" title="As peças da sua bancada não são requisito desta consulta">
+          <Button size="sm" onClick={() => setPins(benchIds(bench))}>
+            Usar as peças da bancada
+          </Button>
         </Alert>
       ) : null}
 
       <div ref={resultsRef}>
         {result.status === 'idle' ? <ReadingGuide /> : null}
         {result.status === 'loading' && !result.data ? <ResultsSkeleton /> : null}
-        {failure ? <ApiErrorState failure={failure} onRetry={result.retry} /> : null}
+        {failure ? (
+          <ApiErrorState
+            failure={failure}
+            onRetry={result.retry}
+            extraActions={pins.length > 0 ? <Button onClick={() => setPins([])}>Consultar sem as peças</Button> : null}
+          />
+        ) : null}
         {result.data && budgetCents !== null ? (
           <RecommendResults
-            key={budgetCents}
+            key={`${budgetCents}|${pinKey(pins)}`}
             data={result.data}
             budgetCents={budgetCents}
             catalogById={catalogById}

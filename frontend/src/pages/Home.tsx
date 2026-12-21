@@ -127,7 +127,7 @@ export function Component() {
             <ol className={styles.steps}>
               <li>Você escolhe uma peça por slot, direto do catálogo.</li>
               <li>A bancada soma os preços registrados e avisa o que falta.</li>
-              <li>A compatibilidade não é verificada: o motor ainda não avalia montagens manuais.</li>
+              <li>O motor avalia as peças escolhidas e completa o que falta quando você pede.</li>
             </ol>
             <Link to="/montar/pecas">Montar por peças</Link>
           </div>

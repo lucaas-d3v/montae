@@ -13,6 +13,17 @@ export function readPage(params: URLSearchParams, key: string): number {
   return value !== null && value >= 1 ? value : 1
 }
 
+/** Lista de ids separados por vírgula, sem vazios nem repetidos. */
+export function readIds(params: URLSearchParams, key: string): string[] {
+  return [...new Set((params.get(key) ?? '').split(',').map((id) => id.trim()).filter(Boolean))]
+}
+
+/** Endereço da consulta por orçamento, com as peças obrigatórias quando há alguma. */
+export function recommendPath(budgetCents: number | null, pins: string[] = [], configId?: string): string {
+  const query = withParams(new URLSearchParams(), { orcamento: budgetCents, pecas: pins.join(','), config: configId }).toString()
+  return query ? `/montar/orcamento?${query}` : '/montar/orcamento'
+}
+
 export type ParamUpdates = Record<string, string | number | null | undefined>
 
 /** Aplica alterações a uma cópia dos parâmetros; `null`/`undefined`/'' removem a chave. */

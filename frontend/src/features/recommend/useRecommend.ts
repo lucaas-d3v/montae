@@ -8,7 +8,7 @@ export type RecommendStatus = 'idle' | 'loading' | 'success' | 'error'
 
 export interface RecommendResult {
   status: RecommendStatus
-  /** Resposta atual ou, durante a troca de página do mesmo orçamento, a anterior. */
+  /** Resposta atual ou, durante a troca de página da mesma consulta, a anterior. */
   data: MountRecommendResponse | null
   failure: ApiFailure | null
   /** Há uma consulta em andamento, ainda que dados anteriores estejam visíveis. */
@@ -19,9 +19,14 @@ export interface RecommendResult {
 interface Settled {
   key: string
   attempt: number
-  budgetCents: number
+  scope: string
   data: MountRecommendResponse | null
   failure: ApiFailure | null
+}
+
+/** Orçamento e peças obrigatórias: só entre páginas da mesma consulta a resposta anterior continua visível. */
+function scopeOf(params: RecommendParams): string {
+  return [params.budgetCents, ...(params.mustUseExisting ?? [])].join('|')
 }
 
 /**
@@ -36,16 +41,16 @@ export function useRecommend(params: RecommendParams | null): RecommendResult {
     if (!params) return
     const request = acquireRecommend(params)
     const { key } = request
-    const { budgetCents } = params
+    const scope = scopeOf(params)
     let active = true
     request.promise
       .then((data) => {
-        if (active) setSettled({ key, attempt, budgetCents, data, failure: null })
+        if (active) setSettled({ key, attempt, scope, data, failure: null })
       })
       .catch((error: unknown) => {
         if (!active) return
         const failure = toApiFailure(error)
-        if (failure.kind !== 'aborted') setSettled({ key, attempt, budgetCents, data: null, failure })
+        if (failure.kind !== 'aborted') setSettled({ key, attempt, scope, data: null, failure })
       })
     return () => {
       active = false
@@ -64,6 +69,6 @@ export function useRecommend(params: RecommendParams | null): RecommendResult {
   }
   const cached = peekCached(key)
   if (cached) return { status: 'success', data: cached, failure: null, isFetching: false, retry }
-  const previous = settled?.budgetCents === params.budgetCents ? settled.data : null
+  const previous = settled?.scope === scopeOf(params) ? settled.data : null
   return { status: 'loading', data: previous, failure: null, isFetching: true, retry }
 }

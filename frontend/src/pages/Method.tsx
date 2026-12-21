@@ -72,7 +72,7 @@ export function Component() {
 
         <h2 id="limitacoes">Limitações atuais</h2>
         <ul>
-          <li><Link to="/montar/pecas">Montagem por peças</Link>: o motor ainda não avalia montagens manuais, então a compatibilidade nesse fluxo não é verificada.</li>
+          <li><Link to="/montar/pecas">Montagem por peças</Link>: a compatibilidade só é verificada quando você pede ao motor para completar a montagem com as peças da bancada.</li>
           <li>Cada consulta avalia até 50.000 combinações. A ordem não depende do arquivo do catálogo: peças que não cabem no orçamento saem antes da busca, as que podem ser recomendadas são avaliadas primeiro, e o limite é dividido entre todos os processadores e placas de vídeo. Quando ele é atingido, os resultados avisam.</li>
           <li>Cada configuração usa uma memória e um armazenamento; o motor não trabalha com múltiplas unidades.</li>
           <li>O catálogo é um arquivo atualizado manualmente, com preço e disponibilidade observados em uma data. Peça indisponível quando observada não entra nas recomendadas.</li>

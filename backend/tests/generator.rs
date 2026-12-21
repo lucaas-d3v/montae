@@ -2,7 +2,7 @@
 //! `test_reporting.py`.
 //!
 //! Sem equivalente por imposição do sistema de tipos: `max_combos` negativo ou booleano,
-//! `must_use_existing` como string e ranking de moedas diferentes (uma geração só tem uma moeda).
+//! `must_use_existing` como string (ver `pinned.rs`) e ranking de moedas diferentes (uma geração só tem uma moeda).
 
 mod common;
 
@@ -615,15 +615,6 @@ fn zero_max_combos_means_unlimited() {
             .filter(|c| c.cpu.id == "cpu1")
             .all(|c| c.gpu.is_none())
     );
-}
-
-#[test]
-fn must_use_existing_is_rejected_explicitly() {
-    let catalog = standard();
-    let mut mount = request();
-    mount.must_use_existing = vec!["cpu1".to_owned()];
-    let error = generate(&catalog, &mount, DEFAULT_MAX_COMBOS).unwrap_err();
-    assert!(error.0.contains("must_use_existing"));
 }
 
 #[test]

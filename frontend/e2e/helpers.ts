@@ -34,6 +34,7 @@ export interface RealComponent {
   id: string
   name: string
   component_type: string
+  socket: string | null
   price_cents: number | null
   prices: Array<{ id: string; store: string; url: string | null; price_cents: number }>
 }

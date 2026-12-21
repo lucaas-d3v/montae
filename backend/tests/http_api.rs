@@ -351,23 +351,90 @@ async fn recommend_malformed_json_returns_validation_error() {
     assert_error_shape(&response.json(), "VALIDATION_ERROR");
 }
 
-#[tokio::test]
-async fn recommend_must_use_existing_is_unsupported() {
-    let response = post_json(
-        &client(),
+async fn recommend_with(app: &axum::Router, ids: &[&str]) -> common::Reply {
+    post_json(
+        app,
         RECOMMEND,
-        json!({"budget_cents": 300_000, "must_use_existing": ["cpu1"]}),
+        json!({"budget_cents": 300_000, "must_use_existing": ids}),
     )
-    .await;
+    .await
+}
+
+#[tokio::test]
+async fn recommend_with_all_parts_pinned_returns_that_build() {
+    let ids = ["cpu1", "mb1", "ram1", "st1", "cooler1", "case1", "psu1"];
+    let response = recommend_with(&client(), &ids).await;
+    assert_eq!(response.status, StatusCode::OK);
+    let body = response.json();
+    assert_eq!(body["generated_total"], 1);
+    assert_eq!(body["configs"][0]["cpu"]["id"], "cpu1");
+    assert_eq!(body["configs"][0]["total_price_cents"], 280_000);
+}
+
+#[tokio::test]
+async fn recommend_with_incompatible_pinned_part_is_no_match() {
+    let app = build_app(
+        Standard {
+            extra_components: vec![common::with_socket(
+                "mb-am4",
+                montador_backend::domain::enums::ComponentType::Motherboard,
+                "AM4",
+                &[("ram_type", "DDR5"), ("form_factor", "ATX")],
+            )],
+            ..Standard::default()
+        }
+        .build(),
+    );
+    let response = recommend_with(&app, &["cpu1", "mb-am4"]).await;
     assert_eq!(response.status, StatusCode::UNPROCESSABLE_ENTITY);
     let body = response.json();
-    assert_error_shape(&body, "UNSUPPORTED_OPTION");
+    assert_error_shape(&body, "NO_CONFIG_MATCH");
     assert!(
         body["message"]
             .as_str()
             .unwrap()
-            .contains("must_use_existing")
+            .contains("peças escolhidas")
     );
+    assert!(body["details"].as_str().unwrap().contains("incompatible"));
+}
+
+#[tokio::test]
+async fn recommend_with_unpriced_pinned_part_is_review_without_total() {
+    let app = build_app(
+        Standard {
+            extra_components: vec![common::with_specs(
+                "st-sem-preco",
+                montador_backend::domain::enums::ComponentType::Storage,
+                &[("power_draw_watts", "10")],
+            )],
+            ..Standard::default()
+        }
+        .build(),
+    );
+    let body = recommend_with(&app, &["st-sem-preco"]).await.json();
+    assert_eq!(body["configs"], json!([]));
+    let config = &body["review_candidates"][0];
+    assert_eq!(config["storage"][0]["id"], "st-sem-preco");
+    assert_eq!(config["total_price_cents"], Value::Null);
+}
+
+#[tokio::test]
+async fn recommend_with_invalid_pins_is_a_validation_error_at_the_item() {
+    for (ids, index, text) in [
+        (vec!["cpu1", "nao-existe"], 1, "não encontrada"),
+        (vec!["cpu1", "cpu1"], 1, "repetida"),
+    ] {
+        let response = recommend_with(&client(), &ids).await;
+        assert_eq!(response.status, StatusCode::UNPROCESSABLE_ENTITY);
+        let body = response.json();
+        assert_error_shape(&body, "VALIDATION_ERROR");
+        let details: Value = serde_json::from_str(body["details"].as_str().unwrap()).unwrap();
+        assert_eq!(
+            details[0]["loc"],
+            json!(["body", "must_use_existing", index])
+        );
+        assert!(details[0]["msg"].as_str().unwrap().contains(text));
+    }
 }
 
 #[tokio::test]

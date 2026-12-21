@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CatalogResponse } from '../../api/dto'
@@ -67,12 +67,24 @@ describe('BuildPanel', () => {
     expect(screen.queryByText(/Compatibilidade confirmada/)).toBeNull()
   })
 
+  it('peças avaliadas pelo motor trocam o aviso pelo link; trocar uma peça o traz de volta', async () => {
+    const { store } = renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-a' }, budgetCents: 300_000 } })
+    expect(screen.getByRole('link', { name: 'Completar com o motor' }).getAttribute('href')).toBe('/montar/orcamento?orcamento=300000&pecas=cpu-a')
+    act(() => store.dispatch({ type: 'markEvaluated', componentIds: ['outra'], budgetCents: 300_000 }))
+    expect(screen.getByText(MANUAL_NOTICE)).toBeTruthy()
+    act(() => store.dispatch({ type: 'markEvaluated', componentIds: ['cpu-a'], budgetCents: 300_000 }))
+    expect(screen.queryByText(MANUAL_NOTICE)).toBeNull()
+    expect(screen.getByText('Peças avaliadas pelo motor')).toBeTruthy()
+    act(() => store.dispatch({ type: 'setSlot', slot: 'psu', componentId: 'psu-a', name: 'Fonte Alfa' }))
+    expect(screen.getByText(MANUAL_NOTICE)).toBeTruthy()
+  })
+
   it('configuração do motor sem alterações aponta para a avaliação; trocar desfaz o vínculo', async () => {
     const { store } = renderRoute(<BuildPanel />, {
       build: { slots: { cpu: 'cpu-a' }, origin: { type: 'config', configId: 'c|1', budgetCents: 300_000 } },
     })
     expect(await screen.findByText('Configuração do motor, sem alterações')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Ver a avaliação do motor' }).getAttribute('href')).toBe('/montar/orcamento?orcamento=300000&config=c%7C1')
+    expect(screen.getByRole('link', { name: 'Ver a avaliação do motor' }).getAttribute('href')).toBe('/montar/orcamento?orcamento=300000&pecas=cpu-a&config=c%7C1')
     store.dispatch({ type: 'setSlot', slot: 'psu', componentId: 'psu-a', name: 'Fonte Alfa' })
     expect(await screen.findByText(MANUAL_NOTICE)).toBeTruthy()
   })

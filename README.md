@@ -373,8 +373,8 @@ freshness, e não devem ser tratadas como promessa permanente.
 - A compatibilidade ainda não valida dimensões físicas de GPU/cooler, altura de
   RAM, canais de memória, interfaces de armazenamento nem potência de pico
   transitória.
-- `must_use_existing` é aceito no contrato, mas ainda não é suportado; valores
-  não vazios retornam `422 UNSUPPORTED_OPTION`.
+- `must_use_existing` aceita uma peça por categoria: não há montagem com dois
+  módulos de RAM diferentes nem com dois armazenamentos.
 - `POST /api/v1/mount/compare` continua retornando `501 NOT_IMPLEMENTED`
   porque não existe armazenamento de configurações nesta etapa.
 - `prefer_lower_price=false` mantém o mesmo desempate por preço; não altera os

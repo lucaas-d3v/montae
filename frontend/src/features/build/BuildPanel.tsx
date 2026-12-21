@@ -8,11 +8,13 @@ import { Icon, type IconName } from '../../components/ui/Icon'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { formatBRL, formatSignedBRL } from '../../lib/money'
+import { recommendPath } from '../../lib/url'
 import { useCatalog } from '../catalog/catalogStore'
 import { formatMoney } from '../catalog/price'
 import { MANUAL_NOTICE } from './manualNotice'
 import { computeSubtotal, resolveSlots, type ResolvedSlot } from './subtotal'
-import { useBuildAnnouncement, useBuildBudget, useBuildDispatch, useBuildOrigin, useBuildSlots, useCanUndo } from './useBuild'
+import { benchIds } from './buildReducer'
+import { useBuildAnnouncement, useBuildBudget, useBuildDispatch, useBuildOrigin, useBuildSlots, useCanUndo, useEvaluatedBudget } from './useBuild'
 import styles from './BuildPanel.module.css'
 
 const EMPTY_INDEX: ReadonlyMap<string, ComponentOut> = new Map()
@@ -91,6 +93,7 @@ export function BuildPanel() {
   const budget = useBuildBudget()
   const origin = useBuildOrigin()
   const canUndo = useCanUndo()
+  const evaluatedBudget = useEvaluatedBudget()
   const announcement = useBuildAnnouncement()
   const dispatch = useBuildDispatch()
   const catalog = useCatalog()
@@ -104,6 +107,8 @@ export function BuildPanel() {
   const subtotal = useMemo(() => computeSubtotal(resolved), [resolved])
   const catalogLoading = catalog.status === 'idle' || catalog.status === 'loading'
   const hasParts = subtotal.filledCount > 0
+  const pins = benchIds(slots)
+  const manual = hasParts && origin.type === 'manual'
 
   // Navegar fecha a bancada expandida: ajuste durante a renderização, sem efeito em cascata.
   const locationKey = `${location.pathname}${location.search}`
@@ -203,7 +208,11 @@ export function BuildPanel() {
         {hasParts ? (
           origin.type === 'config' ? (
             <Alert tone="info" live="none" title="Configuração do motor, sem alterações">
-              <Link to={`/montar/orcamento?orcamento=${origin.budgetCents}&config=${encodeURIComponent(origin.configId)}`}>Ver a avaliação do motor</Link>. Trocar uma peça desfaz esse vínculo.
+              <Link to={recommendPath(origin.budgetCents, pins, origin.configId)}>Ver a avaliação do motor</Link>. Trocar uma peça desfaz esse vínculo.
+            </Alert>
+          ) : evaluatedBudget !== null ? (
+            <Alert tone="info" live="none" title="Peças avaliadas pelo motor">
+              <Link to={recommendPath(evaluatedBudget, pins)}>Ver a avaliação do motor</Link>. Trocar uma peça exige avaliar de novo.
             </Alert>
           ) : (
             <Alert tone="warning" live="none">
@@ -213,15 +222,9 @@ export function BuildPanel() {
         ) : null}
 
         <div className={styles.actions}>
-          {budget !== null ? (
-            <ButtonLink size="sm" to={`/montar/orcamento?orcamento=${budget}`} iconEnd="arrow-right">
-              Ver recomendações
-            </ButtonLink>
-          ) : (
-            <ButtonLink size="sm" to="/montar/orcamento" iconEnd="arrow-right">
-              Ver recomendações
-            </ButtonLink>
-          )}
+          <ButtonLink size="sm" to={recommendPath(budget, manual ? pins : [])} iconEnd="arrow-right">
+            {manual ? 'Completar com o motor' : 'Ver recomendações'}
+          </ButtonLink>
           {canUndo ? (
             <Button size="sm" variant="ghost" onClick={() => dispatch({ type: 'undo' })}>
               Desfazer

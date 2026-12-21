@@ -1,0 +1,14 @@
+# Entrada pública na VPS (docs/DEPLOY_VPS.md). O certificado é obtido e renovado sozinho.
+{$MONTAE_DOMAIN} {
+	# O Nginx já comprime o que serve; isto cobre o que passar sem compressão.
+	encode zstd gzip
+
+	header Strict-Transport-Security "max-age=31536000"
+
+	# O Nginx do frontend decide entre arquivo estático, /api, /health e /r/.
+	reverse_proxy montae-frontend:8080
+}
+
+www.{$MONTAE_DOMAIN} {
+	redir https://{$MONTAE_DOMAIN}{uri} permanent
+}

@@ -1,0 +1,41 @@
+# Complemento do compose.yaml para uma VPS (docs/DEPLOY_VPS.md). Use os dois juntos, a partir da raiz:
+#
+#   docker compose -f compose.yaml -f deploy/compose.vps.yaml up -d --build --wait
+#
+# Os caminhos relativos partem da raiz do repositório, a pasta do primeiro arquivo.
+
+services:
+  montae-api:
+    restart: unless-stopped
+    volumes:
+      # A pasta, e não o arquivo: trocar o arquivo com `mv` não chegaria a um bind mount de arquivo.
+      - ./data:/app/data:ro
+
+  montae-frontend:
+    restart: unless-stopped
+    # Só o Caddy publica portas.
+    ports: !reset []
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      montae-frontend:
+        condition: service_healthy
+    environment:
+      MONTAE_DOMAIN: ${MONTAE_DOMAIN:?defina MONTAE_DOMAIN no arquivo .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificados e conta ACME: perder este volume força nova emissão.
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - montae-edge
+
+volumes:
+  caddy-data:
+  caddy-config:

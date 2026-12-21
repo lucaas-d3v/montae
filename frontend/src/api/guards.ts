@@ -163,6 +163,7 @@ export function parseHealth(value: unknown): HealthResponse {
 export function parsePrice(value: unknown, path = 'price'): PriceOut {
   const o = obj(value, path)
   return {
+    id: str(o, 'id', path),
     component_id: str(o, 'component_id', path),
     store: str(o, 'store', path),
     price_cents: num(o, 'price_cents', path),

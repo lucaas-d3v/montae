@@ -1,1 +1,1 @@
-{"status":"ok"}
+{"status":"ok","catalog_state":"loaded","prices":{"state":"current","total":50,"stale":0,"expiring_soon":0,"unavailable":9,"availability_unknown":0,"max_age_days":7,"oldest_observed_at":"2026-12-20T15:37:29Z"}}

@@ -50,6 +50,7 @@ impl<'a> PriceHealthOut<'a> {
 
 #[derive(Serialize)]
 pub struct PriceOut<'a> {
+    id: &'a str,
     component_id: &'a str,
     store: &'a str,
     price_cents: u64,
@@ -66,6 +67,7 @@ pub struct PriceOut<'a> {
 impl<'a> From<&'a PriceRecord> for PriceOut<'a> {
     fn from(price: &'a PriceRecord) -> Self {
         Self {
+            id: &price.id,
             component_id: &price.component_id,
             store: &price.store,
             price_cents: price.price_cents,

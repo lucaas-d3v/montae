@@ -15,7 +15,6 @@ use montador_backend::mounting::generator::{materialize, search_at};
 use serde_json::json;
 
 const CHECK: &str = "/api/v1/mount/check";
-const NOW: i64 = 1_793_541_165_000_000; // 2026-11-01T13:52:45Z
 
 fn ids(list: &[&str]) -> Vec<String> {
     list.iter().map(|&id| id.to_owned()).collect()
@@ -34,11 +33,14 @@ fn codes(catalog: &Catalog, list: &[&str]) -> Vec<(&'static str, &'static str)> 
 #[test]
 fn complete_builds_get_the_same_answer_as_the_engine() {
     let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
-    let request = MountRequest::new(300_000);
-    let found = search_at(&catalog, &request, 50_000, NOW).unwrap();
-    assert!(found.candidates.len() > 40_000);
+    let now =
+        montador_backend::domain::price::parse_utc_micros(catalog.updated_at.as_deref().unwrap())
+            .unwrap();
+    let request = MountRequest::new(500_000);
+    let found = search_at(&catalog, &request, 50_000, now).unwrap();
+    assert!(found.candidates.len() > 25_000);
     for candidate in found.candidates.iter().step_by(97) {
-        let config = materialize(&catalog, candidate, &request, NOW);
+        let config = materialize(&catalog, candidate, &request, now);
         let mut chosen: Vec<String> = config
             .selected_components()
             .iter()

@@ -39,6 +39,8 @@ export const OFFER_ORIGINS = ['manual'] as const
 export type OfferOrigin = (typeof OFFER_ORIGINS)[number]
 
 export interface PriceOut {
+  /** Id estável do registro de preço; usado em `/r/{id}`. */
+  id: string
   component_id: string
   store: string
   price_cents: number

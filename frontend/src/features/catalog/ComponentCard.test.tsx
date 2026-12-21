@@ -85,6 +85,7 @@ describe('ComponentImage', () => {
 
 describe('OfferList', () => {
   const offer = {
+    id: 'cpu-a-kabum',
     component_id: 'cpu-a',
     store: 'KaBuM!',
     price_cents: 69_999,

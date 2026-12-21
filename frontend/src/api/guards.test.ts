@@ -3,7 +3,7 @@ import catalog from '../test/fixtures/catalog.json'
 import catalogUnavailable from '../test/fixtures/catalog-unavailable.json'
 import errorNoConfig from '../test/fixtures/error-no-config-match.json'
 import health from '../test/fixtures/health.json'
-import recommend from '../test/fixtures/recommend-300000.json'
+import recommend from '../test/fixtures/recommend-500000.json'
 import reviewOnly from '../test/fixtures/recommend-100000-review-only.json'
 import { GuardError, parseApiErrorBody, parseCatalogResponse, parseHealth, parseRecommendResponse } from './guards'
 

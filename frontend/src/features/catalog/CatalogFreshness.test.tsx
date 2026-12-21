@@ -8,8 +8,8 @@ const data = parseCatalogResponse(catalogFixture)
 
 describe('CatalogFreshness', () => {
   it('resume o catálogo com os números da API, sem alerta enquanto os preços valem', () => {
-    render(<CatalogFreshness data={data} now={new Date('2026-10-31T12:00:00Z')} />)
-    expect(screen.getByText(String(data.catalog.component_count))).toBeTruthy()
+    render(<CatalogFreshness data={data} now={new Date('2026-12-21T12:00:00Z')} />)
+    expect(screen.getByText('Componentes').nextElementSibling?.textContent).toBe(String(data.catalog.component_count))
     expect(screen.getByText(`${data.catalog.max_price_age_days} dias`)).toBeTruthy()
     expect(screen.getByText(/não cotações em tempo real/)).toBeTruthy()
     expect(screen.queryByText(/desatualizados/)).toBeNull()
@@ -29,7 +29,11 @@ describe('CatalogFreshness', () => {
   })
 
   it('não presume a origem quando a API não a informa', () => {
-    render(<CatalogFreshness data={data} now={new Date('2026-10-31T12:00:00Z')} />)
+    const unknownOrigin = {
+      ...data,
+      components: data.components.map((component) => ({ ...component, price_origin: null })),
+    }
+    render(<CatalogFreshness data={unknownOrigin} now={new Date('2026-12-21T12:00:00Z')} />)
     expect(screen.getByText(/origem não informada/)).toBeTruthy()
   })
 

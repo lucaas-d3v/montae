@@ -47,7 +47,7 @@ test.describe('Celular (360 px)', () => {
   })
 
   test('resultados do orçamento cabem na tela e o último item não fica sob a barra', async ({ page }) => {
-    await page.goto('/montar/orcamento?orcamento=300000')
+    await page.goto('/montar/orcamento?orcamento=500000')
     await expect(page.getByRole('heading', { name: /Recomendadas/ })).toBeVisible()
     await expectNoHorizontalOverflow(page)
     await page.getByRole('contentinfo').scrollIntoViewIfNeeded()
@@ -58,7 +58,7 @@ test.describe('Celular (360 px)', () => {
   })
 
   test('controles têm área de toque confortável', async ({ page }) => {
-    await page.goto('/montar/orcamento?orcamento=300000')
+    await page.goto('/montar/orcamento?orcamento=500000')
     await expect(page.getByRole('heading', { name: /Recomendadas/ })).toBeVisible()
     const small = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('main button, main input, main select, header a, aside button')]

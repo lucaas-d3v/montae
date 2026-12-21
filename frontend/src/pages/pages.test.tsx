@@ -74,9 +74,9 @@ describe('Montagem por orçamento', () => {
   it('atalho de orçamento consulta direto', async () => {
     const fetchMock = stubApi({ recommend: () => jsonResponse(recommendFixture) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento' })
-    await userEvent.click(screen.getByRole('button', { name: 'R$ 2.500' }))
+    await userEvent.click(screen.getByRole('button', { name: 'R$ 5.000' }))
     await screen.findByRole('heading', { name: /Recomendadas/ })
-    expect(recommendBody(fetchMock.mock.calls.find(([url]) => String(url).includes('recommend')))).toEqual({ budget_cents: 250_000 })
+    expect(recommendBody(fetchMock.mock.calls.find(([url]) => String(url).includes('recommend')))).toEqual({ budget_cents: 500_000 })
   })
 
   it('separa recomendadas de revisão, com totais reais da API', async () => {

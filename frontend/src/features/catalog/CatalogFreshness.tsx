@@ -9,7 +9,7 @@ function originStatement(data: CatalogResponse): string {
   const priced = data.components.filter((component) => component.price_cents !== null)
   const manual = priced.filter((component) => component.price_origin === 'manual').length
   if (priced.length > 0 && manual === priced.length) {
-    return 'Todos os preços são de coleta manual: uma pessoa conferiu cada um na página da loja.'
+    return 'Todos os preços são de coleta manual: cada um foi lido na página do produto na loja, na data indicada.'
   }
   if (manual > 0) {
     return `${manual} de ${priced.length} preços são de coleta manual; os demais estão com origem não informada.`

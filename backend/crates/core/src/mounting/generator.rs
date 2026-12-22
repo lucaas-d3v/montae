@@ -33,6 +33,10 @@ use crate::py::datetime::now_utc_micros;
 
 pub const DEFAULT_MAX_COMBOS: u64 = 50_000;
 
+/// Quantas vezes o limite vale para as montagens confirmadas (as duas primeiras passagens). Elas são o
+/// produto; as por confirmar só preenchem a revisão, e são as primeiras a ficar de fora.
+pub const CONFIRMED_LIMIT_FACTOR: u64 = 4;
+
 const REQUIRED_ORDER: [ComponentType; 7] = [
     ComponentType::Cpu,
     ComponentType::Motherboard,
@@ -390,6 +394,15 @@ impl Pass {
     fn admits(self, part: &Part<'_>) -> bool {
         self == Self::Remaining || part.recommendable
     }
+
+    /// Limite do total de combinações até o fim desta passagem; zero significa ilimitado.
+    fn limit(self, max_combos: u64) -> u64 {
+        if self == Self::Remaining {
+            max_combos
+        } else {
+            max_combos.saturating_mul(CONFIRMED_LIMIT_FACTOR)
+        }
+    }
 }
 
 /// O começo de uma combinação: a primeira passagem em que ela cabe e quanto já custa. Acrescentar peça
@@ -635,6 +648,7 @@ impl<'a> Space<'a> {
     /// o limite de combinações foi atingido.
     #[allow(clippy::too_many_lines)]
     fn enumerate(&self, pass: Pass, budget_cents: u128, out: &mut Collector<'a>) -> bool {
+        let limit = pass.limit(out.max_combos);
         for cpu in self.cpus.iter().filter(|part| pass.admits(part)) {
             let cpu_prefix = Prefix::new(budget_cents).with(cpu);
             if cpu_prefix.pass > pass {
@@ -852,7 +866,7 @@ impl<'a> Space<'a> {
                                             continue;
                                         }
                                         out.combos += 1;
-                                        if out.max_combos > 0 && out.combos > out.max_combos {
+                                        if limit > 0 && out.combos > limit {
                                             out.limit_reached = true;
                                             return false;
                                         }

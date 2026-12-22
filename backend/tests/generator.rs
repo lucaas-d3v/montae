@@ -587,9 +587,16 @@ fn limit_catalog() -> Catalog {
 #[test]
 fn search_limit_is_reported_and_stops_generation() {
     let catalog = limit_catalog();
+    // Das seis montagens, três são confirmadas: ficam todas, e as incertas são cortadas.
     let result = generate(&catalog, &request(), 2).unwrap();
     assert!(result.limit_reached);
-    assert_eq!(result.configs.len(), 2);
+    assert_eq!(result.configs.len(), 3);
+    assert!(
+        result
+            .configs
+            .iter()
+            .all(|config| config.compatibility == CompatStatus::Confirmed)
+    );
 }
 
 #[test]

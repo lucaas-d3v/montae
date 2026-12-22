@@ -79,11 +79,12 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
   }
 
   return (
-    <form className={styles.form} onSubmit={submit} noValidate aria-label="Orçamento da montagem">
+    // `action` e `name` valem para quem envia antes de o React carregar: a página do orçamento lê `valor`.
+    <form className={styles.form} action="/montar/orcamento" onSubmit={submit} noValidate aria-label="Orçamento da montagem">
       <div className={styles.row}>
         <Field label="Quanto você pretende gastar?" error={error} className={styles.field}>
           {({ id, describedBy, invalid }) => (
-            <MoneyInput ref={inputRef} id={id} value={text} onChange={setText} aria-describedby={describedBy} aria-invalid={invalid} placeholder="3.000" />
+            <MoneyInput ref={inputRef} id={id} name="valor" value={text} onChange={setText} aria-describedby={describedBy} aria-invalid={invalid} placeholder="3.000" />
           )}
         </Field>
         <Button type="submit" variant="primary" size="lg" disabled={busy} className={styles.submit}>
@@ -117,7 +118,7 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
             <legend className={styles.presetsLabel}>Para que é o PC?</legend>
             {USES.map((use) => (
               <label key={use.title} className={styles.mode} data-checked={chosen.work === use.work}>
-                <input type="radio" name="uso" checked={chosen.work === use.work} onChange={() => choose({ ...chosen, work: use.work })} />
+                <input type="radio" name="uso" value={use.work ? 'trabalho' : 'jogos'} checked={chosen.work === use.work} onChange={() => choose({ ...chosen, work: use.work })} />
                 <span>
                   {use.title}
                   <span className={styles.hint}>{use.hint}</span>
@@ -129,7 +130,7 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
             <legend className={styles.presetsLabel}>Como prefere comprar?</legend>
             {MODES.map((mode) => (
               <label key={mode.title} className={styles.mode} data-checked={chosen.safe === mode.safe}>
-                <input type="radio" name="modo" checked={chosen.safe === mode.safe} onChange={() => choose({ ...chosen, safe: mode.safe })} />
+                <input type="radio" name="modo" value={mode.safe ? 'seguro' : 'economico'} checked={chosen.safe === mode.safe} onChange={() => choose({ ...chosen, safe: mode.safe })} />
                 <span>
                   {mode.title}
                   <span className={styles.hint}>{mode.hint}</span>
@@ -138,7 +139,7 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
             ))}
           </fieldset>
           <label className={styles.pix}>
-            <input type="checkbox" checked={chosen.pix} onChange={(event) => choose({ ...chosen, pix: event.target.checked })} />
+            <input type="checkbox" name="pagar" value="pix" checked={chosen.pix} onChange={(event) => choose({ ...chosen, pix: event.target.checked })} />
             <span>
               Vou pagar no PIX
               <span className={styles.hint}>A conta usa o desconto à vista das lojas que informam um.</span>

@@ -15,7 +15,8 @@ function useBuildStore(): BuildStore {
 /** Assina só a fatia devolvida por `selector`, que deve retornar valor estável. */
 export function useBuildSelector<T>(selector: (state: BuildState) => T): T {
   const store = useBuildStore()
-  return useSyncExternalStore(store.subscribe, () => selector(store.getState()))
+  const read = () => selector(store.getState())
+  return useSyncExternalStore(store.subscribe, read, read)
 }
 
 export function useBuildDispatch(): (action: BuildAction) => void {

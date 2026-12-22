@@ -10,3 +10,9 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+/** Os guias publicados e as peças de cada um, de `guides/guides.json`. Servido por `guideLinksPlugin`. */
+declare module 'virtual:montae-guias' {
+  const guides: readonly { path: string; label: string; group: string; parts: readonly string[] }[]
+  export default guides
+}

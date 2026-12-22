@@ -1,7 +1,7 @@
 /** "RTX 4060 ou RX 7600": as duas peças lado a lado e quanto sai o PC inteiro com cada uma. */
 import { offerUrl } from '../src/api/offerUrl.ts'
 import { formatBRL } from '../src/lib/money.ts'
-import { dateBR, escapeHtml, type ComparedPart, type GuidesData, type SearchPage } from './render.ts'
+import { dateBR, escapeHtml, newest, seenSince, type ComparedPart, type GuidesData, type SearchPage } from './render.ts'
 
 type Pair = [ComparedPart, ComparedPart]
 
@@ -125,8 +125,9 @@ export function comparisonPages(data: GuidesData): SearchPage[] {
       label: `${left} ou ${right}`,
       title: `${left} ou ${right}: qual comprar?`,
       heading: `${left} ou ${right}: qual comprar?`,
-      description: `${verdict(pair)} Veja preço, ficha e quanto sai o PC inteiro com cada peça.`,
-      updatedAt: pair.map((part) => part.observedAt).reduce((last, date) => (Date.parse(date) > Date.parse(last) ? date : last)),
+      description: `${verdict(pair)} ${seenSince(pair.map((part) => part.observedAt))} Veja preço, ficha e quanto sai o PC inteiro com cada peça.`,
+      updatedAt: newest(pair.map((part) => part.observedAt)),
+      parts: pair.map((part) => part.id),
       body: (apiBase: string) => body(pair, apiBase),
     }
   })

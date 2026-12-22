@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { CatalogResponse, ComponentOut, ComponentType, PartOption } from '../../api/dto'
+import { Controls } from '../../components/Kept'
 import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Tabs, type TabItem } from '../../components/ui/Tabs'
 import { tabIds } from '../../components/ui/tabIds'
 import { CATEGORY_PLURAL } from '../../lib/labels'
+import { entryTitle } from '../../lib/entry'
 import { SLOT_ORDER } from '../../lib/ids'
 import { readInt, withParams } from '../../lib/url'
 import { CatalogFilters } from './CatalogFilters'
@@ -61,7 +63,9 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
     [data.components, query.category],
   )
   const activeCount = activeFilterCount(query)
-  const shown = Math.max(PAGE_STEP, readInt(params, SHOWN_PARAM) ?? PAGE_STEP)
+  // O HTML do build traz todas as peças. Quem já rolou por elas enquanto a API acordava não perde o lugar.
+  const [least] = useState(() => (import.meta.env.SSR || (entryTitle() !== null && window.scrollY > window.innerHeight) ? data.components.length : PAGE_STEP))
+  const shown = Math.max(least, readInt(params, SHOWN_PARAM) ?? PAGE_STEP)
 
   // O botão some quando a lista acaba; o foco segue para a primeira peça nova em vez de se perder.
   const listRef = useRef<HTMLUListElement>(null)
@@ -92,6 +96,7 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
 
   return (
     <div>
+      <Controls>
       <Tabs
         label={tabsLabel}
         idPrefix="catalogo"
@@ -99,7 +104,9 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
         value={query.category}
         onChange={(id) => setParams((current) => withParams(current, { ...clearFilters, tipo: id === 'all' ? null : id }))}
       />
+      </Controls>
       <div role="tabpanel" id={ids.panel} aria-labelledby={ids.tab}>
+        <Controls>
         <CatalogFilters
           query={query}
           components={inCategory}
@@ -110,6 +117,7 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
           onSort={(value) => update({ ordem: value })}
           onClear={() => update(clearFilters)}
         />
+        </Controls>
         <h2 className="sr-only">Componentes</h2>
         <p className={styles.count} role="status">
           <span className="num">{results.length}</span> {results.length === 1 ? 'peça encontrada' : 'peças encontradas'}

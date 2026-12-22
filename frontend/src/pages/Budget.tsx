@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import guides from 'virtual:montae-guias'
 import { PICK_KINDS, type BuildConfigOut } from '../api/dto'
 import type { RecommendParams } from '../api/endpoints'
 import { describeFailure } from '../api/errors'
 import { ApiErrorState } from '../components/ApiErrorState'
+import { LinkList } from '../components/LinkList'
 import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { Panel } from '../components/ui/Panel'
@@ -17,7 +19,7 @@ import { configLabel, configToBuildSlots, configToOwnedSlots } from '../features
 import { RecommendResults } from '../features/recommend/RecommendResults'
 import { useRecommend } from '../features/recommend/useRecommend'
 import { countEvent } from '../lib/analytics'
-import { isPlausibleBudget } from '../lib/money'
+import { isPlausibleBudget, parseBRLInput } from '../lib/money'
 import { catalogFor } from '../features/catalog/price'
 import { buyingParams, listPath, readBuying, readIds, readInt, readPage, withParams } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
@@ -44,10 +46,12 @@ function ResultsSkeleton() {
 export function Component() {
   useDocumentTitle('Montar por orçamento')
   const [params, setParams] = useSearchParams()
-  const linkBudget = readInt(params, 'orcamento')
+  // `valor` é o texto do campo, de quem enviou o formulário antes de o React carregar.
+  const typed = params.get('valor') ?? ''
+  const linkBudget = readInt(params, 'orcamento') ?? parseBRLInput(typed)
   const budgetCents = linkBudget !== null && isPlausibleBudget(linkBudget) ? linkBudget : null
   // Um link quebrado ou editado à mão não pode parecer que a página ignorou a pessoa.
-  const brokenLink = budgetCents === null && Boolean(params.get('orcamento'))
+  const brokenLink = budgetCents === null && Boolean(params.get('orcamento') || typed)
   const configPage = readPage(params, 'config_page')
   const reviewPage = readPage(params, 'review_page')
   const expandedId = params.get('config')
@@ -114,7 +118,7 @@ export function Component() {
       result.retry()
       return
     }
-    setParams((current) => withParams(current, { orcamento: cents, opcao: null, config_page: null, review_page: null, config: null }))
+    setParams((current) => withParams(current, { orcamento: cents, valor: null, opcao: null, config_page: null, review_page: null, config: null }))
   }
 
   const applyConfig = (config: BuildConfigOut, position: number) => {
@@ -195,6 +199,14 @@ export function Component() {
             Usar as peças da bancada
           </Button>
         </Alert>
+      ) : null}
+
+      {budgetCents === null ? (
+        <LinkList title="PCs prontos por valor" items={guides.filter((guide) => guide.group === 'PC por valor')} outsideApp>
+          <p className="text-secondary">
+            Com o seu valor, você recebe até três PCs completos, com o preço e o link de cada peça. <Link to="/como-funciona">Veja como escolhemos</Link>. Nestes guias, a escolha já está feita:
+          </p>
+        </LinkList>
       ) : null}
 
       <div ref={resultsRef}>

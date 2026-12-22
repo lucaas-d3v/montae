@@ -72,6 +72,14 @@ fn larger_budgets_reach_a_better_graphics_card() {
 }
 
 #[test]
+fn a_cpu_with_integrated_graphics_can_still_get_a_card() {
+    let options = options(&shipped(), 1_200_000);
+    let best = &options.last().unwrap().2;
+    assert!(best.contains("cpu-amd-ryzen-5-7600"), "{best}");
+    assert!(best.contains("gpu-pcyes-rtx4060-8gb"), "{best}");
+}
+
+#[test]
 fn nothing_recommended_gives_no_option() {
     assert!(options(&shipped(), 100_000).is_empty());
 }

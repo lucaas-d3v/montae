@@ -194,7 +194,8 @@ O motor mantém estados independentes:
 
 Toda configuração gerada é completa: CPU, placa-mãe, RAM, armazenamento, cooler,
 gabinete, fonte e, quando a CPU não comprova gráficos integrados, GPU discreta com
-interface PCI Express documentada. Sem caminho de vídeo confirmado, a geração é
+interface PCI Express documentada. Uma CPU com gráficos integrados aparece em montagens sem GPU e
+também com cada GPU do catálogo. Sem caminho de vídeo confirmado, a geração é
 rejeitada (`missing_required:gpu`). O `id` concatena os IDs de todos os
 componentes selecionados na ordem CPU, placa-mãe, RAM, armazenamento, GPU (quando
 presente), cooler, gabinete e fonte.

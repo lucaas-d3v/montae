@@ -596,7 +596,8 @@ fn zero_max_combos_means_unlimited() {
     let catalog = limit_catalog();
     let result = generate(&catalog, &request(), 0).unwrap();
     assert!(!result.limit_reached);
-    assert_eq!(result.configs.len(), 4);
+    // cpu2 exige placa (2 montagens); cpu1, com gráficos integrados, entra com e sem ela (4).
+    assert_eq!(result.configs.len(), 6);
     let gpu_builds: Vec<_> = result
         .configs
         .iter()
@@ -608,13 +609,12 @@ fn zero_max_combos_means_unlimited() {
             .iter()
             .all(|c| c.gpu.is_some_and(|g| g.id == "gpu1"))
     );
-    assert!(
-        result
-            .configs
-            .iter()
-            .filter(|c| c.cpu.id == "cpu1")
-            .all(|c| c.gpu.is_none())
-    );
+    let without_card = result
+        .configs
+        .iter()
+        .filter(|c| c.cpu.id == "cpu1" && c.gpu.is_none())
+        .count();
+    assert_eq!(without_card, 2);
 }
 
 #[test]

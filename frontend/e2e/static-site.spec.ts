@@ -1,0 +1,116 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { expect, test } from './fixtures.ts'
+import { appPages, guidePages, type GuidesData } from '../guides/render.ts'
+import { collectPageErrors, realCatalog, realRecommend, sheet } from './helpers.ts'
+import { API_GATEWAY, SITE_ORIGIN, SLEEPY_SITE_ORIGIN, WAKE_MS } from './static-host.ts'
+
+const data = JSON.parse(readFileSync(join(import.meta.dirname, '../guides/guides.json'), 'utf8')) as GuidesData
+
+// O clique na loja é real até a porta da loja: nada além desta máquina resolve, então nenhum anúncio é visitado.
+test.use({ launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost'] } })
+
+test.describe('Site estático em outra origem, com a CSP do guia', () => {
+  test.use({ baseURL: SITE_ORIGIN })
+
+  test('monta por orçamento pela API em outra origem e sai para a loja', async ({ page, request, context }) => {
+    const errors = collectPageErrors(page)
+    const real = await realRecommend(request, 500_000)
+    const best = real.picks[real.picks.length - 1]
+    const answered = page.waitForResponse((response) => response.request().method() === 'POST' && response.url().startsWith(`${API_GATEWAY}/api/v1/mount/recommend`))
+
+    const home = await page.goto('/')
+    expect(home?.headers()['content-security-policy']).toContain(`connect-src ${API_GATEWAY};`)
+    await page.getByLabel('Quanto você pretende gastar?').fill('5.000')
+    await page.getByRole('button', { name: 'Montar meu PC' }).click()
+    await expect(sheet(page).getByRole('link', { name: best?.config.cpu.short_name, exact: true })).toBeVisible()
+    expect((await answered).headers()['access-control-allow-origin']).toBe(SITE_ORIGIN)
+
+    const store = sheet(page).getByRole('link', { name: /^Ver na / }).first()
+    const href = (await store.getAttribute('href')) ?? ''
+    expect(href).toMatch(new RegExp(`^${API_GATEWAY}/r/`))
+    const left = context.waitForEvent('request', (sent) => sent.redirectedFrom()?.url() === href)
+    await store.click()
+    const { components } = await realCatalog(request)
+    const offer = components.flatMap((component) => component.prices).find((price) => href.endsWith(`/r/${price.id}`))
+    expect((await left).url()).toBe(offer?.url)
+    expect(errors).toEqual([])
+  })
+
+  test('sem CORS liberado, o navegador recusa a API', async ({ page }) => {
+    // Prova que o teste acima depende do CORS: o app do guia, aberto por uma origem que a API não conhece.
+    await page.goto(SITE_ORIGIN.replace('127.0.0.1', 'localhost') + '/montar/orcamento?orcamento=500000')
+    await expect(page.getByText('Não conseguimos falar com o servidor do Montaê')).toBeVisible()
+  })
+
+  test('todo guia e toda página do app abrem sem .html, com o próprio título e endereço', async ({ request }) => {
+    const guides = guidePages(data)
+    const expected = [...guides.map((guide) => ({ path: `/${guide.slug}`, title: guide.title })), ...appPages(data)]
+    expect(expected.length).toBeGreaterThan(20)
+    await Promise.all(
+      expected.map(async ({ path, title }) => {
+        const response = await request.get(path)
+        expect(response.status(), path).toBe(200)
+        const html = await response.text()
+        expect(html, path).toContain(`<title>${title} · Montaê</title>`)
+        expect(html, path).toContain(`<link rel="canonical" href="${SITE_ORIGIN}${path}" />`)
+      }),
+    )
+  })
+
+  test('guia: abre com a CSP, os botões vão à API e os links voltam ao app', async ({ page, request }) => {
+    const errors = collectPageErrors(page)
+    await page.goto('/pc-ate-5000-reais')
+    await expect(page.getByRole('heading', { level: 1, name: /^PC até R\$ 5\.000/ })).toBeVisible()
+    const stores = page.getByRole('link', { name: /^Ver na / })
+    await expect(stores).toHaveCount(data.budgets.find((budget) => budget.budgetCents === 500_000)?.build.parts.length ?? 0)
+    for (const store of await stores.all()) {
+      const href = (await store.getAttribute('href')) ?? ''
+      expect(href).toMatch(new RegExp(`^${API_GATEWAY}/r/`))
+      expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(302)
+    }
+    await page.locator('.parts .name a').first().click()
+    await expect(page.getByRole('heading', { name: 'Onde comprar' })).toBeVisible()
+    expect(errors).toEqual([])
+  })
+
+  test('rota do app sem arquivo próprio cai no app', async ({ page }) => {
+    await page.goto('/nao-existe')
+    await expect(page.getByRole('heading', { name: 'Esta página não existe' })).toBeVisible()
+  })
+
+  test('robots.txt e sitemap usam o endereço do site', async ({ request }) => {
+    expect(await (await request.get('/robots.txt')).text()).toBe(`User-agent: *\nDisallow: /r/\nDisallow: /api/\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`)
+    const sitemap = await (await request.get('/sitemap.xml')).text()
+    const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1] ?? '')
+    expect(urls.length).toBe(1 + guidePages(data).length + appPages(data).length)
+    for (const url of urls) expect(url.startsWith(`${SITE_ORIGIN}/`), url).toBe(true)
+  })
+})
+
+test('API dormindo por 40 s: a home abre na hora, o aviso surge em 3 s e a montagem conclui', async ({ page, request }) => {
+  test.setTimeout(WAKE_MS + 60_000)
+  await request.post(`${API_GATEWAY}/__dormir`)
+  const errors = collectPageErrors(page)
+  const start = Date.now()
+  await page.goto(SLEEPY_SITE_ORIGIN)
+  await expect(page.getByRole('heading', { level: 1, name: 'O melhor PC que cabe no seu bolso' })).toBeVisible()
+  await expect(page.getByLabel('Quanto você pretende gastar?')).toBeEditable()
+  expect(Date.now() - start, 'a home não espera a API').toBeLessThan(3_000)
+
+  await page.getByLabel('Quanto você pretende gastar?').fill('5.000')
+  await page.getByRole('button', { name: 'Montar meu PC' }).click()
+  const clicked = Date.now()
+  const notice = page.getByText('Acordando o servidor')
+  await expect(page.getByRole('status', { name: 'Montando as opções' })).toBeVisible()
+  await expect(notice).toHaveCount(0)
+  await expect(notice).toBeVisible()
+  const waited = Date.now() - clicked
+  expect(waited).toBeGreaterThan(2_500)
+  expect(waited).toBeLessThan(5_000)
+
+  await expect(sheet(page)).toBeVisible({ timeout: WAKE_MS + 15_000 })
+  expect(Date.now() - start, 'a API dormiu mesmo').toBeGreaterThanOrEqual(WAKE_MS)
+  await expect(notice).toHaveCount(0)
+  expect(errors).toEqual([])
+})

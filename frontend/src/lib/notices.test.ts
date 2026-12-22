@@ -4,8 +4,13 @@ import { biosNotice, lengthNotice, pairNotice } from './notices'
 describe('avisos antes de comprar', () => {
   it('sem exigência, não avisa', () => {
     expect(biosNotice(null)).toBeNull()
-    expect(biosNotice({ min_bios: null })).toBeNull()
+    expect(biosNotice({ min_bios: null, bios_unlisted: false })).toBeNull()
     expect(lengthNotice(null, 'RX 580', 'Edge')).toBeNull()
+  })
+
+  it('avisa quando ninguém publica a BIOS', () => {
+    expect(biosNotice({ min_bios: null, bios_unlisted: true })).toMatch(/pergunte ao vendedor se ela já liga com ele sem atualizar\.$/)
+    expect(biosNotice({ min_bios: null, bios_unlisted: true }, true)).toMatch(/^O fabricante da sua placa-mãe/)
   })
 
   it('diz o limite do gabinete quando a loja não informa o comprimento da placa', () => {

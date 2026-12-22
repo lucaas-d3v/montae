@@ -53,7 +53,7 @@ curadoria rejeita componente ativo sem preço e CPU ou placa-mãe com plataforma
 ## Lista de processadores da placa-mãe
 
 Toda placa-mãe nova precisa de `cpu_support` para entrar em recomendação: um item por processador do catálogo com o mesmo
-soquete, com `status`, `min_bios` quando a fonte exige, `source` (`manufacturer` ou `store`), `source_url` e `checked_at`.
+soquete, com `status`, `min_bios` quando a fonte exige, `bios_unlisted: true` quando ela aceita o processador e não diz a partir de qual BIOS, `source` (`manufacturer` ou `store`), `source_url` e `checked_at`.
 Toda placa de vídeo deve ter `length_mm`, da própria placa e não da caixa; sem ele, a montagem sai com aviso.
 Sem o item de `cpu_support`, o par fica "não confirmado". Todo cooler precisa de `height_mm`, e todo gabinete, de `max_cooler_height_mm`.
 

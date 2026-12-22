@@ -551,6 +551,8 @@ fn cpu_support_mistakes_are_rejected() {
         ("status", json!("talvez"), "status must be one of"),
         ("status", json!("beta_bios_only"), "min_bios only applies"),
         ("source", json!("forum"), "source must be one of"),
+        ("bios_unlisted", json!(true), "bios_unlisted only applies"),
+        ("bios_unlisted", json!("sim"), "must be a boolean"),
         (
             "source_url",
             json!("cpus"),

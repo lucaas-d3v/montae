@@ -134,8 +134,8 @@ validade; sem nenhuma assim, a mais barata das restantes. `price_id` identifica 
 claro). `store_price_id` e `store_pix_price_id` são as ofertas escolhidas com `store_sold_only`, no cartão e no PIX, ou `null`.
 O endpoint não tem paginação.
 
-O snapshot embarcado possui **74 componentes, 3 kits e 82 preços**: 11 CPUs, 17 placas-mãe, 12 memórias, 12 SSDs, 6 fontes,
-8 GPUs, 4 coolers e 4 gabinetes, com 57 preços da KaBuM!, 18 da Amazon Brasil e 7 da Terabyte. Dois pares de memória
+O snapshot embarcado possui **74 componentes, 3 kits e 83 preços**: 11 CPUs, 17 placas-mãe, 12 memórias, 12 SSDs, 6 fontes,
+8 GPUs, 4 coolers e 4 gabinetes, com 57 preços da KaBuM!, 18 da Amazon Brasil e 8 da Terabyte. Dois pares de memória
 (`pair_of`) somam 2 itens e 3 preços calculados à resposta. O teste de integração exige
 pelo menos 49 componentes e confere a integridade referencial.
 
@@ -313,6 +313,7 @@ Exemplo de configuração recomendada:
         "cpu_id": "cpu1",
         "status": "supported",
         "min_bios": "7C96v19",
+        "bios_unlisted": false,
         "source": "manufacturer",
         "source_url": "https://fabricante.exemplo/lista-de-cpus",
         "checked_at": "2026-12-22"
@@ -601,7 +602,9 @@ configuração expõe `price_freshness` (o pior estado entre as peças seleciona
 ### Formato de `cpu_support`
 
 O que a placa-mãe diz do processador da montagem; `null` quando não há dado. `min_bios` é a versão mínima da BIOS, e a
-interface precisa mostrá-la: com uma versão anterior, o PC pode não ligar. `source` é `manufacturer` ou `store`.
+interface precisa mostrá-la: com uma versão anterior, o PC pode não ligar. `bios_unlisted` é `true` quando a fonte aceita
+o processador, mas não publica a partir de qual BIOS; aí a interface manda perguntar ao vendedor. Os dois nunca vêm
+juntos. `source` é `manufacturer` ou `store`.
 
 ### Formato de `gpu_length_unverified`
 
@@ -693,8 +696,9 @@ status.
   a plataforma quando as duas são conhecidas. Diferença é `incompatible`.
   Encaixar não confirma: quem confirma é o `cpu_support` da placa, a lista de
   processadores que ela aceita, com fonte e data.
-  - `supported` é `confirmed` (`cpu_supported`, ou `cpu_supported_min_bios`
-    quando a fonte exige uma versão da BIOS);
+  - `supported` é `confirmed` (`cpu_supported`; `cpu_supported_min_bios`
+    quando a fonte exige uma versão da BIOS; `cpu_supported_bios_unlisted`
+    quando ela aceita o processador, mas não publica a versão);
   - `beta_bios_only` é `unknown` (`cpu_beta_bios_only`), então não é recomendado;
   - `not_listed` é `incompatible` (`cpu_not_listed`);
   - processador ausente da lista é `unknown` (`missing_cpu_support_data`).
@@ -774,7 +778,7 @@ Response `200`:
     { "rule": "cpu_motherboard", "status": "confirmed", "reason": "cpu is in the board support list", "code": "cpu_supported" }
   ],
   "config": null,
-  "cpu_support": { "cpu_id": "cpu1", "status": "supported", "min_bios": null, "source": "manufacturer", "source_url": "https://fabricante.exemplo/lista-de-cpus", "checked_at": "2026-12-22" },
+  "cpu_support": { "cpu_id": "cpu1", "status": "supported", "min_bios": null, "bios_unlisted": false, "source": "manufacturer", "source_url": "https://fabricante.exemplo/lista-de-cpus", "checked_at": "2026-12-22" },
   "gpu_length_unverified": null,
   "missing_component_types": ["ram", "storage", "cooler", "case", "psu"],
   "psu_assessment": null,

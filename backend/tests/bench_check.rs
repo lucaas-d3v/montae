@@ -215,6 +215,7 @@ async fn endpoint_answers_in_the_documented_shape() {
                 "cpu_id": "cpu1",
                 "status": "supported",
                 "min_bios": null,
+                "bios_unlisted": false,
                 "source": "manufacturer",
                 "source_url": "https://exemplo.com/lista-de-cpus",
                 "checked_at": "2026-12-22"

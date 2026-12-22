@@ -53,6 +53,7 @@ for (const budgetCents of BUDGETS_CENTS) {
       boxedCooler: config.cooler === null ? (config.cpu.included_cooler?.name ?? null) : null,
       gpuLengthUnverified: config.gpu_length_unverified,
       minBios: config.cpu_support?.min_bios ?? null,
+      biosUnlisted: config.cpu_support?.bios_unlisted ?? false,
       parts: parts.filter(Boolean).map(({ id }) => part(id)),
     },
   })
@@ -71,7 +72,7 @@ for (const cpu of components.filter((component) => component.component_type === 
     if (option.fit === 'confirmed') {
       if (board.price_in_stock !== true || board.price_currency !== 'BRL') continue
       const { cpu_support: support } = await post('/api/v1/mount/check', { component_ids: [cpu.id, board.id] })
-      boards.push({ ...part(board.id), memory: board.specs.ram_type, minBios: support.min_bios, source: support.source, sourceUrl: support.source_url, checkedAt: support.checked_at })
+      boards.push({ ...part(board.id), memory: board.specs.ram_type, minBios: support.min_bios, biosUnlisted: support.bios_unlisted, source: support.source, sourceUrl: support.source_url, checkedAt: support.checked_at })
     } else if (board.socket === cpu.socket) {
       rejected.push({ id: board.id, name: board.short_name, code: option.problems[0]?.code ?? '', reason: option.problems[0]?.reason ?? '' })
     }

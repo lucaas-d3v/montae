@@ -350,6 +350,7 @@ export const HEADLINE_SPECS: Record<ComponentType, readonly string[]> = {
  */
 export const CHECK_CODE_TEXT: Record<string, string> = {
   cpu_supported: 'O processador está na lista da placa-mãe.',
+  cpu_supported_bios_unlisted: 'A placa-mãe aceita o processador, mas a fonte não diz a partir de qual versão da BIOS.',
   cpu_supported_min_bios: 'O processador está na lista da placa-mãe, a partir de uma versão da BIOS.',
   cpu_beta_bios_only: 'A placa-mãe só aceita este processador com uma BIOS de teste (beta). Não recomendamos.',
   cpu_not_listed: 'O encaixe é o mesmo, mas o fabricante não lista este processador para a placa-mãe.',

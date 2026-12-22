@@ -57,6 +57,7 @@ const CPU_SUPPORT_KEYS: &[&str] = &[
     "cpu_id",
     "status",
     "min_bios",
+    "bios_unlisted",
     "source",
     "source_url",
     "checked_at",
@@ -263,6 +264,7 @@ fn parse_cpu_support(raw: &PyValue, context: &str) -> Result<CpuSupport, Catalog
         ));
     };
     let min_bios = optional_string(data, "min_bios", context)?;
+    let bios_unlisted = optional_bool(data, "bios_unlisted", context)?.unwrap_or(false);
     let source_url = require_string(data, "source_url", context)?;
     validate_url(Some(&source_url), &format!("{context}.source_url"))?;
     let checked_at = require_string(data, "checked_at", context)?;
@@ -275,6 +277,7 @@ fn parse_cpu_support(raw: &PyValue, context: &str) -> Result<CpuSupport, Catalog
         cpu_id,
         status,
         min_bios,
+        bios_unlisted,
         source,
         source_url,
         checked_at,

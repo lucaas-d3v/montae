@@ -75,6 +75,10 @@ pub fn check_cpu_motherboard(
                 "cpu is supported from a minimum bios version",
                 "cpu_supported_min_bios",
             ),
+            CpuSupportStatus::Supported if entry.bios_unlisted => confirmed(
+                "cpu is supported, but the board publishes no bios version",
+                "cpu_supported_bios_unlisted",
+            ),
             CpuSupportStatus::Supported => {
                 confirmed("cpu is in the board support list", "cpu_supported")
             }

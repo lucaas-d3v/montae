@@ -1,6 +1,6 @@
 {
   "format_version": 2,
-  "updated_at": "2026-12-22T20:03:00Z",
+  "updated_at": "2026-12-22T21:04:30Z",
   "components": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",
@@ -1362,6 +1362,7 @@
         {
           "cpu_id": "cpu-amd-ryzen-3-3200g",
           "status": "supported",
+          "bios_unlisted": true,
           "source": "store",
           "source_url": "https://www.kabum.com.br/produto/1087532/-placa-mae-gamer-pcyes-b450-m-atx-amd-am4-ddr4-nvme-m-2-black",
           "checked_at": "2026-12-22"
@@ -1369,6 +1370,7 @@
         {
           "cpu_id": "cpu-amd-ryzen-5-5500",
           "status": "supported",
+          "bios_unlisted": true,
           "source": "manufacturer",
           "source_url": "https://www.pcyes.com.br/placa-mae-pcyes-b450-am4-ddr4-m2-nvme-micro-atx-pcyb450rz564-270436",
           "checked_at": "2026-12-22"
@@ -2660,11 +2662,11 @@
       "currency": "BRL",
       "url": "https://www.terabyteshop.com.br/produto/24707/placa-mae-gigabyte-a520m-k-v2-chipset-a520-amd-am4-matx-ddr4",
       "in_stock": true,
-      "observed_at": "2026-12-22T06:53:00Z",
+      "observed_at": "2026-12-22T21:04:00Z",
       "origin": "manual",
       "sold_by": "store",
       "source": "Terabyte - página do produto (preço regular exibido)",
-      "note": "Preço regular registrado (12x de R$ 39,21 sem juros); valor à vista/PIX exibido: R$ 399,99; vendido por TerabyteShop; a página mostrava 1 unidade."
+      "note": "Preço regular registrado (12x de R$ 39,21 sem juros); valor à vista/PIX exibido: R$ 399,99; vendido por TerabyteShop; a página mostrava 2 unidades."
     },
     {
       "id": "mb-gigabyte-a520m-k-v2-kabum",
@@ -2845,6 +2847,21 @@
       "sold_by": "store",
       "source": "Terabyte - página do produto (preço regular exibido)",
       "note": "Preço regular registrado (12x de R$ 274,51 sem juros); valor à vista/PIX exibido: R$ 2.799,99; vendido por TerabyteShop; a página mostrava 3 unidades e um contador de promoção de menos de 21 horas."
+    },
+    {
+      "id": "mb-pcyes-b450-pcyb450-rz564-terabyte",
+      "component_id": "mb-pcyes-b450-pcyb450-rz564",
+      "store": "Terabyte",
+      "price_cents": 39999,
+      "pix_price_cents": 33999,
+      "currency": "BRL",
+      "url": "https://www.terabyteshop.com.br/produto/36556/placa-mae-pcyes-b450-chipset-b450-amd-am4-matx-ddr4-pcyb450-rz564",
+      "in_stock": true,
+      "observed_at": "2026-12-22T21:04:00Z",
+      "origin": "manual",
+      "sold_by": "store",
+      "source": "Terabyte - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado (12x de R$ 33,33 sem juros); valor à vista/PIX exibido: R$ 339,99; vendido por TerabyteShop; a página mostrava 50 unidades."
     }
   ]
 }

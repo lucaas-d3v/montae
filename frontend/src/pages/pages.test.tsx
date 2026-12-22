@@ -113,17 +113,17 @@ describe('Montagem por orçamento', () => {
   })
 
   it('avisa a BIOS mínima junto da montagem, e muda o texto se a placa já é da pessoa', async () => {
-    const config = recommendFixture.picks[recommendFixture.picks.length - 1]?.config
-    const minBios = config?.cpu_support?.min_bios
-    expect(minBios).toBeTruthy()
-    stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    const minBios = 'F10'
+    const best = recommendFixture.picks[recommendFixture.picks.length - 1]!
+    const config = { ...best.config, cpu_support: { ...best.config.cpu_support, min_bios: minBios, bios_unlisted: false } }
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, picks: [{ ...best, config }] }) })
     const { unmount } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=best' })
     expect(await screen.findByText(`Antes de comprar, pergunte ao vendedor se a placa-mãe já vem com a BIOS ${minBios} ou mais nova. Com uma versão antiga, o PC pode não ligar com este processador.`)).toBeTruthy()
     unmount()
 
-    const owned = { ...config, owned_component_ids: [config?.motherboard.id] }
+    const owned = { ...config, owned_component_ids: [config.motherboard.id] }
     stubApi({ recommend: () => jsonResponse({ ...recommendFixture, picks: [{ kind: 'cheapest', config: owned }] }) })
-    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: `/montar/orcamento?orcamento=500000&ja_tenho=${config?.motherboard.id}` })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: `/montar/orcamento?orcamento=500000&ja_tenho=${config.motherboard.id}` })
     expect(await screen.findByText(/^Confira se a sua placa-mãe tem a BIOS/)).toBeTruthy()
   })
 

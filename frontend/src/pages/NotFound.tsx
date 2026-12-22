@@ -10,13 +10,22 @@ export function Component() {
       <EmptyState
         icon="search"
         title="Esta página não existe"
-        description="O endereço pode estar incompleto ou a página pode ter mudado de lugar. Sua bancada continua guardada nesta sessão."
+        description={
+          <>
+            <p>O endereço pode estar incompleto ou a página pode ter mudado de lugar. Sua bancada continua guardada nesta sessão.</p>
+            <p>
+              {/* Os guias são páginas estáticas, fora do React Router. */}
+              Se preferir ler antes: <a href="/pc-ate-3000-reais">PC até R$ 3.000</a> ou <a href="/como-montar-pc">como montar o PC</a>.
+            </p>
+          </>
+        }
         actions={
           <>
-            <ButtonLink to="/" variant="primary">
-              Ir para o início
+            <ButtonLink to="/montar/orcamento" variant="primary">
+              Montar pelo meu valor
             </ButtonLink>
-            <ButtonLink to="/catalogo">Ver o catálogo</ButtonLink>
+            <ButtonLink to="/catalogo">Ver peças e preços</ButtonLink>
+            <ButtonLink to="/">Ir para o início</ButtonLink>
           </>
         }
       />

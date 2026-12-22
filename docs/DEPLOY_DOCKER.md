@@ -11,7 +11,7 @@ navegador ──:8088──▶ montae-frontend (Nginx, :8080) ──rede interna
 | --- | --- |
 | `/api`, `/api/*`, `/health` | API |
 | `/assets/*` | Arquivo com hash no nome, com cache imutável; 404 se não existir |
-| Qualquer outro | Arquivo estático ou `index.html`, para o React Router |
+| Qualquer outro | Arquivo estático, ou o `.html` da rota gerado no build. Sem arquivo, 404 com a página `404.html` |
 
 `/docs`, `/redoc` e `/openapi.json` não são encaminhados.
 

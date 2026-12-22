@@ -95,6 +95,8 @@ export interface AppPage {
   path: string
   title: string
   description: string
+  /** Endereço principal, quando este é só um atalho. `null`: a página depende da busca na URL e não é indexada. */
+  canonical?: string | null
 }
 
 export interface GuidePage {
@@ -124,7 +126,12 @@ export interface SearchPage {
 
 export const DEFAULT_SITE_URL = 'https://montae.onrender.com'
 
-/** Páginas do React com título e descrição próprios já no HTML. O início usa o index.html como está. */
+/**
+ * Páginas do React com título e descrição próprios já no HTML. O início usa o index.html como está.
+ *
+ * O servidor só responde 200 para arquivo que existe, e cada rota do React vira um arquivo no build. Rota nova entra aqui
+ * ou em `UNLISTED_PAGES`; `src/app/router.test.tsx` falha se faltar uma.
+ */
 const APP_PAGES: AppPage[] = [
   { path: '/montar/orcamento', title: 'Montar PC por orçamento', description: 'Diga quanto dá para gastar e veja até três PCs completos, com preço e link de cada peça em lojas brasileiras.' },
   { path: '/montar/pecas', title: 'Montar PC por peças', description: 'Escolha as peças do seu PC, some os preços e veja se elas funcionam juntas.' },
@@ -133,6 +140,14 @@ const APP_PAGES: AppPage[] = [
   { path: '/afiliados', title: 'Aviso de afiliados', description: 'O Montaê pode ganhar comissão por compras feitas pelos links de loja. Isso não muda as recomendações.' },
   { path: '/privacidade', title: 'Privacidade', description: 'Que dados o Montaê usa, por quanto tempo e com quem fala.' },
   { path: '/contato', title: 'Contato', description: 'Como falar com o Montaê.' },
+]
+
+/** Rotas do React que respondem, mas ficam fora do sitemap: a lista de cada pessoa e os endereços antigos. */
+export const UNLISTED_PAGES: AppPage[] = [
+  { path: '/montar/lista', title: 'Sua lista de peças', description: 'As peças de um PC, com o preço e o link de cada loja.', canonical: null },
+  { path: '/montar', title: 'Montar PC por orçamento', description: 'Diga quanto dá para gastar e veja até três PCs completos.', canonical: '/montar/orcamento' },
+  { path: '/montar-orcamento', title: 'Montar PC por orçamento', description: 'Diga quanto dá para gastar e veja até três PCs completos.', canonical: '/montar/orcamento' },
+  { path: '/montar-manual', title: 'Montar PC por peças', description: 'Escolha as peças do seu PC e some os preços.', canonical: '/montar/pecas' },
 ]
 
 const TYPE_LABELS: Record<string, string> = {
@@ -350,26 +365,57 @@ export function appPages(data: GuidesData): AppPage[] {
 export function renderAppPage(indexHtml: string, page: AppPage, siteUrl: string): string {
   const title = escapeHtml(`${page.title} · Montaê`)
   const description = escapeHtml(page.description)
-  const url = `${siteUrl}${page.path}`
+  const url = `${siteUrl}${page.canonical ?? page.path}`
   const replace = (html: string, pattern: RegExp, value: string) => {
     if (!pattern.test(html)) throw new Error(`index.html sem ${pattern}`)
     return html.replace(pattern, () => value)
   }
-  let html = replace(indexHtml, /<title>[^<]*<\/title>/, `<title>${title}</title>\n    <link rel="canonical" href="${url}" />\n    <meta property="og:url" content="${url}" />`)
+  let html = replace(indexHtml, /<title>[^<]*<\/title>/, `<title>${title}</title>`)
+  html = replace(html, /<link rel="canonical" href="[^"]*" \/>/, page.canonical === null ? '<meta name="robots" content="noindex" />' : `<link rel="canonical" href="${url}" />\n    <meta property="og:url" content="${url}" />`)
   html = replace(html, /<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${description}" />`)
   html = replace(html, /<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${title}" />`)
   return replace(html, /<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${description}" />`)
+}
+
+function guideLinks(all: SearchPage[]): string {
+  return GUIDE_GROUPS.map((group) => [group, all.filter((page) => page.group === group)] as const)
+    .filter(([, pages]) => pages.length > 0)
+    .map(([group, pages]) => `<h3>${escapeHtml(group)}</h3>
+        <p>${pages.map((page) => `<a href="/${page.slug}">${escapeHtml(page.label)}</a>`).join('\n        ')}</p>`)
+    .join('\n        ')
+}
+
+/**
+ * Página do status 404. Com JavaScript, é o próprio app, que mostra a tela `NotFound`; o texto abaixo fica em `<noscript>`
+ * para não piscar antes dela. Sem JavaScript, o texto aparece com o estilo dos guias.
+ */
+export function renderNotFound(indexHtml: string, all: SearchPage[], { siteUrl, cssHref }: Pick<GuideOptions, 'siteUrl' | 'cssHref'>): string {
+  const page: AppPage = { path: '/404', title: 'Página não encontrada', description: 'Esta página não existe no Montaê. Monte um PC pelo seu valor, veja as peças ou leia um guia.', canonical: null }
+  return renderAppPage(indexHtml, page, siteUrl)
+    .replace('</head>', () => `  <noscript><link rel="stylesheet" href="${cssHref}" /></noscript>
+  </head>`)
+    .replace('<div id="root"></div>', (root) => `${root}
+    <noscript>
+    <header>
+      <a class="brand" href="/">Montaê</a>
+    </header>
+    <main>
+      <h1>Esta página não existe</h1>
+      <p>O endereço pode estar incompleto, ou a página ou a peça saiu do site.</p>
+      <p class="actions"><a class="cta" href="/montar/orcamento">Montar pelo meu valor</a> <a class="cta" href="/catalogo">Ver peças e preços</a></p>
+      <h2>Guias</h2>
+      <nav aria-label="Guias">
+        ${guideLinks(all)}
+      </nav>
+    </main>
+    </noscript>`)
 }
 
 export function renderGuide(page: SearchPage, all: SearchPage[], { siteUrl, cssHref, apiBase, countUrl = null }: GuideOptions): string {
   const url = `${siteUrl}/${page.slug}`
   const title = escapeHtml(page.title)
   const description = escapeHtml(page.description)
-  const others = GUIDE_GROUPS.map((group) => [group, all.filter((other) => other.group === group && other.slug !== page.slug)] as const)
-    .filter(([, pages]) => pages.length > 0)
-    .map(([group, pages]) => `<h3>${escapeHtml(group)}</h3>
-        <p>${pages.map((other) => `<a href="/${other.slug}">${escapeHtml(other.label)}</a>`).join('\n        ')}</p>`)
-    .join('\n        ')
+  const others = guideLinks(all.filter((other) => other.slug !== page.slug))
   return `<!doctype html>
 <html lang="pt-BR">
   <head>

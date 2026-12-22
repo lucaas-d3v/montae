@@ -21,9 +21,9 @@ export interface Rule {
   action: string
 }
 
-/** Linhas da tabela com esse cabeçalho, na `index`-ésima ocorrência, sem os acentos graves. */
-function table(markdown: string, header: string, index = 0): string[][] {
-  const section = markdown.split(`${header}\n`)[index + 1]
+/** Linhas da tabela com esse cabeçalho, sem os acentos graves. */
+function table(markdown: string, header: string): string[][] {
+  const section = markdown.split(`${header}\n`)[1]
   if (!section) throw new Error(`docs/DEPLOY_ESTATICO.md sem a tabela ${header}`)
   const rows = section.split('\n').slice(1)
   return rows.slice(0, rows.findIndex((row) => !row.startsWith('|'))).map((row) =>
@@ -35,18 +35,19 @@ export function guideHeaders(markdown = readFileSync(GUIDE, 'utf8')): Array<{ pa
   return table(markdown, '| Path | Name | Value |').map(([path = '', name = '', value = '']) => ({ path, name, value }))
 }
 
-/** `main` é a regra do passo 3; `fallback`, as que o guia manda criar se o Render não abrir páginas sem `.html`. */
-export function guideRules(kind: 'main' | 'fallback', markdown = readFileSync(GUIDE, 'utf8')): Rule[] {
-  return table(markdown, '| Source | Destination | Action |', kind === 'main' ? 0 : 1).map(([source = '', destination = '', action = '']) => ({ source, destination, action }))
+/** A regra que o guia manda criar só se o Render não abrir páginas sem `.html`. No caso normal, não há regra nenhuma. */
+export function guideFallbackRules(markdown = readFileSync(GUIDE, 'utf8')): Rule[] {
+  return table(markdown, '| Source | Destination | Action |').map(([source = '', destination = '', action = '']) => ({ source, destination, action }))
 }
 
 /**
  * Arquivo servido para um caminho, como o Render documenta: arquivo que existe vence; senão, a primeira regra que combina,
- * com `*` levando o trecho capturado. `cleanUrls` é abrir `/pagina` a partir de `pagina.html`: observado nos sites do
- * Render, mas não documentado.
+ * com `*` levando o trecho capturado. `cleanUrls` é abrir `/pagina` e `/pagina/` a partir de `pagina.html`: observado nos
+ * sites do Render, mas não documentado. `null` é o 404, que o Render responde com o `404.html` do site.
  */
 export function resolveFile(path: string, exists: (file: string) => boolean, rules: Rule[], cleanUrls: boolean): string | null {
-  const candidates = path.endsWith('/') ? [`${path}index.html`] : cleanUrls ? [path, `${path}.html`] : [path]
+  const page = path.replace(/\/+$/, '')
+  const candidates = [path.endsWith('/') ? `${path}index.html` : path, ...(cleanUrls && page ? [`${page}.html`] : [])]
   const found = candidates.find(exists)
   if (found) return found
   for (const rule of rules) {

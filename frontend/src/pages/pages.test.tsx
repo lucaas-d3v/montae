@@ -627,6 +627,8 @@ describe('Detalhe do componente', () => {
     renderRoute(<ComponentDetailPage />, route('nao-existe'))
     expect(await screen.findByRole('heading', { name: 'Componente não encontrado' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Ver o catálogo' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Montar pelo meu valor' }).getAttribute('href')).toBe('/montar/orcamento')
+    expect(document.title).toBe('Peça não encontrada · Montaê')
   })
 })
 

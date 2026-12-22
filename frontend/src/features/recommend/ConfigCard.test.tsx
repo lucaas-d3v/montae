@@ -7,6 +7,7 @@ import { parseCatalogResponse, parseRecommendResponse } from '../../api/guards'
 import catalogFixture from '../../test/fixtures/catalog.json'
 import recommendFixture from '../../test/fixtures/recommend-500000.json'
 import reviewFixture from '../../test/fixtures/recommend-100000-review-only.json'
+import { formatBRL } from '../../lib/money'
 import { CompareView } from './CompareView'
 import { ConfigCard } from './ConfigCard'
 
@@ -14,6 +15,8 @@ const catalog = parseCatalogResponse(catalogFixture)
 const byId = new Map<string, ComponentOut>(catalog.components.map((component) => [component.id, component]))
 const recommended = parseRecommendResponse(recommendFixture).configs[0] as BuildConfigOut
 const withBios = parseRecommendResponse(recommendFixture).picks.find((pick) => pick.config.cpu_support?.min_bios)?.config as BuildConfigOut
+// O preço muda a cada coleta do catálogo: o teste compara com a resposta do motor, e não com um número fixo.
+const TOTAL = formatBRL(recommended.total_price_cents ?? 0)
 const second = parseRecommendResponse(recommendFixture).configs[1] as BuildConfigOut
 const candidate = parseRecommendResponse(reviewFixture).review_candidates[0] as ReviewCandidateOut
 
@@ -57,8 +60,8 @@ describe('ConfigCard', () => {
     setup(recommended)
     expect(screen.getByRole('article', { name: 'Opção 1' })).toBeTruthy()
     expect(screen.getByText('OPÇÃO 01')).toBeTruthy()
-    expect(screen.getByText('R$ 1.785,63')).toBeTruthy()
-    expect(screen.getByText('Sobram R$ 3.214,37 do orçamento')).toBeTruthy()
+    expect(screen.getByText(TOTAL)).toBeTruthy()
+    expect(screen.getByText(`Sobram ${formatBRL(500_000 - (recommended.total_price_cents ?? 0))} do orçamento`)).toBeTruthy()
   })
 
   it('mostra os oito slots e os três estados independentes', () => {
@@ -74,7 +77,7 @@ describe('ConfigCard', () => {
   it('o preço de cada peça vem do catálogo e fica ausente sem ele', () => {
     setup(recommended, { catalogById: new Map() })
     expect(screen.queryByText(/KaBuM!|Amazon Brasil/)).toBeNull()
-    expect(screen.getByText('R$ 1.785,63')).toBeTruthy()
+    expect(screen.getByText(TOTAL)).toBeTruthy()
   })
 
   it('cada peça diz se estava indisponível ou sem estoque informado', () => {
@@ -97,7 +100,7 @@ describe('ConfigCard', () => {
     setup({ ...recommended, total_price_cents: null, known_subtotal_cents: 120_000, financial_status: 'indeterminate' })
     expect(screen.getAllByText('Custo indeterminado').length).toBeGreaterThan(0)
     expect(screen.getByText('Subtotal conhecido: R$ 1.200,00')).toBeTruthy()
-    expect(screen.queryByText('R$ 1.785,63')).toBeNull()
+    expect(screen.queryByText(TOTAL)).toBeNull()
   })
 
   it('sem GPU, explica que o processador tem vídeo integrado', () => {
@@ -242,7 +245,7 @@ describe('CompareView', () => {
     expect(screen.getByText('Duas configurações lado a lado')).toBeTruthy()
     expect(screen.getByText('OPÇÃO 01')).toBeTruthy()
     expect(screen.getByText('OPÇÃO 02')).toBeTruthy()
-    expect(screen.getByText('R$ 1.785,63')).toBeTruthy()
+    expect(screen.getByText(TOTAL)).toBeTruthy()
     for (const title of ['Preço total', 'Em relação ao orçamento', 'Compatibilidade', 'Adequação da fonte', 'Estado financeiro', 'Processador', 'Placa-mãe', 'Memória RAM', 'Armazenamento', 'Placa de vídeo', 'Cooler', 'Gabinete', 'Fonte']) {
       expect(screen.getByRole('columnheader', { name: new RegExp(`^${title}`) })).toBeTruthy()
     }

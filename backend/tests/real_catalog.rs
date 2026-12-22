@@ -322,12 +322,13 @@ fn shipped_catalog_recommends_under_2000_at_2026_12_22() {
         .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
         .count()
     };
-    assert_eq!(rec_count(175_000), 0);
-    assert_eq!(rec_count(180_000), 2);
-    assert_eq!(rec_count(200_000), 22);
-    assert_eq!(rec_count(300_000), 900);
-    assert_eq!(rec_count(400_000), 4806);
-    assert_eq!(rec_count(500_000), 6120);
+    assert_eq!(rec_count(169_000), 0);
+    assert_eq!(rec_count(175_000), 5);
+    assert_eq!(rec_count(180_000), 15);
+    assert_eq!(rec_count(200_000), 154);
+    assert_eq!(rec_count(300_000), 3466);
+    assert_eq!(rec_count(400_000), 12985);
+    assert_eq!(rec_count(500_000), 14760);
 }
 
 /// Encaixar não basta: toda recomendação tem processador na lista da placa e cooler que cabe.
@@ -374,9 +375,12 @@ fn shipped_recommendations_only_use_supported_cpus_and_coolers_that_fit() {
                 None => assert!(config.gpu_length_unverified.is_some(), "{}", config.id),
             }
         }
-        // A MSI só cita o 3200G em BIOS beta e a ASUS não o lista: ele só vale na PCYes.
+        // A MSI só cita o 3200G em BIOS beta e a ASUS não o lista: ele só vale na PCYes e na Gigabyte.
         if config.cpu.id == "cpu-amd-ryzen-3-3200g" {
-            assert_eq!(config.motherboard.id, "mb-pcyes-b450-pcyb450-rz564");
+            assert!(
+                ["mb-pcyes-b450-pcyb450-rz564", "mb-gigabyte-a520m-k-v2"]
+                    .contains(&config.motherboard.id.as_str())
+            );
         }
         assert_ne!(config.cpu.socket.as_deref(), Some("LGA2011-3"));
     }

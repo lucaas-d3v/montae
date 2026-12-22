@@ -131,7 +131,11 @@ describe('Montagem por orçamento', () => {
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=best' })
     const sheet = await screen.findByRole('article', { name: 'O melhor PC até R$ 5.000' })
-    expect(await within(sheet).findByText('R$ 3.455,32')).toBeTruthy()
+    const best = recommendFixture.picks.find((pick) => pick.kind === 'best')!.config
+    const parts = [best.cpu, best.motherboard, ...best.ram, ...best.storage, best.gpu, best.cooler, best.case, best.psu].flatMap((part) => catalogFixture.components.filter((c) => c.id === part?.id))
+    const pix = parts.reduce((sum, part) => sum + (part.pix_price_cents ?? part.price_cents ?? 0), 0)
+    expect(parts.filter((part) => part.pix_price_cents === null).map((part) => part.component_type)).toEqual(['psu'])
+    expect(await within(sheet).findByText(formatBRL(pix))).toBeTruthy()
     expect(within(sheet).getByText(/a loja não informa outro: fonte\./)).toBeTruthy()
   })
 
@@ -142,7 +146,7 @@ describe('Montagem por orçamento', () => {
     const row = within(sheet).getByText('AMD Wraith Stealth').closest('li') as HTMLElement
     expect(within(row).getByText('Vem na caixa')).toBeTruthy()
     expect(within(row).queryByRole('link')).toBeNull()
-    expect(await within(sheet).findByText('R$ 1.785,63')).toBeTruthy()
+    expect(await within(sheet).findByText(formatBRL(recommendFixture.picks[0]!.config.total_price_cents))).toBeTruthy()
   })
 
   it('sugere o próximo passo acima do valor e leva a ele', async () => {
@@ -150,9 +154,11 @@ describe('Montagem por orçamento', () => {
     renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=best' })
     const upgrade = recommendFixture.next_upgrade
     expect(await screen.findByRole('heading', { name: `Com mais ${formatBRL(upgrade.over_budget_cents)}, dá para levar ${upgrade.config.gpu.short_name}` })).toBeTruthy()
-    await userEvent.click(screen.getByRole('button', { name: 'Ver com R$ 6.254' }))
-    await waitFor(() => expect(recommendBody(fetchMock.mock.calls.filter(([url]) => String(url).includes('recommend')).at(-1))).toEqual({ budget_cents: 625_400 }))
-    expect(location()).toBe('/montar/orcamento?orcamento=625400')
+    // O botão arredonda para cima, em reais inteiros.
+    const reais = Math.ceil(upgrade.config.total_price_cents / 100)
+    await userEvent.click(screen.getByRole('button', { name: `Ver com R$ ${reais.toLocaleString('pt-BR')}` }))
+    await waitFor(() => expect(recommendBody(fetchMock.mock.calls.filter(([url]) => String(url).includes('recommend')).at(-1))).toEqual({ budget_cents: reais * 100 }))
+    expect(location()).toBe(`/montar/orcamento?orcamento=${reais * 100}`)
   })
 
   it.each(['abc', '-5', '0', '99999999999999'])('link com orçamento "%s" explica o problema e não consulta o motor', async (value) => {

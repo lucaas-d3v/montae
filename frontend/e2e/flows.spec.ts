@@ -186,7 +186,8 @@ test.describe('Catálogo', () => {
     const boards = page.getByRole('region', { name: 'Placas-mãe que servem' })
     await expect(boards.getByRole('link', { name: 'PCYes B450' })).toBeVisible()
     // A MSI só cita o 3200G em BIOS beta: não é confirmado, então não aparece.
-    await expect(boards.getByRole('link')).toHaveCount(1)
+    await expect(boards.getByRole('link', { name: 'Gigabyte A520M K V2' })).toBeVisible()
+    await expect(boards.getByRole('link')).toHaveCount(2)
     await page.getByRole('link', { name: 'Montar um PC com esta peça' }).click()
     await expect(page.getByText('Completando com 1 peça escolhida')).toBeVisible()
     await page.getByRole('button', { name: 'R$ 3.000' }).click()

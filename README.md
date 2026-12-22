@@ -5,7 +5,7 @@ montagens completas, com preço de loja em reais, ou escolhe as peças uma a uma
 
 - **Backend:** Rust com axum, em `backend/`. Lê o catálogo de um arquivo JSON, sem banco de dados.
 - **Frontend:** React 19, TypeScript e Vite, em `frontend/`.
-- **Catálogo:** `data/catalog.json`, com 49 peças e 50 preços da KaBuM! e da Amazon Brasil, vistos em 2026-12-20.
+- **Catálogo:** `data/catalog.json`, com 62 peças e 72 preços da KaBuM!, da Amazon Brasil e da Terabyte, vistos entre 2026-12-20 e 2026-12-22.
 
 `app/` e `tests/` guardam o antigo backend Python, só como referência. Ele **não abre o catálogo atual**: veja
 [Backend Python](#backend-python).
@@ -88,7 +88,7 @@ Com o backend no ar, a documentação interativa fica em <http://127.0.0.1:8080/
 - O cooler que vem na caixa do processador conta quando o anúncio diz que ele vem junto; o total não soma outro.
 - A potência da fonte é uma **estimativa** com 30% de folga, não uma medição.
 
-Em 2026-12-22, o PC mais barato recomendado custava R$ 1.785,63: Ryzen 3 3200G com vídeo integrado, 8 GB de RAM e SSD de 120 GB.
+Em 2026-12-22, o PC mais barato recomendado custava R$ 1.695,70: Ryzen 3 3200G com vídeo integrado, 8 GB de RAM e SSD de 120 GB.
 
 ## O que ele ainda não confere
 

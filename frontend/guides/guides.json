@@ -2,12 +2,12 @@
   "budgets": [
     {
       "budgetCents": 200000,
-      "recommended": 22,
+      "recommended": 154,
       "build": {
-        "totalCents": 189661,
+        "totalCents": 174169,
         "requiredWatts": 150,
         "gpuRecommendedPsuWatts": null,
-        "psuWatts": 600,
+        "psuWatts": 400,
         "boxedCooler": "AMD Wraith Stealth",
         "gpuLengthUnverified": null,
         "minBios": null,
@@ -43,46 +43,46 @@
             "observedAt": "2026-12-22T03:39:18Z"
           },
           {
-            "id": "ssd-adata-su650-240g",
+            "id": "ssd-spectrum-warp-240g",
             "type": "storage",
-            "name": "SSD ADATA SU650 240 GB",
-            "priceId": "ssd-adata-su650-240g-amazon-brasil",
-            "priceCents": 27998,
-            "pixPriceCents": 26598,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:27Z"
-          },
-          {
-            "id": "case-keytime-edge",
-            "type": "case",
-            "name": "Keytime Edge",
-            "priceId": "case-keytime-edge-kabum",
-            "priceCents": 7888,
-            "pixPriceCents": 7099,
+            "name": "SSD Spectrum Warp 240 GB",
+            "priceId": "ssd-spectrum-warp-240g-kabum",
+            "priceCents": 21499,
+            "pixPriceCents": 21499,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:47:04Z"
+            "observedAt": "2026-12-22T02:18:00Z"
           },
           {
-            "id": "psu-gamemax-gs600",
+            "id": "case-squad-vault-sgno100",
+            "type": "case",
+            "name": "Squad Vault",
+            "priceId": "case-squad-vault-sgno100-kabum",
+            "priceCents": 6999,
+            "pixPriceCents": 6299,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T06:49:00Z"
+          },
+          {
+            "id": "psu-squad-anchor-sfn400",
             "type": "psu",
-            "name": "Gamemax GS600 600 W",
-            "priceId": "psu-gamemax-gs600-amazon-brasil",
-            "priceCents": 25881,
-            "pixPriceCents": null,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-20T15:39:22Z"
+            "name": "Squad Anchor 400 W",
+            "priceId": "psu-squad-anchor-sfn400-kabum",
+            "priceCents": 17777,
+            "pixPriceCents": 15999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T06:48:00Z"
           }
         ]
       }
     },
     {
       "budgetCents": 250000,
-      "recommended": 238,
+      "recommended": 1116,
       "build": {
-        "totalCents": 249294,
+        "totalCents": 240301,
         "requiredWatts": 150,
         "gpuRecommendedPsuWatts": null,
-        "psuWatts": 600,
+        "psuWatts": 400,
         "boxedCooler": "AMD Wraith Stealth",
         "gpuLengthUnverified": null,
         "minBios": null,
@@ -128,39 +128,39 @@
             "observedAt": "2026-12-22T04:00:31Z"
           },
           {
-            "id": "case-keytime-edge",
+            "id": "case-squad-vault-sgno100",
             "type": "case",
-            "name": "Keytime Edge",
-            "priceId": "case-keytime-edge-kabum",
-            "priceCents": 7888,
-            "pixPriceCents": 7099,
+            "name": "Squad Vault",
+            "priceId": "case-squad-vault-sgno100-kabum",
+            "priceCents": 6999,
+            "pixPriceCents": 6299,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:47:04Z"
+            "observedAt": "2026-12-22T06:49:00Z"
           },
           {
-            "id": "psu-gamemax-gs600",
+            "id": "psu-squad-anchor-sfn400",
             "type": "psu",
-            "name": "Gamemax GS600 600 W",
-            "priceId": "psu-gamemax-gs600-amazon-brasil",
-            "priceCents": 25881,
-            "pixPriceCents": null,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-20T15:39:22Z"
+            "name": "Squad Anchor 400 W",
+            "priceId": "psu-squad-anchor-sfn400-kabum",
+            "priceCents": 17777,
+            "pixPriceCents": 15999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T06:48:00Z"
           }
         ]
       }
     },
     {
       "budgetCents": 300000,
-      "recommended": 900,
+      "recommended": 3466,
       "build": {
-        "totalCents": 299602,
+        "totalCents": 298713,
         "requiredWatts": 390,
         "gpuRecommendedPsuWatts": 500,
         "psuWatts": 600,
         "boxedCooler": null,
         "gpuLengthUnverified": {
-          "max_length_mm": 260
+          "max_length_mm": 250
         },
         "minBios": "7C96v19",
         "parts": [
@@ -225,14 +225,14 @@
             "observedAt": "2026-12-20T15:47:01Z"
           },
           {
-            "id": "case-keytime-edge",
+            "id": "case-squad-vault-sgno100",
             "type": "case",
-            "name": "Keytime Edge",
-            "priceId": "case-keytime-edge-kabum",
-            "priceCents": 7888,
-            "pixPriceCents": 7099,
+            "name": "Squad Vault",
+            "priceId": "case-squad-vault-sgno100-kabum",
+            "priceCents": 6999,
+            "pixPriceCents": 6299,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:47:04Z"
+            "observedAt": "2026-12-22T06:49:00Z"
           },
           {
             "id": "psu-gamemax-gs600",
@@ -249,15 +249,15 @@
     },
     {
       "budgetCents": 400000,
-      "recommended": 4806,
+      "recommended": 12985,
       "build": {
-        "totalCents": 370333,
+        "totalCents": 369444,
         "requiredWatts": 390,
         "gpuRecommendedPsuWatts": 500,
         "psuWatts": 600,
         "boxedCooler": null,
         "gpuLengthUnverified": {
-          "max_length_mm": 260
+          "max_length_mm": 250
         },
         "minBios": "7C96v19",
         "parts": [
@@ -322,14 +322,14 @@
             "observedAt": "2026-12-20T15:47:01Z"
           },
           {
-            "id": "case-keytime-edge",
+            "id": "case-squad-vault-sgno100",
             "type": "case",
-            "name": "Keytime Edge",
-            "priceId": "case-keytime-edge-kabum",
-            "priceCents": 7888,
-            "pixPriceCents": 7099,
+            "name": "Squad Vault",
+            "priceId": "case-squad-vault-sgno100-kabum",
+            "priceCents": 6999,
+            "pixPriceCents": 6299,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:47:04Z"
+            "observedAt": "2026-12-22T06:49:00Z"
           },
           {
             "id": "psu-gamemax-gs600",
@@ -346,9 +346,9 @@
     },
     {
       "budgetCents": 600000,
-      "recommended": 6399,
+      "recommended": 15588,
       "build": {
-        "totalCents": 592433,
+        "totalCents": 596143,
         "requiredWatts": 299,
         "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
@@ -387,14 +387,14 @@
             "observedAt": "2026-12-20T15:37:51Z"
           },
           {
-            "id": "ssd-s3-plus-s3ssdc120",
+            "id": "ssd-spectrum-warp-240g",
             "type": "storage",
-            "name": "SSD S3+ 120 GB",
-            "priceId": "ssd-s3-plus-s3ssdc120-kabum",
-            "priceCents": 16900,
-            "pixPriceCents": 16900,
+            "name": "SSD Spectrum Warp 240 GB",
+            "priceId": "ssd-spectrum-warp-240g-kabum",
+            "priceCents": 21499,
+            "pixPriceCents": 21499,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:39:31Z"
+            "observedAt": "2026-12-22T02:18:00Z"
           },
           {
             "id": "gpu-pcyes-rtx4060-8gb",
@@ -417,14 +417,14 @@
             "observedAt": "2026-12-20T15:47:01Z"
           },
           {
-            "id": "case-keytime-edge",
+            "id": "case-squad-vault-sgno100",
             "type": "case",
-            "name": "Keytime Edge",
-            "priceId": "case-keytime-edge-kabum",
-            "priceCents": 7888,
-            "pixPriceCents": 7099,
+            "name": "Squad Vault",
+            "priceId": "case-squad-vault-sgno100-kabum",
+            "priceCents": 6999,
+            "pixPriceCents": 6299,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:47:04Z"
+            "observedAt": "2026-12-22T06:49:00Z"
           },
           {
             "id": "psu-gamemax-gs600",
@@ -441,9 +441,9 @@
     },
     {
       "budgetCents": 800000,
-      "recommended": 8808,
+      "recommended": 20304,
       "build": {
-        "totalCents": 625333,
+        "totalCents": 624444,
         "requiredWatts": 299,
         "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
@@ -512,14 +512,14 @@
             "observedAt": "2026-12-20T15:47:01Z"
           },
           {
-            "id": "case-keytime-edge",
+            "id": "case-squad-vault-sgno100",
             "type": "case",
-            "name": "Keytime Edge",
-            "priceId": "case-keytime-edge-kabum",
-            "priceCents": 7888,
-            "pixPriceCents": 7099,
+            "name": "Squad Vault",
+            "priceId": "case-squad-vault-sgno100-kabum",
+            "priceCents": 6999,
+            "pixPriceCents": 6299,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:47:04Z"
+            "observedAt": "2026-12-22T06:49:00Z"
           },
           {
             "id": "psu-gamemax-gs600",
@@ -723,6 +723,12 @@
       "fullName": "Fonte Gamemax GS600 600 W 80 Plus White"
     },
     {
+      "id": "psu-squad-anchor-sfn400",
+      "type": "psu",
+      "name": "Squad Anchor 400 W",
+      "fullName": "Fonte ATX SQUAD Anchor 400W, 80 Plus Bronze, PFC Ativo, Bivolt, Preto - SFN400"
+    },
+    {
       "id": "cooler-redragon-rind-cc-1054",
       "type": "cooler",
       "name": "Redragon Rind",
@@ -831,6 +837,12 @@
       "fullName": "Gabinete Gamer SQUAD QG200, Mini tower, Micro ATX e Mini ITX, Frontal e lateral em vidro, USB 3.0, Sem FANS - SGN200"
     },
     {
+      "id": "case-squad-vault-sgno100",
+      "type": "case",
+      "name": "Squad Vault",
+      "fullName": "Gabinete SQUAD Vault, Mini Tower, M-ATX, Lateral em Metal, Sem FANs, Preto - SGNO100"
+    },
+    {
       "id": "cpu-amd-ryzen-3-3200g",
       "type": "cpu",
       "name": "Ryzen 3 3200G",
@@ -847,6 +859,12 @@
       "type": "storage",
       "name": "SSD WD Green 480 GB",
       "fullName": "SSD Western Digital WD Green 480GB SATA III 2.5\" Leitura 545 MB/s"
+    },
+    {
+      "id": "ssd-spectrum-warp-240g",
+      "type": "storage",
+      "name": "SSD Spectrum Warp 240 GB",
+      "fullName": "SSD Spectrum Warp, 240GB, SATA III, Leitura 500MB/s e Gravação 400MB/s - ST-SD-WRS240G"
     },
     {
       "id": "gpu-pcyes-rx550-4gb-edge",
@@ -883,6 +901,12 @@
       "type": "motherboard",
       "name": "PCYes B450",
       "fullName": "Placa Mãe PCyes B450, AMD AM4, 2x DDR4 (máx. 64GB), M.2 NVMe, 4x USB 3.0, Rede 1000, HDMI, VGA, M-ATX - PCYB450-RZ564"
+    },
+    {
+      "id": "mb-gigabyte-a520m-k-v2",
+      "type": "motherboard",
+      "name": "Gigabyte A520M K V2",
+      "fullName": "Placa-Mãe Gigabyte A520M K V2, Socket AMD AM4, Micro-ATX, DDR4, Chipset AMD A520 - A520M-K-V2"
     }
   ]
 }

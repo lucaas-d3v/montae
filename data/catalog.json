@@ -1,6 +1,6 @@
 {
   "format_version": 2,
-  "updated_at": "2026-12-22T05:13:00Z",
+  "updated_at": "2026-12-22T06:54:00Z",
   "components": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",
@@ -643,6 +643,21 @@
       "image_verified_at": "2026-10-27"
     },
     {
+      "id": "psu-squad-anchor-sfn400",
+      "component_type": "psu",
+      "name": "Fonte ATX SQUAD Anchor 400W, 80 Plus Bronze, PFC Ativo, Bivolt, Preto - SFN400",
+      "short_name": "Squad Anchor 400 W",
+      "brand": "SQUAD",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "wattage": "400",
+        "efficiency": "80 Plus Bronze",
+        "standard": "ATX 12V"
+      },
+      "notes": "Potência de 400 W, 80 Plus Bronze e dois conectores de 6+2 pinos para placa de vídeo conforme o anúncio. O título diz PFC ativo e a ficha diz que não, então o PFC fica sem registro. Medidas da ficha: 150 x 140 x 86 mm. Fonte técnica: https://www.kabum.com.br/produto/1056525/fonte-atx-anchor-squad-400w-preto-sfn400"
+    },
+    {
       "id": "cooler-redragon-rind-cc-1054",
       "component_type": "cooler",
       "name": "Air Cooler Redragon Rind, Preto Cc-1054, RGB - 120mm",
@@ -1035,6 +1050,21 @@
       "notes": "Suporte a placas Micro-ATX e Mini-ITX e fonte ATX conforme a ficha do anúncio, que não informa fonte inclusa. Fonte técnica: https://www.kabum.com.br/produto/1056523 Cooler de até 160 mm de altura conforme a mesma ficha da KaBuM!, lida em 2026-12-22; não achamos ficha do fabricante."
     },
     {
+      "id": "case-squad-vault-sgno100",
+      "component_type": "case",
+      "name": "Gabinete SQUAD Vault, Mini Tower, M-ATX, Lateral em Metal, Sem FANs, Preto - SGNO100",
+      "short_name": "Squad Vault",
+      "brand": "SQUAD",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "form_factor": "Micro-ATX, Mini-ITX",
+        "max_gpu_length_mm": "250",
+        "max_cooler_height_mm": "148"
+      },
+      "notes": "Suporte a placas Micro-ATX e Mini-ITX, fonte ATX de até 160 mm, placa de vídeo de até 250 mm e cooler de até 148 mm conforme a ficha do anúncio. Vem sem fonte e sem ventoinha. Fonte técnica: https://www.kabum.com.br/produto/1054678/gabinete-squad-vault-mini-tower-m-atx-lateral-em-metal-sem-fans-preto-sgno100"
+    },
+    {
       "id": "cpu-amd-ryzen-3-3200g",
       "component_type": "cpu",
       "name": "Processador AMD Ryzen 3 3200G, 3.6GHz (4GHz Max Turbo), Cache 4MB, 4 Núcleos, 4 Threads, AM4, Com Vídeo Integrado - YD3200C5FHBOX",
@@ -1095,6 +1125,24 @@
         "read_mb_s": "545"
       },
       "notes": "SSD SATA III 6 Gb/s de 2,5 polegadas, 480 GB, leitura sequencial de até 545 MB/s conforme a ficha oficial da Western Digital / SanDisk. Velocidade de gravação não publicada na ficha oficial do fabricante."
+    },
+    {
+      "id": "ssd-spectrum-warp-240g",
+      "component_type": "storage",
+      "name": "SSD Spectrum Warp, 240GB, SATA III, Leitura 500MB/s e Gravação 400MB/s - ST-SD-WRS240G",
+      "short_name": "SSD Spectrum Warp 240 GB",
+      "brand": "Spectrum",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "240",
+        "interface": "SATA III",
+        "form_factor": "2.5\"",
+        "read_mb_s": "500",
+        "write_mb_s": "400",
+        "thickness_mm": "7"
+      },
+      "notes": "SSD SATA III de 2,5 polegadas e 7 mm, 240 GB, leitura de até 500 MB/s e gravação de até 400 MB/s conforme a ficha do anúncio. Fonte técnica: https://www.kabum.com.br/produto/1088218/ssd-spectrum-warp-240gb-sata-iii-leitura-500mbs-e-gravacao-400mbs-st-sd-wrs240g"
     },
     {
       "id": "gpu-pcyes-rx550-4gb-edge",
@@ -1250,6 +1298,41 @@
           "status": "supported",
           "source": "manufacturer",
           "source_url": "https://www.pcyes.com.br/placa-mae-pcyes-b450-am4-ddr4-m2-nvme-micro-atx-pcyb450rz564-270436",
+          "checked_at": "2026-12-22"
+        }
+      ]
+    },
+    {
+      "id": "mb-gigabyte-a520m-k-v2",
+      "component_type": "motherboard",
+      "name": "Placa-Mãe Gigabyte A520M K V2, Socket AMD AM4, Micro-ATX, DDR4, Chipset AMD A520 - A520M-K-V2",
+      "short_name": "Gigabyte A520M K V2",
+      "brand": "Gigabyte",
+      "platform": "amd_am4",
+      "socket": "AM4",
+      "specs": {
+        "chipset": "AMD A520",
+        "ram_type": "DDR4",
+        "ram_slots": "2",
+        "max_ram_gb": "64",
+        "memory_channels": "2",
+        "m2_slots": "1",
+        "form_factor": "Micro-ATX"
+      },
+      "notes": "Socket AM4 e chipset AMD A520, 2 slots DDR4 em canal duplo (até 64 GB), 1 slot M.2 e formato micro-ATX conforme a ficha da Gigabyte: https://www.gigabyte.com/Motherboard/A520M-K-V2-rev-10/sp Os dois processadores são aceitos desde a primeira BIOS nas duas revisões: F1 na 1.0 e FA na 1.1 (https://www.aorus.com/Motherboard/A520M-K-V2-rev-11/support/cpu-support).",
+      "cpu_support": [
+        {
+          "cpu_id": "cpu-amd-ryzen-5-5500",
+          "status": "supported",
+          "source": "manufacturer",
+          "source_url": "https://www.aorus.com/ph/motherboards/a520m-k-v2-rev-10/support/cpu-support",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "cpu_id": "cpu-amd-ryzen-3-3200g",
+          "status": "supported",
+          "source": "manufacturer",
+          "source_url": "https://www.aorus.com/ph/motherboards/a520m-k-v2-rev-10/support/cpu-support",
           "checked_at": "2026-12-22"
         }
       ]
@@ -2166,6 +2249,90 @@
       "origin": "manual",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço único exibido, no PIX ou em 10x de R$ 42,98 sem juros; vendido e entregue por EQUIPECLUB no marketplace da KaBuM!."
+    },
+    {
+      "id": "psu-squad-anchor-sfn400-kabum",
+      "component_id": "psu-squad-anchor-sfn400",
+      "store": "KaBuM!",
+      "price_cents": 17777,
+      "pix_price_cents": 15999,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/1056525/fonte-atx-anchor-squad-400w-preto-sfn400",
+      "in_stock": true,
+      "observed_at": "2026-12-22T06:48:00Z",
+      "origin": "manual",
+      "source": "KaBuM! - página do produto (preço regular exibido)",
+      "note": "Preço regular calculado pelo desconto exibido (7x de R$ 25,39 sem juros); valor à vista/PIX exibido: R$ 159,99; vendido por KaBuM!. Preço anterior exibido: R$ 188,88."
+    },
+    {
+      "id": "ssd-spectrum-warp-240g-kabum",
+      "component_id": "ssd-spectrum-warp-240g",
+      "store": "KaBuM!",
+      "price_cents": 21499,
+      "pix_price_cents": 21499,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/1088218/ssd-spectrum-warp-240gb-sata-iii-leitura-500mbs-e-gravacao-400mbs-st-sd-wrs240g",
+      "in_stock": true,
+      "observed_at": "2026-12-22T02:18:00Z",
+      "origin": "manual",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado (8x de R$ 26,87 sem juros); valor à vista/PIX exibido: R$ 214,99; vendedor no marketplace: TERABYTE, entregue por KaBuM!."
+    },
+    {
+      "id": "case-squad-vault-sgno100-kabum",
+      "component_id": "case-squad-vault-sgno100",
+      "store": "KaBuM!",
+      "price_cents": 6999,
+      "pix_price_cents": 6299,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/1054678/gabinete-squad-vault-mini-tower-m-atx-lateral-em-metal-sem-fans-preto-sgno100",
+      "in_stock": true,
+      "observed_at": "2026-12-22T06:49:00Z",
+      "origin": "manual",
+      "source": "KaBuM! - página do produto (preço regular exibido)",
+      "note": "Preço regular calculado pelo desconto exibido (2x de R$ 34,99 sem juros); valor à vista/PIX exibido: R$ 62,99; vendido por KaBuM!."
+    },
+    {
+      "id": "mb-gigabyte-a520m-k-v2-terabyte",
+      "component_id": "mb-gigabyte-a520m-k-v2",
+      "store": "Terabyte",
+      "price_cents": 47058,
+      "pix_price_cents": 39999,
+      "currency": "BRL",
+      "url": "https://www.terabyteshop.com.br/produto/24707/placa-mae-gigabyte-a520m-k-v2-chipset-a520-amd-am4-matx-ddr4",
+      "in_stock": true,
+      "observed_at": "2026-12-22T06:53:00Z",
+      "origin": "manual",
+      "source": "Terabyte - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado (12x de R$ 39,21 sem juros); valor à vista/PIX exibido: R$ 399,99; vendido por TerabyteShop; a página mostrava 1 unidade."
+    },
+    {
+      "id": "mb-gigabyte-a520m-k-v2-kabum",
+      "component_id": "mb-gigabyte-a520m-k-v2",
+      "store": "KaBuM!",
+      "price_cents": 48322,
+      "pix_price_cents": 43490,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/474499/placa-mae-gigabyte-a520m-k-v2-socket-amd-am4-m-atx-ddr4-chipset-amd-a520-a520m-k-v2",
+      "in_stock": true,
+      "observed_at": "2026-12-22T06:54:00Z",
+      "origin": "manual",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular calculado pelo desconto exibido (10x de R$ 48,32 sem juros); valor à vista/PIX exibido: R$ 434,90; vendedor no marketplace: TNTINFO."
+    },
+    {
+      "id": "ram-kingston-kvr32n22s8-16-kabum-cavuca",
+      "component_id": "ram-kingston-kvr32n22s8-16",
+      "store": "KaBuM!",
+      "price_cents": 82360,
+      "pix_price_cents": 82360,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/1076025/memoria-kingston-16gb-ddr4-3200mhz-kvr32n22s8-16",
+      "in_stock": true,
+      "observed_at": "2026-12-22T02:17:00Z",
+      "origin": "manual",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado (10x de R$ 82,36 sem juros); valor à vista/PIX exibido: R$ 823,60; vendedor no marketplace: Cavuca."
     }
   ]
 }

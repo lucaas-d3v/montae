@@ -520,3 +520,38 @@ fn unlimited_search_matches_a_single_pass_enumeration() {
     assert!(recommended_somewhere > 30, "{recommended_somewhere}");
     assert!(recommended_somewhere < 290, "{recommended_somewhere}");
 }
+
+/// Um catálogo cheio de peças sem compatibilidade confirmada não pode gastar o limite de combinações
+/// antes de a busca chegar às que podem ser recomendadas.
+#[test]
+fn unconfirmed_parts_never_starve_the_recommendations() {
+    let (mut components, mut prices) = Standard::default().parts();
+    // Processadores sem lista de suporte, antes de todo mundo no arquivo: encaixam, mas ficam por confirmar.
+    for index in 0..20 {
+        let mut unlisted = components[0].clone();
+        unlisted.id = format!("cpu-sem-lista-{index}");
+        prices.push(PriceRecord::new(
+            &unlisted.id,
+            "loja-teste",
+            1_000,
+            Currency::Brl,
+            FRESH,
+            "teste",
+        ));
+        prices.last_mut().unwrap().in_stock = Some(true);
+        components.insert(0, unlisted);
+    }
+    let catalog = make_catalog(components, prices);
+    let found = search_at(&catalog, &MountRequest::new(10_000_000), 3, now()).unwrap();
+    assert!(found.limit_reached);
+    assert_eq!(found.candidates.len(), 3);
+    assert_eq!(recommended_ids(&found).len(), 1);
+    // Sem dinheiro para ela, a combinação confirmada continua vindo antes das incertas.
+    let found = search_at(&catalog, &MountRequest::new(1), 3, now()).unwrap();
+    assert!(
+        found
+            .candidates
+            .iter()
+            .any(|candidate| candidate.id.starts_with("cpu1|"))
+    );
+}

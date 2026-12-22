@@ -366,30 +366,66 @@ pub fn search<'a>(
     search_at(catalog, request, max_combos, now_utc_micros())
 }
 
-/// As duas passagens da busca. Juntas, visitam cada combinação e cada prefixo rejeitado uma única
-/// vez; sem limite, o resultado é o mesmo de uma enumeração única na ordem do arquivo.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// As passagens da busca, da combinação mais útil para a menos útil. Juntas, visitam cada combinação e
+/// cada prefixo rejeitado uma única vez; sem limite, o resultado é o mesmo de uma enumeração única na
+/// ordem do arquivo.
+///
+/// É essa ordem que impede o limite de combinações de esconder uma recomendação: um catálogo cheio de
+/// peças sem compatibilidade confirmada gastaria o limite inteiro antes de chegar às confirmadas.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Pass {
-    /// Só peças recomendáveis. Vem primeiro para que o limite de combinações nunca decida, pela
-    /// ordem do arquivo, quais CPUs e GPUs elegíveis entram na busca (C-12; A-01 e A-02).
+    /// Pode ser recomendada: peças recomendáveis, tudo confirmado e dentro do orçamento (C-12; A-01, A-02).
     Recommendable,
-    /// Todo o espaço, na ordem do arquivo. Combinações e rejeições formadas só por peças
-    /// recomendáveis já foram registradas na passagem anterior e não se repetem.
+    /// O mesmo, acima do orçamento: é daqui que sai o próximo upgrade.
+    OverBudget,
+    /// O resto: compatibilidade por confirmar, preço vencido, peça esgotada ou ficha em conflito.
     Remaining,
 }
 
 impl Pass {
+    /// Atalho para nem visitar a peça que só serve na última passagem.
     fn admits(self, part: &Part<'_>) -> bool {
         self == Self::Remaining || part.recommendable
     }
+}
 
-    /// Se esta passagem registra um prefixo. `outside` diz se ele tem alguma peça não recomendável.
-    fn owns(self, outside: bool) -> bool {
-        self == Self::Recommendable || outside
+/// O começo de uma combinação: a primeira passagem em que ela cabe e quanto já custa. Acrescentar peça
+/// nunca devolve o prefixo a uma passagem anterior.
+#[derive(Debug, Clone, Copy)]
+struct Prefix {
+    pass: Pass,
+    cents: u128,
+    budget_cents: u128,
+}
+
+impl Prefix {
+    fn new(budget_cents: u128) -> Self {
+        Self {
+            pass: Pass::Recommendable,
+            cents: 0,
+            budget_cents,
+        }
+    }
+
+    fn with(mut self, part: &Part<'_>) -> Self {
+        self.cents += u128::from(part.cents);
+        if !part.recommendable {
+            self.pass = Pass::Remaining;
+        } else if self.cents > self.budget_cents {
+            self.pass = self.pass.max(Pass::OverBudget);
+        }
+        self
+    }
+
+    fn checked(mut self, status: CompatStatus) -> Self {
+        if status == CompatStatus::Unknown {
+            self.pass = Pass::Remaining;
+        }
+        self
     }
 }
 
-/// Peças e verificações por par já calculadas; valem para as duas passagens.
+/// Peças e verificações por par já calculadas; valem para todas as passagens.
 struct Space<'a> {
     cpus: Vec<Part<'a>>,
     motherboards: Vec<Part<'a>>,
@@ -420,7 +456,7 @@ struct Cooling<'s, 'a> {
     fits: Cow<'s, [CompatResult]>,
 }
 
-/// O que a busca acumula. `combos` soma as duas passagens: o limite vale para o total.
+/// O que a busca acumula. `combos` soma as passagens: o limite vale para o total.
 struct Collector<'a> {
     candidates: Vec<Candidate<'a>>,
     rejected: Vec<Rejection>,
@@ -587,7 +623,10 @@ impl<'a> Space<'a> {
     #[allow(clippy::too_many_lines)]
     fn enumerate(&self, pass: Pass, budget_cents: u128, out: &mut Collector<'a>) -> bool {
         for cpu in self.cpus.iter().filter(|part| pass.admits(part)) {
-            let cpu_outside = !cpu.recommendable;
+            let cpu_prefix = Prefix::new(budget_cents).with(cpu);
+            if cpu_prefix.pass > pass {
+                continue;
+            }
             let gpu_options: Vec<Option<(usize, &(Part<'a>, CompatResult))>> =
                 if !self.gpu_pinned && cpu_has_integrated_graphics(cpu.component).0 == Some(true) {
                     // Com gráficos integrados, a placa dedicada é opcional: as duas formas entram.
@@ -601,7 +640,7 @@ impl<'a> Space<'a> {
                         )
                         .collect()
                 } else if self.gpus.is_empty() {
-                    if pass.owns(cpu_outside) {
+                    if pass == cpu_prefix.pass {
                         out.rejected.push(Rejection {
                             reason: "missing_required",
                             detail: Cow::Borrowed("gpu"),
@@ -620,7 +659,7 @@ impl<'a> Space<'a> {
                 };
             let coolings = self.cooling_options(cpu.component);
             if coolings.is_empty() {
-                if pass.owns(cpu_outside) {
+                if pass == cpu_prefix.pass {
                     out.rejected.push(Rejection {
                         reason: "missing_required",
                         detail: Cow::Borrowed("cooler"),
@@ -633,14 +672,20 @@ impl<'a> Space<'a> {
                 let gpu = option.map(|(_, (part, _))| part);
                 let gpu_check = option.map(|(_, (_, check))| *check);
                 let gpu_fits = option.map(|(index, _)| &self.gpu_case_fits[index]);
-                let gpu_outside = cpu_outside || gpu.is_some_and(|part| !part.recommendable);
+                let mut gpu_prefix = gpu.map_or(cpu_prefix, |part| cpu_prefix.with(part));
+                if gpu_prefix.pass > pass {
+                    continue;
+                }
                 if let Some(check) = gpu_check
                     && check.status == CompatStatus::Incompatible
                 {
-                    if pass.owns(gpu_outside) {
+                    if pass == gpu_prefix.pass {
                         out.rejected.push(incompatible(check.reason));
                     }
                     continue;
+                }
+                if let Some(check) = gpu_check {
+                    gpu_prefix = gpu_prefix.checked(check.status);
                 }
 
                 for (board_index, board) in self
@@ -649,42 +694,58 @@ impl<'a> Space<'a> {
                     .enumerate()
                     .filter(|(_, part)| pass.admits(part))
                 {
-                    let board_outside = gpu_outside || !board.recommendable;
+                    let board_prefix = gpu_prefix.with(board);
+                    if board_prefix.pass > pass {
+                        continue;
+                    }
                     let cpu_board =
                         check_cpu_motherboard(Some(cpu.component), Some(board.component));
                     if cpu_board.status == CompatStatus::Incompatible {
-                        if pass.owns(board_outside) {
+                        if pass == board_prefix.pass {
                             out.rejected.push(incompatible(cpu_board.reason));
                         }
                         continue;
                     }
+                    let board_prefix = board_prefix.checked(cpu_board.status);
                     for (ram, ram_check) in self
                         .rams
                         .iter()
                         .zip(&self.ram_checks[board_index])
                         .filter(|(part, _)| pass.admits(part))
                     {
-                        let ram_outside = board_outside || !ram.recommendable;
+                        let ram_prefix = board_prefix.with(ram);
+                        if ram_prefix.pass > pass {
+                            continue;
+                        }
                         if ram_check.status == CompatStatus::Incompatible {
-                            if pass.owns(ram_outside) {
+                            if pass == ram_prefix.pass {
                                 out.rejected.push(incompatible(ram_check.reason));
                             }
                             continue;
                         }
+                        let ram_prefix = ram_prefix.checked(ram_check.status);
                         for storage in self.storages.iter().filter(|part| pass.admits(part)) {
-                            let storage_outside = ram_outside || !storage.recommendable;
+                            let storage_prefix = ram_prefix.with(storage);
+                            if storage_prefix.pass > pass {
+                                continue;
+                            }
                             for cooling in coolings
                                 .iter()
                                 .filter(|cooling| cooling.part.is_none_or(|part| pass.admits(part)))
                             {
-                                let cooler_outside = storage_outside
-                                    || cooling.part.is_some_and(|part| !part.recommendable);
+                                let cooler_prefix = cooling
+                                    .part
+                                    .map_or(storage_prefix, |part| storage_prefix.with(part));
+                                if cooler_prefix.pass > pass {
+                                    continue;
+                                }
                                 if cooling.check.status == CompatStatus::Incompatible {
-                                    if pass.owns(cooler_outside) {
+                                    if pass == cooler_prefix.pass {
                                         out.rejected.push(incompatible(cooling.check.reason));
                                     }
                                     continue;
                                 }
+                                let cooler_prefix = cooler_prefix.checked(cooling.check.status);
                                 for (case_index, ((case, case_check), height_check)) in self
                                     .cases
                                     .iter()
@@ -698,21 +759,31 @@ impl<'a> Space<'a> {
                                             GpuCaseFit::Checked(check) => Some(check),
                                             GpuCaseFit::Unverified { .. } => None,
                                         });
-                                    let case_outside = cooler_outside || !case.recommendable;
-                                    if let Some(check) = [
+                                    let case_prefix = cooler_prefix.with(case);
+                                    if case_prefix.pass > pass {
+                                        continue;
+                                    }
+                                    let case_checks = [
                                         Some(case_check),
                                         Some(height_check),
                                         length_check.as_ref(),
                                     ]
                                     .into_iter()
-                                    .flatten()
-                                    .find(|check| check.status == CompatStatus::Incompatible)
+                                    .flatten();
+                                    if let Some(check) = case_checks
+                                        .clone()
+                                        .find(|check| check.status == CompatStatus::Incompatible)
                                     {
-                                        if pass.owns(case_outside) {
+                                        if pass == case_prefix.pass {
                                             out.rejected.push(incompatible(check.reason));
                                         }
                                         continue;
                                     }
+
+                                    let mut case_prefix = case_checks
+                                        .fold(case_prefix, |prefix, check| {
+                                            prefix.checked(check.status)
+                                        });
 
                                     let load = [cpu, board, ram, storage, case]
                                         .into_iter()
@@ -730,6 +801,12 @@ impl<'a> Space<'a> {
                                     for part in load {
                                         subtotal += u128::from(part.watts);
                                         power_missing |= part.power_missing;
+                                    }
+                                    if power_missing {
+                                        case_prefix.pass = Pass::Remaining;
+                                    }
+                                    if case_prefix.pass > pass {
+                                        continue;
                                     }
                                     let required =
                                         subtotal + margin_watts(subtotal, SAFETY_MARGIN_PERCENT);
@@ -757,8 +834,8 @@ impl<'a> Space<'a> {
                                     for (psu, wattage) in
                                         self.psus.iter().filter(|(part, _)| pass.admits(part))
                                     {
-                                        if !pass.owns(case_outside || !psu.recommendable) {
-                                            // Combinação só de peças recomendáveis: já contada.
+                                        if case_prefix.with(psu).pass != pass {
+                                            // De outra passagem: já contada ou ainda por vir.
                                             continue;
                                         }
                                         out.combos += 1;
@@ -868,12 +945,13 @@ impl<'a> Space<'a> {
     }
 }
 
-/// Produto cartesiano com poda, em duas passagens; `max_combos == 0` significa ilimitado. Cada
+/// Produto cartesiano com poda, em três passagens; `max_combos == 0` significa ilimitado. Cada
 /// combinação incompatível gera uma rejeição, inclusive repetida: as contagens aparecem em
 /// `NO_CONFIG_MATCH`.
 ///
-/// A primeira passagem percorre só peças recomendáveis, e a segunda o restante, na ordem do arquivo.
-/// Assim o limite não corta recomendações possíveis por causa da posição de uma peça no catálogo.
+/// A primeira passagem percorre só o que pode ser recomendado, a segunda o que só passa do orçamento, e a
+/// terceira o restante, cada uma na ordem do arquivo. Assim o limite não corta recomendações possíveis por
+/// causa da posição de uma peça no catálogo.
 /// Sem limite, candidatos e rejeições são os de uma enumeração única; `tests/engine_coverage.rs`
 /// confere isso.
 ///
@@ -924,7 +1002,7 @@ pub fn search_at<'a>(
         max_combos,
         limit_reached: false,
     };
-    for pass in [Pass::Recommendable, Pass::Remaining] {
+    for pass in [Pass::Recommendable, Pass::OverBudget, Pass::Remaining] {
         if !space.enumerate(pass, request.budget_cents, &mut out) {
             break;
         }

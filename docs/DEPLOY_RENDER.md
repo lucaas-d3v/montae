@@ -92,14 +92,7 @@ novo deploy.
 
 ## Frontend
 
-O frontend é publicado à parte. O build com URL externa foi testado localmente; a publicação no Render ainda não. Em um Static Site:
-
-| Campo | Valor |
-| --- | --- |
-| Build Command | `cd frontend && npm ci --include=dev && npm run build` |
-| Publish Directory | `frontend/dist` |
-| Environment | `VITE_API_BASE` com a URL da API |
-| Redirects/Rewrites | Source `/*`, Destination `/index.html`, Action Rewrite |
+Para publicar o frontend à parte, siga `docs/DEPLOY_ESTATICO.md`: campos, variáveis, regra de rota, headers e conferência.
 
 Sem `VITE_API_BASE`, o build avisa e o site chama a API na própria origem, onde ela não existe. A interface mostra então um
 erro de resposta inesperada. As fotos de produto sem licença ficam em
@@ -107,9 +100,8 @@ erro de resposta inesperada. As fotos de produto sem licença ficam em
 
 ## Limites do plano gratuito
 
-- A instância dorme após 15 minutos sem tráfego e leva cerca de um minuto para voltar. Os prazos do frontend são de 15 s
-  no catálogo e 30 s na recomendação, então o primeiro acesso depois disso pode mostrar erro de tempo esgotado, com o
-  botão "Tentar novamente".
+- A instância dorme após 15 minutos sem tráfego e leva cerca de um minuto para voltar. O frontend espera até
+  90 s pelo catálogo e pela recomendação, e avisa depois de 3 s que o servidor está acordando.
 - A memória fica limitada pelo teto de buscas simultâneas (`MONTADOR_MAX_CONCURRENT_SEARCHES`, padrão 4): em uma máquina
   local, o pico foi de 84 MB com 128 pedidos e 104 MB com 256; o excedente recebe 503. Sem o teto, 128 pedidos chegavam a
   1.550 MB. A CPU do plano é bem menor que a da máquina de medição, então as recomendações serão mais lentas e a fila

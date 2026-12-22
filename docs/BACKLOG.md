@@ -35,7 +35,7 @@ afiliado dependem de dados no catálogo e de decisão comercial. Cotação em te
 
 ## Depois do plano de 21/12/2026
 
-- **Site estático:** criar no Render e testar, conforme `docs/DEPLOY_ESTATICO.md`.
+- **Site estático:** criar no Render, conforme `docs/DEPLOY_ESTATICO.md`. O formato já é testado no E2E.
 - **Domínio próprio:** depois dele, trocar `VITE_SITE_URL` e refazer `public/og.png`.
 - **Peças baratas:** o menor PC recomendado custa R$ 3.513,46. As ofertas importadas entram por `tools/ofertas.py`.
 - **Medição de visitas:** escolher um serviço sem cookie e atualizar `/privacidade` no mesmo PR.

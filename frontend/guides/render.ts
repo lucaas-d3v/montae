@@ -1,4 +1,5 @@
 /** Páginas estáticas de busca, geradas no build a partir de guides.json (capturado do motor). */
+import { normalizeApiBase, offerUrl } from '../src/api/offerUrl.ts'
 import { AFFILIATE_DISCLOSURE } from '../src/features/catalog/affiliate.ts'
 import { formatBRL } from '../src/lib/money.ts'
 
@@ -35,6 +36,8 @@ export interface GuidesData {
 export interface GuideOptions {
   siteUrl: string
   cssHref: string
+  /** `VITE_API_BASE`. Vazia: os botões de loja usam `/r/` na própria origem. */
+  apiBase?: string
 }
 
 export interface AppPage {
@@ -127,7 +130,7 @@ export function guidePages(data: GuidesData): GuidePage[] {
   })
 }
 
-function partItem(part: GuidePart): string {
+function partItem(part: GuidePart, apiBase: string): string {
   const store = escapeHtml(part.store)
   const name = escapeHtml(part.name)
   return `
@@ -135,17 +138,17 @@ function partItem(part: GuidePart): string {
             <span class="type">${escapeHtml(TYPE_LABELS[part.type] ?? part.type)}</span>
             <span class="name"><a href="/catalogo/${encodeURIComponent(part.id)}">${name}</a></span>
             <span class="price">${formatBRL(part.priceCents)}</span>
-            <a class="store" href="/r/${encodeURIComponent(part.priceId)}" target="_blank" rel="sponsored noopener">Ver na ${store}<span class="sr-only">: ${name} (abre em nova aba)</span></a>
+            <a class="store" href="${escapeHtml(offerUrl(apiBase, part.priceId))}" target="_blank" rel="sponsored noopener">Ver na ${store}<span class="sr-only">: ${name} (abre em nova aba)</span></a>
           </li>`
 }
 
-function buildSection({ build, budgetCents }: GuidePage): string {
+function buildSection({ build, budgetCents }: GuidePage, apiBase: string): string {
   const observed = oldestObservation(build)
   const pix = build.parts.reduce((sum, part) => sum + (part.pixPriceCents ?? part.priceCents), 0)
   return `
       <section class="sheet" aria-label="A montagem">
         <h2>${escapeHtml(mainParts(build))}</h2>
-        <ul class="parts">${build.parts.map(partItem).join('')}
+        <ul class="parts">${build.parts.map((part) => partItem(part, apiBase)).join('')}
         </ul>
         <p class="total"><span>Total</span> <strong>${formatBRL(build.totalCents)}</strong></p>${pix < build.totalCents ? `
         <p class="pix"><span>Pagando no PIX</span> <span>${formatBRL(pix)}</span></p>` : ''}
@@ -185,7 +188,7 @@ export function renderAppPage(indexHtml: string, page: AppPage, siteUrl: string)
   return replace(html, /<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${description}" />`)
 }
 
-export function renderGuide(page: GuidePage, all: GuidePage[], { siteUrl, cssHref }: GuideOptions): string {
+export function renderGuide(page: GuidePage, all: GuidePage[], { siteUrl, cssHref, apiBase }: GuideOptions): string {
   const url = `${siteUrl}/${page.slug}`
   const title = escapeHtml(page.title)
   const description = escapeHtml(page.description)
@@ -221,7 +224,7 @@ export function renderGuide(page: GuidePage, all: GuidePage[], { siteUrl, cssHre
     </header>
     <main>
       <h1>${title}</h1>
-      <p>${escapeHtml(page.intro)}</p>${buildSection(page)}
+      <p>${escapeHtml(page.intro)}</p>${buildSection(page, normalizeApiBase(apiBase))}
       <h2>Outros guias</h2>
       <nav aria-label="Outros guias">
         ${others}

@@ -35,7 +35,7 @@ else
   fail "nginx -t recusou a configuração"
 fi
 
-docker run -d --name "$NAME" -p "127.0.0.1:${PORT}:10000" "$TAG" >/dev/null
+docker run -d --name "$NAME" -e MONTADOR_CORS_ORIGINS=https://site.exemplo.test -p "127.0.0.1:${PORT}:10000" "$TAG" >/dev/null
 
 status=""
 for _ in $(seq 1 60); do
@@ -76,6 +76,20 @@ if echo "$redirect_headers" | head -n 1 | grep -q ' 302' && echo "$redirect_head
   pass "/r/${price_id} responde 302 sem cache pelo nginx"
 else
   fail "/r/${price_id} não respondeu 302 no-store"
+fi
+
+# O site estático fica em outra origem: preflight e resposta precisam atravessar o nginx com os headers de CORS.
+cors_origin() {
+  curl -s -D - -o /dev/null "$@" | tr -d '\r' | sed -n 's/^access-control-allow-origin: //Ip'
+}
+preflight="$(cors_origin -X OPTIONS "$BASE/api/v1/mount/recommend" -H 'Origin: https://site.exemplo.test' \
+  -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type')"
+simple="$(cors_origin "$BASE/health" -H 'Origin: https://site.exemplo.test')"
+stranger="$(cors_origin "$BASE/health" -H 'Origin: https://outro.exemplo.test')"
+if [ "$preflight" = "https://site.exemplo.test" ] && [ "$simple" = "https://site.exemplo.test" ] && [ -z "$stranger" ]; then
+  pass "CORS atravessa o nginx só para a origem de MONTADOR_CORS_ORIGINS"
+else
+  fail "CORS pelo nginx (preflight: '$preflight', GET: '$simple', origem estranha: '$stranger')"
 fi
 
 recommend() {

@@ -30,16 +30,18 @@ COPY data/catalog.json /app/data/catalog.json
 COPY deploy/render-start.sh /usr/local/bin/montae-start
 
 # Mesma configuração do Compose, com a API no próprio container e sem o DNS do Docker. O grep falha o build se o
-# nginx.conf mudar e a troca deixar de se aplicar.
+# nginx.conf mudar e a troca deixar de se aplicar. Aqui o Origin segue para a API: o site estático fica em outra origem,
+# e sem esse header a API não responde CORS (docs/DEPLOY_ESTATICO.md).
 RUN sed -i \
       -e 's/listen 8080;/listen 10000;/' \
       -e '/resolver 127\.0\.0\.11/d' \
+      -e '/proxy_set_header Origin "";/d' \
       -e 's#set $api_upstream http://montae-api:10000;#set $api_upstream http://127.0.0.1:8081;#' \
       /etc/nginx/nginx.conf \
     && grep -q 'listen 10000;' /etc/nginx/nginx.conf \
     && grep -q 'api_upstream http://127.0.0.1:8081;' /etc/nginx/nginx.conf \
     && grep -q 'health\$|r/' /etc/nginx/nginx.conf \
-    && ! grep -q 'montae-api\|resolver 127' /etc/nginx/nginx.conf
+    && ! grep -q 'montae-api\|resolver 127\|proxy_set_header Origin' /etc/nginx/nginx.conf
 
 ENV MONTADOR_CATALOG_PATH=/app/data/catalog.json \
     MONTADOR_HOST=127.0.0.1 \

@@ -26,7 +26,7 @@ export function guidesPlugin(env: Record<string, string>): Plugin {
       if (index?.type !== 'asset') throw new Error('index.html não foi gerado')
       const html = String(index.source)
       const files: [string, string][] = [
-        ...pages.map((page): [string, string] => [`${page.slug}.html`, renderGuide(page, pages, { siteUrl, cssHref })]),
+        ...pages.map((page): [string, string] => [`${page.slug}.html`, renderGuide(page, pages, { siteUrl, cssHref, apiBase: env['VITE_API_BASE'] })]),
         ...apps.map((page): [string, string] => [`${page.path.slice(1)}.html`, renderAppPage(html, page, siteUrl)]),
         ['sitemap.xml', renderSitemap(pages, apps, siteUrl)],
         ['robots.txt', renderRobots(siteUrl)],

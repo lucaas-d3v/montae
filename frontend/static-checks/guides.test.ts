@@ -50,7 +50,7 @@ describe('páginas de busca', () => {
     const page = new DOMParser().parseFromString(renderGuide(guide, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
     expect(page.querySelector('time')?.textContent).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
     expect(page.querySelector('a.cta')?.getAttribute('href')).toMatch(/^\/montar\/orcamento\?(orcamento=\d+|pecas=[a-z0-9-]+)$/)
-    const offers = [...page.querySelectorAll('.parts a.store')]
+    const offers = [...page.querySelectorAll('a.store')]
     expect(offers.length).toBeGreaterThan(0)
     for (const offer of offers) {
       expect(offer.getAttribute('href')).toMatch(/^\/r\//)

@@ -104,6 +104,7 @@ const DESCRIPTION = 'O passo a passo para montar o PC em casa: processador, mem√
 
 export const assemblyPage: SearchPage = {
   slug: 'como-montar-pc',
+  group: 'Depois da compra',
   label: 'Como montar o PC',
   title: 'Como montar um PC, passo a passo',
   heading: 'Como montar um PC, passo a passo',

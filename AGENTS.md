@@ -13,8 +13,8 @@
 
 ## Design e UX
 - Seguir `docs/design/DESIGN_BRIEF_MONTAE.md` (identidade/direção) e `docs/design/DESIGN_TOKENS.md` (tokens).
-- Identidade escura com cobre. Paleta oficial obrigatória: bg `#0F1115`, surface `#171A21`, border `#2A2D34`,
-  primary `#B87333`, text `#F5F5F5`, secondary `#A7ADB8`, success `#35C979`.
+- Identidade escura com o laranja do logo; a montagem recomendada aparece numa folha de orçamento clara
+  (tokens `--paper-*` e `--ink-*`). Paleta: bg `#0F1115`, surface `#171A21`, border `#2A2D34`, primary `#FF6A1F`, text `#F5F5F5`, secondary `#A7ADB8`, success `#35C979`.
 - Não usar valores mágicos soltos; tokens em CSS custom properties, só em `frontend/src/styles/tokens.css`.
 - A bancada de montagem é o elemento central da experiência. Sem wizard obrigatório e sem modais como estrutura.
 - Fotos de produto só com autorização comprovada; até lá, SVGs por categoria (B6 em `docs/BACKLOG.md`).

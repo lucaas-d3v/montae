@@ -118,7 +118,7 @@ export function describeFailure(failure: ApiFailure): FailureDescription {
   switch (failure.kind) {
     case 'network':
       return {
-        title: 'Não conseguimos falar com o motor do Montaê',
+        title: 'Não conseguimos falar com o servidor do Montaê',
         description: 'Verifique sua conexão ou se o backend está em execução e tente novamente.',
         action: 'retry',
         fieldErrors: {},
@@ -126,7 +126,7 @@ export function describeFailure(failure: ApiFailure): FailureDescription {
       }
     case 'timeout':
       return {
-        title: 'O motor demorou demais para responder',
+        title: 'O servidor demorou demais para responder',
         description: `A requisição foi cancelada após ${Math.round(failure.timeoutMs / 1000)} segundos. Tente novamente.`,
         action: 'retry',
         fieldErrors: {},
@@ -142,7 +142,7 @@ export function describeFailure(failure: ApiFailure): FailureDescription {
       }
     case 'invalid_response':
       return {
-        title: 'O motor respondeu de forma inesperada',
+        title: 'O servidor respondeu de forma inesperada',
         description: 'A resposta não corresponde ao contrato da API. Tente novamente; se persistir, o backend pode estar em outra versão.',
         action: 'retry',
         fieldErrors: {},
@@ -166,7 +166,7 @@ function describeHttp(failure: Extract<ApiFailure, { kind: 'http' }>): FailureDe
         else loose.push(message)
       }
       return {
-        title: 'O pedido não foi aceito pelo motor',
+        title: 'O pedido não foi aceito',
         description:
           loose.length > 0 ? loose.join(' ') : Object.keys(fieldErrors).length > 0 ? 'Corrija o campo indicado e tente de novo.' : (failure.message ?? 'Requisição inválida.'),
         action: 'budget',
@@ -209,7 +209,7 @@ function describeHttp(failure: Extract<ApiFailure, { kind: 'http' }>): FailureDe
       }
     case 'SERVICE_BUSY':
       return {
-        title: 'O motor está ocupado agora',
+        title: 'O servidor está ocupado agora',
         description: 'Muitas consultas estão em andamento. Tente novamente em alguns segundos.',
         action: 'retry',
         fieldErrors: {},
@@ -251,7 +251,7 @@ function describeHttp(failure: Extract<ApiFailure, { kind: 'http' }>): FailureDe
       }
       if (failure.status >= 500) {
         return {
-          title: 'O motor encontrou um erro interno',
+          title: 'O servidor encontrou um erro interno',
           description: 'Tente novamente em instantes.',
           action: 'retry',
           fieldErrors: {},

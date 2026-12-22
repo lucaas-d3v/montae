@@ -1,0 +1,62 @@
+# Confere todo dia a idade dos preços do catálogo e abre uma issue quando algum está perto de vencer. Uma issue
+# aberta não é repetida; ela é fechada sozinha quando os preços voltam a ficar em dia.
+name: Validade dos preços
+
+on:
+  schedule:
+    - cron: "17 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: precos
+
+env:
+  RUST_TOOLCHAIN: 1.97.1
+  TITLE: "Preços do catálogo perto de vencer"
+
+jobs:
+  precos:
+    name: Conferir validade
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+      - run: cargo build --quiet --locked --manifest-path backend/Cargo.toml --bin montador-backend
+      - name: Abrir ou fechar a issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          backend/target/debug/montador-backend check-prices > relatorio.txt
+          code=$?
+          set -e
+          cat relatorio.txt
+          open="$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title --jq "map(select(.title == \"$TITLE\"))[0].number // empty")"
+          case "$code" in
+            0)
+              if [ -n "$open" ]; then gh issue close "$open" --comment "Os preços estão em dia de novo."; fi
+              ;;
+            1 | 2)
+              if [ -z "$open" ]; then
+                {
+                  echo "Sem nova coleta, as peças abaixo saem das recomendações. Passo a passo em \`docs/process/ATUALIZACAO_PRECOS.md\`."
+                  echo
+                  echo '```text'
+                  head -c 6000 relatorio.txt
+                  echo '```'
+                } > corpo.md
+                gh issue create --title "$TITLE" --body-file corpo.md
+              fi
+              ;;
+            *) exit "$code" ;;
+          esac

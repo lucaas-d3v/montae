@@ -4,14 +4,14 @@
       "budgetCents": 400000,
       "recommended": 208,
       "build": {
-        "totalCents": 351346,
+        "totalCents": 393133,
         "requiredWatts": 390,
         "psuWatts": 600,
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
             "type": "cpu",
-            "name": "Processador AMD Ryzen 5 5500, 3.6GHz (4.2GHz Max Turbo), Cache 19MB, 6 Núcleos, 12 Threads, AM4, Sem Vídeo Integrado - 100-100000457BOX",
+            "name": "Ryzen 5 5500",
             "priceId": "cpu-amd-ryzen-5-5500-kabum",
             "priceCents": 70587,
             "pixPriceCents": 59999,
@@ -21,7 +21,7 @@
           {
             "id": "mb-msi-a520m-a-pro",
             "type": "motherboard",
-            "name": "Placa-Mãe MSI A520M-A PRO, AMD AM4, mATX, DDR4, Preto - A520M-A PRO",
+            "name": "MSI A520M-A Pro",
             "priceId": "mb-msi-a520m-a-pro-kabum",
             "priceCents": 42221,
             "pixPriceCents": 37999,
@@ -29,29 +29,29 @@
             "observedAt": "2026-12-20T15:46:19Z"
           },
           {
-            "id": "ram-lexar-ld4au008g-b3200gsst",
+            "id": "ram-sgmax-sgm16gl2666cl21d",
             "type": "ram",
-            "name": "Memória RAM Lexar 8GB, 3200MHz, DDR4, CL22, Preto - LD4AU008G-B3200GSST",
-            "priceId": "ram-lexar-ld4au008g-b3200gsst-kabum",
-            "priceCents": 55681,
-            "pixPriceCents": 48999,
+            "name": "SGMAX 16 GB DDR4 2666",
+            "priceId": "ram-sgmax-sgm16gl2666cl21d-kabum",
+            "priceCents": 81978,
+            "pixPriceCents": 69681,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:31Z"
+            "observedAt": "2026-12-20T15:37:51Z"
           },
           {
-            "id": "ssd-s3-plus-s3ssdc120",
+            "id": "ssd-wd-green-wds240g3g0a",
             "type": "storage",
-            "name": "SSD S3+ S3SSDC120 120 GB SATA III 2,5 polegadas",
-            "priceId": "ssd-s3-plus-s3ssdc120-kabum",
-            "priceCents": 16900,
-            "pixPriceCents": 16900,
+            "name": "SSD WD Green 240 GB",
+            "priceId": "ssd-wd-green-wds240g3g0a-kabum",
+            "priceCents": 32390,
+            "pixPriceCents": 30770,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:39:31Z"
+            "observedAt": "2026-12-20T15:38:14Z"
           },
           {
             "id": "gpu-husky-alpha-rx580-8gb",
             "type": "gpu",
-            "name": "Placa De Vídeo Husky Alpha RX 580, AMD, 8GB, GDDR5, 256-Bit, HDMI, DVI, DisplayPort - HVG580",
+            "name": "RX 580 8 GB",
             "priceId": "gpu-husky-alpha-rx580-8gb-kabum",
             "priceCents": 129411,
             "pixPriceCents": 109999,
@@ -61,7 +61,7 @@
           {
             "id": "cooler-brazilpc-cl-823",
             "type": "cooler",
-            "name": "Air Cooler Brazil PC CL-823, AMD e Intel, 80mm, Vermelho e Preto - BPC-CL-823",
+            "name": "Brazil PC CL-823",
             "priceId": "cooler-brazilpc-cl-823-kabum",
             "priceCents": 2777,
             "pixPriceCents": 2499,
@@ -71,7 +71,7 @@
           {
             "id": "case-keytime-edge",
             "type": "case",
-            "name": "Gabinete Keytime Edge, Micro-ATX, Painel Lateral Ventilado, Sem Fans, Preto - KYT00045",
+            "name": "Keytime Edge",
             "priceId": "case-keytime-edge-kabum",
             "priceCents": 7888,
             "pixPriceCents": 7099,
@@ -81,7 +81,7 @@
           {
             "id": "psu-gamemax-gs600",
             "type": "psu",
-            "name": "Fonte Gamemax GS600 600 W 80 Plus White",
+            "name": "Gamemax GS600 600 W",
             "priceId": "psu-gamemax-gs600-amazon-brasil",
             "priceCents": 25881,
             "pixPriceCents": null,
@@ -95,14 +95,14 @@
       "budgetCents": 500000,
       "recommended": 1278,
       "build": {
-        "totalCents": 351346,
+        "totalCents": 419452,
         "requiredWatts": 390,
         "psuWatts": 600,
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
             "type": "cpu",
-            "name": "Processador AMD Ryzen 5 5500, 3.6GHz (4.2GHz Max Turbo), Cache 19MB, 6 Núcleos, 12 Threads, AM4, Sem Vídeo Integrado - 100-100000457BOX",
+            "name": "Ryzen 5 5500",
             "priceId": "cpu-amd-ryzen-5-5500-kabum",
             "priceCents": 70587,
             "pixPriceCents": 59999,
@@ -112,7 +112,7 @@
           {
             "id": "mb-msi-a520m-a-pro",
             "type": "motherboard",
-            "name": "Placa-Mãe MSI A520M-A PRO, AMD AM4, mATX, DDR4, Preto - A520M-A PRO",
+            "name": "MSI A520M-A Pro",
             "priceId": "mb-msi-a520m-a-pro-kabum",
             "priceCents": 42221,
             "pixPriceCents": 37999,
@@ -120,29 +120,29 @@
             "observedAt": "2026-12-20T15:46:19Z"
           },
           {
-            "id": "ram-lexar-ld4au008g-b3200gsst",
+            "id": "ram-sgmax-sgm16gl2666cl21d",
             "type": "ram",
-            "name": "Memória RAM Lexar 8GB, 3200MHz, DDR4, CL22, Preto - LD4AU008G-B3200GSST",
-            "priceId": "ram-lexar-ld4au008g-b3200gsst-kabum",
-            "priceCents": 55681,
-            "pixPriceCents": 48999,
+            "name": "SGMAX 16 GB DDR4 2666",
+            "priceId": "ram-sgmax-sgm16gl2666cl21d-kabum",
+            "priceCents": 81978,
+            "pixPriceCents": 69681,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:31Z"
+            "observedAt": "2026-12-20T15:37:51Z"
           },
           {
-            "id": "ssd-s3-plus-s3ssdc120",
+            "id": "ssd-wd-green-sn3000-500",
             "type": "storage",
-            "name": "SSD S3+ S3SSDC120 120 GB SATA III 2,5 polegadas",
-            "priceId": "ssd-s3-plus-s3ssdc120-kabum",
-            "priceCents": 16900,
-            "pixPriceCents": 16900,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:39:31Z"
+            "name": "SSD WD Green SN3000 500 GB",
+            "priceId": "ssd-wd-green-sn3000-500-amazon-brasil",
+            "priceCents": 58709,
+            "pixPriceCents": null,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-20T15:39:06Z"
           },
           {
             "id": "gpu-husky-alpha-rx580-8gb",
             "type": "gpu",
-            "name": "Placa De Vídeo Husky Alpha RX 580, AMD, 8GB, GDDR5, 256-Bit, HDMI, DVI, DisplayPort - HVG580",
+            "name": "RX 580 8 GB",
             "priceId": "gpu-husky-alpha-rx580-8gb-kabum",
             "priceCents": 129411,
             "pixPriceCents": 109999,
@@ -152,7 +152,7 @@
           {
             "id": "cooler-brazilpc-cl-823",
             "type": "cooler",
-            "name": "Air Cooler Brazil PC CL-823, AMD e Intel, 80mm, Vermelho e Preto - BPC-CL-823",
+            "name": "Brazil PC CL-823",
             "priceId": "cooler-brazilpc-cl-823-kabum",
             "priceCents": 2777,
             "pixPriceCents": 2499,
@@ -162,7 +162,7 @@
           {
             "id": "case-keytime-edge",
             "type": "case",
-            "name": "Gabinete Keytime Edge, Micro-ATX, Painel Lateral Ventilado, Sem Fans, Preto - KYT00045",
+            "name": "Keytime Edge",
             "priceId": "case-keytime-edge-kabum",
             "priceCents": 7888,
             "pixPriceCents": 7099,
@@ -172,7 +172,7 @@
           {
             "id": "psu-gamemax-gs600",
             "type": "psu",
-            "name": "Fonte Gamemax GS600 600 W 80 Plus White",
+            "name": "Gamemax GS600 600 W",
             "priceId": "psu-gamemax-gs600-amazon-brasil",
             "priceCents": 25881,
             "pixPriceCents": null,
@@ -181,6 +181,484 @@
           }
         ]
       }
+    },
+    {
+      "budgetCents": 600000,
+      "recommended": 1390,
+      "build": {
+        "totalCents": 592424,
+        "requiredWatts": 299,
+        "psuWatts": 600,
+        "parts": [
+          {
+            "id": "cpu-amd-ryzen-5-5500",
+            "type": "cpu",
+            "name": "Ryzen 5 5500",
+            "priceId": "cpu-amd-ryzen-5-5500-kabum",
+            "priceCents": 70587,
+            "pixPriceCents": 59999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:08Z"
+          },
+          {
+            "id": "mb-msi-a520m-a-pro",
+            "type": "motherboard",
+            "name": "MSI A520M-A Pro",
+            "priceId": "mb-msi-a520m-a-pro-kabum",
+            "priceCents": 42221,
+            "pixPriceCents": 37999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:19Z"
+          },
+          {
+            "id": "ram-lexar-ld4au008g-b3200gsst",
+            "type": "ram",
+            "name": "Lexar 8 GB DDR4 3200",
+            "priceId": "ram-lexar-ld4au008g-b3200gsst-kabum",
+            "priceCents": 55681,
+            "pixPriceCents": 48999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:31Z"
+          },
+          {
+            "id": "ssd-wd-green-wds240g3g0a",
+            "type": "storage",
+            "name": "SSD WD Green 240 GB",
+            "priceId": "ssd-wd-green-wds240g3g0a-kabum",
+            "priceCents": 32390,
+            "pixPriceCents": 30770,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:38:14Z"
+          },
+          {
+            "id": "gpu-pcyes-rtx4060-8gb",
+            "type": "gpu",
+            "name": "RTX 4060 8 GB",
+            "priceId": "gpu-pcyes-rtx4060-8gb-kabum",
+            "priceCents": 354999,
+            "pixPriceCents": 344349,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:50Z"
+          },
+          {
+            "id": "cooler-brazilpc-cl-823",
+            "type": "cooler",
+            "name": "Brazil PC CL-823",
+            "priceId": "cooler-brazilpc-cl-823-kabum",
+            "priceCents": 2777,
+            "pixPriceCents": 2499,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:47:01Z"
+          },
+          {
+            "id": "case-keytime-edge",
+            "type": "case",
+            "name": "Keytime Edge",
+            "priceId": "case-keytime-edge-kabum",
+            "priceCents": 7888,
+            "pixPriceCents": 7099,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:47:04Z"
+          },
+          {
+            "id": "psu-gamemax-gs600",
+            "type": "psu",
+            "name": "Gamemax GS600 600 W",
+            "priceId": "psu-gamemax-gs600-amazon-brasil",
+            "priceCents": 25881,
+            "pixPriceCents": null,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-20T15:39:22Z"
+          }
+        ]
+      }
+    },
+    {
+      "budgetCents": 800000,
+      "recommended": 4023,
+      "build": {
+        "totalCents": 645040,
+        "requiredWatts": 299,
+        "psuWatts": 600,
+        "parts": [
+          {
+            "id": "cpu-amd-ryzen-5-5500",
+            "type": "cpu",
+            "name": "Ryzen 5 5500",
+            "priceId": "cpu-amd-ryzen-5-5500-kabum",
+            "priceCents": 70587,
+            "pixPriceCents": 59999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:08Z"
+          },
+          {
+            "id": "mb-msi-a520m-a-pro",
+            "type": "motherboard",
+            "name": "MSI A520M-A Pro",
+            "priceId": "mb-msi-a520m-a-pro-kabum",
+            "priceCents": 42221,
+            "pixPriceCents": 37999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:19Z"
+          },
+          {
+            "id": "ram-sgmax-sgm16gl2666cl21d",
+            "type": "ram",
+            "name": "SGMAX 16 GB DDR4 2666",
+            "priceId": "ram-sgmax-sgm16gl2666cl21d-kabum",
+            "priceCents": 81978,
+            "pixPriceCents": 69681,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:37:51Z"
+          },
+          {
+            "id": "ssd-wd-green-sn3000-500",
+            "type": "storage",
+            "name": "SSD WD Green SN3000 500 GB",
+            "priceId": "ssd-wd-green-sn3000-500-amazon-brasil",
+            "priceCents": 58709,
+            "pixPriceCents": null,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-20T15:39:06Z"
+          },
+          {
+            "id": "gpu-pcyes-rtx4060-8gb",
+            "type": "gpu",
+            "name": "RTX 4060 8 GB",
+            "priceId": "gpu-pcyes-rtx4060-8gb-kabum",
+            "priceCents": 354999,
+            "pixPriceCents": 344349,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:50Z"
+          },
+          {
+            "id": "cooler-brazilpc-cl-823",
+            "type": "cooler",
+            "name": "Brazil PC CL-823",
+            "priceId": "cooler-brazilpc-cl-823-kabum",
+            "priceCents": 2777,
+            "pixPriceCents": 2499,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:47:01Z"
+          },
+          {
+            "id": "case-keytime-edge",
+            "type": "case",
+            "name": "Keytime Edge",
+            "priceId": "case-keytime-edge-kabum",
+            "priceCents": 7888,
+            "pixPriceCents": 7099,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:47:04Z"
+          },
+          {
+            "id": "psu-gamemax-gs600",
+            "type": "psu",
+            "name": "Gamemax GS600 600 W",
+            "priceId": "psu-gamemax-gs600-amazon-brasil",
+            "priceCents": 25881,
+            "pixPriceCents": null,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-20T15:39:22Z"
+          }
+        ]
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "cpu-intel-xeon-e5-2650-v4",
+      "type": "cpu",
+      "name": "Xeon E5-2650 v4",
+      "fullName": "Processador Intel Xeon E5-2650 V4 30MB Cache 2,20 GHz Socket 2011-3 12-core - OEM"
+    },
+    {
+      "id": "mb-machinist-mr9a-pro",
+      "type": "motherboard",
+      "name": "Machinist MR9A Pro",
+      "fullName": "Placa Mãe E5-MR9A Pro Machinist Intel Xeon V3 e V4"
+    },
+    {
+      "id": "mb-machinist-pr9-x99",
+      "type": "motherboard",
+      "name": "Machinist PR9 X99",
+      "fullName": "Placa Mãe Machinist PR9 X99 Micro ATX Black Green Xeon"
+    },
+    {
+      "id": "mb-oracyn-vortex-plus-x99",
+      "type": "motherboard",
+      "name": "Oracyn Vortex Plus X99",
+      "fullName": "Placa Mãe X99 Oracyn Vortex Plus DDR4 TPM 2.0 2.5G RAID"
+    },
+    {
+      "id": "mb-aitek-delta-x99",
+      "type": "motherboard",
+      "name": "Aitek Delta X99",
+      "fullName": "Placa Mãe X99 LGA 2011-3 DDR4 Xeon Micro-ATX Slot M.2 Eficiente"
+    },
+    {
+      "id": "ram-kingston-kvr32n22s8-16",
+      "type": "ram",
+      "name": "Kingston 16 GB DDR4 3200",
+      "fullName": "Memória Kingston 16GB DDR4 3200MHz PC4-25600 288-pin 1.2V CL22 UDIMM - KVR32N22S8/16"
+    },
+    {
+      "id": "ram-sgmax-sgm16gl2666cl21d",
+      "type": "ram",
+      "name": "SGMAX 16 GB DDR4 2666",
+      "fullName": "Memória 16GB DDR4 2666 CL21 1.2V Desktop UDIMM SGM16GL2666CL21D SGMAX"
+    },
+    {
+      "id": "ram-sgmax-sgm8gl2666l21d",
+      "type": "ram",
+      "name": "SGMAX 8 GB DDR4 2666",
+      "fullName": "Memória 8GB DDR4 2666 CL21 1.2V Desktop UDIMM SGM8GL2666L21D SGMAX"
+    },
+    {
+      "id": "ram-kingston-kvr32n22s8-8",
+      "type": "ram",
+      "name": "Kingston 8 GB DDR4 3200",
+      "fullName": "Memória Kingston DDR4 8GB 3200MHz PC4-25600 CL22 1.2V 288-pin DIMM - KVR32N22S8/8"
+    },
+    {
+      "id": "ram-atermiter-22-01-16gb-ecc-reg",
+      "type": "ram",
+      "name": "Atermiter 16 GB DDR4 2400 ECC",
+      "fullName": "Memória RAM Servidor Atermiter 16GB 2400MHz DDR4 Game Memory PPX ECC Registrada (REG-ECC)"
+    },
+    {
+      "id": "ssd-sandisk-sdssda-480g-g26",
+      "type": "storage",
+      "name": "SSD SanDisk 480 GB",
+      "fullName": "SSD 480GB SanDisk SATA III 2.5 Leitura 535 MB/s e Gravação 445 MB/s - SDSSDA-480G-G26"
+    },
+    {
+      "id": "ssd-sgmax-sgm480st",
+      "type": "storage",
+      "name": "SSD SGMAX 480 GB",
+      "fullName": "SSD 480GB 2.5 SATA 3 560MB/s Leitura 520MB/s Gravação SGM480ST SGMAX"
+    },
+    {
+      "id": "ssd-kingston-sa400s37-480g",
+      "type": "storage",
+      "name": "SSD Kingston A400 480 GB",
+      "fullName": "SSD Kingston A400 480GB 2.5\" SATA III Leitura 500 MB/s Gravação 450 MB/s - SA400S37/480G"
+    },
+    {
+      "id": "ssd-wd-green-wds240g3g0a",
+      "type": "storage",
+      "name": "SSD WD Green 240 GB",
+      "fullName": "SSD WD Green 240GB 2.5 7mm SATA 3 - WDS240G3G0A"
+    },
+    {
+      "id": "psu-duex-dx-500fse-plus",
+      "type": "psu",
+      "name": "Duex 500 W 80 Plus Bronze",
+      "fullName": "Fonte Duex DX-500FSE+ 500W 80 Plus Bronze PFC Ativo com Cabo"
+    },
+    {
+      "id": "psu-msi-mag-a600dn",
+      "type": "psu",
+      "name": "MSI MAG A600DN 600 W",
+      "fullName": "Fonte MSI MAG A600DN 600W 80 Plus White PFC Ativo com Cabo Preto - 306-7ZP6B22-809"
+    },
+    {
+      "id": "psu-corsair-cx650",
+      "type": "psu",
+      "name": "Corsair CX650 650 W",
+      "fullName": "Fonte Corsair CX Series CX650 650W 80 Plus Bronze com Cabo Preto - CP-9020278-BR"
+    },
+    {
+      "id": "psu-gigabyte-p650g-pg5",
+      "type": "psu",
+      "name": "Gigabyte P650G 650 W",
+      "fullName": "Fonte Gigabyte P650G PG5 650W 80 Plus Gold PFC Ativo Preto - 28200-P65G5-1CBRR"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2620-v3",
+      "type": "cpu",
+      "name": "Xeon E5-2620 v3",
+      "fullName": "Processador Intel Xeon E5-2620 v3 2,4 GHz 15 MB Cache LGA 2011-3 - SR207"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2637-v4",
+      "type": "cpu",
+      "name": "Xeon E5-2637 v4",
+      "fullName": "Processador Intel Xeon E5-2637 v4 3,5 GHz 15 MB Cache LGA 2011-3"
+    },
+    {
+      "id": "mb-shangzhaoyuan-x99-pr9",
+      "type": "motherboard",
+      "name": "Shangzhaoyuan X99 PR9",
+      "fullName": "SHANGZHAOYUAN X99 PR9 LGA 2011-3 placa-mãe para Intel Xeon E5 V3 V4, DDR4 até 128 GB, PCIe 3.0, M.2, SATA 3.0, USB 3.0, Gigabit LAN"
+    },
+    {
+      "id": "mb-machinist-x99-pr9-amazon",
+      "type": "motherboard",
+      "name": "Machinist X99 PR9 (Amazon)",
+      "fullName": "MACHINIST X99 PR9 placa-mãe LGA 2011-3 para Intel Xeon E5 V3 V4, DDR4, SATA, NVMe, M.2"
+    },
+    {
+      "id": "mb-x99h-b85-4x-ddr4-reg-ecc",
+      "type": "motherboard",
+      "name": "X99H B85",
+      "fullName": "Placa-mãe X99H B85 LGA 2011-3 com 4 slots DDR4 REG ECC, M.2, PCIe e SATA 3.0"
+    },
+    {
+      "id": "mb-revenger-g-x99c-50v4",
+      "type": "motherboard",
+      "name": "Revenger G-X99C",
+      "fullName": "Placa-mãe Revenger G-X99C-50V4 Micro-ATX X99 LGA 2011-V3 DDR4 2666 MHz com M.2 NVMe"
+    },
+    {
+      "id": "ram-kingston-fury-beast-kf432c16bb-8",
+      "type": "ram",
+      "name": "Kingston Fury 8 GB DDR4 3200",
+      "fullName": "Memória Kingston Fury Beast DIMM DDR4 8 GB 3200 MHz CL16 1,35 V 288 pinos - KF432C16BB/8"
+    },
+    {
+      "id": "ram-ecc-reg-16gb-ddr4-2133",
+      "type": "ram",
+      "name": "RAM ECC 16 GB DDR4 2133",
+      "fullName": "Memória ECC REG 16 GB DDR4 PC4-2133P para servidor e X99"
+    },
+    {
+      "id": "ssd-wd-green-sn3000-500",
+      "type": "storage",
+      "name": "SSD WD Green SN3000 500 GB",
+      "fullName": "SSD Western Digital WD Green SN3000 500 GB NVMe PCIe Gen4 M.2 2280 até 5.000 MB/s - WDS500G4G0E"
+    },
+    {
+      "id": "ssd-kingston-nv3-500",
+      "type": "storage",
+      "name": "SSD Kingston NV3 500 GB",
+      "fullName": "SSD Kingston NV3 500 GB M.2 2280 NVMe PCIe Gen4 - SNV3S/500G"
+    },
+    {
+      "id": "ssd-s3-plus-s3ssdc120",
+      "type": "storage",
+      "name": "SSD S3+ 120 GB",
+      "fullName": "SSD S3+ S3SSDC120 120 GB SATA III 2,5 polegadas"
+    },
+    {
+      "id": "ssd-prodrive-prosata301-240g",
+      "type": "storage",
+      "name": "SSD Prodrive 240 GB",
+      "fullName": "SSD Prodrive 240 GB SATA III 6 Gb/s 2,5 polegadas - PROSATA301/240G"
+    },
+    {
+      "id": "psu-gamemax-gs600",
+      "type": "psu",
+      "name": "Gamemax GS600 600 W",
+      "fullName": "Fonte Gamemax GS600 600 W 80 Plus White"
+    },
+    {
+      "id": "cooler-redragon-rind-cc-1054",
+      "type": "cooler",
+      "name": "Redragon Rind",
+      "fullName": "Air Cooler Redragon Rind, Preto Cc-1054, RGB - 120mm"
+    },
+    {
+      "id": "case-zalman-zm-t2-plus",
+      "type": "case",
+      "name": "Zalman T2 Plus",
+      "fullName": "Gabinete Zalman ATX Mini Tower sem Fonte ZM-T2 PLUS Black"
+    },
+    {
+      "id": "gpu-rx550-4gb",
+      "type": "gpu",
+      "name": "RX 550 4 GB",
+      "fullName": "Placa de Vídeo Afox RX 550 AMD Radeon 4GB, GDDR5, 128 Bits"
+    },
+    {
+      "id": "cpu-amd-ryzen-5-5500",
+      "type": "cpu",
+      "name": "Ryzen 5 5500",
+      "fullName": "Processador AMD Ryzen 5 5500, 3.6GHz (4.2GHz Max Turbo), Cache 19MB, 6 Núcleos, 12 Threads, AM4, Sem Vídeo Integrado - 100-100000457BOX"
+    },
+    {
+      "id": "cpu-amd-ryzen-5-7600",
+      "type": "cpu",
+      "name": "Ryzen 5 7600",
+      "fullName": "Processador AMD Ryzen 5 7600, 3.8GHz (5.1GHz Max Turbo), Cache 38MB, 6 Núcleos, 12 Threads, AM5, Com Vídeo Integrado - 100-100001015BOX"
+    },
+    {
+      "id": "cpu-amd-ryzen-5-8500g",
+      "type": "cpu",
+      "name": "Ryzen 5 8500G",
+      "fullName": "Processador AMD Ryzen 5 8500G, 3.5 GHz (5.0GHz Max Turbo), Cache 22MB, 6 Núcleos, 12 Threads, AM5, Com Vídeo Integrado - 100-100000931BOX"
+    },
+    {
+      "id": "mb-msi-a520m-a-pro",
+      "type": "motherboard",
+      "name": "MSI A520M-A Pro",
+      "fullName": "Placa-Mãe MSI A520M-A PRO, AMD AM4, mATX, DDR4, Preto - A520M-A PRO"
+    },
+    {
+      "id": "mb-asus-prime-b550m-a",
+      "type": "motherboard",
+      "name": "ASUS Prime B550M-A",
+      "fullName": "Placa-Mãe ASUS PRIME B550M-A, AMD AM4, mATX, DDR4, Preto - 90MB15K0-M0EAY0"
+    },
+    {
+      "id": "mb-msi-pro-b650m-b",
+      "type": "motherboard",
+      "name": "MSI Pro B650M-B",
+      "fullName": "Placa Mãe MSI PRO B650M-B, AMD AM5, mATX, DDR5, Preto - PRO B650M-B"
+    },
+    {
+      "id": "ram-lexar-ld4au008g-b3200gsst",
+      "type": "ram",
+      "name": "Lexar 8 GB DDR4 3200",
+      "fullName": "Memória RAM Lexar 8GB, 3200MHz, DDR4, CL22, Preto - LD4AU008G-B3200GSST"
+    },
+    {
+      "id": "ram-kingston-fury-beast-kf556c40bb-16",
+      "type": "ram",
+      "name": "Kingston Fury 16 GB DDR5 5600",
+      "fullName": "Memória RAM Kingston Fury Beast, 16GB, 5600MHz, DDR5, CL40, para Intel XMP, Preto - KF556C40BB-16"
+    },
+    {
+      "id": "gpu-husky-alpha-rx580-8gb",
+      "type": "gpu",
+      "name": "RX 580 8 GB",
+      "fullName": "Placa De Vídeo Husky Alpha RX 580, AMD, 8GB, GDDR5, 256-Bit, HDMI, DVI, DisplayPort - HVG580"
+    },
+    {
+      "id": "gpu-husky-alpha-rtx3060-12gb",
+      "type": "gpu",
+      "name": "RTX 3060 12 GB",
+      "fullName": "Placa De Vídeo Husky Alpha RTX 3060, Nvidia, 12GB, GDDR6, 192-Bit, Dual Fan, HDMI, 3x DisplayPort - HVG023060"
+    },
+    {
+      "id": "gpu-pcyes-rtx4060-8gb",
+      "type": "gpu",
+      "name": "RTX 4060 8 GB",
+      "fullName": "Placa De Vídeo PCyes Nvidia Geforce RTX 4060, Gddr6, 8GB, 128-bit, Dual Fan, Preta, Ray Tracing"
+    },
+    {
+      "id": "cooler-cm-hyper-212-spectrum-v3",
+      "type": "cooler",
+      "name": "Cooler Master Hyper 212",
+      "fullName": "Air Cooler Cooler Master Hyper 212 Spectrum V3, ARGB, Intel e AMD, 120mm, Preto - RR-S4NA-17PA-R1"
+    },
+    {
+      "id": "cooler-brazilpc-cl-823",
+      "type": "cooler",
+      "name": "Brazil PC CL-823",
+      "fullName": "Air Cooler Brazil PC CL-823, AMD e Intel, 80mm, Vermelho e Preto - BPC-CL-823"
+    },
+    {
+      "id": "case-keytime-edge",
+      "type": "case",
+      "name": "Keytime Edge",
+      "fullName": "Gabinete Keytime Edge, Micro-ATX, Painel Lateral Ventilado, Sem Fans, Preto - KYT00045"
+    },
+    {
+      "id": "case-squad-qg200",
+      "type": "case",
+      "name": "Squad QG200",
+      "fullName": "Gabinete Gamer SQUAD QG200, Mini tower, Micro ATX e Mini ITX, Frontal e lateral em vidro, USB 3.0, Sem FANS - SGN200"
     }
   ]
 }

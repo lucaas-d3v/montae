@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs'
 
 const api = process.argv[2]
-const BUDGETS_CENTS = [400_000, 500_000]
+const BUDGETS_CENTS = [400_000, 500_000, 600_000, 800_000]
 
 async function json(path, init) {
   const response = await fetch(`${api}${path}`, init)
@@ -19,7 +19,7 @@ function part(id) {
   return {
     id,
     type: component.component_type,
-    name: component.name,
+    name: component.short_name,
     priceId: offer.id,
     priceCents: offer.price_cents,
     pixPriceCents: offer.pix_price_cents,
@@ -35,7 +35,8 @@ for (const budgetCents of BUDGETS_CENTS) {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ budget_cents: budgetCents }),
   })
-  const config = body.configs[0]
+  // A última opção é a melhor dentro do valor (docs/DESEMPENHO.md).
+  const config = body.picks[body.picks.length - 1]?.config
   if (!config) throw new Error(`o motor não recomenda nada até ${budgetCents} centavos: o guia desse valor não pode ser gerado`)
   const parts = [config.cpu, config.motherboard, ...config.ram, ...config.storage, config.gpu, config.cooler, config.case, config.psu]
   budgets.push({
@@ -50,5 +51,6 @@ for (const budgetCents of BUDGETS_CENTS) {
   })
 }
 
-writeFileSync('guides/guides.json', `${JSON.stringify({ budgets }, null, 2)}\n`)
+const parts = components.map(({ id, component_type, name, short_name }) => ({ id, type: component_type, name: short_name, fullName: name }))
+writeFileSync('guides/guides.json', `${JSON.stringify({ budgets, parts }, null, 2)}\n`)
 console.log(budgets.map((guide) => `${guide.budgetCents}: ${guide.recommended} (${guide.build.totalCents})`).join(', '))

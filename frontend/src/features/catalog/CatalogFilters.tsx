@@ -73,7 +73,7 @@ export function CatalogFilters({ query, components, activeCount, onSearch, onFac
             )}
           </Field>
         ))}
-        <Field label="Preço registrado">
+        <Field label="Preço">
           {({ id }) => (
             <select id={id} className={selectClass} value={query.price} onChange={(event) => onPrice(event.target.value)}>
               <option value="">Todos</option>

@@ -8,10 +8,12 @@ export interface PageInfo {
 }
 
 export interface RecommendSummary {
+  picks: Array<{ kind: string; config: { id: string; total_price_cents: number | null; cpu: { id: string; short_name: string } } }>
+  cheapest_available: { total_price_cents: number | null } | null
   configs: Array<{
     id: string
     total_price_cents: number | null
-    cpu: { id: string; name: string }
+    cpu: { id: string; name: string; short_name: string }
     psu_assessment: { required_watts: number; psu_watts: number | null; method: string }
     compatibility_checks: Array<{ code: string; reason: string }>
   }>
@@ -31,6 +33,7 @@ export async function realRecommend(request: APIRequestContext, budgetCents: num
 export interface RealComponent {
   id: string
   name: string
+  short_name: string
   component_type: string
   socket: string | null
   price_cents: number | null
@@ -61,4 +64,14 @@ export function collectPageErrors(page: Page): string[] {
     if (message.type() === 'error') errors.push(`console: ${message.text()}`)
   })
   return errors
+}
+
+/** A folha da opção aberta (ou do PC mais barato, quando nada cabe no valor). */
+export function sheet(page: Page) {
+  return page.getByRole('article', { name: /^O (melhor PC|PC mais barato|PC equilibrado)/ })
+}
+
+/** Abre a lista completa, que fica recolhida abaixo das opções. */
+export async function showAll(page: Page): Promise<void> {
+  await page.getByRole('button', { name: /^Ver (todas as|a montagem|outras)/ }).click()
 }

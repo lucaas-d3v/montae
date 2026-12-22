@@ -1,0 +1,86 @@
+import type { BuildConfigOut, ComponentOut, PickKind } from '../../api/dto'
+import { CATEGORY_LABELS } from '../../lib/labels'
+import { formatBRL } from '../../lib/money'
+import { componentPrice } from '../catalog/price'
+import { configSlotRows } from './configHelpers'
+
+export const PICK_LABELS: Record<PickKind, string> = {
+  cheapest: 'Mais barato',
+  balanced: 'Equilibrado',
+  best: 'Melhor',
+}
+
+export function wholeReais(cents: number): string {
+  return formatBRL(cents).replace(/,00$/, '')
+}
+
+export function pickTitle(kind: PickKind, budgetCents: number): string {
+  if (kind === 'cheapest') return 'O PC mais barato'
+  if (kind === 'balanced') return 'O PC equilibrado'
+  return `O melhor PC até ${wholeReais(budgetCents)}`
+}
+
+export interface SheetRow {
+  id: string
+  category: string
+  name: string
+  /** Oferta que o motor somou; `null` enquanto o catálogo não carrega. */
+  entry: ComponentOut | null
+  cents: number | null
+}
+
+export function sheetRows(config: BuildConfigOut, catalogById: ReadonlyMap<string, ComponentOut>): SheetRow[] {
+  return configSlotRows(config).flatMap((row) =>
+    row.components.map((component) => {
+      const entry = catalogById.get(component.id) ?? null
+      const price = entry ? componentPrice(entry) : null
+      return {
+        id: component.id,
+        category: CATEGORY_LABELS[row.slot],
+        name: component.short_name,
+        entry,
+        cents: price?.currency === 'BRL' ? price.cents : null,
+      }
+    }),
+  )
+}
+
+export interface PixTotal {
+  cents: number
+  /** Categorias em que a loja não informa valor no PIX e o preço normal foi usado. */
+  withoutPix: string[]
+}
+
+/** Soma informativa: PIX onde a loja informa, preço normal no resto. Não entra em nenhuma decisão. */
+export function pixTotal(rows: readonly SheetRow[]): PixTotal | null {
+  let cents = 0
+  let hasPix = false
+  const withoutPix: string[] = []
+  for (const row of rows) {
+    if (row.cents === null) return null
+    const pix = row.entry?.pix_price_cents ?? null
+    if (pix === null) withoutPix.push(row.category.toLowerCase())
+    else hasPix = true
+    cents += pix ?? row.cents
+  }
+  return hasPix ? { cents, withoutPix } : null
+}
+
+function capacity(components: readonly ComponentOut[]): string | null {
+  const value = components[0]?.specs['capacity_gb']
+  return value ? `${value} GB` : null
+}
+
+/** "Ryzen 5 5500, RX 580 8 GB, 16 GB de RAM e SSD de 500 GB". */
+export function configSummary(config: BuildConfigOut): string {
+  const ram = capacity(config.ram)
+  const storage = capacity(config.storage)
+  const parts = [config.cpu.short_name, config.gpu?.short_name ?? 'vídeo integrado', ram ? `${ram} de RAM` : null, storage ? `SSD de ${storage}` : null].filter((part): part is string => part !== null)
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} e ${parts[parts.length - 1]}` : (parts[0] ?? '')
+}
+
+/** Texto simples para colar em conversa. */
+export function listText(title: string, rows: readonly SheetRow[], totalCents: number | null, url: string): string {
+  const lines = rows.map((row) => `${row.category}: ${row.name}${row.cents !== null ? `, ${formatBRL(row.cents)}${row.entry?.price_store ? ` na ${row.entry.price_store}` : ''}` : ''}`)
+  return [title, ...lines, totalCents !== null ? `Total: ${formatBRL(totalCents)}` : null, url].filter(Boolean).join('\n')
+}

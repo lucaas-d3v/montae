@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { APP_WITHOUT_CATALOG } from './helpers.ts'
+import { APP_WITHOUT_CATALOG, sheet } from './helpers.ts'
 
 test.describe('Backend real sem catálogo', () => {
   test('catálogo indisponível é explicado, sem expor o caminho do servidor', async ({ page }) => {
@@ -33,10 +33,10 @@ test.describe('Falhas de comunicação (respostas interceptadas só neste teste)
   test('erro de rede mostra o que houve e recupera com nova tentativa', async ({ page }) => {
     await page.route(RECOMMEND, (route) => route.abort('connectionrefused'))
     await page.goto('/montar/orcamento?orcamento=300000')
-    await expect(page.getByText('Não conseguimos falar com o motor do Montaê')).toBeVisible()
+    await expect(page.getByText('Não conseguimos falar com o servidor do Montaê')).toBeVisible()
     await page.unroute(RECOMMEND)
     await page.getByRole('button', { name: 'Tentar novamente' }).click()
-    await expect(page.getByRole('heading', { name: /Recomendadas/ })).toBeVisible()
+    await expect(sheet(page)).toBeVisible()
   })
 
   test('sem conexão, diz isso e recupera ao voltar', async ({ page, context }) => {
@@ -44,30 +44,30 @@ test.describe('Falhas de comunicação (respostas interceptadas só neste teste)
     await expect(page.getByLabel('Quanto você pretende gastar?')).toBeVisible()
     await context.setOffline(true)
     await page.getByLabel('Quanto você pretende gastar?').fill('2.500')
-    await page.getByRole('button', { name: 'Consultar o motor' }).click()
+    await page.getByRole('button', { name: 'Montar meu PC' }).click()
     await expect(page.getByText('Você está sem conexão')).toBeVisible()
     await context.setOffline(false)
     await page.getByRole('button', { name: 'Tentar novamente' }).click()
-    await expect(page.getByRole('heading', { name: /Recomendadas/ })).toBeVisible()
+    await expect(sheet(page)).toBeVisible()
   })
 
   test('500 em texto puro não quebra a página', async ({ page }) => {
     await page.route(RECOMMEND, (route) => route.fulfill({ status: 500, contentType: 'text/plain', body: 'Internal Server Error' }))
     await page.goto('/montar/orcamento?orcamento=300000')
-    await expect(page.getByText('O motor encontrou um erro interno')).toBeVisible()
+    await expect(page.getByText('O servidor encontrou um erro interno')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Tentar novamente' })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Montagem por orçamento' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Seu PC pelo valor que você tem' })).toBeVisible()
   })
 
   test('JSON inválido e resposta fora do contrato viram erro controlado', async ({ page }) => {
     await page.route(RECOMMEND, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{quebrado' }))
     await page.goto('/montar/orcamento?orcamento=300000')
-    await expect(page.getByText('O motor respondeu de forma inesperada')).toBeVisible()
+    await expect(page.getByText('O servidor respondeu de forma inesperada')).toBeVisible()
 
     await page.unroute(RECOMMEND)
     await page.route(RECOMMEND, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ configs: [{ compatibility: 'talvez' }] }) }))
     await page.goto('/montar/orcamento?orcamento=200000')
-    await expect(page.getByText('O motor respondeu de forma inesperada')).toBeVisible()
+    await expect(page.getByText('O servidor respondeu de forma inesperada')).toBeVisible()
   })
 
   test('erro de validação do backend aponta o campo', async ({ page }) => {
@@ -81,7 +81,7 @@ test.describe('Falhas de comunicação (respostas interceptadas só neste teste)
   test('catálogo fora do ar: páginas seguem navegáveis e a bancada explica', async ({ page }) => {
     await page.route(CATALOG, (route) => route.abort('connectionrefused'))
     await page.goto('/catalogo')
-    await expect(page.getByText('Não conseguimos falar com o motor do Montaê').first()).toBeVisible()
+    await expect(page.getByText('Não conseguimos falar com o servidor do Montaê').first()).toBeVisible()
     await expect(page.getByRole('complementary', { name: 'Bancada de montagem' }).getByText(/Não foi possível carregar o catálogo/)).toBeVisible()
     await page.getByRole('link', { name: 'Como funciona' }).first().click()
     await expect(page.getByRole('heading', { level: 1, name: 'Como o Montaê funciona' })).toBeVisible()
@@ -93,8 +93,8 @@ test.describe('Falhas de comunicação (respostas interceptadas só neste teste)
       await route.continue()
     })
     await page.goto('/montar/orcamento?orcamento=300000')
-    await expect(page.getByRole('status', { name: 'Consultando o motor' })).toBeVisible()
+    await expect(page.getByRole('status', { name: 'Montando as opções' })).toBeVisible()
     await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Catálogo' }).click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Catálogo de componentes' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Peças e preços' })).toBeVisible()
   })
 })

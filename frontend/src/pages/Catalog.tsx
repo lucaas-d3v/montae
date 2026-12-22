@@ -9,8 +9,7 @@ export function Component() {
   return (
     <div>
       <header className="page-header">
-        <h1>Catálogo de componentes</h1>
-        <p>Peças com especificações verificadas e ofertas registradas em lojas brasileiras. Filtrar aqui é só um recorte: quem avalia compatibilidade é o motor.</p>
+        <h1>Peças e preços</h1>
       </header>
       <CatalogGate>
         {(data) => (

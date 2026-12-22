@@ -9,7 +9,7 @@ onde falta suporte, a interface diz isso em vez de simular o recurso.
 | B2 | **Resolvido em 21/12/2026:** `POST /api/v1/mount/check` avalia as peças da bancada, e `must_use_existing` em `recommend` completa a montagem mantendo as peças escolhidas. | Nenhum. | Nenhuma mudança necessária. |
 | B3 | **Resolvido em M1 (C-12):** a busca percorre primeiro só peças recomendáveis, então o limite não decide pela ordem do arquivo quais CPUs e GPUs entram. Medido em 21/12/2026, no instante da última coleta: a R$ 3.000 as recomendadas usam as três CPUs que têm preço. | Nenhum para recomendações; `review_candidates` continua limitado. | Nenhuma mudança necessária. |
 | B4 | Concluída: `MONTADOR_CORS_ORIGINS` acrescenta origens às de desenvolvimento. Ver `docs/DEPLOY_RENDER.md`. | Nenhum. | Definir `VITE_API_BASE` no build. |
-| B5 | Manter os preços atualizados: rotina em `docs/process/ATUALIZACAO_PRECOS.md`. Os 50 preços ativos são de 2026-12-20. **Falta nomear o responsável.** | Sem nova coleta, as montagens ganham o aviso a partir de 2026-12-27 e deixam de ser recomendadas a partir de 2027-01-19. | Nenhuma mudança necessária. |
+| B5 | Manter os preços atualizados: rotina em `docs/process/ATUALIZACAO_PRECOS.md`. Os 50 preços ativos são de 2026-12-20. O workflow `precos.yml` abre uma issue 10 dias antes do vencimento. | Sem nova coleta, as montagens ganham o aviso a partir de 2026-12-27 e deixam de ser recomendadas a partir de 2027-01-19. | Nenhuma mudança necessária. |
 | B8 | Corrigir as fontes falsas do catálogo: dos 23 componentes com a frase "produto comercial verificável", 19 apontam para outro produto (teclado, geladeira, action figure) e 1 para outra variante. Nenhum tem preço. | A página do componente exibe esses links como origem, e as especificações não têm fonte válida. | Nenhuma mudança necessária. |
 | B9 | **Resolvido em M1 (C-12):** toda GPU é combinada com CPUs sem gráficos integrados. | Nenhum. | Nenhuma mudança necessária. |
 | B6 | Autorização ou licença das fotos comerciais. | As fotos foram movidas de `frontend/public/` para `assets/product-images-unlicensed/` e não entram no build. A interface usa ilustrações por categoria. | Com autorização comprovada, seguir o `README.md` dessa pasta. |
@@ -23,8 +23,7 @@ onde falta suporte, a interface diz isso em vez de simular o recurso.
   registrado." e deixam o custo indeterminado.
 - **CPUs sem placa compatível:** há CPUs em sockets sem nenhuma placa-mãe no catálogo (LGA1150, LGA1151, LGA1155,
   LGA1356, LGA2011). Elas podem ser exploradas, mas não aparecem em recomendações.
-- **Logo laranja com identidade cobre:** o logo original (`assets/logo.png`) é laranja e foi preservado sem
-  alteração, como pede o design brief. A cor destoa levemente do cobre `#B87333`. Recolorir é decisão de marca.
+
 - **Compressão em produção:** o backend não comprime respostas e o `vite preview` também não. O catálogo tem cerca
   de 150 KB sem compressão. O reverse proxy de produção deve aplicar gzip ou brotli.
 
@@ -33,3 +32,10 @@ onde falta suporte, a interface diz isso em vez de simular o recurso.
 Salvar e compartilhar montagens com o servidor, contas, favoritos e comparação persistida (`/mount/compare` responde
 `501`) exigem persistência no backend. Quantidade maior que 1 de RAM ou armazenamento exige mudança no motor. Links de
 afiliado dependem de dados no catálogo e de decisão comercial. Cotação em tempo real e novas lojas dependem de coleta.
+
+## Depois do plano de 21/12/2026
+
+- **Site estático:** criar no Render e testar, conforme `docs/DEPLOY_ESTATICO.md`.
+- **Domínio próprio:** depois dele, trocar `VITE_SITE_URL` e refazer `public/og.png`.
+- **Peças baratas:** o menor PC recomendado custa R$ 3.513,46. As ofertas importadas entram por `tools/ofertas.py`.
+- **Medição de visitas:** escolher um serviço sem cookie e atualizar `/privacidade` no mesmo PR.

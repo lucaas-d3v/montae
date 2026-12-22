@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import type { ComponentOut } from '../../api/dto'
 import { Badge } from '../../components/ui/Badge'
 import { Icon } from '../../components/ui/Icon'
-import { CATEGORY_LABELS, HEADLINE_SPECS, PLATFORM_LABELS, specLabel, specValue } from '../../lib/labels'
+import { HEADLINE_SPECS, specLabel, specValue } from '../../lib/labels'
 import { ComponentImage } from './ComponentImage'
 import { PriceTag } from './PriceTag'
 import styles from './ComponentCard.module.css'
@@ -20,21 +20,19 @@ function headlineSpecs(component: ComponentOut): Array<{ key: string; label: str
       return value ? [{ key, label: specLabel(key), value: specValue(key, value) }] : []
     })
     .filter((item) => item.value.length <= 32)
+    .slice(0, 2)
 }
 
 /** Linha densa de catálogo: identificação, dados principais, preço e ação. */
 export function ComponentCard({ component, action }: ComponentCardProps) {
   const specs = headlineSpecs(component)
-  const platform = component.platform !== 'unknown' ? PLATFORM_LABELS[component.platform] : null
-  const meta = [component.brand, CATEGORY_LABELS[component.component_type], component.socket, platform].filter(Boolean)
   return (
     <article className={styles.card}>
       <ComponentImage type={component.component_type} size={72} className={styles.image} />
       <div className={styles.main}>
         <h3 className={styles.name}>
-          <Link to={`/catalogo/${encodeURIComponent(component.id)}`}>{component.name}</Link>
+          <Link to={`/catalogo/${encodeURIComponent(component.id)}`}>{component.short_name}</Link>
         </h3>
-        <p className={styles.meta}>{meta.join(' · ')}</p>
         {specs.length > 0 ? (
           <ul className={styles.specs}>
             {specs.map((item) => (
@@ -46,7 +44,7 @@ export function ComponentCard({ component, action }: ComponentCardProps) {
         ) : null}
         {component.spec_conflicts.length > 0 ? (
           <Badge tone="warning" className={styles.conflict}>
-            <Icon name="alert" size={12} /> Conflito de especificação registrado
+            <Icon name="alert" size={12} /> A loja publica dados que se contradizem
           </Badge>
         ) : null}
       </div>

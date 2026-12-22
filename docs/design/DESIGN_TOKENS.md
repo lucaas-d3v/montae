@@ -16,25 +16,40 @@ Fonte única: `frontend/src/styles/tokens.css`. Este resumo não substitui o arq
 | `--color-text` | `#F5F5F5` | Texto principal |
 | `--color-text-secondary` | `#A7ADB8` | Texto secundário |
 | `--color-text-muted` | `#8E95A2` | Rótulos e texto de apoio |
-| `--color-text-on-primary` | `#0F1115` | Texto sobre o cobre |
-| `--color-primary` | `#B87333` | Ação primária, identidade, foco |
-| `--color-primary-hover` | `#C98643` | Hover e links |
-| `--color-primary-active` | `#A4662C` | Ação pressionada |
+| `--color-text-on-primary` | `#0F1115` | Texto sobre o laranja |
+| `--color-primary` | `#FF6A1F` | Ação primária, identidade, foco |
+| `--color-primary-hover` | `#FF8443` | Hover e links |
+| `--color-primary-active` | `#E4570F` | Ação pressionada |
 | `--color-success` | `#35C979` | Estado positivo comprovado |
 | `--color-warning` | `#F2C14E` | Atenção, dado não confirmado |
 | `--color-error` | `#F0616A` | Erro, incompatibilidade |
 | `--color-info` | `#6AA9F4` | Informação, estimativa |
 
 Cada cor de estado tem uma variante `-soft` para fundos. `--color-text-muted` foi clareado em relação à proposta inicial
-(`#737A86`), que dava cerca de 4,3:1. Texto sobre cobre é escuro, porque branco não alcança 4,5:1.
+(`#737A86`), que dava cerca de 4,3:1. Texto sobre laranja é escuro, porque branco não alcança 4,5:1.
+
+## Folha de orçamento
+
+A montagem em destaque imita um orçamento de loja em formulário contínuo. É o elemento marcante do site; o resto fica
+discreto. Só a folha usa estes tokens.
+
+| Token | Valor | Uso |
+| --- | --- | --- |
+| `--paper` | `#F3F6F1` | Fundo da folha |
+| `--paper-band` | `#E0EADF` | Faixa das linhas ímpares |
+| `--paper-line` | `#AEBFAE` | Picote |
+| `--ink` | `#17201A` | Texto e botões na folha |
+| `--ink-soft` | `#46534A` | Texto de apoio na folha |
+| `--ink-warning` | `#8A3B00` | Aviso na linha da peça |
+| `--bar-1`, `--bar-2` | `#2C3930`, `#6E8073` | Barra que divide o total; o maior gasto fica laranja |
 
 ## Demais tokens
 
-- **Tipografia:** `--font-sans` e `--font-mono`, pilhas de sistema, sem fonte externa. Escala de `--text-xs` a `--text-3xl`.
+- **Tipografia:** `--font-sans` é Archivo (SIL OFL 1.1), servida pelo próprio site; `--width-display` condensa títulos e totais. `--font-mono` usa a pilha de sistema. Escala de `--text-xs` a `--text-3xl`.
 - **Espaçamento:** `--space-1` a `--space-16`, base de 4 px.
 - **Raios:** `--radius-sm` 4 px, `--radius-md` 6 px, `--radius-lg` 10 px, `--radius-pill`.
 - **Sombras:** `--shadow-panel` e `--shadow-bar`, só em elementos flutuantes.
-- **Foco:** `--ring`, em cobre, aplicado em `:focus-visible`.
+- **Foco:** `--ring`, em laranja, aplicado em `:focus-visible`.
 - **Movimento:** `--duration-fast`, `--duration-base`, zerados com `prefers-reduced-motion`.
 - **Layout:** `--container-max`, `--gutter`, `--header-height`, `--panel-width`, `--bar-height`, `--touch-target` (44 px).
 

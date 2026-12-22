@@ -15,6 +15,7 @@
     "test:e2e:docker": "npm run build && playwright test -c playwright.docker.config.ts"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.4"

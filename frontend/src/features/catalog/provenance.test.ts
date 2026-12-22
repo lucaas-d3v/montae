@@ -6,19 +6,19 @@ const VERIFIED = '2026-11-01T13:45:17Z'
 
 describe('procedência do preço (C-02)', () => {
   it('diz que o preço é de coleta manual e quando foi verificado', () => {
-    expect(provenanceText('manual', VERIFIED)).toBe('Coleta manual · verificado em 01/11/2026')
+    expect(provenanceText('manual', VERIFIED)).toBe('Visto na loja · 01/11/2026')
   })
 
   it('não presume a origem quando a API não a informa', () => {
-    expect(provenanceText(null, VERIFIED)).toBe('Origem não informada · verificado em 01/11/2026')
+    expect(provenanceText(null, VERIFIED)).toBe('Origem não informada · 01/11/2026')
   })
 
   it('sem data, mostra só a origem', () => {
-    expect(provenanceText('manual', null)).toBe('Coleta manual')
+    expect(provenanceText('manual', null)).toBe('Visto na loja')
   })
 
   it('tem uma forma curta para a linha de preço', () => {
-    expect(provenanceInline('manual', VERIFIED)).toBe('coleta manual, verificado em 01/11/2026')
-    expect(provenanceInline(null, VERIFIED)).toBe('origem não informada, verificado em 01/11/2026')
+    expect(provenanceInline('manual', VERIFIED)).toBe('visto na loja em 01/11/2026')
+    expect(provenanceInline(null, VERIFIED)).toBe('origem não informada em 01/11/2026')
   })
 })

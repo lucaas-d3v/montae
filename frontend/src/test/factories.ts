@@ -1,10 +1,12 @@
 import type { ComponentOut, MountCheckResponse, PowerAssessment } from '../api/dto'
 
-export function makeComponent(overrides: Partial<ComponentOut> = {}): ComponentOut {
+export function makeComponent(given: Partial<ComponentOut> = {}): ComponentOut {
+  const overrides = given.name && !given.short_name ? { ...given, short_name: given.name } : given
   return {
     id: 'componente-teste',
     component_type: 'cpu',
     name: 'Componente de teste',
+    short_name: 'Componente de teste',
     brand: 'Marca',
     platform: 'unknown',
     socket: null,

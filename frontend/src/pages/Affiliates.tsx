@@ -13,7 +13,7 @@ export function Component() {
         </header>
 
         <h2 id="recomendacoes">Comissão não muda a recomendação</h2>
-        <p>O motor compara compatibilidade, adequação da fonte, preço, estoque e orçamento. Ele não sabe quais lojas pagam comissão nem quanto pagam, e nenhuma loja paga para aparecer ou subir na lista. As regras estão em <Link to="/como-funciona">Como funciona</Link>.</p>
+        <p>O Montaê compara compatibilidade, adequação da fonte, preço, estoque e orçamento. Ele não sabe quais lojas pagam comissão nem quanto pagam, e nenhuma loja paga para aparecer ou subir na lista. As regras estão em <Link to="/como-funciona">Como funciona</Link>.</p>
 
         <h2 id="precos">Preço e estoque</h2>
         <p>O preço mostrado foi observado na data indicada e pode ter mudado. Vale sempre o que a loja mostrar na hora da compra. Ofertas são válidas enquanto durarem os estoques.</p>

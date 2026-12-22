@@ -6,12 +6,12 @@ import { Badge } from '../../components/ui/Badge'
 import { Button, ButtonLink } from '../../components/ui/Button'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { Skeleton } from '../../components/ui/Skeleton'
+import { formatDateBR } from '../../lib/dates'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { formatBRL, formatSignedBRL } from '../../lib/money'
 import { recommendPath } from '../../lib/url'
 import { useCatalog } from '../catalog/catalogStore'
 import { formatMoney, importText, pixText, priceNotice } from '../catalog/price'
-import { provenanceText } from '../catalog/provenance'
 import { BenchCheckResult } from './BenchCheckResult'
 import { benchIds } from './buildReducer'
 import { benchVerdict } from './benchVerdict'
@@ -22,17 +22,16 @@ import styles from './BuildPanel.module.css'
 
 const EMPTY_INDEX: ReadonlyMap<string, ComponentOut> = new Map()
 
-function SlotRow({ entry, index, catalogLoading }: { entry: ResolvedSlot; index: number; catalogLoading: boolean }) {
+function SlotRow({ entry, catalogLoading }: { entry: ResolvedSlot; catalogLoading: boolean }) {
   const dispatch = useBuildDispatch()
   const label = CATEGORY_LABELS[entry.slot]
-  const number = String(index + 1).padStart(2, '0')
   const { component } = entry
   return (
     <li className={styles.slot} data-state={entry.state}>
       <div className={styles.slotHead}>
         <Icon name={entry.slot as IconName} size={16} className={styles.slotIcon} />
         <span className={styles.slotLabel}>
-          <span className={styles.slotNumber}>{number}</span> {label}
+          {label}
         </span>
         {entry.state === 'empty' ? (
           <>
@@ -56,7 +55,7 @@ function SlotRow({ entry, index, catalogLoading }: { entry: ResolvedSlot; index:
               className={styles.iconButton}
               aria-label={`Remover ${label.toLowerCase()} da bancada`}
               title={`Remover ${label.toLowerCase()}`}
-              onClick={() => dispatch({ type: 'removeSlot', slot: entry.slot, name: component?.name ?? label })}
+              onClick={() => dispatch({ type: 'removeSlot', slot: entry.slot, name: component?.short_name ?? label })}
             >
               <Icon name="close" size={16} />
             </button>
@@ -68,7 +67,7 @@ function SlotRow({ entry, index, catalogLoading }: { entry: ResolvedSlot; index:
           <div className={styles.slotInfo}>
             {component ? (
               <Link className={styles.slotName} to={`/catalogo/${encodeURIComponent(component.id)}`}>
-                {component.name}
+                {component.short_name}
               </Link>
             ) : catalogLoading ? (
               <Skeleton width="80%" />
@@ -90,9 +89,6 @@ function SlotRow({ entry, index, catalogLoading }: { entry: ResolvedSlot; index:
             ) : null}
             {component && component.price_cents !== null && component.price_freshness === 'aging' ? (
               <span className={styles.slotMeta}>{priceNotice(component.price_updated_at)}</span>
-            ) : null}
-            {component && component.price_cents !== null ? (
-              <span className={styles.slotMeta}>{provenanceText(component.price_origin, component.price_updated_at)}</span>
             ) : null}
           </div>
         </div>
@@ -151,6 +147,8 @@ export function BuildPanel() {
     return () => document.removeEventListener('keydown', onKey)
   }, [open])
 
+  const seenDates = resolved.flatMap((entry) => (entry.component?.price_updated_at ? [entry.component.price_updated_at] : []))
+  const oldestSeen = seenDates.length > 0 ? seenDates.reduce((a, b) => (a < b ? a : b)) : null
   const subtotalText = hasParts ? formatBRL(subtotal.knownCents) : '—'
   const difference = budget !== null && subtotal.complete ? budget - subtotal.knownCents : null
 
@@ -193,7 +191,7 @@ export function BuildPanel() {
           <h2 className={styles.title}>
             <Icon name="bench" size={18} className={styles.titleIcon} /> Bancada
           </h2>
-          <span className={`${styles.counter} num`}>{subtotal.filledCount}/8 slots</span>
+          <span className={`${styles.counter} num`}>{subtotal.filledCount}/8 peças</span>
         </header>
 
         <dl className={styles.money}>
@@ -202,7 +200,7 @@ export function BuildPanel() {
             <dd className="num">{budget !== null ? formatBRL(budget) : <Link to="/montar/orcamento">Definir</Link>}</dd>
           </div>
           <div className={styles.moneyRow}>
-            <dt>Subtotal registrado</dt>
+            <dt>Soma das peças</dt>
             <dd className={`num ${styles.subtotal}`}>{subtotalText}</dd>
           </div>
           {difference !== null ? (
@@ -227,7 +225,7 @@ export function BuildPanel() {
             <Icon name="alert" size={14} /> Inclui {subtotal.unknownStockCount} {subtotal.unknownStockCount === 1 ? 'peça sem estoque informado' : 'peças sem estoque informado'}.
           </p>
         ) : null}
-        <p className={styles.fineprint}>Soma dos preços registrados no catálogo, em reais. Não é cotação garantida.</p>
+        <p className={styles.fineprint}>{oldestSeen ? `Preços vistos nas lojas desde ${formatDateBR(oldestSeen)}. Confira antes de comprar.` : 'Soma dos preços vistos nas lojas. Confira antes de comprar.'}</p>
 
         {catalog.status === 'error' ? (
           <Alert tone="error" live="none">
@@ -236,16 +234,16 @@ export function BuildPanel() {
         ) : null}
 
         <ol className={styles.slots}>
-          {resolved.map((entry, index) => (
-            <SlotRow key={entry.slot} entry={entry} index={index} catalogLoading={catalogLoading} />
+          {resolved.map((entry) => (
+            <SlotRow key={entry.slot} entry={entry} catalogLoading={catalogLoading} />
           ))}
         </ol>
 
         <div aria-live="polite">
           {hasParts ? (
             origin.type === 'config' ? (
-              <Alert tone="info" live="none" title="Configuração do motor, sem alterações">
-                <Link to={`/montar/orcamento?orcamento=${origin.budgetCents}&config=${encodeURIComponent(origin.configId)}`}>Ver a avaliação do motor</Link>. Trocar uma peça desfaz esse vínculo.
+              <Alert tone="info" live="none" title="Montagem do Montaê, sem alterações">
+                <Link to={`/montar/orcamento?orcamento=${origin.budgetCents}&config=${encodeURIComponent(origin.configId)}`}>Ver a avaliação</Link>. Trocar uma peça desfaz esse vínculo.
               </Alert>
             ) : (
               <BenchCheckResult check={check} byId={byId} />
@@ -256,11 +254,11 @@ export function BuildPanel() {
         <div className={styles.actions}>
           {origin.type === 'manual' && hasParts ? (
             <ButtonLink size="sm" to={recommendPath(budget, benchIds(slots))} iconEnd="arrow-right">
-              Completar com o motor
+              Completar a montagem
             </ButtonLink>
           ) : (
             <ButtonLink size="sm" to={recommendPath(budget)} iconEnd="arrow-right">
-              Ver recomendações
+              Montar por orçamento
             </ButtonLink>
           )}
           {canUndo ? (

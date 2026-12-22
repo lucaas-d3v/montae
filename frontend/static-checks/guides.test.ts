@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_SITE_URL, guidePages, renderGuide, renderRobots, renderSitemap, resolveSiteUrl, type GuidesData } from '../guides/render.ts'
+import { DEFAULT_SITE_URL, appPages, guidePages, renderAppPage, renderGuide, renderRobots, renderSitemap, resolveSiteUrl, type GuidesData } from '../guides/render.ts'
 
 const root = join(import.meta.dirname, '..')
 const read = <T>(path: string): T => JSON.parse(readFileSync(join(root, path), 'utf8')) as T
@@ -11,8 +11,10 @@ const siteUrl = 'https://exemplo.test'
 const pages = guidePages(data)
 
 describe('páginas de busca', () => {
-  it('existem só para R$ 4.000 e R$ 5.000', () => {
-    expect(pages.map((page) => page.slug)).toEqual(['pc-ate-4000-reais', 'pc-ate-5000-reais'])
+  it('existem só para valores com montagem própria', () => {
+    expect(pages.map((page) => page.slug)).toEqual(['pc-ate-4000-reais', 'pc-ate-5000-reais', 'pc-ate-6000-reais', 'pc-ate-8000-reais'])
+    const builds = data.budgets.map(({ build }) => build.parts.map((part) => part.id).join('|'))
+    expect(new Set(builds).size).toBe(builds.length)
   })
 
   // Falhou? O catálogo mudou: rode `bash scripts/capture-guides.sh`.
@@ -36,11 +38,11 @@ describe('páginas de busca', () => {
     expect(page.querySelector('meta[name="description"]')?.getAttribute('content')?.length).toBeGreaterThan(50)
     expect(page.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(url)
     expect(page.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(url)
-    expect(page.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(`${siteUrl}/apple-touch-icon.png`)
+    expect(page.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(`${siteUrl}/og.png`)
     expect(page.querySelectorAll('h1')).toHaveLength(1)
     expect(page.querySelector('time')?.textContent).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
-    expect(page.querySelector('a.cta')?.getAttribute('href')).toMatch(/^\/montar\/orcamento\?orcamento=\d+&pecas=/)
-    const offers = [...page.querySelectorAll('.parts a')]
+    expect(page.querySelector('a.cta')?.getAttribute('href')).toMatch(/^\/montar\/orcamento\?orcamento=\d+$/)
+    const offers = [...page.querySelectorAll('.parts a.store')]
     expect(offers).toHaveLength(guide.build.parts.length)
     for (const offer of offers) {
       expect(offer.getAttribute('href')).toMatch(/^\/r\//)
@@ -50,10 +52,32 @@ describe('páginas de busca', () => {
   })
 
   it('sitemap lista as páginas e robots.txt bloqueia /r/', () => {
-    const sitemap = renderSitemap(pages, siteUrl)
+    const sitemap = renderSitemap(pages, appPages(data), siteUrl)
     for (const page of pages) expect(sitemap).toContain(`<loc>${siteUrl}/${page.slug}</loc>`)
     expect(renderRobots(siteUrl)).toContain('Disallow: /r/')
     expect(renderRobots(siteUrl)).toContain(`Sitemap: ${siteUrl}/sitemap.xml`)
+  })
+})
+
+describe('páginas do app com título próprio', () => {
+  const index = readFileSync(join(root, 'index.html'), 'utf8')
+  const apps = appPages(data)
+
+  // Falhou? O catálogo mudou: rode `bash scripts/capture-guides.sh`.
+  it('há uma por peça do catálogo, com título e endereço únicos', () => {
+    const ids = read<{ components: { id: string }[] }>('../data/catalog.json').components.map(({ id }) => `/catalogo/${id}`)
+    expect(apps.map((page) => page.path)).toEqual(expect.arrayContaining(ids))
+    expect(new Set(apps.map((page) => page.title)).size).toBe(apps.length)
+  })
+
+  it('troca só os metadados e mantém o app', () => {
+    const part = apps.find((page) => page.path.endsWith('cpu-amd-ryzen-5-5500'))
+    if (!part) throw new Error('peça ausente')
+    const page = new DOMParser().parseFromString(renderAppPage(index, part, siteUrl), 'text/html')
+    expect(page.title).toBe('Ryzen 5 5500: preço e ficha · Montaê')
+    expect(page.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${siteUrl}/catalogo/cpu-amd-ryzen-5-5500`)
+    expect(page.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('Ryzen 5 5500')
+    expect(page.querySelector('#root')).toBeTruthy()
   })
 })
 
@@ -71,7 +95,7 @@ describe('URL pública', () => {
 
   it('o index.html não fixa domínio', () => {
     const html = readFileSync(join(root, 'index.html'), 'utf8')
-    expect(html).toContain('content="__SITE_URL__/apple-touch-icon.png"')
+    expect(html).toContain('content="__SITE_URL__/og.png"')
     expect(html).not.toMatch(/https?:\/\//)
   })
 })

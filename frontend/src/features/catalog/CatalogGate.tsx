@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { CatalogResponse, ComponentOut } from '../../api/dto'
 import { ApiErrorState } from '../../components/ApiErrorState'
+import { WakingNotice } from '../../components/WakingNotice'
 import { Disclosure } from '../../components/ui/Disclosure'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Skeleton } from '../../components/ui/Skeleton'
@@ -28,7 +29,12 @@ export function CatalogSkeleton({ rows = 6 }: { rows?: number }) {
 /** Resolve carregamento, erro e catálogo vazio/indisponível; o conteúdo só renderiza com dados. */
 export function CatalogGate({ children }: CatalogGateProps) {
   const catalog = useCatalog()
-  if (catalog.status === 'idle' || catalog.status === 'loading') return <CatalogSkeleton />
+  if (catalog.status === 'idle' || catalog.status === 'loading') return (
+      <>
+        <WakingNotice />
+        <CatalogSkeleton />
+      </>
+    )
   if (catalog.status === 'error') return <ApiErrorState failure={catalog.failure} onRetry={retryCatalog} />
 
   const { data, byId } = catalog

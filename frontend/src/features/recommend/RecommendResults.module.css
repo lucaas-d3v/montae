@@ -9,9 +9,11 @@
   opacity: 0.6;
 }
 
-.summary {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
+.all {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-top: var(--space-4);
 }
 
 .section {

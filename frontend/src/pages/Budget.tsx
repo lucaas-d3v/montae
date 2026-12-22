@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import type { BuildConfigOut } from '../api/dto'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { PICK_KINDS, type BuildConfigOut } from '../api/dto'
 import type { RecommendParams } from '../api/endpoints'
 import { describeFailure } from '../api/errors'
 import { ApiErrorState } from '../components/ApiErrorState'
@@ -8,7 +8,7 @@ import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { Panel } from '../components/ui/Panel'
 import { Skeleton } from '../components/ui/Skeleton'
-import { StatusPill } from '../components/ui/StatusPill'
+import { WakingNotice } from '../components/WakingNotice'
 import { benchIds, pinKey } from '../features/build/buildReducer'
 import { useCatalogIndex } from '../features/catalog/catalogStore'
 import { useBuildBudget, useBuildDispatch, useBuildOrigin, useBuildSlots } from '../features/build/useBuild'
@@ -16,7 +16,6 @@ import { BudgetForm } from '../features/recommend/BudgetForm'
 import { configLabel, configToBuildSlots } from '../features/recommend/configHelpers'
 import { RecommendResults } from '../features/recommend/RecommendResults'
 import { useRecommend } from '../features/recommend/useRecommend'
-import { COMPAT_LABELS, FINANCIAL_LABELS, PSU_LABELS } from '../lib/labels'
 import { readIds, readInt, readPage, withParams } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './Budget.module.css'
@@ -26,8 +25,9 @@ const PAGE_SIZE = 10
 
 function ResultsSkeleton() {
   return (
-    <div className={styles.skeleton} role="status" aria-label="Consultando o motor">
-      {[0, 1, 2].map((key) => (
+    <div className={styles.skeleton} role="status" aria-label="Montando as opções">
+      <WakingNotice />
+      {[0].map((key) => (
         <div key={key} className={styles.skeletonCard}>
           <Skeleton width="40%" height="1.2em" />
           <Skeleton width="70%" height="0.9em" />
@@ -38,34 +38,14 @@ function ResultsSkeleton() {
   )
 }
 
-function ReadingGuide() {
-  return (
-    <Panel tone="subtle" title="Como ler os resultados" as="section">
-      <ul className={styles.guide}>
-        <li>
-          <StatusPill status={COMPAT_LABELS.unknown} />
-          <span>Faltam dados para alguma verificação. O motor não presume compatibilidade.</span>
-        </li>
-        <li>
-          <StatusPill status={PSU_LABELS.adequate_by_model} />
-          <span>O cálculo indica potência suficiente, mas é uma estimativa e não uma medição.</span>
-        </li>
-        <li>
-          <StatusPill status={FINANCIAL_LABELS.indeterminate} />
-          <span>Alguma peça não tem preço registrado, então o total não é calculado.</span>
-        </li>
-      </ul>
-    </Panel>
-  )
-}
-
 export function Component() {
-  useDocumentTitle('Montagem por orçamento')
+  useDocumentTitle('Montar por orçamento')
   const [params, setParams] = useSearchParams()
   const budgetCents = readInt(params, 'orcamento')
   const configPage = readPage(params, 'config_page')
   const reviewPage = readPage(params, 'review_page')
   const expandedId = params.get('config')
+  const pick = PICK_KINDS.find((kind) => kind === params.get('opcao')) ?? null
   const pins = useMemo(() => readIds(params, 'pecas'), [params])
 
   const query: RecommendParams | null = useMemo(
@@ -88,6 +68,7 @@ export function Component() {
   const origin = useBuildOrigin()
   const benchBudget = useBuildBudget()
   const dispatch = useBuildDispatch()
+  const navigate = useNavigate()
   const resultsRef = useRef<HTMLDivElement>(null)
 
   // O orçamento consultado fica visível na bancada.
@@ -110,12 +91,18 @@ export function Component() {
       result.retry()
       return
     }
-    setParams((current) => withParams(current, { orcamento: cents, config_page: null, review_page: null, config: null }))
+    setParams((current) => withParams(current, { orcamento: cents, opcao: null, config_page: null, review_page: null, config: null }))
   }
 
   const applyConfig = (config: BuildConfigOut, position: number) => {
     if (budgetCents === null) return
     dispatch({ type: 'applyConfig', configId: config.id, budgetCents, slots: configToBuildSlots(config), label: configLabel(config, position) })
+  }
+
+  const editConfig = (config: BuildConfigOut) => {
+    if (budgetCents === null) return
+    dispatch({ type: 'applyConfig', configId: config.id, budgetCents, slots: configToBuildSlots(config), label: config.cpu.short_name })
+    void navigate('/montar/pecas')
   }
 
   const failure = result.status === 'error' ? result.failure : null
@@ -134,8 +121,7 @@ export function Component() {
   return (
     <div className={styles.page}>
       <header className="page-header">
-        <h1>Montagem por orçamento</h1>
-        <p>Diga quanto quer gastar. O motor monta PCs completos com o catálogo atual e separa o que pode recomendar do que ainda precisa de revisão.</p>
+        <h1>Seu PC pelo valor que você tem</h1>
       </header>
 
       <Panel as="section" aria-label="Orçamento">
@@ -144,17 +130,17 @@ export function Component() {
 
       {pins.length > 0 && budgetCents !== null ? (
         <Alert tone="info" live="none" title={pins.length === 1 ? 'Completando com 1 peça escolhida' : `Completando com ${pins.length} peças escolhidas`}>
-          <p>O motor mantém as peças abaixo em toda montagem gerada e completa o restante.</p>
-          <p className="text-sm">{pins.map((id) => catalogById.get(id)?.name ?? id).join(' · ')}</p>
+          <p>Estas peças ficam em todas as montagens, e a gente completa o resto.</p>
+          <p className="text-sm">{pins.map((id) => catalogById.get(id)?.short_name ?? id).join(', ')}</p>
           <Button size="sm" onClick={clearPins}>
-            Consultar sem as peças
+            Montar sem as peças
           </Button>
         </Alert>
       ) : null}
 
       {manualBench && !benchMatchesPins && budgetCents !== null ? (
         <Alert tone="info" live="none" title="Sua bancada tem peças escolhidas manualmente">
-          <p>Você pode manter essas peças fixas para o motor completar o restante dentro deste orçamento.</p>
+          <p>Dá para manter essas peças e completar o resto dentro deste valor.</p>
           <Button size="sm" onClick={useBenchPins}>
             Usar as peças da bancada
           </Button>
@@ -162,7 +148,6 @@ export function Component() {
       ) : null}
 
       <div ref={resultsRef}>
-        {result.status === 'idle' ? <ReadingGuide /> : null}
         {result.status === 'loading' && !result.data ? <ResultsSkeleton /> : null}
         {failure ? (
           <ApiErrorState
@@ -170,7 +155,7 @@ export function Component() {
             onRetry={result.retry}
             extraActions={
               pins.length > 0 && failure.kind === 'http' && (failure.errorCode === 'NO_CONFIG_MATCH' || failure.errorCode === 'VALIDATION_ERROR') ? (
-                <Button onClick={clearPins}>Consultar sem as peças</Button>
+                <Button onClick={clearPins}>Montar sem as peças</Button>
               ) : undefined
             }
           />
@@ -183,6 +168,9 @@ export function Component() {
             catalogById={catalogById}
             bench={bench}
             expandedId={expandedId}
+            pick={pick}
+            onPick={(kind) => setParams((current) => withParams(current, { opcao: kind }), { replace: true, preventScrollReset: true })}
+            onEdit={editConfig}
             isFetching={result.isFetching}
             onExpand={(id) => setParams((current) => withParams(current, { config: id }), { replace: true, preventScrollReset: true })}
             onConfigPage={(page) => setParams((current) => withParams(current, { config_page: page, config: null }))}

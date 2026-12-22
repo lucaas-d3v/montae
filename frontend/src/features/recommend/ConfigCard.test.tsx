@@ -64,7 +64,7 @@ describe('ConfigCard', () => {
     setup(recommended)
     const list = screen.getByRole('list', { name: 'Componentes da configuração' })
     expect(within(list).getAllByRole('listitem')).toHaveLength(8)
-    expect(within(list).getByRole('link', { name: recommended.cpu.name }).getAttribute('href')).toBe(`/catalogo/${recommended.cpu.id}`)
+    expect(within(list).getByRole('link', { name: recommended.cpu.short_name }).getAttribute('href')).toBe(`/catalogo/${recommended.cpu.id}`)
     expect(screen.getByText('Compatibilidade confirmada')).toBeTruthy()
     expect(screen.getByText('Fonte adequada pela estimativa')).toBeTruthy()
     expect(screen.getByText('Dentro do orçamento')).toBeTruthy()
@@ -87,15 +87,6 @@ describe('ConfigCard', () => {
     expect(within(slots).getByText('Estoque não informado')).toBeTruthy()
   })
 
-  it('cada preço mostra a origem e a data da verificação (C-02)', () => {
-    const cpuId = recommended.cpu.id
-    const changed = new Map(byId)
-    changed.set(cpuId, { ...(byId.get(cpuId) as ComponentOut), price_origin: 'manual', price_updated_at: '2026-11-01T13:45:17Z' })
-    setup(recommended, { catalogById: changed })
-    const slots = screen.getByRole('list', { name: 'Componentes da configuração' })
-    expect(within(slots).getByText(/coleta manual, verificado em 01\/11\/2026/)).toBeTruthy()
-  })
-
   it('estimativa nunca aparece como evidência confirmada', () => {
     setup(recommended)
     expect(screen.queryByText('Fonte confirmada')).toBeNull()
@@ -108,15 +99,15 @@ describe('ConfigCard', () => {
     expect(screen.queryByText('R$ 3.513,46')).toBeNull()
   })
 
-  it('sem GPU, explica que o processador documenta gráficos integrados', () => {
+  it('sem GPU, explica que o processador tem vídeo integrado', () => {
     setup({ ...recommended, gpu: null })
-    expect(screen.getByText(/documenta gráficos integrados/)).toBeTruthy()
+    expect(screen.getByText(/tem vídeo integrado/)).toBeTruthy()
   })
 
   it('candidato em revisão traz os motivos do motor e o excesso', () => {
     setup(candidate, { budgetCents: 100_000 })
     expect(screen.getByText('CANDIDATO 01')).toBeTruthy()
-    expect(screen.getByText('Por que está em revisão')).toBeTruthy()
+    expect(screen.getByText('Ressalvas')).toBeTruthy()
     const firstReason = candidate.review_reasons[0]
     expect(firstReason && screen.getByText(firstReason.message)).toBeTruthy()
     expect(screen.getByText(/Excede o orçamento em/)).toBeTruthy()
@@ -139,7 +130,7 @@ describe('ConfigCard', () => {
     expect(handlers.onApply).toHaveBeenCalledOnce()
     await userEvent.click(screen.getByRole('button', { name: 'Comparar: Opção 1' }))
     expect(handlers.onToggleCompare).toHaveBeenCalledOnce()
-    await userEvent.click(screen.getByRole('button', { name: 'Por que esta configuração?' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Por que essas peças?' }))
     expect(handlers.onToggleExpanded).toHaveBeenCalledWith(true)
   })
 
@@ -149,7 +140,7 @@ describe('ConfigCard', () => {
   })
 })
 
-describe('Por que esta configuração?', () => {
+describe('Por que essas peças?', () => {
   it('expõe verificações, código, motivo e método real da fonte', () => {
     setup(recommended, { expanded: true })
     for (const check of recommended.compatibility_checks) {
@@ -179,7 +170,7 @@ describe('Por que esta configuração?', () => {
   it('oferece as lojas com a URL exata', async () => {
     setup(recommended, { expanded: true })
     await userEvent.click(screen.getByRole('button', { name: 'Onde comprar' }))
-    const link = screen.getByRole('link', { name: `Ver na loja KaBuM!: ${recommended.cpu.name}` })
+    const link = screen.getByRole('link', { name: `Ver na loja KaBuM!: ${recommended.cpu.short_name}` })
     expect(link.getAttribute('href')).toBe(`/r/${byId.get(recommended.cpu.id)?.prices[0]?.id}`)
     expect(link.getAttribute('rel')).toBe('sponsored noopener')
   })
@@ -191,7 +182,7 @@ describe('Por que esta configuração?', () => {
     changed.set(cpu.id, { ...cpu, price_id: 'cpu-shopee', price_store: 'Shopee', price_cents: 6_601, import_tax_cents: 1_320, prices: [...cpu.prices, imported] })
     setup(recommended, { expanded: true, catalogById: changed })
     await userEvent.click(screen.getByRole('button', { name: 'Onde comprar' }))
-    expect(screen.getByRole('link', { name: `Ver na loja Shopee: ${cpu.name}` }).getAttribute('href')).toBe('/r/cpu-shopee')
+    expect(screen.getByRole('link', { name: `Ver na loja Shopee: ${cpu.short_name}` }).getAttribute('href')).toBe('/r/cpu-shopee')
   })
 
   it('em "Onde comprar", cada oferta mostra a origem e a data da verificação (C-02)', async () => {
@@ -202,7 +193,7 @@ describe('Por que esta configuração?', () => {
     const toggle = screen.getByRole('button', { name: 'Onde comprar' })
     await userEvent.click(toggle)
     const offers = document.getElementById(toggle.getAttribute('aria-controls') ?? '') as HTMLElement
-    expect(within(offers).getByText(/KaBuM! · coleta manual, verificado em 01\/11\/2026/)).toBeTruthy()
+    expect(within(offers).getByText(/KaBuM! · visto na loja em 01\/11\/2026/)).toBeTruthy()
   })
 })
 

@@ -47,12 +47,12 @@ describe('BuildPanel', () => {
     expect(screen.getAllByText('R$ 897,10').length).toBeGreaterThan(0)
     expect(screen.getByText('Sobra no orçamento')).toBeTruthy()
     expect(screen.getByText('+R$ 102,90')).toBeTruthy()
-    expect(screen.getByText(/Não é cotação garantida/)).toBeTruthy()
+    expect(screen.getByText(/Confira antes de comprar/)).toBeTruthy()
   })
 
-  it('mostra a origem e a data da verificação do preço (C-02)', async () => {
+  it('mostra desde quando os preços foram vistos (C-02)', async () => {
     renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-a' } } })
-    expect(await screen.findByText('Coleta manual · verificado em 25/10/2026')).toBeTruthy()
+    expect(await screen.findByText(/vistos nas lojas desde 25\/10\/2026/)).toBeTruthy()
   })
 
   it('peça esgotada nunca aparece como comprável, e o subtotal avisa', async () => {
@@ -119,7 +119,7 @@ describe('BuildPanel', () => {
     const { store } = renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-a', motherboard: 'mb-a' } } })
     expect(await screen.findByText('Sem incompatibilidade até aqui')).toBeTruthy()
     store.dispatch({ type: 'setSlot', slot: 'psu', componentId: 'psu-a', name: 'Fonte Alfa' })
-    expect(await screen.findByText('Verificando as peças no motor…')).toBeTruthy()
+    expect(await screen.findByText('Conferindo as peças…')).toBeTruthy()
     expect(screen.queryByText('Sem incompatibilidade até aqui')).toBeNull()
     await waitFor(() => expect(calls).toBe(2))
     answer(jsonResponse(makeCheck({ compatibility: 'unknown' })))
@@ -146,8 +146,8 @@ describe('BuildPanel', () => {
     const { store } = renderRoute(<BuildPanel />, {
       build: { slots: { cpu: 'cpu-a' }, origin: { type: 'config', configId: 'c|1', budgetCents: 300_000 } },
     })
-    expect(await screen.findByText('Configuração do motor, sem alterações')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Ver a avaliação do motor' }).getAttribute('href')).toBe('/montar/orcamento?orcamento=300000&config=c%7C1')
+    expect(await screen.findByText('Montagem do Montaê, sem alterações')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Ver a avaliação' }).getAttribute('href')).toBe('/montar/orcamento?orcamento=300000&config=c%7C1')
     store.dispatch({ type: 'setSlot', slot: 'psu', componentId: 'psu-a', name: 'Fonte Alfa' })
     expect(await screen.findByText('Ainda não há peças para comparar')).toBeTruthy()
   })

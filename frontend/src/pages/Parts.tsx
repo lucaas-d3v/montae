@@ -1,5 +1,4 @@
 import { useNavigate } from 'react-router-dom'
-import { Alert } from '../components/ui/Alert'
 import { Disclosure } from '../components/ui/Disclosure'
 import { BenchAction } from '../features/build/BenchAction'
 import { benchIds } from '../features/build/buildReducer'
@@ -12,7 +11,7 @@ import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './Parts.module.css'
 
 export function Component() {
-  useDocumentTitle('Montagem por peças')
+  useDocumentTitle('Montar por peças')
   const budget = useBuildBudget()
   const slots = useBuildSlots()
   const dispatch = useBuildDispatch()
@@ -27,27 +26,23 @@ export function Component() {
   return (
     <div className={styles.page}>
       <header className="page-header">
-        <h1>Montagem por peças</h1>
-        <p>Organize na bancada as peças que você quer usar. Escolha uma peça por slot, troque quando quiser e veja a soma dos preços registrados.</p>
+        <h1>Montar por peças</h1>
+        <p>Escolha as peças que você quer ou já tem. A bancada soma os preços e avisa quando duas peças não funcionam juntas.</p>
       </header>
 
-      <Alert tone="info" live="none" title="O motor verifica as peças enquanto você escolhe">
-        A bancada avisa quando duas peças não funcionam juntas e o que ainda não dá para confirmar. O motor não confere tamanho das peças nem conexão do armazenamento: olhe isso na página da loja antes de comprar.
-      </Alert>
-
-      <Disclosure summary="Completar a montagem com o motor">
+      <Disclosure summary="Completar o resto por um valor">
         <div className={styles.bridge}>
           <p className="text-secondary text-sm">
             {pins.length > 0
-              ? 'Informe o orçamento e o motor monta o restante do PC mantendo todas as peças que já estão na bancada.'
-              : 'Informe o orçamento e o motor recomenda montagens completas com o catálogo atual.'}
+              ? 'Diga quanto dá para gastar no PC inteiro. A gente mantém as peças da bancada e completa o resto.'
+              : 'Diga quanto dá para gastar e a gente monta o PC inteiro.'}
           </p>
           <BudgetForm budgetCents={budget} onSubmit={goToRecommendations} submitLabel="Completar montagem" />
         </div>
       </Disclosure>
 
       <CatalogGate>
-        {(data) => <CatalogBrowser data={data} includeAll={false} tabsLabel="Slot da bancada" renderAction={(component) => <BenchAction component={component} />} />}
+        {(data) => <CatalogBrowser data={data} includeAll={false} tabsLabel="Tipo de peça" renderAction={(component) => <BenchAction component={component} />} />}
       </CatalogGate>
     </div>
   )

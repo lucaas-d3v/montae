@@ -22,7 +22,7 @@ function ComponentName({ id, catalogById }: { id: string; catalogById: Index }) 
   if (!component) return <code>{id}</code>
   return (
     <>
-      <Link to={`/catalogo/${encodeURIComponent(id)}`}>{component.name}</Link>
+      <Link to={`/catalogo/${encodeURIComponent(id)}`}>{component.short_name}</Link>
       <span className={`${styles.code} ${styles.id} mono`}>{id}</span>
     </>
   )
@@ -119,7 +119,7 @@ function CompatChecks({ config }: { config: BuildConfigOut }) {
         ))}
       </ul>
       {config.compatibility_notes.length > 0 ? (
-        <p className={styles.note}>Notas do motor: {config.compatibility_notes.join('; ')}</p>
+        <p className={styles.note}>Notas: {config.compatibility_notes.join('; ')}</p>
       ) : null}
     </div>
   )
@@ -247,7 +247,7 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
             <li key={component.id} className={styles.offer}>
               <div className={styles.offerInfo}>
                 <span className={styles.estimateType}>{CATEGORY_LABELS[component.component_type]}</span>
-                <span className={styles.offerName}>{component.name}</span>
+                <span className={styles.offerName}>{component.short_name}</span>
                 {price ? (
                   <span className={`${styles.note} num`}>
                     {formatMoney(price.cents, price.currency)}
@@ -260,7 +260,7 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
                 )}
               </div>
               {selectedOffer?.url ? (
-                <ExternalLink href={offerHref(selectedOffer.id)} sponsored aria-label={`Ver na loja ${price?.store ?? selectedOffer.store}: ${component.name}`}>
+                <ExternalLink href={offerHref(selectedOffer.id)} sponsored aria-label={`Ver na loja ${price?.store ?? selectedOffer.store}: ${component.short_name}`}>
                   Ver na loja
                 </ExternalLink>
               ) : null}
@@ -279,7 +279,7 @@ export function ConfigWhy({ config, catalogById }: { config: BuildConfigOut; cat
   return (
     <div className={styles.why}>
       <div className={styles.block}>
-        <h4 className={styles.heading}>Critérios do motor</h4>
+        <h4 className={styles.heading}>Critérios</h4>
         <CriteriaList config={config} />
       </div>
       <CompatChecks config={config} />

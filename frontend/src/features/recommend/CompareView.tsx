@@ -117,7 +117,7 @@ export function CompareView({ entries, budgetCents, onRemove, onClear }: Compare
                     <span key={cellIndex} className={styles.stack}>
                       {components.map((component) => (
                         <Link key={component.id} to={`/catalogo/${encodeURIComponent(component.id)}`}>
-                          {component.name}
+                          {component.short_name}
                         </Link>
                       ))}
                     </span>

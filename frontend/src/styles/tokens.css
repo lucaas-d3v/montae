@@ -16,12 +16,23 @@
   --color-text-muted: #8E95A2;
   --color-text-on-primary: #0F1115;
 
-  /* Marca: cobre */
-  --color-primary: #B87333;
-  --color-primary-hover: #C98643;
-  --color-primary-active: #A4662C;
-  --color-primary-soft: rgba(184, 115, 51, 0.14);
-  --color-primary-border: rgba(184, 115, 51, 0.45);
+  /* Marca: o laranja do logo */
+  --color-primary: #FF6A1F;
+  --color-primary-hover: #FF8443;
+  --color-primary-active: #E4570F;
+  --color-primary-soft: rgba(255, 106, 31, 0.14);
+  --color-primary-border: rgba(255, 106, 31, 0.45);
+
+  /* Papel: a folha de orçamento, em formulário contínuo zebrado */
+  --paper: #F3F6F1;
+  --paper-band: #E0EADF;
+  --paper-line: #AEBFAE;
+  --ink: #17201A;
+  --ink-soft: #46534A;
+  --ink-warning: #8A3B00;
+  --bar-1: #2C3930;
+  --bar-2: #6E8073;
+  --feed-width: 28px;
 
   /* Estados (distintos do cobre) */
   --color-success: #35C979;
@@ -34,8 +45,8 @@
   --color-info-soft: rgba(106, 169, 244, 0.14);
   --color-neutral-soft: rgba(167, 173, 184, 0.12);
 
-  /* Tipografia: pilha de sistema (não há fonte licenciada local no projeto) */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  /* Tipografia: Archivo (SIL OFL 1.1), servida pelo próprio site; a largura condensada fica para títulos e totais. */
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -46,6 +57,7 @@
   --text-3xl: 2.25rem;
   --leading-tight: 1.2;
   --leading-normal: 1.55;
+  --width-display: 82%;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
@@ -96,6 +108,7 @@
 
 @media (max-width: 767px) {
   :root {
+    --feed-width: 18px;
     --text-2xl: 1.5rem;
     --text-3xl: 1.875rem;
   }

@@ -4,14 +4,12 @@ import { Alert } from '../components/ui/Alert'
 import { Badge } from '../components/ui/Badge'
 import { ButtonLink } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
-import { ExternalLink } from '../components/ui/ExternalLink'
 import { BenchAction } from '../features/build/BenchAction'
 import { useCatalogIndex } from '../features/catalog/catalogStore'
 import { CatalogGate } from '../features/catalog/CatalogGate'
 import { ComponentImage } from '../features/catalog/ComponentImage'
 import { OfferList } from '../features/catalog/OfferList'
 import { SpecList } from '../features/catalog/SpecList'
-import { formatDateBR } from '../lib/dates'
 import { CATEGORY_LABELS, CATEGORY_PLURAL, PLATFORM_LABELS } from '../lib/labels'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './ComponentDetail.module.css'
@@ -28,7 +26,8 @@ function Detail({ component }: { component: ComponentOut }) {
       <header className={styles.header}>
         <ComponentImage type={component.component_type} size={96} />
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>{component.name}</h1>
+          <h1 className={styles.title}>{component.short_name}</h1>
+          {component.short_name !== component.name ? <p className="text-secondary text-sm">{component.name}</p> : null}
           <div className="row">
             <Badge>{CATEGORY_LABELS[component.component_type]}</Badge>
             {component.brand ? <Badge>{component.brand}</Badge> : null}
@@ -42,20 +41,20 @@ function Detail({ component }: { component: ComponentOut }) {
       </header>
 
       {component.spec_conflicts.length > 0 ? (
-        <Alert tone="warning" live="none" title="Conflito de especificação registrado">
+        <Alert tone="warning" live="none" title="A loja publica dados que se contradizem">
           <ul className={styles.conflicts}>
             {component.spec_conflicts.map((conflict) => (
               <li key={conflict}>{conflict}</li>
             ))}
           </ul>
-          <p>O motor não recomenda configurações com esta peça, mas você pode colocá-la na bancada.</p>
+          <p>Esta peça não entra nas recomendações, mas você pode colocá-la na bancada.</p>
         </Alert>
       ) : null}
 
       <div className={styles.columns}>
         <section aria-labelledby="titulo-ofertas" className={styles.offers}>
           <h2 id="titulo-ofertas" className={styles.sectionTitle}>
-            Ofertas registradas
+            Onde comprar
           </h2>
           <OfferList offers={component.prices} />
         </section>
@@ -77,22 +76,7 @@ function Detail({ component }: { component: ComponentOut }) {
         </section>
       ) : null}
 
-      <section aria-labelledby="titulo-imagem">
-        <h2 id="titulo-imagem" className={styles.sectionTitle}>
-          Imagem
-        </h2>
-        <p className={styles.notes}>A ilustração é da categoria, não do produto. A foto não é exibida enquanto não houver autorização de uso.</p>
-        <p className={styles.notes}>
-          {component.image_source_url ? (
-            <>
-              Origem registrada: <ExternalLink href={component.image_source_url}>página de origem</ExternalLink>.{' '}
-            </>
-          ) : (
-            'Sem página de origem registrada. '
-          )}
-          {component.image_verified_at ? `Verificada em ${formatDateBR(component.image_verified_at)}.` : 'Sem data de verificação.'}
-        </p>
-      </section>
+      <p className={styles.notes}>A ilustração mostra o tipo de peça, não o produto.</p>
     </article>
   )
 }
@@ -101,7 +85,7 @@ export function Component() {
   const { id } = useParams()
   const index = useCatalogIndex()
   const known = id ? index.get(id) : undefined
-  useDocumentTitle(known?.name ?? 'Componente')
+  useDocumentTitle(known?.short_name ?? 'Componente')
   return (
     <>
       {known ? null : <h1 className="sr-only">Detalhes do componente</h1>}

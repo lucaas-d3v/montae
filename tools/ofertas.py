@@ -34,7 +34,7 @@ MERCADO_LIVRE_URL = "https://api.mercadolibre.com"
 CREDENTIALS = {
     "AliExpress": ("ALIEXPRESS_APP_KEY", "ALIEXPRESS_APP_SECRET", "ALIEXPRESS_TRACKING_ID"),
     "Shopee": ("SHOPEE_APP_ID", "SHOPEE_APP_SECRET"),
-    "Mercado Livre": ("MERCADO_LIVRE_TOKEN",),
+    "Mercado Livre": ("MERCADO_LIVRE_APP_ID", "MERCADO_LIVRE_SECRET"),
 }
 HOSTS = {"AliExpress": "aliexpress.com", "Shopee": "shopee.com.br", "Mercado Livre": "mercadolivre.com.br"}
 
@@ -150,9 +150,24 @@ def search_shopee(query, creds):
     ]
 
 
+_mercado_livre_tokens = {}
+
+
+def mercado_livre_token(creds):
+    """Token de aplicação (Client Credentials), pedido uma vez por execução. Não fica salvo em arquivo."""
+    if creds[0] not in _mercado_livre_tokens:
+        app_id, secret = creds
+        body = urllib.parse.urlencode(
+            {"grant_type": "client_credentials", "client_id": app_id, "client_secret": secret}
+        ).encode()
+        data = fetch(f"{MERCADO_LIVRE_URL}/oauth/token", body, {"content-type": "application/x-www-form-urlencoded"})
+        _mercado_livre_tokens[app_id] = data["access_token"]
+    return _mercado_livre_tokens[creds[0]]
+
+
 def search_mercado_livre(query, creds):
     """Busca no catálogo de produtos: `/sites/MLB/search` responde 403 mesmo com token."""
-    headers = {"authorization": f"Bearer {creds[0]}"}
+    headers = {"authorization": f"Bearer {mercado_livre_token(creds)}"}
     args = urllib.parse.urlencode({"site_id": "MLB", "status": "active", "q": query, "limit": 10})
     found = []
     for product in fetch(f"{MERCADO_LIVRE_URL}/products/search?{args}", headers=headers).get("results", []):

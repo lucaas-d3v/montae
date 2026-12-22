@@ -15,8 +15,8 @@ function isReview(config: BuildConfigOut): config is ReviewCandidateOut {
   return 'review_reasons' in config
 }
 
-function shortCpuName(config: BuildConfigOut): string {
-  return config.cpu.name.replace(/^Processador\s+/i, '')
+function configName(config: BuildConfigOut): string {
+  return config.gpu ? `${config.cpu.short_name} com ${config.gpu.short_name}` : `${config.cpu.short_name} com vídeo integrado`
 }
 
 interface ConfigCardProps {
@@ -61,12 +61,12 @@ export function ConfigCard({
             <span className={`${styles.position} mono`}>{configEyebrow(config, position)}</span>
             <StatusPill status={RECOMMENDATION_LABELS[config.recommendation_status]} variant="short" />
           </div>
-          <h3 className={styles.title}>{shortCpuName(config)}</h3>
+          <h3 className={styles.title}>{configName(config)}</h3>
         </div>
         <div className={styles.price}>
           {total !== null ? (
             <>
-              <p className={styles.priceLabel}>Total pelos preços registrados</p>
+              <p className={styles.priceLabel}>Total</p>
               <p className={`${styles.total} num`}>{formatBRL(total)}</p>
               {difference !== null ? (
                 <p className={`${styles.difference} num`} data-over={difference < 0}>
@@ -94,7 +94,7 @@ export function ConfigCard({
 
       {isReview(config) ? (
         <div className={styles.review}>
-          <h4 className={styles.reviewTitle}>Por que está em revisão</h4>
+          <h4 className={styles.reviewTitle}>Ressalvas</h4>
           <ReviewReasons reasons={config.review_reasons} catalogById={catalogById} />
         </div>
       ) : null}
@@ -113,7 +113,7 @@ export function ConfigCard({
         ) : null}
       </div>
 
-      <Disclosure summary="Por que esta configuração?" open={expanded} onToggle={onToggleExpanded}>
+      <Disclosure summary="Por que essas peças?" open={expanded} onToggle={onToggleExpanded}>
         <ConfigWhy config={config} catalogById={catalogById} />
       </Disclosure>
     </article>

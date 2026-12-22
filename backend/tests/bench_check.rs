@@ -194,6 +194,22 @@ fn invalid_lists_are_explained() {
     );
 }
 
+/// O mesmo limite que tira pontos da placa na recomendação (`docs/DESEMPENHO.md`) avisa quem monta à mão.
+#[test]
+fn a_gpu_too_strong_for_the_cpu_is_flagged() {
+    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let flagged = |list: &[&str]| assess(&catalog, &ids(list)).unwrap().gpu_outpaces_cpu;
+    let (weak, usual) = ("cpu-amd-ryzen-3-3200g", "cpu-amd-ryzen-5-5500");
+    let (rtx_5060, rtx_3060) = (
+        "gpu-msi-rtx5060-ventus-2x-oc",
+        "gpu-husky-alpha-rtx3060-12gb",
+    );
+    assert!(flagged(&[weak, rtx_5060]));
+    assert!(!flagged(&[weak, rtx_3060]));
+    assert!(!flagged(&[usual, rtx_5060]));
+    assert!(!flagged(&[rtx_5060]));
+}
+
 #[tokio::test]
 async fn endpoint_answers_in_the_documented_shape() {
     let app = build_app(standard());
@@ -210,6 +226,7 @@ async fn endpoint_answers_in_the_documented_shape() {
                 "code": "cpu_supported"
             }],
             "gpu_length_unverified": null,
+            "gpu_outpaces_cpu": false,
             "config": null,
             "cpu_support": {
                 "cpu_id": "cpu1",

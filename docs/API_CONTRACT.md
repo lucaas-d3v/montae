@@ -780,6 +780,7 @@ Response `200`:
   "config": null,
   "cpu_support": { "cpu_id": "cpu1", "status": "supported", "min_bios": null, "bios_unlisted": false, "source": "manufacturer", "source_url": "https://fabricante.exemplo/lista-de-cpus", "checked_at": "2026-12-22" },
   "gpu_length_unverified": null,
+  "gpu_outpaces_cpu": false,
   "missing_component_types": ["ram", "storage", "cooler", "case", "psu"],
   "psu_assessment": null,
   "spec_conflict_component_ids": []
@@ -793,6 +794,9 @@ Response `200`:
   presentes.
 - `config`: a montagem com exatamente estas peças, no formato de `recommend`, com o total do que falta comprar. É `null`
   se falta peça ou se alguma é incompatível. Como não há orçamento no pedido, `financial_status` nunca é `over_budget`.
+- `gpu_outpaces_cpu`: `true` quando a placa de vídeo está mais de 4 níveis acima do processador (`docs/DESEMPENHO.md`).
+  Não é incompatibilidade nem muda `compatibility`: a interface avisa que parte do preço da placa não vira desempenho.
+  É `false` se falta uma das duas ou a classificação de alguma.
 - `missing_component_types`: o que falta para uma montagem completa. `gpu` só entra quando há uma CPU que não
   documenta gráficos integrados, e `cooler` não entra quando a CPU traz um na caixa.
 - `psu_assessment`: mesmo formato de `recommend`. É `null` até a montagem estar completa, salvo se a fonte já for

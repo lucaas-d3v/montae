@@ -36,6 +36,8 @@ O número é editorial. Foi escolhido para não cortar pares usuais, como Ryzen 
 de dezembro de 2026 aponta como adequado em 1080p
 (https://www.noobfeed.com/hardware/amd-ryzen-5-5500-bottleneck-test-rtx-5070-ti), e i3-12100 (5) com RTX 4060 (9).
 
+Na bancada, quem junta duas peças além desse limite recebe um aviso (`gpu_outpaces_cpu`), sem bloqueio.
+
 ## Opções
 
 - **Mais barato:** o menor total entre as recomendadas.

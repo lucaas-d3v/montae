@@ -145,6 +145,12 @@ describe('BuildPanel', () => {
     expect(JSON.parse(String(call?.[1]?.body))).toEqual({ component_ids: ['cpu-a', 'mb-a'] })
   })
 
+  it('avisa quando o processador não acompanha a placa de vídeo', async () => {
+    stubApi({ catalog: () => jsonResponse(CATALOG), check: () => jsonResponse(makeCheck({ gpu_outpaces_cpu: true })) })
+    renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-a', gpu: 'gpu-esgotada' } } })
+    expect(await screen.findByText(/não acompanha a GPU Esgotada em jogos\. O PC funciona/)).toBeTruthy()
+  })
+
   it('ao trocar uma peça, o resultado anterior some até o motor responder', async () => {
     let answer: (response: Response) => void = () => undefined
     let calls = 0

@@ -228,7 +228,7 @@ function toolText({ tool, budgetCents }: GuidePage): string {
   const link = `<a href="/montar/orcamento?orcamento=${budgetCents}">`
   if (tool === null) return `Com estes preços, a nossa ferramenta mostra este mesmo PC como o melhor até ${reais(budgetCents)}. ${link}Monte com o seu valor</a>.`
   const other = `${escapeHtml(mainNames(tool.cpu, tool.gpu))}, por ${formatBRL(tool.totalCents)}`
-  const why = tool.riskyKit ? 'Ele usa um kit de peças mais barato, vendido com um risco que a ferramenta explica antes do total. Este guia deixa esses kits de fora.' : 'Ele usa um kit de peças que este guia não considera.'
+  const why = tool.riskyKit ? 'Ele usa um kit que sai mais barato que as peças avulsas, mas tem um risco, explicado antes do total. Este guia deixa esses kits de fora.' : 'Ele usa um kit de peças que este guia não considera.'
   return `<strong>A ferramenta pode mostrar outro PC.</strong> Com estes preços, o melhor até ${reais(budgetCents)} no modo Econômico é ${other}. ${why} ${link}Ver na ferramenta</a>.`
 }
 

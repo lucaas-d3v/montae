@@ -37,6 +37,7 @@ main > ul li { margin-block: var(--space-2); }
 .total, .sheet .pix { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); max-width: none; margin: 0; color: var(--ink); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
 .total strong { font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem); font-stretch: var(--width-display); font-weight: 800; line-height: 1.05; }
 .sheet .date { color: var(--ink-soft); }
+.sheet p a:not(.cta) { color: var(--ink); }
 .sheet .cta { background: var(--ink); color: var(--paper); }
 @media (max-width: 767px) {
   .sheet { padding: var(--space-5) calc(var(--feed-width) + var(--space-3)); }

@@ -43,9 +43,34 @@ exceção é quem já tem ou fixou as peças e não deixa alternativa no orçame
 A bancada, a folha do PC e a lista completa avisam quando o par passa do limite (`gpu_outpaces_cpu`), sem bloqueio. A
 lista completa mostra esses PCs porque eles funcionam, e alguém pode querer trocar o processador depois.
 
+### O mínimo de SSD e memória
+
+A nota da placa de vídeo compensava qualquer sacrifício: a R$ 6.000, o melhor PC sem kit era uma RTX 4060 com SSD de
+120 GB, e a R$ 5.350 aparecia uma RTX 4060 com 8 GB de RAM. Duas regras valem agora, para todas as faixas de preço:
+
+- **SSD de 240 GB ou mais.** O de 120 GB só fica em destaque no PC mais barato de todos, quando custa menos que qualquer
+  outro com 240 GB. Em Jogos, nem isso se houver placa de vídeo. O próximo passo segue a mesma regra. O Windows 11 pede
+  64 GB (https://www.microsoft.com/pt-br/windows/windows-11-specifications), e um jogo grande de hoje ocupa de 80 a 85 GB:
+  Battlefield 6 recomenda 80 (https://ea.com/en/games/battlefield/battlefield-6/system-requirements) e Counter-Strike 2
+  pede 85 (https://www.corsair.com/us/cf/explorer/gamer/gaming-pcs/counter-strike-2-system-requirements-and-recommended-specs/).
+- **16 GB de RAM para placa atual.** Com menos, a placa de vídeo conta só até o nível 6: as de nível 7 ou mais perdem a
+  vantagem, e o destaque vai para um PC com 16 GB. Battlefield 6 já pede 16 GB no mínimo, e um teste de janeiro de 2026
+  concluiu que 8 GB, em geral, não bastam (https://www.techspot.com/review/3076-how-much-ram-2026/).
+
+O que ficou de fora, de propósito:
+
+- **RX 580 e RX 550 ainda saem com 8 GB.** Nas faixas de entrada, exigir 16 GB trocaria a placa por vídeo integrado, que é
+  pior para jogar. O PC vem com aviso antes do total.
+- **480 GB não é obrigatório.** Com 240 GB cabem o sistema e um ou dois jogos grandes, e um segundo SSD é fácil de pôr
+  depois. Exigir 480 GB custaria uma placa inteira em algumas faixas.
+- **Peça fixada manda.** Quem já tem um SSD de 120 GB ou 8 GB de RAM continua recebendo opções. Se o orçamento só dá para
+  o SSD pequeno, ele aparece, com aviso. Processador que acompanha a placa de vídeo vem antes do tamanho do SSD.
+
+`backend/tests/minimums.rs` varre de R$ 700 a R$ 15.000 sobre o catálogo real, nos dois modos, no cartão e no PIX.
+
 ## Opções
 
-- **Mais barato:** o menor total entre as recomendadas.
+- **Mais barato:** o menor total entre as recomendadas que respeitam o mínimo de SSD.
 - **Melhor até R$ X:** a maior nota dentro do orçamento, desde que cada ponto a mais custe até R$ 1.000; em empate, o menor
   preço. Sem esse teto, a R$ 10.000 o melhor trocava a RTX 5060 por uma RTX 4060 em um PC R$ 2.972 mais caro, por 2 pontos.
 - **Equilibrado:** o que rende mais pelo que custa entre os dois, com 16 GB de RAM e 480 GB de SSD. Numa reta de preço e

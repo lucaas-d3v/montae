@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import type { ComponentOut } from '../../api/dto'
+import type { ComponentOut, KitOut } from '../../api/dto'
 import { Alert } from '../../components/ui/Alert'
 import { Badge } from '../../components/ui/Badge'
 import { Button, ButtonLink } from '../../components/ui/Button'
@@ -15,11 +15,17 @@ import { formatMoney, importText, pixText, priceNotice } from '../catalog/price'
 import { BenchCheckResult } from './BenchCheckResult'
 import { benchOwnedIds, benchToBuyIds } from './buildReducer'
 import { benchVerdict } from './benchVerdict'
-import { computeSubtotal, coveredByCpu, resolveSlots, type Covered, type ResolvedSlot } from './subtotal'
+import { computeSubtotal, coveredByCpu, kitOffer, resolveSlots, type Covered, type ResolvedSlot } from './subtotal'
 import { useBenchCheck } from './useBenchCheck'
 import { useBuildAnnouncement, useBuildBudget, useBuildDispatch, useBuildOrigin, useBuildOwned, useBuildSlots, useCanUndo } from './useBuild'
 import styles from './BuildPanel.module.css'
 
+function kitStore(kit: KitOut): string {
+  const store = kitOffer(kit)?.store
+  return store ? ` · ${store}` : ''
+}
+
+const NO_KITS: readonly KitOut[] = []
 const EMPTY_INDEX: ReadonlyMap<string, ComponentOut> = new Map()
 
 function SlotRow({ entry, catalogLoading, covered }: { entry: ResolvedSlot; catalogLoading: boolean; covered: Covered | undefined }) {
@@ -42,8 +48,8 @@ function SlotRow({ entry, catalogLoading, covered }: { entry: ResolvedSlot; cata
           </>
         ) : null}
         {!entry.owned && entry.state === 'no_price' ? <Badge>Sem preço</Badge> : null}
-        {!entry.owned && entry.priceCents !== null && component?.price_in_stock === false ? <Badge tone="error">Indisponível</Badge> : null}
-        {!entry.owned && entry.priceCents !== null && component && component.price_in_stock === null ? <Badge tone="warning">Estoque não informado</Badge> : null}
+        {!entry.owned && !entry.kit && entry.priceCents !== null && component?.price_in_stock === false ? <Badge tone="error">Indisponível</Badge> : null}
+        {!entry.owned && !entry.kit && entry.priceCents !== null && component && component.price_in_stock === null ? <Badge tone="warning">Estoque não informado</Badge> : null}
         {entry.state === 'insufficient' && !catalogLoading ? <Badge tone="warning">Dados insuficientes</Badge> : null}
         {entry.state !== 'empty' ? (
           <span className={styles.slotActions}>
@@ -82,6 +88,8 @@ function SlotRow({ entry, catalogLoading, covered }: { entry: ResolvedSlot; cata
             )}
             {entry.owned && component ? (
               <span className={`${styles.slotPrice} num`}>Você já tem</span>
+            ) : entry.kit ? (
+              <span className={`${styles.slotPrice} num`}>{entry.slot === 'cpu' ? `Kit: ${formatBRL(entry.priceCents ?? 0)}${kitStore(entry.kit)}` : 'Vem no kit'}</span>
             ) : component && component.price_cents !== null && component.price_currency ? (
               <span className={`${styles.slotPrice} num`}>
                 {formatMoney(component.price_cents, component.price_currency)}
@@ -89,13 +97,13 @@ function SlotRow({ entry, catalogLoading, covered }: { entry: ResolvedSlot; cata
                 {component.price_freshness === 'stale' ? ' · desatualizado' : ''}
               </span>
             ) : null}
-            {!entry.owned && component?.price_currency && component.pix_price_cents !== null ? (
+            {!entry.owned && !entry.kit && component?.price_currency && component.pix_price_cents !== null ? (
               <span className={`${styles.slotMeta} num`}>{pixText(component.pix_price_cents, component.price_currency)}</span>
             ) : null}
-            {!entry.owned && component?.price_currency && component.import_tax_cents !== null ? (
+            {!entry.owned && !entry.kit && component?.price_currency && component.import_tax_cents !== null ? (
               <span className={`${styles.slotMeta} num`}>{importText(component.import_tax_cents, component.price_currency)}</span>
             ) : null}
-            {!entry.owned && component && component.price_cents !== null && component.price_freshness === 'aging' ? (
+            {!entry.owned && !entry.kit && component && component.price_cents !== null && component.price_freshness === 'aging' ? (
               <span className={styles.slotMeta}>{priceNotice(component.price_updated_at)}</span>
             ) : null}
             <button
@@ -133,7 +141,8 @@ export function BuildPanel() {
   const bodyId = useId()
 
   const byId = catalog.status === 'ready' ? catalog.byId : EMPTY_INDEX
-  const resolved = useMemo(() => resolveSlots(slots, byId, owned), [slots, byId, owned])
+  const kits = catalog.status === 'ready' ? catalog.data.kits : NO_KITS
+  const resolved = useMemo(() => resolveSlots(slots, byId, owned, kits), [slots, byId, owned, kits])
   const subtotal = useMemo(() => computeSubtotal(resolved), [resolved])
   const covered = useMemo(() => coveredByCpu(resolved), [resolved])
   // Só conta o que falta escolher: um PC com vídeo integrado e cooler da caixa fecha com seis peças.

@@ -34,6 +34,8 @@ pub struct BuildConfig<'a> {
     pub cooler: Option<&'a Component>,
     pub case: &'a Component,
     pub compatibility: CompatStatus,
+    /// Nada por confirmar, ou só o que os avisos do kit cobrem.
+    pub settled: bool,
     pub compatibility_notes: Vec<&'static str>,
     pub total: Option<Money>,
     pub currency: Currency,
@@ -85,7 +87,8 @@ impl<'a> BuildConfig<'a> {
 
 /// Critérios documentados para uma montagem entrar em `configs`.
 pub struct Eligibility {
-    pub compatibility: CompatStatus,
+    /// Tudo confirmado, ou com o que falta coberto pelos avisos do kit.
+    pub compatible: bool,
     pub psu_adequacy: PsuAdequacy,
     pub total_known: bool,
     pub financial_status: FinancialStatus,
@@ -99,7 +102,7 @@ pub struct Eligibility {
 
 impl Eligibility {
     pub fn recommendation_status(&self) -> RecommendationStatus {
-        let eligible = self.compatibility == CompatStatus::Confirmed
+        let eligible = self.compatible
             && matches!(
                 self.psu_adequacy,
                 PsuAdequacy::Confirmed | PsuAdequacy::AdequateByModel

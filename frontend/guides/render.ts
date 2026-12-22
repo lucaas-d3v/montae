@@ -8,6 +8,7 @@ import { notIncluded } from '../src/lib/extras.ts'
 import { checkText } from '../src/lib/labels.ts'
 import { biosNotice, lengthNotice, pairNotice } from '../src/lib/notices.ts'
 import { formatBRL } from '../src/lib/money.ts'
+import { listPath } from '../src/lib/url.ts'
 
 export interface GuidePart {
   id: string
@@ -317,7 +318,8 @@ function buildSection({ build, budgetCents }: GuidePage, apiBase: string): strin
         <p class="total"><span>Total</span> <strong>${formatBRL(build.totalCents)}</strong></p>${pix < build.totalCents ? `
         <p class="pix"><span>Pagando no PIX</span> <span>${formatBRL(pix)}</span></p>` : ''}
         <p class="date">Preços vistos em <time datetime="${observed}">${dateBR(observed)}</time>. Podem ter mudado, sujeitos à disponibilidade de estoque.</p>
-        <p><a class="cta" href="/montar/orcamento?orcamento=${budgetCents}">Ver com os preços de agora</a></p>
+        <p><a class="cta" href="${escapeHtml(listPath(build.parts.map((part) => part.id), [], budgetCents))}">Ver esta lista com os preços de agora</a></p>
+        <p>Quer gastar menos? <a href="/montar/orcamento?orcamento=${budgetCents}">Monte com o seu valor</a>: o modo Econômico também mostra kits mais baratos, com o risco avisado.</p>
       </section>
       <h2>Por que esta</h2>
       <p>Conferimos soquete, a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga${build.gpuRecommendedPsuWatts !== null ? `, e o fabricante da placa de vídeo pede ${build.gpuRecommendedPsuWatts} W` : ''}. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da fonte a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>

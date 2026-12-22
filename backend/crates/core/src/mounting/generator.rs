@@ -189,6 +189,8 @@ pub struct Candidate<'a> {
     pub kit: Option<&'a Kit>,
     pub key: RankKey,
     pub compatibility: CompatStatus,
+    /// Nada por confirmar, ou só o que os avisos do kit cobrem.
+    pub settled: bool,
     pub psu_adequacy: PsuAdequacy,
     pub financial_status: FinancialStatus,
     pub recommendation_status: RecommendationStatus,
@@ -511,12 +513,14 @@ impl<'a> Space<'a> {
         owned_ids: &HashSet<&str>,
         buying: Buying,
     ) -> Self {
-        // Peça que a pessoa já tem não volta a ser comprada dentro de um kit.
+        // Peça que a pessoa já tem não volta a ser comprada dentro de um kit, e o modo seguro não leva
+        // kit com aviso.
         let kits: Vec<&'a Kit> = catalog
             .kits
             .iter()
             .filter(|kit| {
                 catalog.offer_for(&kit.id, currency, buying, now).is_some()
+                    && (kit.risks.is_empty() || !buying.store_sold_only)
                     && !kit
                         .component_ids
                         .iter()
@@ -743,6 +747,14 @@ impl<'a> Space<'a> {
             .chain(loose.map(|part| (part, None)))
             .filter(|(part, _)| pass.admits(part))
         {
+            // Para a passagem, o que os avisos do kit cobrem vale como resolvido.
+            let settle = |check: &CompatResult| {
+                if kit.is_some_and(|kit| kit.kit.accepts(check.code)) {
+                    CompatStatus::Confirmed
+                } else {
+                    check.status
+                }
+            };
             let boards: Vec<(usize, &Part<'a>)> = kit.map_or_else(
                 || {
                     all_boards
@@ -839,7 +851,7 @@ impl<'a> Space<'a> {
                         }
                         continue;
                     }
-                    let board_prefix = board_prefix.checked(cpu_board.status);
+                    let board_prefix = board_prefix.checked(settle(&cpu_board));
                     for &(ram_index, ram) in rams.iter().filter(|(_, part)| pass.admits(part)) {
                         let ram_check = &self.ram_checks[board_index][ram_index];
                         let ram_prefix = board_prefix.with(ram);
@@ -852,7 +864,7 @@ impl<'a> Space<'a> {
                             }
                             continue;
                         }
-                        let ram_prefix = ram_prefix.checked(ram_check.status);
+                        let ram_prefix = ram_prefix.checked(settle(ram_check));
                         for storage in self.storages.iter().filter(|part| pass.admits(part)) {
                             let storage_prefix = ram_prefix.with(storage);
                             if storage_prefix.pass > pass {
@@ -874,7 +886,7 @@ impl<'a> Space<'a> {
                                     }
                                     continue;
                                 }
-                                let cooler_prefix = cooler_prefix.checked(cooling.check.status);
+                                let cooler_prefix = cooler_prefix.checked(settle(&cooling.check));
                                 for (case_index, ((case, case_check), height_check)) in self
                                     .cases
                                     .iter()
@@ -911,7 +923,7 @@ impl<'a> Space<'a> {
 
                                     let mut case_prefix = case_checks
                                         .fold(case_prefix, |prefix, check| {
-                                            prefix.checked(check.status)
+                                            prefix.checked(settle(check))
                                         });
 
                                     let load = [cpu, board, ram, storage, case]
@@ -941,19 +953,24 @@ impl<'a> Space<'a> {
                                         subtotal + margin_watts(subtotal, SAFETY_MARGIN_PERCENT);
 
                                     let checks = [
-                                        Some(cpu_board.status),
-                                        Some(ram_check.status),
-                                        Some(cooling.check.status),
-                                        Some(case_check.status),
-                                        Some(height_check.status),
-                                        gpu_check.map(|check| check.status),
-                                        length_check.map(|check| check.status),
+                                        Some(&cpu_board),
+                                        Some(ram_check),
+                                        Some(&cooling.check),
+                                        Some(case_check),
+                                        Some(height_check),
+                                        gpu_check.as_ref(),
+                                        length_check.as_ref(),
                                     ];
                                     let unknown_checks = checks
                                         .iter()
-                                        .filter(|status| **status == Some(CompatStatus::Unknown))
+                                        .flatten()
+                                        .filter(|check| check.status == CompatStatus::Unknown)
                                         .count()
                                         as u8;
+                                    let settled = checks
+                                        .iter()
+                                        .flatten()
+                                        .all(|check| settle(check) == CompatStatus::Confirmed);
                                     let compatibility = if unknown_checks > 0 {
                                         CompatStatus::Unknown
                                     } else {
@@ -1027,7 +1044,7 @@ impl<'a> Space<'a> {
                                         let total_cents = (!price_missing).then_some(known_cents);
                                         let financial = financial_status(total_cents, budget_cents);
                                         let recommendation_status = Eligibility {
-                                            compatibility,
+                                            compatible: settled,
                                             psu_adequacy,
                                             total_known: total_cents.is_some(),
                                             financial_status: financial,
@@ -1046,12 +1063,13 @@ impl<'a> Space<'a> {
                                             kit: kit.map(|kit| kit.kit),
                                             key: RankKey::new(
                                                 recommendation_status,
-                                                compatibility,
+                                                settled,
                                                 psu_adequacy,
                                                 financial,
                                                 total_cents,
                                             ),
                                             compatibility,
+                                            settled,
                                             psu_adequacy,
                                             financial_status: financial,
                                             recommendation_status,
@@ -1415,8 +1433,12 @@ pub fn materialize<'a>(
         .filter(|component| !component.spec_conflicts.is_empty())
         .map(|component| component.id.as_str())
         .collect();
+    let settled = checks.iter().all(|check| {
+        check.status == CompatStatus::Confirmed
+            || candidate.kit.is_some_and(|kit| kit.accepts(check.code))
+    });
     let recommendation_status = Eligibility {
-        compatibility,
+        compatible: settled,
         psu_adequacy: psu_assessment.adequacy,
         total_known: costs.total.is_some(),
         financial_status: financial,
@@ -1440,6 +1462,7 @@ pub fn materialize<'a>(
         cooler: selection.cooler,
         case: selection.case,
         compatibility,
+        settled,
         compatibility_notes,
         total: costs.total,
         currency: request.currency,

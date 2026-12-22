@@ -152,6 +152,26 @@ const NO_OFFER = {
   price_origin: null,
 } satisfies Partial<ComponentOut>
 
+/** A peça com esta oferta em destaque, pelo preço no PIX quando a pessoa paga assim e a loja o informa. */
+export function withOffer(component: ComponentOut, offer: PriceOut, pix: boolean): ComponentOut {
+  return {
+    ...component,
+    price_id: offer.id,
+    price_cents: (pix ? offer.pix_price_cents : null) ?? offer.price_cents,
+    pix_price_cents: offer.pix_price_cents,
+    import_tax_cents: offer.import_tax_cents,
+    price_currency: offer.currency,
+    price_store: offer.store,
+    price_source: offer.source,
+    price_url: offer.url,
+    price_updated_at: offer.last_updated_iso8601,
+    price_freshness: offer.freshness,
+    price_in_stock: offer.in_stock,
+    price_note: offer.note,
+    price_origin: offer.origin,
+  }
+}
+
 /**
  * O catálogo como a pessoa vai comprar: em destaque fica a oferta que o motor escolhe para isso, pelo preço no
  * PIX quando ela paga assim e a loja o informa. No modo seguro, peça que a própria loja não vende fica sem preço.
@@ -163,23 +183,7 @@ export function catalogFor(byId: ReadonlyMap<string, ComponentOut>, buying: Buyi
       const offerId = buying.safe ? (buying.pix ? component.store_pix_price_id : component.store_price_id) : component.pix_price_id
       const offer = component.prices.find((price) => price.id === offerId)
       if (!offer) return [id, buying.safe ? { ...component, ...NO_OFFER } : component]
-      const priced: ComponentOut = {
-        ...component,
-        price_id: offer.id,
-        price_cents: (buying.pix ? offer.pix_price_cents : null) ?? offer.price_cents,
-        pix_price_cents: offer.pix_price_cents,
-        import_tax_cents: offer.import_tax_cents,
-        price_currency: offer.currency,
-        price_store: offer.store,
-        price_source: offer.source,
-        price_url: offer.url,
-        price_updated_at: offer.last_updated_iso8601,
-        price_freshness: offer.freshness,
-        price_in_stock: offer.in_stock,
-        price_note: offer.note,
-        price_origin: offer.origin,
-      }
-      return [id, priced]
+      return [id, withOffer(component, offer, buying.pix)]
     }),
   )
 }

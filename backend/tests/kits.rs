@@ -3,14 +3,16 @@
 mod common;
 
 use common::Standard;
+use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::catalog::{Catalog, CatalogParts};
-use montador_backend::domain::enums::{Currency, RecommendationStatus};
+use montador_backend::config::default_catalog_path;
+use montador_backend::domain::enums::{CompatStatus, Currency, RecommendationStatus, SoldBy};
 use montador_backend::domain::kit::Kit;
 use montador_backend::domain::mount::MountRequest;
 use montador_backend::domain::price::PriceRecord;
 use montador_backend::domain::price::parse_utc_micros;
 use montador_backend::mounting::build::BuildConfig;
-use montador_backend::mounting::generator::generate_at;
+use montador_backend::mounting::generator::{generate_at, search_at};
 
 const NOW: &str = "2026-12-22T12:00:00Z";
 
@@ -51,6 +53,8 @@ fn catalog(kit_cents: u64, loose_cpu: bool) -> Catalog {
             id: "kit".to_owned(),
             name: "Kit".to_owned(),
             component_ids: vec![board, cpu],
+            risks: Vec::new(),
+            accepts: Vec::new(),
         }],
         prices,
         ..CatalogParts::default()
@@ -139,6 +143,8 @@ fn a_kit_needs_a_cpu_and_a_motherboard_once_each() {
         id: "kit".to_owned(),
         name: "Kit".to_owned(),
         component_ids,
+        risks: Vec::new(),
+        accepts: Vec::new(),
     };
     assert!(kit(vec![ids[0].clone()]).validate(&components).is_err());
     assert!(
@@ -146,4 +152,111 @@ fn a_kit_needs_a_cpu_and_a_motherboard_once_each() {
         "traz fonte e gabinete"
     );
     assert!(kit(vec!["nada".to_owned()]).validate(&components).is_err());
+}
+
+/// Tira o tamanho da placa-mãe, que deixa o gabinete por confirmar.
+fn risky(catalog: Catalog, accepts: &[&str]) -> Catalog {
+    let mut components = catalog.components.clone();
+    for component in &mut components {
+        if component.component_type.as_str() == "motherboard" {
+            component.specs = component
+                .specs
+                .iter()
+                .filter(|(key, _)| *key != "form_factor")
+                .collect();
+        }
+    }
+    let mut kits = catalog.kits.clone();
+    kits[0].risks = vec!["Pergunte o tamanho da placa.".to_owned()];
+    kits[0].accepts = accepts.iter().map(|&code| code.to_owned()).collect();
+    let mut prices = catalog.prices.clone();
+    for price in &mut prices {
+        price.sold_by = Some(SoldBy::Store);
+    }
+    Catalog::new(CatalogParts {
+        components,
+        kits,
+        prices,
+        ..CatalogParts::default()
+    })
+    .unwrap()
+}
+
+#[test]
+fn a_told_risk_lets_an_unknown_check_be_recommended_but_never_confirmed() {
+    let told = risky(catalog(1, true), &["missing_case_form_factor_data"]);
+    let request = MountRequest::new(100_000_000);
+    let config = builds(&told, &request).remove(0);
+    assert_eq!(
+        config.recommendation_status,
+        RecommendationStatus::Recommended
+    );
+    assert_eq!(config.compatibility, CompatStatus::Unknown);
+    assert!(config.kit.is_some());
+
+    let untold = risky(catalog(1, true), &[]);
+    let config = builds(&untold, &request).remove(0);
+    assert_eq!(config.recommendation_status, RecommendationStatus::Review);
+}
+
+#[test]
+fn the_safe_mode_never_takes_a_kit_with_a_risk() {
+    let told = risky(catalog(1, true), &["missing_case_form_factor_data"]);
+    let request = MountRequest {
+        store_sold_only: true,
+        ..MountRequest::new(100_000_000)
+    };
+    let configs = builds(&told, &request);
+    assert!(!configs.is_empty());
+    for config in configs {
+        assert!(config.kit.is_none());
+        assert_eq!(config.recommendation_status, RecommendationStatus::Review);
+    }
+}
+
+#[test]
+fn only_missing_data_can_be_accepted_and_only_with_the_risk_written() {
+    let base = catalog(1, true);
+    let kit = |accepts: &[&str], risks: &[&str]| Kit {
+        risks: risks.iter().map(|&text| text.to_owned()).collect(),
+        accepts: accepts.iter().map(|&code| code.to_owned()).collect(),
+        ..base.kits[0].clone()
+    };
+    let valid = |kit: Kit| kit.validate(&base.components).is_ok();
+    assert!(valid(kit(&["cpu_beta_bios_only"], &["Aviso."])));
+    assert!(!valid(kit(&["cpu_beta_bios_only"], &[])));
+    assert!(!valid(kit(&["socket_mismatch"], &["Aviso."])));
+    assert!(!valid(kit(&[], &[" "])));
+}
+
+/// Os kits do catálogo só entram com o risco escrito, e o modo seguro continua sem nada por confirmar.
+#[test]
+fn the_shipped_kits_only_appear_with_their_risks() {
+    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let now = parse_utc_micros("2026-12-22T18:00:00Z").unwrap();
+    for store_sold_only in [false, true] {
+        let request = MountRequest {
+            store_sold_only,
+            ..MountRequest::new(250_000)
+        };
+        let found = search_at(&catalog, &request, 0, now).unwrap();
+        let recommended: Vec<_> = found
+            .candidates
+            .iter()
+            .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+            .collect();
+        assert!(!recommended.is_empty());
+        for candidate in &recommended {
+            if store_sold_only {
+                assert_eq!(candidate.compatibility, CompatStatus::Confirmed);
+            }
+            if candidate.compatibility == CompatStatus::Unknown {
+                assert!(!candidate.kit.unwrap().risks.is_empty());
+            }
+        }
+        assert_eq!(
+            recommended.iter().any(|candidate| candidate.kit.is_some()),
+            !store_sold_only
+        );
+    }
 }

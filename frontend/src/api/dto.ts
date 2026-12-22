@@ -6,8 +6,8 @@
 export type ComponentType = 'cpu' | 'motherboard' | 'ram' | 'storage' | 'gpu' | 'psu' | 'cooler' | 'case' | 'other'
 export const COMPONENT_TYPES: readonly ComponentType[] = ['cpu', 'motherboard', 'ram', 'storage', 'gpu', 'psu', 'cooler', 'case', 'other']
 
-export type Platform = 'amd_am4' | 'amd_am5' | 'intel_lga1700' | 'intel_lga1851' | 'intel_x99' | 'intel_xeon_lga2011_3' | 'unknown'
-export const PLATFORMS: readonly Platform[] = ['amd_am4', 'amd_am5', 'intel_lga1700', 'intel_lga1851', 'intel_x99', 'intel_xeon_lga2011_3', 'unknown']
+export type Platform = 'amd_am4' | 'amd_am5' | 'intel_lga1155' | 'intel_lga1700' | 'intel_lga1851' | 'intel_x99' | 'intel_xeon_lga2011_3' | 'unknown'
+export const PLATFORMS: readonly Platform[] = ['amd_am4', 'amd_am5', 'intel_lga1155', 'intel_lga1700', 'intel_lga1851', 'intel_x99', 'intel_xeon_lga2011_3', 'unknown']
 
 export type Currency = 'BRL' | 'USD' | 'EUR'
 export const CURRENCIES: readonly Currency[] = ['BRL', 'USD', 'EUR']
@@ -97,6 +97,8 @@ export interface ComponentOut {
   included_cooler: IncludedCooler | null
   /** Só memória: o id do pente de que este item são dois iguais, do mesmo anúncio. */
   pair_of: string | null
+  /** Kits do catálogo que trazem esta peça; vazio dentro de uma montagem. */
+  kit_ids: string[]
   /** Oferta em destaque, a mesma que o motor soma. `null` dentro de montagens. */
   price_id: string | null
   /** A oferta usada quando a pessoa paga no PIX; pode ser de outra loja. */
@@ -131,8 +133,30 @@ export interface CatalogInfoOut {
   explanation: string | null
 }
 
+interface Kit {
+  id: string
+  name: string
+  /** Sempre um processador e uma placa-mãe; memória e cooler são opcionais. */
+  component_ids: string[]
+  /** O que saber antes de comprar. Com algum, o kit só entra fora do modo seguro. */
+  risks: string[]
+}
+
+/** Peças vendidas juntas, num anúncio só. */
+export interface KitOut extends Kit {
+  /** A oferta que o motor usa. */
+  price_id: string | null
+  prices: PriceOut[]
+}
+
+/** O kit de uma montagem, com a oferta que entrou na soma. */
+export interface BuildKitOut extends Kit {
+  offer: PriceOut
+}
+
 export interface CatalogResponse {
   components: ComponentOut[]
+  kits: KitOut[]
   catalog: CatalogInfoOut
   explanation: string | null
 }
@@ -225,6 +249,8 @@ export interface BuildConfigOut {
   power_missing_component_ids: string[]
   /** Peças que a pessoa já tem nesta montagem; não entram no total. Ausente no backend antigo vale []. */
   owned_component_ids: string[]
+  /** O kit comprado no lugar de parte das peças; `null` com todas avulsas. */
+  kit: BuildKitOut | null
 }
 
 export interface ReviewReasonOut {

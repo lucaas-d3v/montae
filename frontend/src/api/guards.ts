@@ -21,6 +21,8 @@ import {
   type ApiErrorBody,
   type BuildConfigOut,
   type CatalogInfoOut,
+  type BuildKitOut,
+  type KitOut,
   type CatalogResponse,
   type ComponentOut,
   type ComponentType,
@@ -215,6 +217,7 @@ export function parseComponent(value: unknown, path = 'component'): ComponentOut
     image_verified_at: optStr(o, 'image_verified_at', path),
     included_cooler: parseIncludedCooler(o['included_cooler'], `${path}.included_cooler`),
     pair_of: optStr(o, 'pair_of', path),
+    kit_ids: optStrArray(o, 'kit_ids', path),
     price_id: optStr(o, 'price_id', path),
     pix_price_id: optStr(o, 'pix_price_id', path),
     store_price_id: optStr(o, 'store_price_id', path),
@@ -249,11 +252,27 @@ function parseCatalogInfo(value: unknown, path: string): CatalogInfoOut {
   }
 }
 
+function parseKitFields(o: Obj, path: string) {
+  return { id: str(o, 'id', path), name: str(o, 'name', path), component_ids: strArray(o, 'component_ids', path), risks: strArray(o, 'risks', path) }
+}
+
+function parseKit(value: unknown, path: string): KitOut {
+  const o = obj(value, path)
+  return { ...parseKitFields(o, path), price_id: optStr(o, 'price_id', path), prices: arr(o, 'prices', path, parsePrice) }
+}
+
+function parseBuildKit(value: unknown, path: string): BuildKitOut | null {
+  if (value === undefined || value === null) return null
+  const o = obj(value, path)
+  return { ...parseKitFields(o, path), offer: parsePrice(o['offer'], `${path}.offer`) }
+}
+
 export function parseCatalogResponse(value: unknown): CatalogResponse {
   const path = 'catalog'
   const o = obj(value, path)
   return {
     components: arr(o, 'components', path, parseComponent),
+    kits: o['kits'] === undefined ? [] : arr(o, 'kits', path, parseKit),
     catalog: parseCatalogInfo(o['catalog'], `${path}.catalog`),
     explanation: optStr(o, 'explanation', path),
   }
@@ -407,6 +426,7 @@ export function parseBuildConfig(value: unknown, path = 'config'): BuildConfigOu
     spec_conflict_component_ids: strArray(o, 'spec_conflict_component_ids', path),
     power_missing_component_ids: strArray(o, 'power_missing_component_ids', path),
     owned_component_ids: optStrArray(o, 'owned_component_ids', path),
+    kit: parseBuildKit(o['kit'], `${path}.kit`),
   }
 }
 

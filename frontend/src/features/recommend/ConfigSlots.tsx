@@ -26,6 +26,17 @@ export function ConfigSlots({ config, catalogById }: ConfigSlotsProps) {
               row.components.map((component) => {
                 const entry = catalogById.get(component.id)
                 const owned = config.owned_component_ids.includes(component.id)
+                const { kit } = config
+                if (kit?.component_ids.includes(component.id)) {
+                  return (
+                    <div key={component.id}>
+                      <Link className={styles.name} to={`/catalogo/${encodeURIComponent(component.id)}`}>
+                        {component.short_name}
+                      </Link>
+                      <p className={`${styles.price} num`}>{row.slot === 'cpu' ? `Kit: ${formatMoney(kit.offer.price_cents, kit.offer.currency)} · ${kit.offer.store}` : 'Vem no kit'}</p>
+                    </div>
+                  )
+                }
                 return (
                   <div key={component.id}>
                     <Link className={styles.name} to={`/catalogo/${encodeURIComponent(component.id)}`}>

@@ -44,7 +44,7 @@ foi inventado: o que não pôde ser conferido ficou fora do catálogo ativo.
 
 ## Arquivo
 
-`data/catalog-archive.json` guarda 128 componentes (103 CPUs, 6 SSDs, 5 placas-mãe, 5 memórias, 2 GPUs, 3 fontes,
+`data/catalog-archive.json` guarda 127 componentes (102 CPUs, 6 SSDs, 5 placas-mãe, 5 memórias, 2 GPUs, 3 fontes,
 3 gabinetes e 1 cooler) e 2 preços históricos: a MSI A650BN (2026-10-25) e `case-husky-dome-100` (observado em
 2026-11-01). `gpu-pcyes-rx550-4gb-edge` foi reativada em 2026-12-22 com oferta verificada na Amazon Brasil. Para
 reativar uma peça, mova o componente para `data/catalog.json` com um preço verificado e rode `make test`: o teste de

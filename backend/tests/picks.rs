@@ -1,5 +1,8 @@
 //! As três opções em destaque (`mounting::picks`) sobre o catálogo versionado.
 
+mod common;
+
+use common::without_risky_kits;
 use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::config::default_catalog_path;
@@ -67,7 +70,7 @@ fn more_money_never_gives_a_worse_best_option() {
 
 #[test]
 fn larger_budgets_reach_a_better_graphics_card() {
-    let catalog = shipped();
+    let catalog = without_risky_kits(&shipped());
     let options = options(&catalog, 800_000);
     assert!(
         options
@@ -91,7 +94,7 @@ fn a_cpu_with_integrated_graphics_can_still_get_a_card() {
 
 #[test]
 fn nothing_recommended_gives_no_option() {
-    assert!(options(&shipped(), 100_000).is_empty());
+    assert!(options(&shipped(), 70_000).is_empty());
 }
 
 #[test]

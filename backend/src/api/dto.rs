@@ -122,6 +122,8 @@ pub struct ComponentOut<'a> {
     included_cooler: Option<&'a IncludedCooler>,
     /// Só memória: o id do pente de que este item são dois iguais.
     pair_of: Option<&'a str>,
+    /// Kits do catálogo que trazem esta peça.
+    kit_ids: Vec<&'a str>,
     /// Id da oferta em destaque, para `/r/{price_id}`.
     price_id: Option<&'a str>,
     /// A oferta que o motor usa quando a pessoa paga no PIX; pode ser de outra loja.
@@ -163,6 +165,7 @@ impl<'a> ComponentOut<'a> {
             image_verified_at: component.image_verified_at.as_deref(),
             included_cooler: component.included_cooler.as_ref(),
             pair_of: component.pair_of.as_deref(),
+            kit_ids: Vec::new(),
             price_id: None,
             pix_price_id: None,
             store_price_id: None,
@@ -194,6 +197,12 @@ impl<'a> ComponentOut<'a> {
         out.prices = catalog
             .prices_of(&component.id)
             .map(|price| PriceOut::from_record(price, catalog, now_utc_micros))
+            .collect();
+        out.kit_ids = catalog
+            .kits
+            .iter()
+            .filter(|kit| kit.contains(&component.id))
+            .map(|kit| kit.id.as_str())
             .collect();
         let selected = catalog
             .price_for(&component.id, Currency::Brl, now_utc_micros)
@@ -247,6 +256,8 @@ pub struct KitOut<'a> {
     id: &'a str,
     name: &'a str,
     component_ids: &'a [String],
+    /// O que saber antes de comprar; a interface mostra todos antes do total.
+    risks: &'a [String],
     /// A oferta que o motor usa em BRL; `null` sem nenhuma.
     price_id: Option<&'a str>,
     prices: Vec<PriceOut<'a>>,
@@ -258,6 +269,7 @@ impl<'a> KitOut<'a> {
             id: &kit.id,
             name: &kit.name,
             component_ids: &kit.component_ids,
+            risks: &kit.risks,
             price_id: catalog
                 .price_for(&kit.id, Currency::Brl, now_utc_micros)
                 .map(|price| price.id.as_str()),
@@ -275,6 +287,8 @@ pub struct BuildKitOut<'a> {
     id: &'a str,
     name: &'a str,
     component_ids: &'a [String],
+    /// O que saber antes de comprar; a interface mostra todos antes do total.
+    risks: &'a [String],
     offer: PriceOut<'a>,
 }
 
@@ -418,6 +432,7 @@ impl<'a> From<&'a BuildConfig<'a>> for BuildConfigOut<'a> {
                 id: &purchase.kit.id,
                 name: &purchase.kit.name,
                 component_ids: &purchase.kit.component_ids,
+                risks: &purchase.kit.risks,
                 offer: PriceOut::new(purchase.offer, purchase.freshness),
             }),
         }

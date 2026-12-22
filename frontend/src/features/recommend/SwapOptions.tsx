@@ -64,12 +64,13 @@ export function SwapOptions({ id, row, componentIds, catalogById, onChoose }: Sw
                   {component.short_name}
                   {missing.length > 0 ? <span className={styles.rowNote}>Vai precisar de {LIST.format(missing.map((type) => inSentence(CATEGORY_LABELS[type])))} à parte</span> : null}
                 </span>
-                <span className="num">{row.cents === null ? formatBRL(cents) : differenceText(cents - row.cents)}</span>
+                <span className="num">{row.swapCents === null ? formatBRL(cents) : differenceText(cents - row.swapCents)}</span>
               </button>
             </li>
           ))}
         </ul>
       ) : null}
+      {fits && row.kit && choices.length > 0 ? <p>Trocar esta peça desfaz o kit. A diferença já conta as outras peças dele compradas avulsas.</p> : null}
       {fits && changesPlatform ? <p>{row.slot === 'cpu' ? 'Outros processadores pedem outra placa-mãe.' : 'Outras placas-mãe pedem outro processador ou outra memória.'}</p> : null}
     </div>
   )

@@ -52,7 +52,7 @@ describe('páginas de busca', () => {
   it.each(priced)('$slug tem data e links patrocinados', (guide) => {
     const page = new DOMParser().parseFromString(renderGuide(guide, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
     expect(page.querySelector('time')?.textContent).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
-    expect(page.querySelector('a.cta')?.getAttribute('href')).toMatch(/^\/montar\/orcamento\?(orcamento=\d+|pecas=[a-z0-9-]+)$/)
+    expect(page.querySelector('a.cta')?.getAttribute('href')).toMatch(/^\/montar\/(orcamento\?pecas=[a-z0-9-]+|lista\?orcamento=\d+&pecas=[a-z0-9,%-]+)$/i)
     const offers = [...page.querySelectorAll('a.store')]
     expect(offers.length).toBeGreaterThan(0)
     for (const offer of offers) {
@@ -92,7 +92,7 @@ describe('páginas de busca', () => {
     for (const apiBase of ['https://api.exemplo.test', 'https://api.exemplo.test/']) {
       const page = new DOMParser().parseFromString(renderGuide(pages[0]!, pages, { siteUrl, cssHref: '/assets/g.css', apiBase }), 'text/html')
       expect([...page.querySelectorAll('.parts a.store')].map((offer) => offer.getAttribute('href'))).toEqual(guide.build.parts.map((part) => `https://api.exemplo.test/r/${part.priceId}`))
-      expect(page.querySelector('a.cta')?.getAttribute('href')).toMatch(/^\/montar\/orcamento/)
+      expect(page.querySelector('a.cta')?.getAttribute('href')).toMatch(/^\/montar\/lista/)
     }
   })
 

@@ -42,7 +42,7 @@ const COMPONENT_KEYS: &[&str] = &[
     "cpu_support",
     "included_cooler",
 ];
-const KIT_KEYS: &[&str] = &["id", "name", "component_ids"];
+const KIT_KEYS: &[&str] = &["id", "name", "component_ids", "risks", "accepts"];
 const PAIR_KEYS: &[&str] = &["id", "pair_of"];
 /// Final do id de preço de dois pentes: `/r/{id}` leva ao mesmo anúncio.
 const PAIR_PRICE_SUFFIX: &str = "-x2";
@@ -562,20 +562,23 @@ fn parse_kits(
             let context = format!("{context}[{index}]");
             let data = require_mapping(item, &context)?;
             reject_unknown_keys(data, KIT_KEYS, &context)?;
-            let Some(PyValue::Array(ids)) = lookup(data, "component_ids") else {
-                return fail(format!("{context}.component_ids must be an array"));
+            let strings = |key: &str, required: bool| match lookup(data, key) {
+                None if !required => Ok(Vec::new()),
+                Some(PyValue::Array(items)) => items
+                    .iter()
+                    .map(|item| match item {
+                        PyValue::Str(text) => Ok(text.clone()),
+                        _ => fail(format!("{context}.{key} must contain strings")),
+                    })
+                    .collect(),
+                _ => fail(format!("{context}.{key} must be an array")),
             };
-            let component_ids = ids
-                .iter()
-                .map(|id| match id {
-                    PyValue::Str(id) => Ok(id.clone()),
-                    _ => fail(format!("{context}.component_ids must contain strings")),
-                })
-                .collect::<Result<_, _>>()?;
             let kit = Kit {
                 id: require_string(data, "id", &context)?,
                 name: require_string(data, "name", &context)?,
-                component_ids,
+                component_ids: strings("component_ids", true)?,
+                risks: strings("risks", false)?,
+                accepts: strings("accepts", false)?,
             };
             kit.validate(components)
                 .map_err(|error| CatalogLoadError(format!("{context}: {error}")))?;

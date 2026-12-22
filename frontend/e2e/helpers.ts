@@ -8,11 +8,12 @@ export interface PageInfo {
 }
 
 export interface RecommendSummary {
-  picks: Array<{ kind: string; config: { id: string; total_price_cents: number | null; owned_component_ids?: string[]; cpu: { id: string; short_name: string } } }>
+  picks: Array<{ kind: string; config: { id: string; total_price_cents: number | null; owned_component_ids?: string[]; cpu: { id: string; short_name: string }; kit: { component_ids: string[]; risks: string[] } | null } }>
   cheapest_available: { total_price_cents: number | null; owned_component_ids?: string[] } | null
   configs: Array<{
     id: string
     total_price_cents: number | null
+    compatibility: string
     owned_component_ids?: string[]
     cpu: { id: string; name: string; short_name: string }
     gpu: { id: string; name: string; short_name: string } | null
@@ -57,10 +58,10 @@ export interface RealComponent {
   prices: Array<{ id: string; store: string; url: string | null; price_cents: number; pix_price_cents: number | null; in_stock: boolean | null; origin: string | null; sold_by: string | null }>
 }
 
-export async function realCatalog(request: APIRequestContext): Promise<{ components: RealComponent[]; catalog: { component_count: number; max_price_age_days: number } }> {
+export async function realCatalog(request: APIRequestContext): Promise<{ components: RealComponent[]; kits: { prices: RealComponent['prices'] }[]; catalog: { component_count: number; max_price_age_days: number } }> {
   const response = await request.get(`${BACKEND}/api/v1/catalog/components`)
   expect(response.ok()).toBe(true)
-  return (await response.json()) as { components: RealComponent[]; catalog: { component_count: number; max_price_age_days: number } }
+  return (await response.json()) as { components: RealComponent[]; kits: { prices: RealComponent['prices'] }[]; catalog: { component_count: number; max_price_age_days: number } }
 }
 
 export function count(value: number): string {

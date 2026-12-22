@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import type { ComponentOut } from '../api/dto'
+import type { ComponentOut, KitOut } from '../api/dto'
 import { Alert } from '../components/ui/Alert'
 import { Badge } from '../components/ui/Badge'
 import { ButtonLink } from '../components/ui/Button'
@@ -17,7 +17,7 @@ import { recommendPath } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './ComponentDetail.module.css'
 
-function Detail({ component, catalogById }: { component: ComponentOut; catalogById: ReadonlyMap<string, ComponentOut> }) {
+function Detail({ component, catalogById, kits }: { component: ComponentOut; catalogById: ReadonlyMap<string, ComponentOut>; kits: readonly KitOut[] }) {
   return (
     <article className={styles.detail}>
       <nav aria-label="Trilha" className={styles.trail}>
@@ -60,7 +60,22 @@ function Detail({ component, catalogById }: { component: ComponentOut; catalogBy
           <h2 id="titulo-ofertas" className={styles.sectionTitle}>
             Onde comprar
           </h2>
-          <OfferList offers={component.prices} />
+          {component.prices.length === 0 && kits.length > 0 ? <p>Só achamos esta peça à venda em kit.</p> : <OfferList offers={component.prices} />}
+          {kits.map((kit) => (
+            <div key={kit.id} className={styles.kit}>
+              <h3>Kit: {kit.name}</h3>
+              {kit.risks.length > 0 ? (
+                <Alert tone="warning" live="none" title="Sai barato porque tem risco">
+                  <ul className={styles.conflicts}>
+                    {kit.risks.map((risk) => (
+                      <li key={risk}>{risk}</li>
+                    ))}
+                  </ul>
+                </Alert>
+              ) : null}
+              <OfferList offers={kit.prices} />
+            </div>
+          ))}
         </section>
 
         <section aria-labelledby="titulo-specs" className={styles.specs}>
@@ -101,7 +116,7 @@ export function Component() {
     <>
       {known ? null : <h1 className="sr-only">Detalhes do componente</h1>}
       <CatalogGate>
-      {(_data, byId) => {
+      {(data, byId) => {
         const component = id ? byId.get(id) : undefined
         if (!component) {
           return (
@@ -113,7 +128,7 @@ export function Component() {
             />
           )
         }
-        return <Detail component={component} catalogById={byId} />
+        return <Detail component={component} catalogById={byId} kits={data.kits.filter((kit) => component.kit_ids.includes(kit.id))} />
       }}
       </CatalogGate>
     </>

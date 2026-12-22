@@ -26,6 +26,7 @@ onde falta suporte, a interface diz isso em vez de simular o recurso.
 | B20 | **Resolvido em 22/12/2026:** o cooler que vem na caixa (`included_cooler`) dispensa a compra de outro. Vale para o Ryzen 3 3200G, o Ryzen 5 7600 e o Core i3-12100. O Ryzen 5 5500 e o 8500G ficam de fora porque os anúncios da KaBuM! não incluem o cooler, embora a AMD o liste. | Nenhum. | O cooler aparece na folha, na bancada, na comparação e nos guias. |
 | B21 | Placas Husky Nexus H610 e Gigabyte H610M K: o preço normal foi calculado pelo desconto exibido (PIX e 10x), não lido no detalhe do parcelamento. | Diferença de centavos. | Nenhuma mudança necessária. |
 | B19 | Placas X99 sem lista de processadores aceitos. A regra já aceita a fonte `store`: falta uma placa cujo fabricante ou anúncio cite os modelos de Xeon. | Nenhum Xeon é recomendado desde 22/12/2026; as peças continuam no catálogo e na bancada como não confirmadas. | Nenhuma mudança necessária. |
+| B30 | Kits com risco (22/12/2026, decisão do Lucas): o modo Econômico recomenda kits baratos com dúvida, sempre com o risco escrito. | Falta o tamanho das placas H61 e Jieshu X99, a altura do cooler do kit do i5-3470 e a BIOS estável da MSI para o 5500F. | Com o dado, tirar o risco e o `accepts` do kit em `data/catalog.json`. |
 
 ## Observações encontradas durante o trabalho
 

@@ -7,6 +7,7 @@ import { makeCheck, makeComponent } from '../../test/factories'
 import { BuildPanel } from './BuildPanel'
 
 const CATALOG: CatalogResponse = {
+  kits: [],
   components: [
     makeComponent({ id: 'cpu-a', name: 'CPU Alfa', price_cents: 69_999, pix_price_cents: 59_499, price_currency: 'BRL', price_store: 'KaBuM!', price_updated_at: '2026-10-25T16:47:22Z', price_in_stock: true, price_origin: 'manual' }),
     makeComponent({ id: 'cpu-completa', name: 'CPU Completa', price_cents: 40_000, price_currency: 'BRL', specs: { integrated_graphics: 'yes' }, included_cooler: { name: 'Cooler da Caixa', height_mm: 54, source_url: 'https://loja.test/cpu', height_source_url: 'https://loja.test/cooler', checked_at: '2026-12-22' } }),

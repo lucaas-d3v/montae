@@ -8,7 +8,7 @@ use serde::Serialize;
 
 use super::generator::{Candidate, Selection};
 use crate::domain::component::Component;
-use crate::domain::enums::{CompatStatus, ComponentType, FinancialStatus, PsuAdequacy};
+use crate::domain::enums::{ComponentType, FinancialStatus, PsuAdequacy};
 
 const GPU_WEIGHT: u32 = 6;
 const CPU_WEIGHT: u32 = 2;
@@ -175,7 +175,7 @@ pub fn next_upgrade<'c, 'a>(
     let limit = budget_cents.saturating_add(budget_cents / 100 * UPGRADE_MAX_OVER_PERCENT);
     let only_over_budget = |candidate: &Candidate<'_>| {
         candidate.financial_status == FinancialStatus::OverBudget
-            && candidate.compatibility == CompatStatus::Confirmed
+            && candidate.settled
             && matches!(
                 candidate.psu_adequacy,
                 PsuAdequacy::Confirmed | PsuAdequacy::AdequateByModel

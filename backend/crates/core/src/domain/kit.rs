@@ -10,7 +10,19 @@ pub struct Kit {
     pub id: String,
     pub name: String,
     pub component_ids: Vec<String>,
+    /// O que a pessoa precisa saber antes de comprar. Com algum, o kit não entra no modo seguro.
+    pub risks: Vec<String>,
+    /// Verificações que podem ficar por confirmar sem tirar a montagem das recomendadas, porque `risks`
+    /// avisa delas. O resultado continua sendo "por confirmar"; incompatível nunca é aceito.
+    pub accepts: Vec<String>,
 }
+
+/// O que um aviso pode cobrir: medida que o anúncio não traz e BIOS que o fabricante ainda chama de beta.
+const ACCEPTABLE_CODES: [&str; 3] = [
+    "cpu_beta_bios_only",
+    "missing_case_form_factor_data",
+    "missing_cooler_height_data",
+];
 
 const KIT_TYPES: [ComponentType; 4] = [
     ComponentType::Cpu,
@@ -24,6 +36,10 @@ impl Kit {
         self.component_ids.iter().any(|id| id == component_id)
     }
 
+    pub fn accepts(&self, code: &str) -> bool {
+        self.accepts.iter().any(|accepted| accepted == code)
+    }
+
     pub fn validate(&self, components: &[Component]) -> Result<(), String> {
         let id = &self.id;
         if id.trim().is_empty() || self.name.trim().is_empty() {
@@ -31,6 +47,19 @@ impl Kit {
         }
         if components.iter().any(|component| component.id == *id) {
             return Err(format!("kit id is already a component: {id}"));
+        }
+        if self.risks.iter().any(|risk| risk.trim().is_empty()) {
+            return Err(format!("kit {id} has an empty risk"));
+        }
+        if let Some(code) = self
+            .accepts
+            .iter()
+            .find(|code| !ACCEPTABLE_CODES.contains(&code.as_str()))
+        {
+            return Err(format!("kit {id} cannot accept {code}"));
+        }
+        if !self.accepts.is_empty() && self.risks.is_empty() {
+            return Err(format!("kit {id} accepts a check without telling the risk"));
         }
         let mut types = Vec::new();
         for component_id in &self.component_ids {

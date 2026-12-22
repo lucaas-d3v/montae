@@ -17,6 +17,20 @@ do dono do site.
 4. A recomendação não sabe se um link é de afiliado. Preço, compatibilidade, fonte e ordem das configurações são os
    mesmos com ou sem comissão.
 
+## Preencher uma loja inteira
+
+Depois que o programa aprovar o Montaê, e não antes:
+
+```bash
+python3 tools/afiliados.py listar
+python3 tools/afiliados.py preencher --loja kabum
+python3 tools/afiliados.py preencher --loja amazon --tag SEU-ID-20
+```
+
+Rode `make test`, abra dois links e confira se chegam ao produto certo antes do PR. `remover --loja` desfaz. Repita depois
+de cadastrar ofertas novas. Shopee, AliExpress e Mercado Livre já chegam com o link pela busca de ofertas ou são gerados
+no painel da loja.
+
 ## Como preencher um link
 
 1. Entre no programa de afiliados da loja e gere o link do produto exato, o mesmo da `url` do registro:

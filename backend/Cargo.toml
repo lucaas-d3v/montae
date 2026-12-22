@@ -24,7 +24,7 @@ publish = false
 montae-core = { path = "crates/core" }
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
 serde.workspace = true
-serde_json = { version = "1.0.154", features = ["raw_value"] }
+serde_json = { version = "1.0.157", features = ["raw_value"] }
 tokio = { version = "1.54.1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 tower-http = { version = "0.7.1", features = ["catch-panic", "trace"] }
 tracing = "0.1.44"

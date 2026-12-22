@@ -124,6 +124,18 @@ describe('ConfigCard', () => {
     expect(screen.queryByText(/coincid/)).toBeNull()
   })
 
+  it('peça já tenho aparece sem preço nem loja, e o total vira falta comprar', async () => {
+    setup(
+      { ...recommended, owned_component_ids: [recommended.storage[0]?.id ?? '', recommended.psu.id] },
+      { expanded: true },
+    )
+    expect(screen.getByText('Falta comprar')).toBeTruthy()
+    expect(screen.getAllByText('Você já tem').length).toBeGreaterThan(0)
+    await userEvent.click(screen.getByRole('button', { name: 'Onde comprar' }))
+    expect(screen.queryByRole('link', { name: new RegExp(`Ver na loja.*${recommended.psu.short_name}`) })).toBeNull()
+    expect(screen.getByRole('link', { name: `Ver na loja KaBuM!: ${recommended.cpu.short_name}` })).toBeTruthy()
+  })
+
   it('dispara as ações', async () => {
     const handlers = setup(recommended)
     await userEvent.click(screen.getByRole('button', { name: /^Levar para a bancada: Opção 1$/ }))

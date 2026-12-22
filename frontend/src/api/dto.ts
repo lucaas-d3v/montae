@@ -177,6 +177,8 @@ export interface BuildConfigOut {
   incomparable_price_component_ids: string[]
   spec_conflict_component_ids: string[]
   power_missing_component_ids: string[]
+  /** Peças que a pessoa já tem nesta montagem; não entram no total. Ausente no backend antigo vale []. */
+  owned_component_ids: string[]
 }
 
 export interface ReviewReasonOut {
@@ -223,6 +225,8 @@ export interface MountRecommendRequest {
   budget_cents: number
   /** Peças fixadas pelo usuário (no máximo uma por categoria de montagem). */
   must_use_existing?: string[]
+  /** Peças que a pessoa já tem: fixas, mas custando zero no total. */
+  owned_component_ids?: string[]
 }
 
 /** `POST /api/v1/mount/check`: avaliação das peças escolhidas à mão, mesmo com a montagem incompleta. */

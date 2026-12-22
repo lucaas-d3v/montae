@@ -247,6 +247,19 @@ describe('Montagem por orçamento', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Montar sem as peças' }))
     await waitFor(() => expect(location()).toBe('/montar/orcamento?orcamento=500000'))
   })
+
+  it('envia ja_tenho da URL como owned_component_ids e permite desligar a marcação', async () => {
+    const first = recommendFixture.configs[0]
+    const storageId = first?.storage[0]?.id ?? ''
+    const fetchMock = stubApi({ recommend: () => jsonResponse(listFixture) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: `/montar/orcamento?orcamento=500000&ja_tenho=${storageId}` })
+    expect(await screen.findByText('Com 1 peça que você já tem')).toBeTruthy()
+    expect(screen.getByText(/o orçamento vale só para o que falta comprar/)).toBeTruthy()
+    const call = fetchMock.mock.calls.find(([url]) => String(url).includes('recommend'))
+    expect(recommendBody(call)).toEqual({ budget_cents: 500_000, owned_component_ids: [storageId] })
+    await userEvent.click(screen.getByRole('button', { name: 'Comprar todas as peças' }))
+    await waitFor(() => expect(location()).toBe('/montar/orcamento?orcamento=500000'))
+  })
 })
 
 describe('Catálogo', () => {

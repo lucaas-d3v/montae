@@ -1,11 +1,14 @@
-import { SLOT_ORDER, isSlot } from '../../lib/ids'
-import { INITIAL_SNAPSHOT, type BuildOrigin, type BuildSlots, type BuildSnapshot } from './buildReducer'
+import { SLOT_ORDER, isSlot, type Slot } from '../../lib/ids'
+import { INITIAL_SNAPSHOT, normalizeOwned, type BuildOrigin, type BuildSlots, type BuildSnapshot } from './buildReducer'
 
 export const STORAGE_KEY = 'montae.build'
+/** Versão 1 sem `owned` continua válida: montagem salva no formato antigo abre com tudo "vou comprar". */
 export const STORAGE_VERSION = 1
 
-interface StoredBuild extends BuildSnapshot {
+interface StoredBuild extends Omit<BuildSnapshot, 'owned'> {
   version: number
+  /** Omitido quando nenhuma peça está marcada, para o formato salvo continuar o de antes. */
+  owned?: Slot[]
 }
 
 function parseSlots(value: unknown): BuildSlots | null {
@@ -29,6 +32,13 @@ function parseOrigin(value: unknown): BuildOrigin | null {
   return null
 }
 
+/** Slots "já tenho" do formato salvo. Ausente (formato antigo) vale lista vazia. */
+function parseOwned(value: unknown, slots: BuildSlots): Slot[] | null {
+  if (value === undefined) return []
+  if (!Array.isArray(value) || value.some((entry) => typeof entry !== 'string' || !isSlot(entry))) return null
+  return normalizeOwned(slots, value as Slot[])
+}
+
 /** Valida o que veio do armazenamento; versão diferente ou forma inválida viram `null`. */
 export function parseStored(raw: string | null): BuildSnapshot | null {
   if (!raw) return null
@@ -46,7 +56,9 @@ export function parseStored(raw: string | null): BuildSnapshot | null {
   const budget = record['budgetCents']
   const budgetValid = budget === null || (typeof budget === 'number' && Number.isSafeInteger(budget) && budget >= 0)
   if (!slots || !origin || !budgetValid) return null
-  return { budgetCents: budget as number | null, slots, origin }
+  const owned = parseOwned(record['owned'], slots)
+  if (!owned) return null
+  return { budgetCents: budget as number | null, slots, owned, origin }
 }
 
 function storage(): Storage | null {
@@ -78,7 +90,14 @@ export function saveBuild(snapshot: BuildSnapshot): void {
     const id = snapshot.slots[slot]
     if (id) slots[slot] = id
   }
-  const payload: StoredBuild = { version: STORAGE_VERSION, budgetCents: snapshot.budgetCents, slots, origin: snapshot.origin }
+  const owned = normalizeOwned(snapshot.slots, snapshot.owned)
+  const payload: StoredBuild = {
+    version: STORAGE_VERSION,
+    budgetCents: snapshot.budgetCents,
+    slots,
+    ...(owned.length > 0 ? { owned } : {}),
+    origin: snapshot.origin,
+  }
   try {
     store.setItem(STORAGE_KEY, JSON.stringify(payload))
   } catch {

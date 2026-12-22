@@ -66,7 +66,7 @@ export function ConfigCard({
         <div className={styles.price}>
           {total !== null ? (
             <>
-              <p className={styles.priceLabel}>Total</p>
+              <p className={styles.priceLabel}>{config.owned_component_ids.length > 0 ? 'Falta comprar' : 'Total'}</p>
               <p className={`${styles.total} num`}>{formatBRL(total)}</p>
               {difference !== null ? (
                 <p className={`${styles.difference} num`} data-over={difference < 0}>

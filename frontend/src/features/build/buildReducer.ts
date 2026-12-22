@@ -8,6 +8,29 @@ export function benchIds(slots: BuildSlots): string[] {
   })
 }
 
+/** Slots marcados como "já tenho", só onde há peça, na ordem dos slots. */
+export function normalizeOwned(slots: BuildSlots, owned: readonly Slot[] | undefined): Slot[] {
+  if (!owned) return []
+  const wanted = new Set(owned)
+  return SLOT_ORDER.filter((slot) => wanted.has(slot) && slots[slot] !== undefined)
+}
+
+/** IDs das peças já tenho, na ordem dos slots. */
+export function benchOwnedIds(slots: BuildSlots, owned: readonly Slot[]): string[] {
+  return SLOT_ORDER.flatMap((slot) => {
+    const id = slots[slot]
+    return id && owned.includes(slot) ? [id] : []
+  })
+}
+
+/** IDs das peças que a pessoa vai comprar (as demais da bancada), na ordem dos slots. */
+export function benchToBuyIds(slots: BuildSlots, owned: readonly Slot[]): string[] {
+  return SLOT_ORDER.flatMap((slot) => {
+    const id = slots[slot]
+    return id && !owned.includes(slot) ? [id] : []
+  })
+}
+
 /** Chave estável de um conjunto de peças fixadas. */
 export function pinKey(ids: readonly string[] | undefined): string {
   return ids ? [...ids].sort().join(',') : ''
@@ -21,6 +44,8 @@ export type BuildSlots = Partial<Record<Slot, string>>
 export interface BuildSnapshot {
   budgetCents: number | null
   slots: BuildSlots
+  /** Slots cuja peça a pessoa já tem: não entra no total, vai como `owned_component_ids`. */
+  owned: Slot[]
   origin: BuildOrigin
 }
 
@@ -34,23 +59,25 @@ export interface BuildState extends BuildSnapshot {
 export type BuildAction =
   | { type: 'setSlot'; slot: Slot; componentId: string; name: string }
   | { type: 'removeSlot'; slot: Slot; name: string }
+  | { type: 'toggleOwned'; slot: Slot; name: string }
   | { type: 'setBudget'; budgetCents: number | null }
-  | { type: 'applyConfig'; configId: string; budgetCents: number; slots: BuildSlots; label: string }
+  | { type: 'applyConfig'; configId: string; budgetCents: number; slots: BuildSlots; label: string; owned?: readonly Slot[] }
   | { type: 'clear' }
   | { type: 'undo' }
 
 export const INITIAL_SNAPSHOT: BuildSnapshot = {
   budgetCents: null,
   slots: {},
+  owned: [],
   origin: { type: 'manual' },
 }
 
 export function initialState(snapshot: BuildSnapshot = INITIAL_SNAPSHOT): BuildState {
-  return { ...snapshot, undo: null, announcement: '' }
+  return { ...snapshot, owned: normalizeOwned(snapshot.slots, snapshot.owned), undo: null, announcement: '' }
 }
 
 function snapshotOf(state: BuildState): BuildSnapshot {
-  return { budgetCents: state.budgetCents, slots: state.slots, origin: state.origin }
+  return { budgetCents: state.budgetCents, slots: state.slots, owned: state.owned, origin: state.origin }
 }
 
 /** Puro e previsível: ação sem efeito devolve o mesmo objeto, o que evita novas renderizações. */
@@ -61,6 +88,8 @@ export function buildReducer(state: BuildState, action: BuildAction): BuildState
       return {
         ...state,
         slots: { ...state.slots, [action.slot]: action.componentId },
+        // Peça nova entra como "vou comprar", mesmo que a anterior fosse já tenho.
+        owned: state.owned.filter((slot) => slot !== action.slot),
         origin: { type: 'manual' },
         undo: null,
         announcement: `${action.name} colocado na bancada.`,
@@ -70,7 +99,22 @@ export function buildReducer(state: BuildState, action: BuildAction): BuildState
       if (state.slots[action.slot] === undefined) return state
       const slots = { ...state.slots }
       delete slots[action.slot]
-      return { ...state, slots, origin: { type: 'manual' }, undo: null, announcement: `${action.name} removido da bancada.` }
+      return { ...state, slots, owned: state.owned.filter((slot) => slot !== action.slot), origin: { type: 'manual' }, undo: null, announcement: `${action.name} removido da bancada.` }
+    }
+    case 'toggleOwned': {
+      if (state.slots[action.slot] === undefined) return state
+      const owned = state.owned.includes(action.slot)
+        ? state.owned.filter((slot) => slot !== action.slot)
+        : normalizeOwned(state.slots, [...state.owned, action.slot])
+      return {
+        ...state,
+        owned,
+        origin: { type: 'manual' },
+        undo: null,
+        announcement: state.owned.includes(action.slot)
+          ? `${action.name} marcado como vou comprar.`
+          : `${action.name} marcado como já tenho.`,
+      }
     }
     case 'setBudget': {
       if (state.budgetCents === action.budgetCents) return state
@@ -80,13 +124,14 @@ export function buildReducer(state: BuildState, action: BuildAction): BuildState
       return {
         budgetCents: action.budgetCents,
         slots: action.slots,
+        owned: normalizeOwned(action.slots, action.owned),
         origin: { type: 'config', configId: action.configId, budgetCents: action.budgetCents },
         undo: snapshotOf(state),
         announcement: `${action.label} levada para a bancada.`,
       }
     case 'clear': {
       if (Object.keys(state.slots).length === 0) return state
-      return { ...state, slots: {}, origin: { type: 'manual' }, undo: snapshotOf(state), announcement: 'Bancada limpa.' }
+      return { ...state, slots: {}, owned: [], origin: { type: 'manual' }, undo: snapshotOf(state), announcement: 'Bancada limpa.' }
     }
     case 'undo': {
       if (!state.undo) return state

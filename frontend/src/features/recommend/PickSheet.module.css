@@ -378,7 +378,7 @@
 
 @media print {
   .sheet {
-    gap: 5mm;
+    gap: 4mm;
     padding: 0;
     background: none;
   }
@@ -394,12 +394,19 @@
     display: none;
   }
 
+  .store a {
+    min-height: 0;
+  }
+
   .rows {
     margin-inline: 0;
   }
 
   .row {
     grid-template-columns: 8.5rem minmax(0, 1fr) auto 9rem;
+    /* No papel ninguém toca na linha: mais baixa, a lista inteira cabe em uma página. */
+    min-height: 34px;
+    padding-block: 0;
     break-inside: avoid;
     border-bottom: 1px solid var(--paper-line);
   }

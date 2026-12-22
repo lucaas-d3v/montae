@@ -257,6 +257,8 @@ export interface MountRecommendResponse {
   configs_pagination: PageInfoOut
   review_candidates: ReviewCandidateOut[]
   review_candidates_pagination: PageInfoOut
+  /** A busca parou no limite: `review_candidates` pode estar incompleta. */
+  limit_reached: boolean
   explanation: string | null
 }
 

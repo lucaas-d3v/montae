@@ -50,7 +50,7 @@ export function CatalogGate({ children }: CatalogGateProps) {
           <>
             <p>
               {data.catalog.state === 'unavailable'
-                ? 'O backend está no ar, mas não encontrou o arquivo de catálogo. Sem ele não há componentes nem recomendações.'
+                ? 'O site está no ar, mas a lista de peças não carregou. Sem ela, não dá para montar nem recomendar PCs.'
                 : 'O catálogo foi carregado, mas ainda não tem componentes publicados.'}
             </p>
             {explanation ? (

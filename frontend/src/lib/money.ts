@@ -65,6 +65,13 @@ export function parseBRLInput(raw: string): number | null {
   return cents
 }
 
+/** Acima disso o valor quase certamente é erro de digitação: nenhum PC do catálogo chega perto. */
+export const MAX_BUDGET_CENTS = 100_000_000
+
+export function isPlausibleBudget(cents: number): boolean {
+  return cents > 0 && cents <= MAX_BUDGET_CENTS
+}
+
 /** Soma segura de centavos; lança em overflow em vez de arredondar. */
 export function sumCents(values: readonly number[]): number {
   let total = 0

@@ -16,6 +16,7 @@ import { BudgetForm } from '../features/recommend/BudgetForm'
 import { configLabel, configToBuildSlots, configToOwnedSlots } from '../features/recommend/configHelpers'
 import { RecommendResults } from '../features/recommend/RecommendResults'
 import { useRecommend } from '../features/recommend/useRecommend'
+import { isPlausibleBudget } from '../lib/money'
 import { readIds, readInt, readPage, withParams } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './Budget.module.css'
@@ -41,7 +42,10 @@ function ResultsSkeleton() {
 export function Component() {
   useDocumentTitle('Montar por orçamento')
   const [params, setParams] = useSearchParams()
-  const budgetCents = readInt(params, 'orcamento')
+  const linkBudget = readInt(params, 'orcamento')
+  const budgetCents = linkBudget !== null && isPlausibleBudget(linkBudget) ? linkBudget : null
+  // Um link quebrado ou editado à mão não pode parecer que a página ignorou a pessoa.
+  const brokenLink = budgetCents === null && Boolean(params.get('orcamento'))
   const configPage = readPage(params, 'config_page')
   const reviewPage = readPage(params, 'review_page')
   const expandedId = params.get('config')
@@ -145,7 +149,7 @@ export function Component() {
       </header>
 
       <Panel as="section" aria-label="Orçamento">
-        <BudgetForm budgetCents={budgetCents ?? benchBudget} onSubmit={submitBudget} busy={result.isFetching} serverError={serverFieldError} />
+        <BudgetForm budgetCents={brokenLink ? null : (budgetCents ?? benchBudget)} onSubmit={submitBudget} busy={result.isFetching} serverError={serverFieldError ?? (brokenLink ? 'O valor que veio no link não é válido. Digite quanto você quer gastar.' : null)} />
       </Panel>
 
       {pins.length > 0 && budgetCents !== null ? (

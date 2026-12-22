@@ -429,6 +429,7 @@ export function parseRecommendResponse(value: unknown): MountRecommendResponse {
     configs_pagination: parsePageInfo(o['configs_pagination'], `${path}.configs_pagination`),
     review_candidates: arr(o, 'review_candidates', path, parseReviewCandidate),
     review_candidates_pagination: parsePageInfo(o['review_candidates_pagination'], `${path}.review_candidates_pagination`),
+    limit_reached: o['limit_reached'] === true,
     explanation: optStr(o, 'explanation', path),
   }
 }

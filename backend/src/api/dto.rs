@@ -392,5 +392,8 @@ pub struct MountRecommendResponse<'a> {
     pub configs_pagination: PageInfoOut,
     pub review_candidates: Vec<ReviewCandidateOut<'a>>,
     pub review_candidates_pagination: PageInfoOut,
+    /// A busca parou no limite de combinações: `review_candidates` pode estar incompleta. As
+    /// recomendadas são percorridas primeiro.
+    pub limit_reached: bool,
     pub explanation: Option<String>,
 }

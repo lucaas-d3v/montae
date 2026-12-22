@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Field } from '../../components/ui/Field'
 import { MoneyInput } from '../../components/ui/MoneyInput'
-import { formatBRL, parseBRLInput } from '../../lib/money'
+import { MAX_BUDGET_CENTS, formatBRL, isPlausibleBudget, parseBRLInput } from '../../lib/money'
 import styles from './BudgetForm.module.css'
 
 const PRESETS = [200_000, 300_000, 400_000, 800_000] as const
@@ -42,6 +42,10 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
     const cents = parseBRLInput(text)
     if (cents === null) {
       setLocalError('Informe um valor em reais, como 3000, 3.000 ou 3.000,00.')
+      return
+    }
+    if (!isPlausibleBudget(cents)) {
+      setLocalError(cents === 0 ? 'Digite um valor maior que zero.' : `Confira os zeros: o limite aqui é ${formatBRL(MAX_BUDGET_CENTS).replace(',00', '')}.`)
       return
     }
     setLocalError(null)

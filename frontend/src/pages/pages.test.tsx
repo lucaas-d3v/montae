@@ -107,6 +107,32 @@ describe('Montagem por orçamento', () => {
     expect(location()).toBe('/montar/orcamento?orcamento=625400')
   })
 
+  it.each(['abc', '-5', '0', '99999999999999'])('link com orçamento "%s" explica o problema e não consulta o motor', async (value) => {
+    const fetchMock = stubApi()
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: `/montar/orcamento?orcamento=${value}`, build: { slots: {}, budgetCents: 300_000 } })
+    expect(await screen.findByText('O valor que veio no link não é válido. Digite quanto você quer gastar.')).toBeTruthy()
+    expect((screen.getByLabelText('Quanto você pretende gastar?') as HTMLInputElement).value).toBe('')
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('recommend'))).toBe(false)
+  })
+
+  it.each([
+    ['0', 'Digite um valor maior que zero.'],
+    ['999.999.999.999', 'Confira os zeros: o limite aqui é R$ 1.000.000.'],
+  ])('recusa %s no campo', async (typed, message) => {
+    stubApi()
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento' })
+    await userEvent.type(screen.getByLabelText('Quanto você pretende gastar?'), typed)
+    await userEvent.click(screen.getByRole('button', { name: 'Montar meu PC' }))
+    expect(screen.getByText(message)).toBeTruthy()
+  })
+
+  it('quando sobra dinheiro e nada compensa, diz para guardar', async () => {
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, next_upgrade: null }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
+    expect(await screen.findByText(/^Sobram/, { selector: 'p:not([class*="left"])' })).toBeTruthy()
+    expect(screen.getByText(/dá para guardar a diferença/)).toBeTruthy()
+  })
+
   it('sem próximo passo, não sugere gastar mais', async () => {
     stubApi({ recommend: () => jsonResponse({ ...recommendFixture, next_upgrade: null }) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })

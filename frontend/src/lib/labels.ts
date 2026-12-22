@@ -165,7 +165,7 @@ export const CATALOG_STATE_LABELS: Record<CatalogState, StatusLabel> = {
     short: 'Indisponível',
     tone: 'error',
     icon: 'alert',
-    description: 'O arquivo de catálogo não foi encontrado pelo backend.',
+    description: 'A lista de peças não carregou.',
   },
 }
 

@@ -506,6 +506,7 @@ pub fn recommend_at(
             })
             .collect(),
         review_candidates_pagination,
+        limit_reached: found.limit_reached,
         explanation,
     };
     Ok(serde_json::to_vec(&response).expect("a resposta é sempre serializável"))

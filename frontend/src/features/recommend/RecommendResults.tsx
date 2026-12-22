@@ -43,6 +43,14 @@ function plural(count: number, one: string, many: string): string {
   return `${count.toLocaleString('pt-BR')} ${count === 1 ? one : many}`
 }
 
+/** Sobra de pelo menos 10% sem próximo passo que compense; `null` nos demais casos. */
+function spareBudget(data: MountRecommendResponse, budgetCents: number): number | null {
+  const best = data.picks[data.picks.length - 1]?.config.total_price_cents ?? null
+  if (best === null || data.next_upgrade !== null) return null
+  const left = budgetCents - best
+  return left * 10 >= budgetCents ? left : null
+}
+
 /**
  * O chamador passa `key={budgetCents}`: o estado financeiro depende do orçamento, então comparação e
  * abertura de "Em revisão" recomeçam a cada novo valor.
@@ -73,6 +81,7 @@ export function RecommendResults({
   const recommendedHeading = useRef<HTMLHeadingElement>(null)
   const reviewHeading = useRef<HTMLHeadingElement>(null)
   const cheapest = data.cheapest_available
+  const spare = spareBudget(data, budgetCents)
   const suggestion = hasRecommended || cheapest ? null : suggestBudget(data.review_candidates)
   const deepLink = expandedId !== null || data.configs_pagination.page > 1 || data.review_candidates_pagination.page > 1
   const [allChoice, setAllChoice] = useState<boolean | null>(null)
@@ -112,6 +121,11 @@ export function RecommendResults({
 
       {data.picks.length > 0 ? <Picks picks={data.picks} selected={pick} budgetCents={budgetCents} catalogById={catalogById} onSelect={onPick} onEdit={onEdit} /> : null}
       {data.next_upgrade ? <NextUpgrade upgrade={data.next_upgrade} budgetCents={budgetCents} onSuggest={onSuggest} /> : null}
+      {spare !== null ? (
+        <p className={styles.spare}>
+          Sobram <span className="num">{formatBRL(spare)}</span> do seu valor. Não achamos uma melhoria que valha a pena perto dele, então dá para guardar a diferença.
+        </p>
+      ) : null}
 
       {!hasRecommended && cheapest && cheapest.total_price_cents !== null ? (
         <section aria-labelledby="titulo-minimo" className={styles.section}>
@@ -186,7 +200,7 @@ export function RecommendResults({
           <h2 id="titulo-revisao" ref={reviewHeading} tabIndex={-1} className={styles.sectionTitle}>
             Com ressalva <span className={`${styles.count} num`}>{reviewTotal.toLocaleString('pt-BR')}</span>
           </h2>
-          <p className={styles.sectionHint}>Passam do valor, têm peça esgotada ou alguma compatibilidade que não deu para confirmar.</p>
+          <p className={styles.sectionHint}>Passam do valor, têm peça esgotada ou alguma compatibilidade que não deu para confirmar.{data.limit_reached ? ' A busca parou em 50 mil combinações, então esta lista não está completa. As que cabem no valor estão todas.' : ''}</p>
           {reviewTotal > 0 ? (
             <Button size="sm" aria-expanded={reviewOpen} aria-controls="lista-revisao" iconEnd="chevron-down" onClick={() => setReviewChoice(!reviewOpen)}>
               {reviewOpen ? 'Ocultar com ressalva' : 'Mostrar com ressalva'}

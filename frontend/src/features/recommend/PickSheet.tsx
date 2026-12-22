@@ -146,7 +146,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
             <span className="num">{formatBRL(pix.cents)}</span>
           </p>
         ) : null}
-        {left !== null && !sample ? <p className={`${styles.left} num`}>{left >= 0 ? `Sobram ${formatBRL(left)} dos seus ${wholeReais(budgetCents)}.` : `Passa ${formatBRL(-left)} dos seus ${wholeReais(budgetCents)}.`}</p> : null}
+        {left !== null && !sample ? <p className={`${styles.left} num`}>{left >= 0 ? `Sobram ${formatBRL(left)} dos seus ${wholeReais(budgetCents)}.` : `São ${formatBRL(-left)} a mais do que os seus ${wholeReais(budgetCents)}.`}</p> : null}
       </div>
 
       {sample ? null : (

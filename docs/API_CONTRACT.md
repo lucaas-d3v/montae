@@ -177,6 +177,8 @@ A resposta traz, além das listas completas:
   o formato de um item de `configs`, com `financial_status: "over_budget"`; `over_budget_cents` é quanto o total passa do
   orçamento; `improved` lista o que melhora (`cpu`, `ram`, `storage`, `gpu`). Nada dessa lista piora, e fora o preço a
   montagem atende a todos os critérios de recomendação. Regras em `docs/DESEMPENHO.md`.
+- `limit_reached`: a busca parou em 50.000 combinações. `review_candidates` pode estar incompleta; as recomendadas são
+  percorridas primeiro (`tests/engine_coverage.rs`). A soma dos dois `total` é o número de montagens geradas.
 
 Todo componente tem `short_name`, o nome curto para listas. Sem um no catálogo, repete `name`.
 

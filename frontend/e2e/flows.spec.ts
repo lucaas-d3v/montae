@@ -1,6 +1,6 @@
 import guides from '../guides/guides.json' with { type: 'json' }
 import { expect, test } from './fixtures.ts'
-import { brl, collectPageErrors, count, realCatalog, realRecommend, sheet, showAll } from './helpers.ts'
+import { brl, collectPageErrors, count, expectNoHorizontalOverflow, realCatalog, realRecommend, sheet, showAll } from './helpers.ts'
 
 // Com este processador, o PC mais barato é todo de peças avulsas e confirmadas.
 const LOOSE = { mustUseExisting: ['cpu-amd-ryzen-3-3200g'] }
@@ -265,6 +265,33 @@ test.describe('Montagem por orçamento', () => {
     await page.goto('/montar/orcamento?orcamento=300000&modo=seguro')
     await expect(sheet(page)).toBeVisible()
     await expect(page.getByText('Sai barato porque tem risco')).toHaveCount(0)
+  })
+
+  test('o exemplo da home não traz kit de risco, e o link abre o mesmo PC', async ({ page }) => {
+    await page.goto('/')
+    const sample = page.getByRole('article', { name: 'O melhor PC até R$ 5.000' })
+    const total = await sample.locator('p > strong').innerText()
+    await expect(page.getByText('Sai barato porque tem risco')).toHaveCount(0)
+    await page.getByRole('link', { name: 'Abrir este PC com os links das lojas' }).click()
+    await expect(page).toHaveURL(/modo=seguro/)
+    await expect(sheet(page).getByRole('link', { name: /^Ver na / }).first()).toBeVisible()
+    await expect(sheet(page).locator('p > strong')).toHaveText(total)
+  })
+
+  test('se um kit de risco chegar ao exemplo da home, o risco vem antes do total', async ({ page, request }) => {
+    const real = await realRecommend(request, 500_000)
+    const risks = real.picks[real.picks.length - 1]?.config.kit?.risks ?? []
+    if (risks.length === 0) throw new Error('o catálogo de referência mudou: o teste precisa de um kit de risco no melhor PC de R$ 5.000')
+    await page.route('**/api/v1/mount/recommend**', (route) => route.fulfill({ json: real }))
+    await page.setViewportSize({ width: 360, height: 780 })
+    await page.goto('/')
+    const sample = page.getByRole('article', { name: 'O melhor PC até R$ 5.000' })
+    const totalBox = await sample.locator('p > strong').boundingBox()
+    for (const text of risks) {
+      const box = await sample.getByText(text).boundingBox()
+      expect((box?.y ?? Infinity) + (box?.height ?? 0)).toBeLessThanOrEqual(totalBox?.y ?? 0)
+    }
+    await expectNoHorizontalOverflow(page)
   })
 
   test('com dois pentes iguais, a lista manda comprar as 2 unidades no mesmo anúncio', async ({ page }) => {

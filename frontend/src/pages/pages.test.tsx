@@ -12,6 +12,7 @@ import catalogUnavailable from '../test/fixtures/catalog-unavailable.json'
 import errorNoConfig from '../test/fixtures/error-no-config-match.json'
 import errorValidation from '../test/fixtures/error-validation.json'
 import recommendFixture from '../test/fixtures/recommend-500000.json'
+import kitFixture from '../test/fixtures/recommend-90000-kit.json'
 import reviewFixture from '../test/fixtures/recommend-100000-review-only.json'
 import { formatBRL } from '../lib/money'
 import { makeCheck } from '../test/factories'
@@ -680,6 +681,27 @@ describe('Início e Como funciona', () => {
     const strip = await screen.findByRole('link', { name: /Processadores/ })
     expect(strip.textContent).toContain(String(cpuCount))
     expect(strip.getAttribute('href')).toBe('/catalogo?tipo=cpu')
+  })
+
+  it('o exemplo do início pede o modo Seguro, e o link abre o mesmo PC', async () => {
+    const fetchMock = stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    renderRoute(<HomePage />)
+    const sample = await screen.findByRole('article', { name: 'O melhor PC até R$ 5.000' })
+    const calls = fetchMock.mock.calls.filter(([url]) => String(url).includes('recommend'))
+    expect(calls.map(recommendBody)).toEqual([{ budget_cents: 500_000, store_sold_only: true }])
+    expect(screen.getByRole('link', { name: 'Abrir este PC com os links das lojas' }).getAttribute('href')).toBe('/montar/orcamento?orcamento=500000&modo=seguro')
+    // Cada linha usa a oferta da própria loja, a mesma que o motor somou.
+    const gpu = catalogFixture.components.find((component) => component.id === recommendFixture.picks.at(-1)!.config.gpu!.id)!
+    const offer = gpu.prices.find((price) => price.id === gpu.store_price_id)
+    const row = within(sample).getByText(gpu.short_name).closest('li') as HTMLElement
+    expect(within(row).getByText(offer ? formatBRL(offer.price_cents) : 'Sem preço')).toBeTruthy()
+  })
+
+  it('se um kit com risco chegar ao exemplo do início, o risco aparece', async () => {
+    stubApi({ recommend: () => jsonResponse(kitFixture) })
+    renderRoute(<HomePage />)
+    const sample = await screen.findByRole('article')
+    for (const risk of kitFixture.picks[0]!.config.kit!.risks) expect(within(sample).getByText(risk)).toBeTruthy()
   })
 
   it('início leva o orçamento para a página de montagem', async () => {

@@ -29,6 +29,13 @@
   min-height: 480px;
 }
 
+.sampleNote {
+  max-width: 62ch;
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
 .sampleLink {
   display: inline-flex;
   align-items: center;

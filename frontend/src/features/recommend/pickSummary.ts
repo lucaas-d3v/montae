@@ -183,7 +183,7 @@ export function configNotices(config: BuildConfigOut): string[] {
   ].filter((notice): notice is string => notice !== null)
 }
 
-/** Texto simples para colar em conversa. */
+/** Texto simples para colar em conversa. Como na folha, risco e avisos vêm antes do total. */
 export function listText(title: string, rows: readonly SheetRow[], totalCents: number | null, url: string, notices: readonly string[] = [], payWithPix = false): string {
   const lines = rows.map((row) =>
     row.boxed
@@ -195,5 +195,5 @@ export function listText(title: string, rows: readonly SheetRow[], totalCents: n
       : `${row.category}: ${row.name}${row.cents !== null ? `, ${formatBRL(row.cents)}${row.entry?.price_store ? ` na ${row.entry.price_store}` : ''}` : ''}${row.kit === 'lead' ? ' (kit)' : ''}`,
   )
   const totalLabel = `${rows.some((row) => row.owned) ? 'Falta comprar' : 'Total'}${payWithPix ? ' no PIX' : ''}`
-  return [title, ...lines, totalCents !== null ? `${totalLabel}: ${formatBRL(totalCents)}` : null, ...notices, url].filter(Boolean).join('\n')
+  return [title, ...lines, ...notices, totalCents !== null ? `${totalLabel}: ${formatBRL(totalCents)}` : null, url].filter(Boolean).join('\n')
 }

@@ -279,10 +279,22 @@ impl Catalog {
                 price.currency == currency && (!buying.store_sold_only || price.from_the_store())
             })
             .min_by_key(|price| {
-                let usable = price.in_stock == Some(true)
-                    && self.price_freshness(price, now_utc_micros) != Some(PriceFreshness::Stale);
-                (!usable, price.cents_when(buying.pay_with_pix))
+                (
+                    !self.is_usable(price, now_utc_micros),
+                    price.cents_when(buying.pay_with_pix),
+                )
             })
+    }
+
+    /// Se a oferta pode ser recomendada: em estoque e dentro da validade.
+    fn is_usable(&self, price: &PriceRecord, now_utc_micros: i64) -> bool {
+        price.in_stock == Some(true) && !self.is_price_stale(price, now_utc_micros)
+    }
+
+    /// Se a peça ou o kit tem alguma oferta em BRL que pode ser recomendada.
+    pub fn is_for_sale(&self, id: &str, now_utc_micros: i64) -> bool {
+        self.price_for(id, Currency::Brl, now_utc_micros)
+            .is_some_and(|price| self.is_usable(price, now_utc_micros))
     }
 
     /// Se o componente só tem preço fora da moeda pedida. O valor não é convertido nem entra no

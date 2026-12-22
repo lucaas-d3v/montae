@@ -7,6 +7,7 @@ import { Icon } from '../../components/ui/Icon'
 import { HEADLINE_SPECS, checkText, specLabel, specValue } from '../../lib/labels'
 import { ComponentImage } from './ComponentImage'
 import { PriceTag } from './PriceTag'
+import { UnconfirmedNote } from './UnconfirmedNote'
 import styles from './ComponentCard.module.css'
 
 interface ComponentCardProps {
@@ -50,8 +51,10 @@ function headlineSpecs(component: ComponentOut): Array<{ key: string; label: str
 /** Linha densa de catálogo: identificação, dados principais, preço e ação. */
 export function ComponentCard({ component, action, fit }: ComponentCardProps) {
   const specs = headlineSpecs(component)
+  // Quem não dá para comprar avulsa e montar hoje aparece com menos destaque.
+  const quiet = component.build_status !== null && component.build_status !== 'ready'
   return (
-    <article className={styles.card}>
+    <article className={`${styles.card} ${quiet ? styles.quiet : ''}`}>
       <ComponentImage type={component.component_type} size={72} className={styles.image} />
       <div className={styles.main}>
         <h3 className={styles.name}>
@@ -67,6 +70,7 @@ export function ComponentCard({ component, action, fit }: ComponentCardProps) {
           </ul>
         ) : null}
         {fit ? <FitNote option={fit} /> : null}
+        <UnconfirmedNote component={component} className={styles.unconfirmed} />
         {component.spec_conflicts.length > 0 ? (
           <Badge tone="warning" className={styles.conflict}>
             <Icon name="alert" size={12} /> A loja publica dados que se contradizem

@@ -133,10 +133,21 @@ validade; sem nenhuma assim, a mais barata das restantes. `price_id` identifica 
 Oferta da Amazon só vale com `origin: "api"`: o catálogo com preço dela digitado à mão é recusado (`docs/AFFILIATES.md`).
 `sold_by` diz quem vende: `store` (a própria loja), `partner` (vendedor parceiro dentro dela) ou `null` (a página não deixa
 claro). `store_price_id` e `store_pix_price_id` são as ofertas escolhidas com `store_sold_only`, no cartão e no PIX, ou `null`.
-O endpoint não tem paginação.
 
-O snapshot embarcado possui **68 componentes, 3 kits e 73 preços**: 9 CPUs, 14 placas-mãe, 11 memórias, 12 SSDs, 6 fontes,
-8 GPUs, 4 coolers e 4 gabinetes, com 61 preços da KaBuM! e 12 da Terabyte. Dois pares de memória
+`build_status` diz o que dá para fazer hoje com a peça, pelas mesmas regras de `/api/v1/mount/recommend`, sem limite de
+orçamento, no cartão e com qualquer vendedor. É `null` nos componentes dentro de uma montagem.
+
+| `build_status` | Significado |
+| --- | --- |
+| `ready` | À venda avulsa e entra em pelo menos uma montagem recomendada com tudo confirmado. |
+| `kit_only` | Só entra em montagem recomendada comprada em um dos `kit_ids`, que pode ter risco. |
+| `unconfirmed` | Está à venda, mas nenhuma montagem com ela pode ser recomendada: falta par confirmado ou a ficha se contradiz. A interface avisa antes de a pessoa escolhê-la. |
+| `unavailable` | Nenhuma oferta em estoque e dentro da validade, nem avulsa nem em kit. Não diz nada sobre compatibilidade. |
+
+O endpoint não tem paginação. Os componentes vêm na ordem do arquivo; quem lista decide a ordem a partir de `build_status`.
+
+O snapshot embarcado possui **66 componentes, 3 kits e 71 preços**: 9 CPUs, 12 placas-mãe, 11 memórias, 12 SSDs, 6 fontes,
+8 GPUs, 4 coolers e 4 gabinetes, com 59 preços da KaBuM! e 12 da Terabyte. Dois pares de memória
 (`pair_of`) somam 2 itens e 3 preços calculados à resposta. O teste de integração exige
 pelo menos 49 componentes e confere a integridade referencial.
 

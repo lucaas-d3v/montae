@@ -1404,12 +1404,6 @@
       "fullName": "Processador Intel Xeon E5-2650 V4 30MB Cache 2,20 GHz Socket 2011-3 12-core - OEM"
     },
     {
-      "id": "mb-machinist-mr9a-pro",
-      "type": "motherboard",
-      "name": "Machinist MR9A Pro",
-      "fullName": "Placa Mãe E5-MR9A Pro Machinist Intel Xeon V3 e V4"
-    },
-    {
       "id": "mb-machinist-pr9-x99",
       "type": "motherboard",
       "name": "Machinist PR9 X99",
@@ -1420,12 +1414,6 @@
       "type": "motherboard",
       "name": "Oracyn Vortex Plus X99",
       "fullName": "Placa Mãe X99 Oracyn Vortex Plus DDR4 TPM 2.0 2.5G RAID"
-    },
-    {
-      "id": "mb-aitek-delta-x99",
-      "type": "motherboard",
-      "name": "Aitek Delta X99",
-      "fullName": "Placa Mãe X99 LGA 2011-3 DDR4 Xeon Micro-ATX Slot M.2 Eficiente"
     },
     {
       "id": "ram-kingston-kvr32n22s8-16",

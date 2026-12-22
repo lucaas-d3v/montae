@@ -20,6 +20,7 @@ export function makeComponent(given: Partial<ComponentOut> = {}): ComponentOut {
     price_id: null,
     pair_of: null,
     kit_ids: [],
+    build_status: null,
     pix_price_id: null,
     store_price_id: null,
     store_pix_price_id: null,

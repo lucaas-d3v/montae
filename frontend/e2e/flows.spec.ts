@@ -392,6 +392,26 @@ test.describe('Catálogo', () => {
     expect(errors).toEqual([])
   })
 
+  test('a lista abre pelo que dá para montar, e o início promete a mesma quantidade', async ({ page, request }) => {
+    const { components } = await realCatalog(request)
+    const cpus = components.filter((component) => component.component_type === 'cpu')
+    const ready = cpus.filter((component) => component.build_status === 'ready')
+    expect(ready.length).toBeGreaterThan(0)
+    const cards = page.getByRole('article')
+
+    await page.goto('/')
+    await page.getByRole('link', { name: `Processadores (${ready.length})` }).click()
+    await expect(cards).toHaveCount(ready.length)
+    await page.getByRole('button', { name: 'Limpar filtros' }).click()
+    await expect(cards).toHaveCount(cpus.length)
+
+    const cheapest = ready.reduce((best, component) => ((component.price_cents ?? Infinity) < (best.price_cents ?? Infinity) ? component : best))
+    await expect(cards.first().getByRole('link')).toHaveText(cheapest.short_name)
+    await expect(cards.first().getByText('Sem PC confirmado')).toHaveCount(0)
+    const unconfirmed = cpus.filter((component) => component.build_status === 'unconfirmed')
+    await expect(page.getByText('Sem PC confirmado', { exact: true })).toHaveCount(unconfirmed.length)
+  })
+
   test('filtros e ordenação ficam na URL e sobrevivem ao recarregar', async ({ page }) => {
     await page.goto('/catalogo?tipo=psu')
     await page.getByLabel('Preço', { exact: true }).selectOption('com')

@@ -18,6 +18,14 @@ export const COMPAT_STATUSES: readonly CompatStatus[] = ['confirmed', 'unknown',
 export type PsuAdequacy = 'adequate_by_model' | 'insufficient' | 'unknown' | 'confirmed'
 export const PSU_ADEQUACIES: readonly PsuAdequacy[] = ['adequate_by_model', 'insufficient', 'unknown', 'confirmed']
 
+/**
+ * O que dá para fazer hoje com uma peça do catálogo. `ready`: à venda avulsa e entra numa montagem recomendada com tudo
+ * confirmado. `kit_only`: só entra comprada num kit. `unconfirmed`: à venda, mas sem montagem que o motor recomende.
+ * `unavailable`: sem oferta em estoque.
+ */
+export const BUILD_STATUSES = ['ready', 'kit_only', 'unconfirmed', 'unavailable'] as const
+export type BuildStatus = (typeof BUILD_STATUSES)[number]
+
 export type RecommendationStatus = 'recommended' | 'review'
 export const RECOMMENDATION_STATUSES: readonly RecommendationStatus[] = ['recommended', 'review']
 
@@ -99,6 +107,8 @@ export interface ComponentOut {
   pair_of: string | null
   /** Kits do catálogo que trazem esta peça; vazio dentro de uma montagem. */
   kit_ids: string[]
+  /** `null` dentro de uma montagem. */
+  build_status: BuildStatus | null
   /** Oferta em destaque, a mesma que o motor soma. `null` dentro de montagens. */
   price_id: string | null
   /** A oferta usada quando a pessoa paga no PIX; pode ser de outra loja. */

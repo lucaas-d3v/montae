@@ -87,9 +87,34 @@ describe('ordenação', () => {
     expect(sortComponents(list, 'preco_desc').map((c) => c.id)).toEqual(['caro', 'barato', 'sem-a', 'dolar', 'sem-z'])
   })
 
-  it('nome e ordem do catálogo', () => {
+  it('nome', () => {
     expect(sortComponents(list, 'nome').map((c) => c.id)).toEqual(['sem-a', 'caro', 'barato', 'dolar', 'sem-z'])
-    expect(sortComponents(list, '').map((c) => c.id)).toEqual(list.map((c) => c.id))
+  })
+
+  it('a ordem padrão começa pelo que dá para montar hoje, do mais barato ao mais caro', () => {
+    const part = (id: string, build_status: ComponentOut['build_status'], cents: number | null) =>
+      makeComponent({ id, name: id, build_status, price_cents: cents, price_currency: cents === null ? null : 'BRL' })
+    const mixed = [
+      part('x99-barata', 'unconfirmed', 100),
+      part('esgotada', 'unavailable', 50),
+      part('kit', 'kit_only', null),
+      part('pronta-cara', 'ready', 90_000),
+      part('sem-dado', null, 10),
+      part('x99-cara', 'unconfirmed', 200),
+      part('pronta-barata', 'ready', 40_000),
+    ]
+    expect(sortComponents(mixed, '').map((c) => c.id)).toEqual(['pronta-barata', 'pronta-cara', 'kit', 'x99-barata', 'x99-cara', 'esgotada', 'sem-dado'])
+    // Quem pede preço recebe só preço.
+    expect(sortComponents(mixed, 'preco_asc').map((c) => c.id)[0]).toBe('sem-dado')
+  })
+
+  it('no catálogo real, nenhuma categoria abre com peça sem montagem confirmada', () => {
+    for (const category of ['cpu', 'motherboard', 'ram', 'storage', 'gpu', 'cooler', 'case', 'psu'] as const) {
+      const statuses = applyCatalogQuery(catalog.components, { ...baseQuery, category }).map((c) => c.build_status)
+      const ready = statuses.filter((status) => status === 'ready').length
+      expect(ready, category).toBeGreaterThan(0)
+      expect(statuses.slice(0, ready).every((status) => status === 'ready'), category).toBe(true)
+    }
   })
 })
 
@@ -105,6 +130,16 @@ describe('estado da URL', () => {
   it('ignora categoria e valores desconhecidos', () => {
     const query = readCatalogQuery(new URLSearchParams('tipo=nada&ordem=aleatorio&preco=talvez'), allowed)
     expect(query).toEqual({ category: 'all', search: '', facets: {}, price: '', sort: '' })
+  })
+
+  it('filtra pela situação da peça, com um valor em português na URL', () => {
+    const query = readCatalogQuery(new URLSearchParams('tipo=cpu&situacao=sem-confirmacao'), allowed)
+    expect(activeFilterCount(query)).toBe(1)
+    const found = applyCatalogQuery(catalog.components, query)
+    expect(found.map((c) => c.id)).toEqual(['cpu-intel-xeon-e5-2650-v4'])
+    const situation = FACETS.cpu.find((facet) => facet.param === 'situacao')
+    const options = facetOptions(catalog.components.filter((c) => c.component_type === 'cpu'), situation as NonNullable<typeof situation>)
+    expect(options.map((option) => option.label)).toEqual(['Entram num PC conferido', 'Sem PC confirmado', 'Só em kit'])
   })
 
   it('ignora filtros de outra categoria', () => {

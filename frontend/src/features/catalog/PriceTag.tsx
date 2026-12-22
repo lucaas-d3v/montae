@@ -14,7 +14,7 @@ export function PriceTag({ component }: PriceTagProps) {
   if (!price) {
     return (
       <div className={styles.tag}>
-        <p className={styles.none}>{component.kit_ids.length > 0 ? 'Vendida só em kit.' : 'Sem preço registrado.'}</p>
+        <p className={styles.none}>{component.kit_ids.length === 0 ? 'Sem preço registrado.' : component.build_status === 'unavailable' ? 'Vendida só em kit, sem oferta agora.' : 'Vendida só em kit.'}</p>
       </div>
     )
   }

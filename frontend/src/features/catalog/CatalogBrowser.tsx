@@ -63,6 +63,7 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
     [data.components, query.category],
   )
   const activeCount = activeFilterCount(query)
+  const ready = results.filter((component) => component.build_status === 'ready').length
   // O HTML do build traz todas as peças. Quem já rolou por elas enquanto a API acordava não perde o lugar.
   const [least] = useState(() => (import.meta.env.SSR || (entryTitle() !== null && window.scrollY > window.innerHeight) ? data.components.length : PAGE_STEP))
   const shown = Math.max(least, readInt(params, SHOWN_PARAM) ?? PAGE_STEP)
@@ -121,6 +122,11 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
         <h2 className="sr-only">Componentes</h2>
         <p className={styles.count} role="status">
           <span className="num">{results.length}</span> {results.length === 1 ? 'peça encontrada' : 'peças encontradas'}
+          {ready > 0 && ready < results.length ? (
+            <>
+              , <span className="num">{ready}</span> {ready === 1 ? 'entra' : 'entram'} num PC conferido
+            </>
+          ) : null}
         </p>
         {unfit.length > 0 ? (
           <Button size="sm" className={styles.unfit} onClick={() => update({ [FIT_PARAM]: onlyFitting ? null : 1 })}>

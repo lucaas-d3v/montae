@@ -252,6 +252,10 @@ export const SPEC_LABELS: Record<string, string> = {
   kit: 'Kit',
   modules: 'Módulos',
   thickness_mm: 'Espessura',
+  height_mm: 'Altura',
+  length_mm: 'Comprimento',
+  max_cooler_height_mm: 'Altura máxima do cooler',
+  max_gpu_length_mm: 'Comprimento máximo da placa de vídeo',
   type: 'Tipo',
 }
 
@@ -271,6 +275,10 @@ const SPEC_UNITS: Record<string, string> = {
   memory_gb: ' GB',
   fan_size_mm: ' mm',
   thickness_mm: ' mm',
+  height_mm: ' mm',
+  length_mm: ' mm',
+  max_cooler_height_mm: ' mm',
+  max_gpu_length_mm: ' mm',
   voltage: ' V',
 }
 
@@ -316,7 +324,7 @@ export const SPEC_GROUPS: ReadonlyArray<{ title: string; keys: readonly string[]
   },
   {
     title: 'Físico e conexões',
-    keys: ['form_factor', 'interface', 'pcie_version', 'sata_version', 'sata_ports', 'm2_slots', 'usb_version', 'fan_size_mm', 'thickness_mm', 'type'],
+    keys: ['form_factor', 'interface', 'pcie_version', 'sata_version', 'sata_ports', 'm2_slots', 'usb_version', 'height_mm', 'length_mm', 'max_cooler_height_mm', 'max_gpu_length_mm', 'fan_size_mm', 'thickness_mm', 'type'],
   },
 ]
 

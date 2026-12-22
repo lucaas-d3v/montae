@@ -152,7 +152,7 @@ export function Component() {
         <BudgetForm budgetCents={brokenLink ? null : (budgetCents ?? benchBudget)} onSubmit={submitBudget} busy={result.isFetching} serverError={serverFieldError ?? (brokenLink ? 'O valor que veio no link não é válido. Digite quanto você quer gastar.' : null)} />
       </Panel>
 
-      {pins.length > 0 && budgetCents !== null ? (
+      {pins.length > 0 ? (
         <Alert tone="info" live="none" title={pins.length === 1 ? 'Completando com 1 peça escolhida' : `Completando com ${pins.length} peças escolhidas`}>
           <p>Estas peças ficam em todas as montagens, e a gente completa o resto.</p>
           <p className="text-sm">{pins.map((id) => catalogById.get(id)?.short_name ?? id).join(', ')}</p>

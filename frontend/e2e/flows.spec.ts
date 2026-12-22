@@ -155,6 +155,18 @@ test.describe('Montagem por orçamento', () => {
 })
 
 test.describe('Catálogo', () => {
+  test('a página do processador diz que placas-mãe servem e monta um PC com ele', async ({ page }) => {
+    await page.goto('/catalogo/cpu-amd-ryzen-3-3200g')
+    const boards = page.getByRole('region', { name: 'Placas-mãe que servem' })
+    await expect(boards.getByRole('link', { name: 'PCYes B450' })).toBeVisible()
+    // A MSI só cita o 3200G em BIOS beta: não é confirmado, então não aparece.
+    await expect(boards.getByRole('link')).toHaveCount(1)
+    await page.getByRole('link', { name: 'Montar um PC com esta peça' }).click()
+    await expect(page.getByText('Completando com 1 peça escolhida')).toBeVisible()
+    await page.getByRole('button', { name: 'R$ 3.000' }).click()
+    await expect(sheet(page).getByRole('link', { name: 'Ryzen 3 3200G', exact: true })).toBeVisible()
+  })
+
   test('pesquisa, abre detalhes e encontra a loja com a URL exata', async ({ page, request }) => {
     const errors = collectPageErrors(page)
     const { components, catalog } = await realCatalog(request)

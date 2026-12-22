@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CATALOG_STATES, COMPAT_STATUSES, COMPONENT_TYPES, FINANCIAL_STATUSES, PLATFORMS, POWER_VALUE_BASES, PSU_ADEQUACIES, RECOMMENDATION_STATUSES } from '../api/dto'
+import catalogFixture from '../test/fixtures/catalog.json'
 import {
   BASIS_LABELS,
   CATALOG_STATE_LABELS,
@@ -89,5 +90,14 @@ describe('motivos de disponibilidade', () => {
   it('têm título próprio em português', () => {
     expect(reviewReasonLabel('unavailable_offer').title).toBe('Oferta indisponível')
     expect(reviewReasonLabel('availability_unknown').title).toBe('Disponibilidade não informada')
+  })
+})
+
+describe('fichas do catálogo', () => {
+  it('toda especificação ativa tem rótulo em português', () => {
+    const keys = new Set(catalogFixture.components.flatMap((component) => Object.keys(component.specs)))
+    // Sem rótulo, a tela mostraria a chave em inglês, como "Max gpu length mm".
+    const raw = [...keys].filter((key) => key.includes('_') && specLabel(key) === key.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase()))
+    expect(raw).toEqual([])
   })
 })

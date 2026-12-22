@@ -1,0 +1,31 @@
+.title {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-3);
+}
+
+.list {
+  max-width: 40rem;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--touch-target);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.list a {
+  overflow-wrap: anywhere;
+}
+
+.none {
+  max-width: 60ch;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.list + .none {
+  margin-top: var(--space-3);
+}

@@ -543,6 +543,29 @@ describe('Catálogo', () => {
 })
 
 describe('Detalhe do componente', () => {
+  it('diz o cooler da caixa e as placas-mãe confirmadas, da mais barata para a mais cara', async () => {
+    const boards = catalogFixture.components.filter((c) => c.component_type === 'motherboard')
+    const am4 = boards.filter((c) => c.socket === 'AM4')
+    stubApi({
+      options: (_url, init) => {
+        expect(JSON.parse(String(init?.body))).toEqual({ component_ids: ['cpu-amd-ryzen-3-3200g'], component_type: 'motherboard' })
+        return jsonResponse({ component_type: 'motherboard', options: boards.map((c) => ({ component_id: c.id, fit: c.socket === 'AM4' ? 'confirmed' : 'incompatible', problems: [] })) })
+      },
+    })
+    renderRoute(<ComponentDetailPage />, { path: '/catalogo/:id', route: '/catalogo/cpu-amd-ryzen-3-3200g' })
+    const section = await screen.findByRole('region', { name: 'Placas-mãe que servem' })
+    const names = within(section).getAllByRole('link').map((link) => link.textContent)
+    expect(names).toEqual([...am4].sort((a, b) => (a.price_cents ?? 0) - (b.price_cents ?? 0)).map((c) => c.short_name))
+    expect(screen.getByText(/O cooler AMD Wraith Stealth vem na caixa/)).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Montar um PC com esta peça' }).getAttribute('href')).toBe('/montar/orcamento?pecas=cpu-amd-ryzen-3-3200g')
+  })
+
+  it('sem par confirmado, diz isso em vez de sumir', async () => {
+    stubApi({ options: () => jsonResponse({ component_type: 'motherboard', options: [] }) })
+    renderRoute(<ComponentDetailPage />, { path: '/catalogo/:id', route: '/catalogo/cpu-intel-xeon-e5-2650-v4' })
+    expect(await screen.findByText(/Nenhuma placa-mãe do catálogo tem suporte confirmado/)).toBeTruthy()
+  })
+
   const route = (id: string) => ({ path: '/catalogo/:id', route: `/catalogo/${id}` })
 
   it('reúne especificações, observações, aviso da ilustração e ofertas', async () => {

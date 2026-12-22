@@ -47,11 +47,15 @@ const UPGRADE_MIN_POINTS: u32 = 6;
 const UPGRADE_MIN_POINTS_PER_1000_REAIS: u128 = 5;
 /// Acima disso a sugestão deixa de ser um passo e vira outro orçamento.
 const UPGRADE_MAX_OVER_PERCENT: u128 = 50;
+/// Quanto cada ponto a mais pode custar na `Best`. Sem esse teto, a R$ 10.000 ela trocava uma montagem por
+/// outra R$ 2.972 mais cara e com placa de vídeo pior, por 2 pontos.
+const MAX_CENTS_PER_POINT: i128 = 100_000;
 const BALANCED_MIN_RAM_GB: u32 = 16;
 const BALANCED_MIN_STORAGE_GB: u32 = 480;
 
 /// Até quantos níveis acima do processador a placa de vídeo ainda rende por inteiro. O que passa disso não
-/// soma pontos: senão, uma placa cara compensaria um processador que a segura (`docs/DESEMPENHO.md`).
+/// soma pontos: senão, uma placa cara compensaria um processador que a segura. E um par assim só vira destaque
+/// quando a pessoa já tem ou fixou as peças (`docs/DESEMPENHO.md`).
 const GPU_LEVELS_ABOVE_CPU: u32 = 4;
 
 /// A placa de vídeo passa do limite do processador, então parte do que ela custa não vira desempenho.
@@ -61,6 +65,14 @@ pub(super) fn gpu_outpaces_cpu(cpu: &Component, gpu: &Component) -> bool {
         (Some(cpu), Some(gpu)) => u32::from(gpu) > u32::from(cpu) + GPU_LEVELS_ABOVE_CPU,
         _ => false,
     }
+}
+
+/// Uma montagem em que [`gpu_outpaces_cpu`] vale.
+pub(super) fn outpaced(candidate: &Candidate<'_>) -> bool {
+    let selection = &candidate.selection;
+    selection
+        .gpu
+        .is_some_and(|gpu| gpu_outpaces_cpu(selection.cpu, gpu))
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -107,58 +119,75 @@ pub fn score(selection: &Selection<'_>, usage: Usage) -> Option<u32> {
     Some(gpu * weights.gpu + cpu * weights.cpu + ram + storage)
 }
 
+/// A montagem mais barata em que o processador acompanha a placa de vídeo; sem nenhuma, a mais barata.
+/// `candidates` vem em ordem crescente de total.
+pub fn cheapest<'c, 'a>(candidates: &[&'c Candidate<'a>]) -> Option<&'c Candidate<'a>> {
+    candidates
+        .iter()
+        .find(|candidate| !outpaced(candidate))
+        .or_else(|| candidates.first())
+        .copied()
+}
+
 /// Escolhe até três montagens, da mais barata para a mais cara. `recommended` vem em ordem crescente de
-/// total; por isso, em empate de nota, a primeira encontrada é a mais barata.
+/// total; por isso, em empate, a primeira encontrada é a mais barata.
 ///
-/// - `Best`: a maior nota.
-/// - `Balanced`: a maior nota gastando até a metade do caminho entre a mais barata e a melhor, com pelo
-///   menos 16 GB de RAM e 480 GB de SSD.
+/// - `Cheapest`: o menor total.
+/// - `Best`: a maior nota, desde que cada ponto a mais custe até `MAX_CENTS_PER_POINT`.
+/// - `Balanced`: com pelo menos 16 GB de RAM e 480 GB de SSD, a que mais passa da nota que o mesmo gasto daria
+///   no caminho reto entre a mais barata e a melhor. Abaixo dessa reta, seria pior negócio que a melhor.
 ///
-/// Uma opção só aparece se a nota for maior que a da anterior: pagar mais sem ganhar nada não é opção.
+/// Montagem com placa de vídeo além do processador só entra se não houver outra: é o caso de quem já tem ou
+/// fixou essas peças. Uma opção só aparece se a nota for maior que a da anterior: pagar mais sem ganhar nada
+/// não é opção.
 pub fn choose<'c, 'a>(recommended: &[&'c Candidate<'a>], usage: Usage) -> Vec<Pick<'c, 'a>> {
-    let Some(&cheapest) = recommended.first() else {
+    let Some(cheapest) = cheapest(recommended) else {
         return Vec::new();
     };
     let mut picks = vec![Pick {
         kind: PickKind::Cheapest,
         candidate: cheapest,
     }];
-    let scored: Vec<(u32, u128, &'c Candidate<'a>)> = recommended
+    let measure = |candidate: &'c Candidate<'a>| {
+        let points = i128::from(score(&candidate.selection, usage)?);
+        let cents = i128::try_from(candidate.total_cents?).ok()?;
+        Some((points, cents, candidate))
+    };
+    let Some((floor, low, _)) = measure(cheapest) else {
+        return picks;
+    };
+    let none_keeps_up = outpaced(cheapest);
+    let options: Vec<(i128, i128, &'c Candidate<'a>)> = recommended
         .iter()
-        .filter_map(|&candidate| {
-            Some((
-                score(&candidate.selection, usage)?,
-                candidate.total_cents?,
-                candidate,
-            ))
-        })
+        .filter(|candidate| none_keeps_up || !outpaced(candidate))
+        .filter_map(|&candidate| measure(candidate))
+        .filter(|(points, _, _)| *points > floor)
         .collect();
-    let top = |limit: u128, accepts: &dyn Fn(&Selection<'_>) -> bool| {
-        scored
+    // O primeiro dos maiores: `max_by_key` ficaria com o último, o mais caro.
+    let top = |value: &dyn Fn(i128, i128) -> i128,
+               accepts: &dyn Fn(i128, &Selection<'_>) -> bool| {
+        options
             .iter()
-            .filter(|(_, total, candidate)| *total <= limit && accepts(&candidate.selection))
-            .fold(None, |best: Option<&(u32, u128, _)>, item| match best {
-                Some(current) if current.0 >= item.0 => best,
-                _ => Some(item),
-            })
+            .filter(|(points, _, candidate)| accepts(*points, &candidate.selection))
+            .min_by_key(|(points, cents, _)| std::cmp::Reverse(value(*points, *cents)))
+            .copied()
     };
-    let floor = score(&cheapest.selection, usage).unwrap_or(0);
-    let Some(&(best_score, best_total, best)) = top(u128::MAX, &|_| true) else {
+    let worth = |points: i128, cents: i128| points * MAX_CENTS_PER_POINT - cents;
+    let Some((best_points, best_cents, best)) = top(&worth, &|_, _| true)
+        .filter(|(points, cents, _)| worth(*points, *cents) > worth(floor, low))
+    else {
         return picks;
     };
-    if best_score <= floor {
-        return picks;
-    }
-    let halfway = cheapest
-        .total_cents
-        .map_or(0, |low| low + (best_total - low) / 2);
-    let roomy = |selection: &Selection<'_>| {
-        capacity_gb(selection.ram) >= BALANCED_MIN_RAM_GB
+    let above_the_line = |points: i128, cents: i128| {
+        (points - floor) * (best_cents - low) - (best_points - floor) * (cents - low)
+    };
+    let roomy = |points: i128, selection: &Selection<'_>| {
+        points < best_points
+            && capacity_gb(selection.ram) >= BALANCED_MIN_RAM_GB
             && capacity_gb(selection.storage) >= BALANCED_MIN_STORAGE_GB
     };
-    if let Some(&(balanced_score, _, balanced)) = top(halfway, &roomy)
-        && balanced_score > floor
-        && balanced_score < best_score
+    if let Some((points, cents, balanced)) = top(&above_the_line, &roomy)
+        && above_the_line(points, cents) > 0
     {
         picks.push(Pick {
             kind: PickKind::Balanced,
@@ -246,7 +275,8 @@ pub fn without_risk<'c, 'a>(
 }
 
 /// A montagem acima do orçamento que mais rende por real a mais que a `best`, sem piorar processador, RAM,
-/// SSD nem placa de vídeo. Só entra a que seria recomendada se o orçamento coubesse.
+/// SSD nem placa de vídeo. Só entra a que seria recomendada se o orçamento coubesse, e nunca com uma placa de
+/// vídeo além do processador, a não ser que a `best` já tenha as mesmas duas peças.
 ///
 /// A mais barata que melhora algo não serve: sugeriria uma placa fraca por quase o preço de uma boa.
 pub fn next_upgrade<'c, 'a>(
@@ -262,9 +292,13 @@ pub fn next_upgrade<'c, 'a>(
     let only_over_budget = |candidate: &Candidate<'_>| {
         candidate.financial_status == FinancialStatus::OverBudget && buyable(candidate)
     };
+    let keeps_up = |candidate: &Candidate<'_>| {
+        let (new, old) = (&candidate.selection, &best.selection);
+        !outpaced(candidate) || (new.cpu.id == old.cpu.id && new.gpu == old.gpu)
+    };
     let (_, _, candidate) = others
         .iter()
-        .filter(|candidate| only_over_budget(candidate))
+        .filter(|candidate| only_over_budget(candidate) && keeps_up(candidate))
         .filter_map(|&candidate| {
             let total = candidate.total_cents.filter(|total| *total <= limit)?;
             let extra = total.checked_sub(best_total).filter(|extra| *extra > 0)?;

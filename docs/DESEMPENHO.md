@@ -36,14 +36,22 @@ O número é editorial. Foi escolhido para não cortar pares usuais, como Ryzen 
 de dezembro de 2026 aponta como adequado em 1080p
 (https://www.noobfeed.com/hardware/amd-ryzen-5-5500-bottleneck-test-rtx-5070-ti), e i3-12100 (5) com RTX 4060 (9).
 
-Na bancada, quem junta duas peças além desse limite recebe um aviso (`gpu_outpaces_cpu`), sem bloqueio.
+O motor também não põe um par além desse limite em destaque nem como próximo passo. Só cortar os pontos não bastava: a
+R$ 12.000 no modo Seguro, o equilibrado era um 3200G com RX 7600 (8), que empatava em nota com uma placa nível 7. A
+exceção é quem já tem ou fixou as peças e não deixa alternativa no orçamento.
+
+A bancada, a folha do PC e a lista completa avisam quando o par passa do limite (`gpu_outpaces_cpu`), sem bloqueio. A
+lista completa mostra esses PCs porque eles funcionam, e alguém pode querer trocar o processador depois.
 
 ## Opções
 
 - **Mais barato:** o menor total entre as recomendadas.
-- **Equilibrado:** a maior nota gastando até a metade do caminho entre o mais barato e o melhor, com 16 GB de RAM e 480 GB
-  de SSD.
-- **Melhor até R$ X:** a maior nota dentro do orçamento; em empate, o menor preço.
+- **Melhor até R$ X:** a maior nota dentro do orçamento, desde que cada ponto a mais custe até R$ 1.000; em empate, o menor
+  preço. Sem esse teto, a R$ 10.000 o melhor trocava a RTX 5060 por uma RTX 4060 em um PC R$ 2.972 mais caro, por 2 pontos.
+- **Equilibrado:** o que rende mais pelo que custa entre os dois, com 16 GB de RAM e 480 GB de SSD. Numa reta de preço e
+  nota entre o mais barato e o melhor, é o PC que fica mais acima dela. Abaixo da reta, ir direto ao melhor seria melhor
+  negócio, então não há equilibrado. A regra anterior, a maior nota até a metade do caminho, escolhia um PC para jogos de
+  R$ 3.055 com RX 550 quando outro, de R$ 3.510, tinha RX 580.
 
 Só entram montagens recomendadas, o que no modo Econômico inclui as de kit com risco avisado (`docs/API_CONTRACT.md`). Uma opção só aparece se a nota for maior que a da anterior, então pode haver uma ou duas.
 

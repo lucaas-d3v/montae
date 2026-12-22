@@ -60,6 +60,8 @@ pub struct BuildConfig<'a> {
     pub cpu_support: Option<&'a CpuSupport>,
     /// Placa de vídeo com comprimento não conferido; `None` sem placa ou com a medida conferida.
     pub gpu_length_unverified: Option<UnverifiedGpuLength>,
+    /// A placa de vídeo passa do que o processador acompanha. Só avisa: não muda a recomendação.
+    pub gpu_outpaces_cpu: bool,
     pub recommendation_status: RecommendationStatus,
 }
 

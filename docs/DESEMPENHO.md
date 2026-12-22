@@ -31,6 +31,18 @@ Fica em `backend/crates/core/src/mounting/picks.rs` e vai de 0 a 100:
 
 Só entram montagens recomendadas. Uma opção só aparece se a nota for maior que a da anterior, então pode haver uma ou duas.
 
+## Próximo passo
+
+A resposta pode sugerir gastar um pouco mais (`next_upgrade`). A sugestão é a montagem que mais ganha pontos por real a
+mais que a melhor opção, desde que:
+
+- passe do orçamento em até 50%;
+- ganhe pelo menos 6 pontos, o de uma classe de placa de vídeo, e 5 pontos a cada R$ 1.000;
+- não piore processador, RAM, SSD nem placa de vídeo;
+- só falte caber no orçamento para ser recomendada.
+
+A mais barata que melhora algo não serve: a R$ 2.500, ela sugeria uma RX 550 por R$ 625 quando a RX 580 custava R$ 1.000.
+
 ## Ao cadastrar uma peça
 
 CPU e GPU novas precisam de classificação e base; o teste `picks.rs` cobra. Compare com as peças já classificadas e revise

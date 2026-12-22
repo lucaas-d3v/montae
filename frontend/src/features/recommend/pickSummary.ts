@@ -1,4 +1,4 @@
-import type { BuildConfigOut, ComponentOut, PickKind } from '../../api/dto'
+import type { BuildConfigOut, ComponentOut, ComponentType, NextUpgradeOut, PickKind } from '../../api/dto'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
 import { componentPrice } from '../catalog/price'
@@ -82,6 +82,19 @@ export function pixTotal(rows: readonly SheetRow[]): PixTotal | null {
 function capacity(components: readonly ComponentOut[]): string | null {
   const value = components[0]?.specs['capacity_gb']
   return value ? `${value} GB` : null
+}
+
+const AND_LIST = new Intl.ListFormat('pt-BR', { style: 'long', type: 'conjunction' })
+
+/** O que o próximo passo compra: "16 GB de RAM" ou "RX 580 8 GB e Ryzen 5 5500", do que mais pesa ao que menos pesa. */
+export function upgradeGains({ config, improved }: NextUpgradeOut): string {
+  const names: Partial<Record<ComponentType, string | null>> = {
+    gpu: config.gpu?.short_name ?? null,
+    cpu: config.cpu.short_name,
+    ram: `${capacity(config.ram)} de RAM`,
+    storage: `SSD de ${capacity(config.storage)}`,
+  }
+  return AND_LIST.format((['gpu', 'cpu', 'ram', 'storage'] as const).flatMap((type) => (improved.includes(type) && names[type] ? [names[type]] : [])))
 }
 
 /** "Ryzen 5 5500, RX 580 8 GB, 16 GB de RAM e SSD de 500 GB". */

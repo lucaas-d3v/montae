@@ -27,6 +27,7 @@ import {
   type IncludedCooler,
   type MountCheckResponse,
   type MountRecommendResponse,
+  type NextUpgradeOut,
   type PageInfoOut,
   type PickOut,
   type PowerAssessment,
@@ -406,6 +407,16 @@ function parsePick(value: unknown, path: string): PickOut {
   return { kind: pickKind(o, 'kind', path), config: parseBuildConfig(o['config'], `${path}.config`) }
 }
 
+function parseNextUpgrade(value: unknown, path: string): NextUpgradeOut | null {
+  if (value === null || value === undefined) return null
+  const o = obj(value, path)
+  return {
+    config: parseBuildConfig(o['config'], `${path}.config`),
+    over_budget_cents: num(o, 'over_budget_cents', path),
+    improved: arr(o, 'improved', path, (entry, itemPath) => componentType({ entry }, 'entry', itemPath)),
+  }
+}
+
 export function parseRecommendResponse(value: unknown): MountRecommendResponse {
   const path = 'recommend'
   const o = obj(value, path)
@@ -413,6 +424,7 @@ export function parseRecommendResponse(value: unknown): MountRecommendResponse {
   return {
     picks: Array.isArray(o['picks']) ? arr(o, 'picks', path, parsePick) : [],
     cheapest_available: cheapest === null || cheapest === undefined ? null : parseBuildConfig(cheapest, `${path}.cheapest_available`),
+    next_upgrade: parseNextUpgrade(o['next_upgrade'], `${path}.next_upgrade`),
     configs: arr(o, 'configs', path, parseBuildConfig),
     configs_pagination: parsePageInfo(o['configs_pagination'], `${path}.configs_pagination`),
     review_candidates: arr(o, 'review_candidates', path, parseReviewCandidate),

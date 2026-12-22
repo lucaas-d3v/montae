@@ -173,6 +173,10 @@ A resposta traz, além das listas completas:
 - `picks`: até três opções em destaque, da mais barata para a mais cara. `kind` é `cheapest`, `balanced` ou `best`, e
   `config` tem o mesmo formato de um item de `configs`. Critérios em `docs/DESEMPENHO.md`. Vazia quando nada é recomendado.
 - `cheapest_available`: só quando nada cabe no orçamento, a montagem recomendável mais barata do catálogo; senão, `null`.
+- `next_upgrade`: a montagem acima do orçamento que mais rende por real a mais que a melhor opção, ou `null`. `config` tem
+  o formato de um item de `configs`, com `financial_status: "over_budget"`; `over_budget_cents` é quanto o total passa do
+  orçamento; `improved` lista o que melhora (`cpu`, `ram`, `storage`, `gpu`). Nada dessa lista piora, e fora o preço a
+  montagem atende a todos os critérios de recomendação. Regras em `docs/DESEMPENHO.md`.
 
 Todo componente tem `short_name`, o nome curto para listas. Sem um no catálogo, repete `name`.
 

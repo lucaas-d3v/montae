@@ -7,7 +7,7 @@ use montador_backend::domain::enums::{ComponentType, RecommendationStatus};
 use montador_backend::domain::mount::MountRequest;
 use montador_backend::domain::price::parse_utc_micros;
 use montador_backend::mounting::generator::{Candidate, DEFAULT_MAX_COMBOS, search_at};
-use montador_backend::mounting::picks::{PickKind, choose, score};
+use montador_backend::mounting::picks::{PickKind, choose, next_upgrade, score};
 
 fn shipped() -> Catalog {
     load_catalog_or_unavailable(&default_catalog_path()).unwrap()
@@ -104,4 +104,77 @@ fn every_active_part_has_a_short_name_and_every_cpu_and_gpu_a_tier() {
             component.id
         );
     }
+}
+
+/// Confere a sugestão contra uma busca independente nas montagens acima do orçamento.
+#[test]
+fn the_next_upgrade_is_the_best_value_and_never_worse() {
+    let catalog = shipped();
+    let at = parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap();
+    let gigabytes = |component: &montador_backend::domain::component::Component| {
+        component
+            .specs
+            .get("capacity_gb")
+            .unwrap()
+            .parse::<u32>()
+            .unwrap()
+    };
+    let gpu_level = |candidate: &Candidate<'_>| {
+        candidate
+            .selection
+            .gpu
+            .map_or(0, |gpu| gpu.performance_tier.unwrap() + 1)
+    };
+    let mut suggested = 0;
+    for budget in (180_000..=1_100_000_u128).step_by(40_000) {
+        let request = MountRequest::new(budget);
+        let found = search_at(&catalog, &request, DEFAULT_MAX_COMBOS, at).unwrap();
+        let (recommended, others): (Vec<_>, Vec<_>) = found
+            .candidates
+            .iter()
+            .partition(|c| c.recommendation_status == RecommendationStatus::Recommended);
+        let best = choose(&recommended).last().unwrap().candidate;
+        // Com orçamento de sobra, as mesmas peças seriam recomendadas: é o universo da sugestão.
+        let roomy = MountRequest::new(budget + budget / 2);
+        let affordable = search_at(&catalog, &roomy, DEFAULT_MAX_COMBOS, at).unwrap();
+        let rate = |candidate: &Candidate<'_>| {
+            let gain = i64::from(score(&candidate.selection)?) - i64::from(score(&best.selection)?);
+            let extra = candidate.total_cents? as i64 - best.total_cents? as i64;
+            (extra > 0 && gain >= 6).then(|| gain as f64 / extra as f64)
+        };
+        let keeps = |candidate: &Candidate<'_>| {
+            let (new, old) = (&candidate.selection, &best.selection);
+            new.cpu.performance_tier >= old.cpu.performance_tier
+                && gigabytes(new.ram) >= gigabytes(old.ram)
+                && gigabytes(new.storage) >= gigabytes(old.storage)
+                && gpu_level(candidate) >= gpu_level(best)
+        };
+        let expected = affordable
+            .candidates
+            .iter()
+            .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+            .filter(|c| c.total_cents.unwrap() > budget && keeps(c))
+            .filter_map(rate)
+            .filter(|rate| *rate >= 5.0 / 100_000.0)
+            .fold(None, |top: Option<f64>, rate| {
+                Some(top.map_or(rate, |top| top.max(rate)))
+            });
+
+        let upgrade = next_upgrade(best, &others, budget);
+        assert_eq!(upgrade.is_some(), expected.is_some(), "{budget}");
+        let Some(upgrade) = upgrade else { continue };
+        suggested += 1;
+        let chosen = upgrade.candidate;
+        assert!(keeps(chosen), "{budget}: {}", chosen.id);
+        assert!(
+            (rate(chosen).unwrap() - expected.unwrap()).abs() < 1e-12,
+            "{budget}"
+        );
+        assert_eq!(
+            chosen.total_cents.unwrap(),
+            budget + upgrade.over_budget_cents
+        );
+        assert!(!upgrade.improved.is_empty(), "{budget}");
+    }
+    assert!(suggested >= 5, "{suggested}");
 }

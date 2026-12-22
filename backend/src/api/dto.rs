@@ -371,12 +371,23 @@ pub struct PickOut<'a> {
     pub config: BuildConfigOut<'a>,
 }
 
+/// Quanto falta para uma montagem melhor em tudo ou igual à melhor opção.
+#[derive(Serialize)]
+pub struct NextUpgradeOut<'a> {
+    pub config: BuildConfigOut<'a>,
+    pub over_budget_cents: u128,
+    /// O que melhora: `cpu`, `ram`, `storage` ou `gpu`.
+    pub improved: &'a [ComponentType],
+}
+
 #[derive(Serialize)]
 pub struct MountRecommendResponse<'a> {
     /// Até três opções em destaque, da mais barata para a mais cara.
     pub picks: Vec<PickOut<'a>>,
     /// Só quando nada cabe no orçamento: a montagem recomendável mais barata do catálogo.
     pub cheapest_available: Option<BuildConfigOut<'a>>,
+    /// O passo seguinte à melhor opção, quando existe um perto do orçamento.
+    pub next_upgrade: Option<NextUpgradeOut<'a>>,
     pub configs: Vec<BuildConfigOut<'a>>,
     pub configs_pagination: PageInfoOut,
     pub review_candidates: Vec<ReviewCandidateOut<'a>>,

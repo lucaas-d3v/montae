@@ -97,6 +97,23 @@ describe('Montagem por orçamento', () => {
     expect(await within(sheet).findByText('R$ 1.785,63')).toBeTruthy()
   })
 
+  it('sugere o próximo passo acima do valor e leva a ele', async () => {
+    const fetchMock = stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=best' })
+    const upgrade = recommendFixture.next_upgrade
+    expect(await screen.findByRole('heading', { name: `Com mais ${formatBRL(upgrade.over_budget_cents)}, dá para levar ${upgrade.config.gpu.short_name}` })).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Ver com R$ 6.254' }))
+    await waitFor(() => expect(recommendBody(fetchMock.mock.calls.filter(([url]) => String(url).includes('recommend')).at(-1))).toEqual({ budget_cents: 625_400 }))
+    expect(location()).toBe('/montar/orcamento?orcamento=625400')
+  })
+
+  it('sem próximo passo, não sugere gastar mais', async () => {
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, next_upgrade: null }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
+    await screen.findByRole('article', { name: 'O melhor PC até R$ 5.000' })
+    expect(screen.queryByRole('heading', { name: /^Com mais/ })).toBeNull()
+  })
+
   it('valor baixo demais: diz quanto falta e mostra o PC mais barato', async () => {
     stubApi({ recommend: () => jsonResponse(reviewFixture) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=100000' })

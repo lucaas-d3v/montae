@@ -9,6 +9,7 @@ import type { BuildSlots } from '../build/buildReducer'
 import { CompareView, type CompareEntry } from './CompareView'
 import { ConfigCard } from './ConfigCard'
 import { suggestBudget } from './configHelpers'
+import { NextUpgrade } from './NextUpgrade'
 import { Picks } from './Picks'
 import { PickSheet } from './PickSheet'
 import { wholeReais } from './pickSummary'
@@ -110,6 +111,7 @@ export function RecommendResults({
       </p>
 
       {data.picks.length > 0 ? <Picks picks={data.picks} selected={pick} budgetCents={budgetCents} catalogById={catalogById} onSelect={onPick} onEdit={onEdit} /> : null}
+      {data.next_upgrade ? <NextUpgrade upgrade={data.next_upgrade} budgetCents={budgetCents} onSuggest={onSuggest} /> : null}
 
       {!hasRecommended && cheapest && cheapest.total_price_cents !== null ? (
         <section aria-labelledby="titulo-minimo" className={styles.section}>

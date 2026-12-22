@@ -239,11 +239,20 @@ export interface PickOut {
   config: BuildConfigOut
 }
 
+export interface NextUpgradeOut {
+  config: BuildConfigOut
+  over_budget_cents: number
+  /** O que melhora em relação à melhor opção; nada piora. */
+  improved: ComponentType[]
+}
+
 export interface MountRecommendResponse {
   /** Até três opções em destaque, da mais barata para a mais cara. */
   picks: PickOut[]
   /** Só quando nada cabe no orçamento: a montagem recomendável mais barata. */
   cheapest_available: BuildConfigOut | null
+  /** O passo seguinte à melhor opção, acima do orçamento. */
+  next_upgrade: NextUpgradeOut | null
   configs: BuildConfigOut[]
   configs_pagination: PageInfoOut
   review_candidates: ReviewCandidateOut[]

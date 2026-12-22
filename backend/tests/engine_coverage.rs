@@ -21,7 +21,9 @@ use montador_backend::domain::enums::{
 };
 use montador_backend::domain::mount::MountRequest;
 use montador_backend::domain::price::{PriceRecord, parse_utc_micros};
-use montador_backend::mounting::generator::{DEFAULT_MAX_COMBOS, Search, search_at};
+use montador_backend::mounting::generator::{
+    CONFIRMED_LIMIT_FACTOR, DEFAULT_MAX_COMBOS, Search, search_at,
+};
 
 const NOW: &str = "2026-11-02T00:00:00Z";
 const FRESH: &str = "2026-11-01T00:00:00Z";
@@ -554,4 +556,37 @@ fn unconfirmed_parts_never_starve_the_recommendations() {
             .iter()
             .any(|candidate| candidate.id.starts_with("cpu1|"))
     );
+}
+
+/// As confirmadas também têm um teto, para uma consulta não crescer sem fim com o catálogo.
+#[test]
+fn confirmed_builds_stop_at_their_own_limit() {
+    let (mut components, mut prices) = Standard::default().parts();
+    let case = components
+        .iter()
+        .find(|component| component.component_type == ComponentType::Case)
+        .unwrap()
+        .clone();
+    for index in 0..9 {
+        let mut other = case.clone();
+        other.id = format!("gabinete-{index}");
+        prices.push(PriceRecord::new(
+            &other.id,
+            "loja-teste",
+            1_000,
+            Currency::Brl,
+            FRESH,
+            "teste",
+        ));
+        prices.last_mut().unwrap().in_stock = Some(true);
+        components.push(other);
+    }
+    let catalog = make_catalog(components, prices);
+    let count = |max_combos| {
+        let found = search_at(&catalog, &MountRequest::new(10_000_000), max_combos, now()).unwrap();
+        (recommended_ids(&found).len() as u64, found.limit_reached)
+    };
+    assert_eq!(count(0), (10, false));
+    assert_eq!(count(2), (2 * CONFIRMED_LIMIT_FACTOR, true));
+    assert_eq!(count(10), (10, false));
 }

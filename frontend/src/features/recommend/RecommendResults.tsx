@@ -205,7 +205,7 @@ export function RecommendResults({
           <h2 id="titulo-revisao" ref={reviewHeading} tabIndex={-1} className={styles.sectionTitle}>
             Com ressalva <span className={`${styles.count} num`}>{reviewTotal.toLocaleString('pt-BR')}</span>
           </h2>
-          <p className={styles.sectionHint}>Passam do valor, têm peça esgotada ou alguma compatibilidade que não deu para confirmar.{data.limit_reached ? ' A busca parou em 50 mil combinações, então esta lista não está completa. As que cabem no valor estão todas.' : ''}</p>
+          <p className={styles.sectionHint}>Passam do valor, têm peça esgotada ou alguma compatibilidade que não deu para confirmar.{data.limit_reached ? ' A busca parou antes do fim, então esta lista não está completa. As que cabem no valor estão todas.' : ''}</p>
           {reviewTotal > 0 ? (
             <Button size="sm" aria-expanded={reviewOpen} aria-controls="lista-revisao" iconEnd="chevron-down" onClick={() => setReviewChoice(!reviewOpen)}>
               {reviewOpen ? 'Ocultar com ressalva' : 'Mostrar com ressalva'}

@@ -227,18 +227,20 @@ fn owned_part_without_price_does_not_block_a_recommendation() {
 
 #[test]
 fn owned_part_survives_the_search_cut_as_recommendable() {
-    // Com limite de uma combinação, a busca precisa achar a montagem recomendada com a peça
+    // Com o menor limite possível, a busca precisa achar a montagem recomendada com a peça
     // própria sem preço já na primeira passagem, e não varrer o arquivo até esgotar o limite.
     let catalog = catalog();
     let found = search_at(&catalog, &owned(&["st-sem-preco"]), 1, NOW).unwrap();
-    assert_eq!(found.candidates.len(), 1);
-    let candidate = &found.candidates[0];
-    assert_eq!(candidate.selection.storage.id, "st-sem-preco");
-    assert_eq!(
-        candidate.recommendation_status,
-        RecommendationStatus::Recommended
-    );
-    assert!(candidate.total_cents.is_some());
+    assert!(found.limit_reached);
+    assert!(!found.candidates.is_empty());
+    for candidate in &found.candidates {
+        assert_eq!(candidate.selection.storage.id, "st-sem-preco");
+        assert_eq!(
+            candidate.recommendation_status,
+            RecommendationStatus::Recommended
+        );
+        assert!(candidate.total_cents.is_some());
+    }
 }
 
 fn catalog_with_storage_price(mutate: impl Fn(&mut PriceRecord)) -> Catalog {

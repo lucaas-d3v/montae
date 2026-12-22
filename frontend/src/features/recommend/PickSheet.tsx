@@ -1,13 +1,13 @@
 import { useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { BuildConfigOut, ComponentOut, PsuAdequacy } from '../../api/dto'
+import type { BuildConfigOut, ComponentOut, PsuAdequacy, WithoutRiskOut } from '../../api/dto'
 import { offerHref } from '../../api/client'
 import { Icon } from '../../components/ui/Icon'
 import { formatDateBR } from '../../lib/dates'
 import { notIncluded } from '../../lib/extras'
 import { inSentence } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
-import { DEFAULT_BUYING, type Buying } from '../../lib/url'
+import { DEFAULT_BUYING, listPath, type Buying } from '../../lib/url'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { importText, priceNotice } from '../catalog/price'
 import { psuText } from './psuReason'
@@ -30,6 +30,8 @@ interface PickSheetProps {
   sample?: boolean
   /** Como a montagem foi somada; `catalogById` vem de `catalogFor` com o mesmo valor. */
   buying?: Buying
+  /** O PC equivalente sem o risco do kit, quando o motor achou um. */
+  withoutRisk?: WithoutRiskOut | null
   onEdit?: () => void
   /** Troca uma peça e mantém as outras: recebe as que vão comprar e as que a pessoa já tem. */
   onSwap?: (toBuy: string[], owned: string[]) => void
@@ -136,7 +138,7 @@ function Row({ row, sample, cpuOwned, kitNote, componentIds, catalogById, onSwap
 }
 
 /** A montagem como um orçamento de loja impresso em formulário contínuo. */
-export function PickSheet({ title, config, budgetCents, catalogById, headingLevel = 2, sample = false, buying = DEFAULT_BUYING, onEdit, onSwap }: PickSheetProps) {
+export function PickSheet({ title, config, budgetCents, catalogById, headingLevel = 2, sample = false, buying = DEFAULT_BUYING, withoutRisk = null, onEdit, onSwap }: PickSheetProps) {
   const [copied, setCopied] = useState<string | null>(null)
   const rows = sheetRows(config, catalogById, buying.pix)
   const total = config.total_price_cents
@@ -201,7 +203,14 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
                 <li key={risk}>{risk}</li>
               ))}
             </ul>
-            <p>Se não quiser esse risco, monte no modo Seguro.</p>
+            {withoutRisk && total !== null ? (
+              <p>
+                Sem esse risco, um PC igual ou melhor sai por <span className="num">{formatBRL(withoutRisk.total_price_cents)}</span>, <span className="num">{formatBRL(withoutRisk.total_price_cents - total)}</span> a mais.{' '}
+                <Link to={listPath(withoutRisk.component_ids.filter((id) => !config.owned_component_ids.includes(id)), config.owned_component_ids, budgetCents, buying)}>Ver esse PC</Link>
+              </p>
+            ) : (
+              <p>Se não quiser esse risco, monte no modo Seguro.</p>
+            )}
           </div>
         </section>
       ) : null}

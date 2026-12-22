@@ -466,9 +466,17 @@ pub struct PageInfoOut {
 }
 
 #[derive(Serialize)]
+pub struct WithoutRiskOut<'a> {
+    pub component_ids: Vec<&'a str>,
+    pub total_price_cents: u128,
+}
+
+#[derive(Serialize)]
 pub struct PickOut<'a> {
     pub kind: PickKind,
     pub config: BuildConfigOut<'a>,
+    /// Só em opção de kit com risco: a mais barata sem risco que não perde em nada. Pode passar do orçamento.
+    pub without_risk: Option<WithoutRiskOut<'a>>,
 }
 
 /// Quanto falta para uma montagem melhor em tudo ou igual à melhor opção.

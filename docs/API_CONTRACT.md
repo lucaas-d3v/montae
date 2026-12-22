@@ -662,6 +662,10 @@ podem ficar `unknown` sem tirar a montagem das recomendadas: só `cpu_beta_bios_
 - uma incompatibilidade comprovada nunca é aceita;
 - com `store_sold_only: true`, kit com `risks` não entra, nem quando é a própria loja que vende.
 
+Em `picks`, uma opção de kit com risco traz `without_risk`: `component_ids` e `total_price_cents` da montagem confirmada mais barata
+que não perde em processador, RAM, SSD nem placa de vídeo. Ela pode passar do orçamento. É `null` nas outras opções e quando não há
+nenhuma.
+
 ### Formato de `compatibility_checks`
 
 Cada verificação tem:

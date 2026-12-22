@@ -160,6 +160,48 @@ fn levels(selection: &Selection<'_>) -> Option<[(ComponentType, u32); 4]> {
     ])
 }
 
+/// Dá para recomendar, fora o orçamento.
+fn buyable(candidate: &Candidate<'_>) -> bool {
+    candidate.settled
+        && matches!(
+            candidate.psu_adequacy,
+            PsuAdequacy::Confirmed | PsuAdequacy::AdequateByModel
+        )
+        && candidate.total_cents.is_some()
+        && !candidate.has_stale_price
+        && !candidate.has_unavailable_offer
+        && !candidate.has_unknown_availability
+        && !candidate.has_incomparable_price
+        && !candidate.has_spec_conflict
+}
+
+/// Para uma opção de kit com risco, a montagem sem risco mais barata que não perde em processador, RAM, SSD
+/// nem placa de vídeo. Pode passar do orçamento: serve para a pessoa ver quanto o risco economiza.
+pub fn without_risk<'c, 'a>(
+    pick: &Candidate<'a>,
+    candidates: &'c [Candidate<'a>],
+) -> Option<&'c Candidate<'a>> {
+    pick.kit.filter(|kit| !kit.risks.is_empty())?;
+    let wanted = levels(&pick.selection)?;
+    candidates
+        .iter()
+        .filter(|candidate| {
+            candidate.kit.is_none_or(|kit| kit.risks.is_empty())
+                && buyable(candidate)
+                && levels(&candidate.selection).is_some_and(|levels| {
+                    levels
+                        .iter()
+                        .zip(&wanted)
+                        .all(|((_, has), (_, wants))| has >= wants)
+                })
+        })
+        .min_by(|left, right| {
+            left.total_cents
+                .cmp(&right.total_cents)
+                .then_with(|| left.id.cmp(&right.id))
+        })
+}
+
 /// A montagem acima do orçamento que mais rende por real a mais que a `best`, sem piorar processador, RAM,
 /// SSD nem placa de vídeo. Só entra a que seria recomendada se o orçamento coubesse.
 ///
@@ -174,17 +216,7 @@ pub fn next_upgrade<'c, 'a>(
     let best_total = best.total_cents?;
     let limit = budget_cents.saturating_add(budget_cents / 100 * UPGRADE_MAX_OVER_PERCENT);
     let only_over_budget = |candidate: &Candidate<'_>| {
-        candidate.financial_status == FinancialStatus::OverBudget
-            && candidate.settled
-            && matches!(
-                candidate.psu_adequacy,
-                PsuAdequacy::Confirmed | PsuAdequacy::AdequateByModel
-            )
-            && !candidate.has_stale_price
-            && !candidate.has_unavailable_offer
-            && !candidate.has_unknown_availability
-            && !candidate.has_incomparable_price
-            && !candidate.has_spec_conflict
+        candidate.financial_status == FinancialStatus::OverBudget && buyable(candidate)
     };
     let (_, _, candidate) = others
         .iter()

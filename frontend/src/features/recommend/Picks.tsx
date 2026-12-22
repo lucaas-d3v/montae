@@ -52,7 +52,7 @@ export function Picks({ picks, selected, budgetCents, catalogById, buying, onSel
         </div>
       ) : null}
       <div id={`${id}-panel`} role={picks.length > 1 ? 'tabpanel' : undefined} aria-labelledby={picks.length > 1 ? `${id}-${current.kind}` : undefined}>
-        <PickSheet key={current.config.id} title={pickTitle(current.kind, budgetCents)} config={current.config} budgetCents={budgetCents} catalogById={catalogById} buying={buying} onEdit={() => onEdit(current.config)} onSwap={onSwap} />
+        <PickSheet key={current.config.id} title={pickTitle(current.kind, budgetCents)} config={current.config} budgetCents={budgetCents} catalogById={catalogById} buying={buying} withoutRisk={current.without_risk} onEdit={() => onEdit(current.config)} onSwap={onSwap} />
       </div>
       <Disclosure summary="Por que essas peças?" className={styles.why}>
         <ConfigWhy config={current.config} catalogById={catalogById} />

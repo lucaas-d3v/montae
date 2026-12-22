@@ -189,6 +189,7 @@ export interface BuildConfigOut {
   compatibility_checks: RuleCheck[]
   /** `null` sem dado para o par processador e placa-mãe, ou em backend antigo. */
   cpu_support: CpuSupport | null
+  gpu_length_unverified: UnverifiedGpuLength | null
   psu_adequacy: PsuAdequacy
   psu_assessment: PowerAssessment
   recommendation_status: RecommendationStatus
@@ -239,6 +240,11 @@ export interface PickOut {
   config: BuildConfigOut
 }
 
+/** Falta medida para conferir a placa de vídeo no gabinete. */
+export interface UnverifiedGpuLength {
+  max_length_mm: number | null
+}
+
 export interface NextUpgradeOut {
   config: BuildConfigOut
   over_budget_cents: number
@@ -277,6 +283,7 @@ export interface MountCheckResponse {
   compatibility_checks: RuleCheck[]
   /** `null` sem dado para o par processador e placa-mãe, ou em backend antigo. */
   cpu_support: CpuSupport | null
+  gpu_length_unverified: UnverifiedGpuLength | null
   missing_component_types: ComponentType[]
   /** Só vem com a montagem completa ou quando a fonte já é insuficiente. */
   psu_assessment: PowerAssessment | null

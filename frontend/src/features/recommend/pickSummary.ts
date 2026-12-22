@@ -1,6 +1,7 @@
 import type { BuildConfigOut, ComponentOut, ComponentType, NextUpgradeOut, PickKind } from '../../api/dto'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
+import { biosNotice, lengthNotice } from '../../lib/notices'
 import { componentPrice } from '../catalog/price'
 import { boxedCoolerName, configSlotRows } from './configHelpers'
 
@@ -105,8 +106,17 @@ export function configSummary(config: BuildConfigOut): string {
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} e ${parts[parts.length - 1]}` : (parts[0] ?? '')
 }
 
+/** O que a pessoa precisa conferir antes de comprar esta montagem. */
+export function configNotices(config: BuildConfigOut): string[] {
+  const owned = new Set(config.owned_component_ids)
+  return [
+    biosNotice(config.cpu_support, owned.has(config.motherboard.id)),
+    config.gpu ? lengthNotice(config.gpu_length_unverified, config.gpu.short_name, config.case.short_name, owned.has(config.gpu.id)) : null,
+  ].filter((notice): notice is string => notice !== null)
+}
+
 /** Texto simples para colar em conversa. */
-export function listText(title: string, rows: readonly SheetRow[], totalCents: number | null, url: string, notice: string | null = null): string {
+export function listText(title: string, rows: readonly SheetRow[], totalCents: number | null, url: string, notices: readonly string[] = []): string {
   const lines = rows.map((row) =>
     row.boxed
       ? `${row.category}: ${row.name}, vem na caixa do processador`
@@ -115,5 +125,5 @@ export function listText(title: string, rows: readonly SheetRow[], totalCents: n
       : `${row.category}: ${row.name}${row.cents !== null ? `, ${formatBRL(row.cents)}${row.entry?.price_store ? ` na ${row.entry.price_store}` : ''}` : ''}`,
   )
   const totalLabel = rows.some((row) => row.owned) ? 'Falta comprar' : 'Total'
-  return [title, ...lines, totalCents !== null ? `${totalLabel}: ${formatBRL(totalCents)}` : null, notice, url].filter(Boolean).join('\n')
+  return [title, ...lines, totalCents !== null ? `${totalLabel}: ${formatBRL(totalCents)}` : null, ...notices, url].filter(Boolean).join('\n')
 }

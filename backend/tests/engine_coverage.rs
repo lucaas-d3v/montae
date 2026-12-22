@@ -10,8 +10,8 @@ use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::catalog::{Catalog, CatalogParts};
 use montador_backend::compatibility::power::evaluate_psu_adequacy;
 use montador_backend::compatibility::rules::{
-    check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu,
-    check_included_cooler_case, check_ram, cpu_has_integrated_graphics,
+    GpuCaseFit, check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu,
+    check_included_cooler_case, check_ram, cpu_has_integrated_graphics, gpu_case_fit,
 };
 use montador_backend::config::default_catalog_path;
 use montador_backend::domain::component::Component;
@@ -287,13 +287,16 @@ fn generated_catalog(seed: u64) -> Catalog {
         } else {
             "AGP 8x"
         };
+        // Uma placa sem medida, uma que cabe e uma longa demais para o gabinete menor.
+        let mut specs = vec![("interface", interface), ("power_draw_watts", "150")];
+        match rng.below(3) {
+            0 => {}
+            1 => specs.push(("length_mm", "220")),
+            _ => specs.push(("length_mm", "300")),
+        }
         add(
             &mut rng,
-            with_specs(
-                &format!("gpu{index}"),
-                ComponentType::Gpu,
-                &[("interface", interface), ("power_draw_watts", "150")],
-            ),
+            with_specs(&format!("gpu{index}"), ComponentType::Gpu, &specs),
         );
     }
     for index in 0..1 + rng.below(2) {
@@ -315,13 +318,15 @@ fn generated_catalog(seed: u64) -> Catalog {
     for index in 0..1 + rng.below(2) {
         let form = if rng.chance(85) { "ATX" } else { "Mini-ITX" };
         let limit = if rng.chance(60) { "160" } else { "140" };
+        let mut case_specs = vec![("form_factor", form), ("max_cooler_height_mm", limit)];
+        match rng.below(3) {
+            0 => {}
+            1 => case_specs.push(("max_gpu_length_mm", "260")),
+            _ => case_specs.push(("max_gpu_length_mm", "320")),
+        }
         add(
             &mut rng,
-            with_specs(
-                &format!("case{index}"),
-                ComponentType::Case,
-                &[("form_factor", form), ("max_cooler_height_mm", limit)],
-            ),
+            with_specs(&format!("case{index}"), ComponentType::Case, &case_specs),
         );
     }
     for index in 0..1 + rng.below(2) {
@@ -444,6 +449,13 @@ fn reference(catalog: &Catalog) -> (Vec<String>, BTreeMap<String, u64>) {
                                     _ => check_cooler_case(cooler, Some(case)),
                                 };
                                 if incompatible(check.status) {
+                                    reject(format!("incompatible:{}", check.reason));
+                                    continue;
+                                }
+                                if let Some(gpu) = gpu
+                                    && let GpuCaseFit::Checked(check) = gpu_case_fit(gpu, case)
+                                    && incompatible(check.status)
+                                {
                                     reject(format!("incompatible:{}", check.reason));
                                     continue;
                                 }

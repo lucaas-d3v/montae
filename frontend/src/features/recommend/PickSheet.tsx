@@ -3,12 +3,11 @@ import { Link } from 'react-router-dom'
 import type { BuildConfigOut, ComponentOut } from '../../api/dto'
 import { offerHref } from '../../api/client'
 import { Icon } from '../../components/ui/Icon'
-import { biosNotice } from '../../lib/bios'
 import { formatDateBR } from '../../lib/dates'
 import { formatBRL } from '../../lib/money'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { importText, priceNotice } from '../catalog/price'
-import { configSummary, listText, pixTotal, sheetRows, wholeReais, type SheetRow } from './pickSummary'
+import { configNotices, configSummary, listText, pixTotal, sheetRows, wholeReais, type SheetRow } from './pickSummary'
 import styles from './PickSheet.module.css'
 
 interface PickSheetProps {
@@ -68,7 +67,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
   const seenAt = oldestDate(rows)
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   const power = config.psu_assessment
-  const notice = sample ? null : biosNotice(config.cpu_support, config.owned_component_ids.includes(config.motherboard.id))
+  const notices = sample ? [] : configNotices(config)
 
   const cpuOwned = config.owned_component_ids.includes(config.cpu.id)
 
@@ -128,12 +127,12 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
         ))}
       </ul>
 
-      {notice ? (
-        <p className={styles.notice}>
+      {notices.map((notice) => (
+        <p key={notice} className={styles.notice}>
           <Icon name="alert" size={18} />
           <span>{notice}</span>
         </p>
-      ) : null}
+      ))}
 
       <div className={styles.totals}>
         <p className={styles.total}>
@@ -161,7 +160,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
                 Trocar peças
               </button>
             ) : null}
-            <button type="button" className={styles.secondary} onClick={() => void copy(listText(title, rows, total, window.location.href, notice), 'Lista copiada.')}>
+            <button type="button" className={styles.secondary} onClick={() => void copy(listText(title, rows, total, window.location.href, notices), 'Lista copiada.')}>
               <Icon name="clipboard" size={16} /> Copiar lista
             </button>
             <button type="button" className={styles.secondary} onClick={() => void share()}>

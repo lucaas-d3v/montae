@@ -3,14 +3,16 @@
 //! Usa as mesmas regras do motor, mas não gera combinações: só verifica os pares presentes. O que falta
 //! aparece em `missing_component_types`, e nunca como peça compatível.
 
+use super::generator::unverified_length;
 use crate::catalog::Catalog;
 use crate::compatibility::power::evaluate_psu_adequacy;
 use crate::compatibility::rules::{
-    check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu,
+    GpuCaseFit, check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu,
     check_included_cooler, check_included_cooler_case, check_ram, cpu_has_integrated_graphics,
+    gpu_case_fit,
 };
 use crate::domain::compat::RuleCheck;
-use crate::domain::component::{Component, CpuSupport, IncludedCooler};
+use crate::domain::component::{Component, CpuSupport, IncludedCooler, UnverifiedGpuLength};
 use crate::domain::enums::{CompatStatus, ComponentType, PsuAdequacy};
 use crate::domain::power::PowerAssessment;
 
@@ -37,6 +39,8 @@ pub struct BenchAssessment<'a> {
     pub spec_conflict_component_ids: Vec<&'a str>,
     /// O que a placa escolhida diz do processador escolhido.
     pub cpu_support: Option<&'a CpuSupport>,
+    /// Placa de vídeo e gabinete escolhidos, sem medida para conferir.
+    pub gpu_length_unverified: Option<UnverifiedGpuLength>,
 }
 
 /// Uma peça por categoria.
@@ -101,6 +105,12 @@ impl<'a> Bench<'a> {
         .collect()
     }
 
+    fn gpu_fit(&self) -> Option<GpuCaseFit> {
+        self.gpu
+            .zip(self.case)
+            .map(|(gpu, case)| gpu_case_fit(gpu, case))
+    }
+
     fn checks(&self) -> Vec<RuleCheck> {
         let mut checks = Vec::new();
         if self.cpu.is_some() && self.motherboard.is_some() {
@@ -143,6 +153,9 @@ impl<'a> Bench<'a> {
         }
         if self.gpu.is_some() {
             checks.push(RuleCheck::from_compat("gpu", check_gpu(self.gpu)));
+        }
+        if let Some(GpuCaseFit::Checked(check)) = self.gpu_fit() {
+            checks.push(RuleCheck::from_compat("gpu_case", check));
         }
         checks
     }
@@ -215,6 +228,7 @@ pub fn assess<'a>(
         missing_component_types,
         psu_assessment,
         spec_conflict_component_ids,
+        gpu_length_unverified: unverified_length(bench.gpu_fit()),
         cpu_support: bench
             .motherboard
             .zip(bench.cpu)

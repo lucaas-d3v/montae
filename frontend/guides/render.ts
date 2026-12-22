@@ -1,7 +1,7 @@
 /** Páginas estáticas de busca, geradas no build a partir de guides.json (capturado do motor). */
 import { normalizeApiBase, offerUrl } from '../src/api/offerUrl.ts'
 import { AFFILIATE_DISCLOSURE } from '../src/features/catalog/affiliate.ts'
-import { biosNotice } from '../src/lib/bios.ts'
+import { biosNotice, lengthNotice } from '../src/lib/notices.ts'
 import { formatBRL } from '../src/lib/money.ts'
 
 export interface GuidePart {
@@ -21,6 +21,8 @@ export interface GuideBuild {
   psuWatts: number
   /** Cooler que vem na caixa do processador; com ele, `parts` não tem cooler. */
   boxedCooler: string | null
+  /** Placa de vídeo sem comprimento conferido, com o limite do gabinete. */
+  gpuLengthUnverified: { max_length_mm: number | null } | null
   /** BIOS mínima que a placa-mãe exige para o processador. */
   minBios: string | null
   parts: GuidePart[]
@@ -160,21 +162,22 @@ function boxedCoolerItem(name: string): string {
 
 function buildSection({ build, budgetCents }: GuidePage, apiBase: string): string {
   const observed = oldestObservation(build)
-  const notice = biosNotice({ min_bios: build.minBios })
+  const named = (type: string) => build.parts.find((part) => part.type === type)?.name ?? ''
+  const notices = [biosNotice({ min_bios: build.minBios }), lengthNotice(build.gpuLengthUnverified, named('gpu'), named('case'))].filter((notice) => notice !== null)
   const pix = build.parts.reduce((sum, part) => sum + (part.pixPriceCents ?? part.priceCents), 0)
   return `
       <section class="sheet" aria-label="A montagem">
         <h2>${escapeHtml(mainParts(build))}</h2>
         <ul class="parts">${build.parts.map((part) => partItem(part, apiBase)).join('')}${build.boxedCooler ? boxedCoolerItem(build.boxedCooler) : ''}
-        </ul>${notice ? `
-        <p class="notice">${escapeHtml(notice)}</p>` : ''}
+        </ul>${notices.map((notice) => `
+        <p class="notice">${escapeHtml(notice)}</p>`).join('')}
         <p class="total"><span>Total</span> <strong>${formatBRL(build.totalCents)}</strong></p>${pix < build.totalCents ? `
         <p class="pix"><span>Pagando no PIX</span> <span>${formatBRL(pix)}</span></p>` : ''}
         <p class="date">Preços vistos em <time datetime="${observed}">${dateBR(observed)}</time>. Eles podem ter mudado.</p>
         <p><a class="cta" href="/montar/orcamento?orcamento=${budgetCents}">Ver com os preços de agora</a></p>
       </section>
       <h2>Por que esta</h2>
-      <p>Conferimos soquete, a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da placa de vídeo a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>`
+      <p>Conferimos soquete, a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da fonte a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>`
 }
 
 const TYPE_ARTICLES: Record<string, string> = { cpu: 'do processador', motherboard: 'da placa-mãe', ram: 'da memória', storage: 'do SSD', gpu: 'da placa de vídeo', cooler: 'do cooler', case: 'do gabinete', psu: 'da fonte' }

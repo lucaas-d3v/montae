@@ -83,7 +83,7 @@ Com o backend no ar, a documentação interativa fica em <http://127.0.0.1:8080/
 - Preço com mais de 7 dias ganha aviso. Com mais de 30, a peça deixa de ser recomendada.
 - O motor confere soquete, a lista de processadores da placa-mãe (com a BIOS mínima), altura do cooler no gabinete, tipo
   de memória, soquete e capacidade do cooler, formato da placa-mãe no gabinete e
-  interface da placa de vídeo.
+  interface e comprimento da placa de vídeo.
 - O cooler que vem na caixa do processador conta quando o anúncio diz que ele vem junto; o total não soma outro.
 - A potência da fonte é uma **estimativa** com 30% de folga, não uma medição.
 
@@ -91,7 +91,8 @@ Em 2026-12-22, o PC mais barato recomendado custava R$ 1.785,63: Ryzen 3 3200G c
 
 ## O que ele ainda não confere
 
-- **Tamanho da placa de vídeo e da fonte** no gabinete (B18).
+- **Tamanho da fonte** no gabinete (B18). O comprimento da placa de vídeo é conferido quando a loja publica a medida;
+  sem ela, o PC aparece com um aviso.
 - **Placas X99:** nenhuma tem lista de processadores com fonte, então aparecem como não confirmadas e ficam fora das
   recomendações (B19).
 - Canais de memória, altura da memória e tipo de conexão do SSD.

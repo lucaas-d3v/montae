@@ -587,6 +587,12 @@ configuração expõe `price_freshness` (o pior estado entre as peças seleciona
 O que a placa-mãe diz do processador da montagem; `null` quando não há dado. `min_bios` é a versão mínima da BIOS, e a
 interface precisa mostrá-la: com uma versão anterior, o PC pode não ligar. `source` é `manufacturer` ou `store`.
 
+### Formato de `gpu_length_unverified`
+
+`null` sem placa de vídeo ou com o comprimento conferido (regra `gpu_case`). Quando falta a medida da placa ou a do
+gabinete, é `{"max_length_mm": 260}`, com o limite do gabinete, ou `{"max_length_mm": null}`. Não rebaixa a montagem para
+revisão, porque muitas lojas não publicam o comprimento; em troca, a interface precisa mostrar o aviso.
+
 ### Formato de `included_cooler`
 
 Só em processadores: `null` quando o cooler precisa ser comprado. Vale o que a página do produto diz, porque há loja que
@@ -617,7 +623,7 @@ Cada verificação tem:
 }
 ```
 
-`rule` pode ser `cpu_motherboard`, `ram`, `cooler`, `case`, `cooler_case` ou `gpu`. PSU não é
+`rule` pode ser `cpu_motherboard`, `ram`, `cooler`, `case`, `cooler_case`, `gpu` ou `gpu_case`. PSU não é
 uma verificação de compatibilidade de componente: sua adequação fica em
 `psu_assessment`. Os campos `reason` e `code` são diagnósticos; não substituem o
 status.
@@ -654,6 +660,8 @@ status.
   > Mini-ITX. Um gabinete ATX aceita placas menores; o inverso não é presumido.
 - Cooler × gabinete (`cooler_case`): `height_mm` do cooler não pode passar de
   `max_cooler_height_mm` do gabinete, inclusive o da caixa da CPU. Sem uma das medidas, `unknown`.
+- Placa de vídeo × gabinete (`gpu_case`): `length_mm` da placa não pode passar de `max_gpu_length_mm` do gabinete. A regra
+  só aparece com as duas medidas; sem uma delas, vale o aviso `gpu_length_unverified`.
 - `incompatible` nunca aparece em `configs` nem em `review_candidates`; gera uma
   rejeição interna. Dados ausentes rebaixam para revisão, não viram
   incompatibilidade.
@@ -703,6 +711,7 @@ Response `200`:
     { "rule": "cpu_motherboard", "status": "confirmed", "reason": "cpu is in the board support list", "code": "cpu_supported" }
   ],
   "cpu_support": { "cpu_id": "cpu1", "status": "supported", "min_bios": null, "source": "manufacturer", "source_url": "https://fabricante.exemplo/lista-de-cpus", "checked_at": "2026-12-22" },
+  "gpu_length_unverified": null,
   "missing_component_types": ["ram", "storage", "cooler", "case", "psu"],
   "psu_assessment": null,
   "spec_conflict_component_ids": []

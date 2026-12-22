@@ -16,11 +16,12 @@ use crate::compatibility::power::{
     psu_wattage,
 };
 use crate::compatibility::rules::{
-    check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu,
+    GpuCaseFit, check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu,
     check_included_cooler, check_included_cooler_case, check_ram, cpu_has_integrated_graphics,
+    gpu_case_fit,
 };
 use crate::domain::compat::{CompatResult, RuleCheck};
-use crate::domain::component::Component;
+use crate::domain::component::{Component, UnverifiedGpuLength};
 use crate::domain::enums::{
     CompatStatus, ComponentType, Currency, FinancialStatus, PriceFreshness, PsuAdequacy,
     RecommendationStatus,
@@ -397,6 +398,8 @@ struct Space<'a> {
     psus: Vec<(Part<'a>, PsuWattage)>,
     ram_checks: Vec<Vec<CompatResult>>,
     case_checks: Vec<Vec<CompatResult>>,
+    /// Por placa de vídeo e, dentro dela, por gabinete.
+    gpu_case_fits: Vec<Vec<GpuCaseFit>>,
     /// Por cooler e, dentro dele, por gabinete.
     cooler_case_checks: Vec<Vec<CompatResult>>,
     /// O cooler foi fixado: entra na montagem mesmo com CPU que traz um na caixa.
@@ -492,6 +495,15 @@ impl<'a> Space<'a> {
                     .collect()
             })
             .collect();
+        let gpu_case_fits = gpus
+            .iter()
+            .map(|(gpu, _)| {
+                cases
+                    .iter()
+                    .map(|case| gpu_case_fit(gpu.component, case.component))
+                    .collect()
+            })
+            .collect();
         let cooler_case_checks = coolers
             .iter()
             .map(|cooler| {
@@ -512,6 +524,7 @@ impl<'a> Space<'a> {
             cases,
             ram_checks,
             case_checks,
+            gpu_case_fits,
             cooler_case_checks,
             cooler_pinned,
             gpu_pinned,
@@ -572,14 +585,15 @@ impl<'a> Space<'a> {
     fn enumerate(&self, pass: Pass, budget_cents: u128, out: &mut Collector<'a>) -> bool {
         for cpu in self.cpus.iter().filter(|part| pass.admits(part)) {
             let cpu_outside = !cpu.recommendable;
-            let gpu_options: Vec<Option<&(Part<'a>, CompatResult)>> =
+            let gpu_options: Vec<Option<(usize, &(Part<'a>, CompatResult))>> =
                 if !self.gpu_pinned && cpu_has_integrated_graphics(cpu.component).0 == Some(true) {
                     // Com gráficos integrados, a placa dedicada é opcional: as duas formas entram.
                     std::iter::once(None)
                         .chain(
                             self.gpus
                                 .iter()
-                                .filter(|(part, _)| pass.admits(part))
+                                .enumerate()
+                                .filter(|(_, (part, _))| pass.admits(part))
                                 .map(Some),
                         )
                         .collect()
@@ -596,7 +610,8 @@ impl<'a> Space<'a> {
                     // Todas as GPUs entram, e não só a primeira do arquivo.
                     self.gpus
                         .iter()
-                        .filter(|(part, _)| pass.admits(part))
+                        .enumerate()
+                        .filter(|(_, (part, _))| pass.admits(part))
                         .map(Some)
                         .collect()
                 };
@@ -612,8 +627,9 @@ impl<'a> Space<'a> {
             }
 
             for option in gpu_options {
-                let gpu = option.map(|(part, _)| part);
-                let gpu_check = option.map(|(_, check)| *check);
+                let gpu = option.map(|(_, (part, _))| part);
+                let gpu_check = option.map(|(_, (_, check))| *check);
+                let gpu_fits = option.map(|(index, _)| &self.gpu_case_fits[index]);
                 let gpu_outside = cpu_outside || gpu.is_some_and(|part| !part.recommendable);
                 if let Some(check) = gpu_check
                     && check.status == CompatStatus::Incompatible
@@ -666,17 +682,28 @@ impl<'a> Space<'a> {
                                     }
                                     continue;
                                 }
-                                for ((case, case_check), height_check) in self
+                                for (case_index, ((case, case_check), height_check)) in self
                                     .cases
                                     .iter()
                                     .zip(&self.case_checks[board_index])
                                     .zip(cooling.fits.iter())
-                                    .filter(|((part, _), _)| pass.admits(part))
+                                    .enumerate()
+                                    .filter(|(_, ((part, _), _))| pass.admits(part))
                                 {
+                                    let length_check =
+                                        gpu_fits.and_then(|fits| match fits[case_index] {
+                                            GpuCaseFit::Checked(check) => Some(check),
+                                            GpuCaseFit::Unverified { .. } => None,
+                                        });
                                     let case_outside = cooler_outside || !case.recommendable;
-                                    if let Some(check) = [case_check, height_check]
-                                        .into_iter()
-                                        .find(|check| check.status == CompatStatus::Incompatible)
+                                    if let Some(check) = [
+                                        Some(case_check),
+                                        Some(height_check),
+                                        length_check.as_ref(),
+                                    ]
+                                    .into_iter()
+                                    .flatten()
+                                    .find(|check| check.status == CompatStatus::Incompatible)
                                     {
                                         if pass.owns(case_outside) {
                                             out.rejected.push(incompatible(check.reason));
@@ -711,6 +738,7 @@ impl<'a> Space<'a> {
                                         Some(case_check.status),
                                         Some(height_check.status),
                                         gpu_check.map(|check| check.status),
+                                        length_check.map(|check| check.status),
                                     ];
                                     let unknown_checks = checks
                                         .iter()
@@ -1037,6 +1065,14 @@ fn calculate_costs<'a>(
     }
 }
 
+/// O aviso de comprimento não conferido, no formato das respostas.
+pub(super) fn unverified_length(fit: Option<GpuCaseFit>) -> Option<UnverifiedGpuLength> {
+    match fit? {
+        GpuCaseFit::Checked(_) => None,
+        GpuCaseFit::Unverified { max_length_mm } => Some(UnverifiedGpuLength { max_length_mm }),
+    }
+}
+
 /// Monta a configuração completa de um candidato com as regras originais.
 pub fn materialize<'a>(
     catalog: &'a Catalog,
@@ -1083,6 +1119,10 @@ pub fn materialize<'a>(
     ];
     if selection.gpu.is_some() {
         checks.push(RuleCheck::from_compat("gpu", check_gpu(selection.gpu)));
+    }
+    let gpu_fit = selection.gpu.map(|gpu| gpu_case_fit(gpu, selection.case));
+    if let Some(GpuCaseFit::Checked(check)) = gpu_fit {
+        checks.push(RuleCheck::from_compat("gpu_case", check));
     }
     let is_unknown = |check: &&RuleCheck| check.status == CompatStatus::Unknown;
     let compatibility = if checks.iter().any(|check| is_unknown(&check)) {
@@ -1166,6 +1206,7 @@ pub fn materialize<'a>(
         spec_conflict_component_ids,
         owned_component_ids,
         cpu_support: selection.motherboard.cpu_support_for(selection.cpu),
+        gpu_length_unverified: unverified_length(gpu_fit),
         recommendation_status,
     }
 }

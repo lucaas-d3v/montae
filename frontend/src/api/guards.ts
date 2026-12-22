@@ -36,6 +36,7 @@ import {
   type ReviewCandidateOut,
   type ReviewReasonOut,
   type RuleCheck,
+  type UnverifiedGpuLength,
 } from './dto'
 
 export class GuardError extends Error {
@@ -261,6 +262,13 @@ function parseRuleCheck(value: unknown, path: string): RuleCheck {
 }
 
 /** Ausente em backend antigo vale `null`: sem dado, sem aviso. */
+function parseUnverifiedLength(value: unknown, path: string): UnverifiedGpuLength | null {
+  if (value === null || value === undefined) return null
+  const o = obj(value, path)
+  const limit = o['max_length_mm']
+  return { max_length_mm: limit === null || limit === undefined ? null : num(o, 'max_length_mm', path) }
+}
+
 function parseIncludedCooler(value: unknown, path: string): IncludedCooler | null {
   if (value === null || value === undefined) return null
   const o = obj(value, path)
@@ -326,6 +334,7 @@ export function parseCheckResponse(value: unknown): MountCheckResponse {
     compatibility: optCompatStatus(o, 'compatibility', path),
     compatibility_checks: arr(o, 'compatibility_checks', path, parseRuleCheck),
     cpu_support: parseCpuSupport(o['cpu_support'], `${path}.cpu_support`),
+    gpu_length_unverified: parseUnverifiedLength(o['gpu_length_unverified'], `${path}.gpu_length_unverified`),
     missing_component_types: arr(o, 'missing_component_types', path, (entry, itemPath) => componentType({ entry }, 'entry', itemPath)),
     psu_assessment: psu === null || psu === undefined ? null : parsePowerAssessment(psu, `${path}.psu_assessment`),
     spec_conflict_component_ids: strArray(o, 'spec_conflict_component_ids', path),
@@ -350,6 +359,7 @@ export function parseBuildConfig(value: unknown, path = 'config'): BuildConfigOu
     compatibility_notes: strArray(o, 'compatibility_notes', path),
     compatibility_checks: arr(o, 'compatibility_checks', path, parseRuleCheck),
     cpu_support: parseCpuSupport(o['cpu_support'], `${path}.cpu_support`),
+    gpu_length_unverified: parseUnverifiedLength(o['gpu_length_unverified'], `${path}.gpu_length_unverified`),
     psu_adequacy: psuAdequacy(o, 'psu_adequacy', path),
     psu_assessment: parsePowerAssessment(o['psu_assessment'], `${path}.psu_assessment`),
     recommendation_status: recommendationStatus(o, 'recommendation_status', path),

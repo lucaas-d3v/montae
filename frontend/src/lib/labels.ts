@@ -180,6 +180,7 @@ export const RULE_LABELS: Record<string, string> = {
   cooler: 'Cooler × processador',
   case: 'Gabinete × placa-mãe',
   cooler_case: 'Cooler × gabinete',
+  gpu_case: 'Placa de vídeo × gabinete',
   gpu: 'Placa de vídeo',
   psu: 'Fonte',
 }
@@ -363,6 +364,8 @@ export const CHECK_CODE_TEXT: Record<string, string> = {
   cooler_height_ok: 'A altura do cooler cabe no gabinete.',
   cooler_too_tall: 'O cooler é mais alto do que o gabinete aceita.',
   missing_cooler_height_data: 'Falta a altura do cooler ou o limite do gabinete.',
+  gpu_length_ok: 'O comprimento da placa de vídeo cabe no gabinete.',
+  gpu_too_long: 'A placa de vídeo é mais comprida do que o gabinete aceita.',
   gpu_interface_ok: 'A placa de vídeo documenta interface PCI Express.',
   missing_gpu_interface: 'A placa de vídeo não documenta a interface.',
   unsupported_gpu_interface: 'A interface documentada pela placa de vídeo não é PCI Express.',

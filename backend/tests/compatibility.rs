@@ -4,8 +4,8 @@ mod common;
 
 use common::{make_component, support, with_socket, with_specs};
 use montador_backend::compatibility::rules::{
-    check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu, check_ram,
-    cpu_has_integrated_graphics, parse_non_negative_int,
+    GpuCaseFit, check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu,
+    check_ram, cpu_has_integrated_graphics, gpu_case_fit, parse_non_negative_int,
 };
 use montador_backend::domain::component::Component;
 use montador_backend::domain::enums::{CompatStatus, ComponentType, CpuSupportStatus, Platform};
@@ -521,4 +521,35 @@ fn integrated_graphics_uses_explicit_spec() {
 fn integrated_graphics_is_unknown_without_explicit_spec() {
     let cpu = Component::new("cpu1", Cpu, "CPU with Radeon Graphics");
     assert_eq!(cpu_has_integrated_graphics(&cpu), (None, "unknown"));
+}
+
+#[test]
+fn a_card_longer_than_the_case_is_rejected_and_a_missing_length_is_only_flagged() {
+    let gpu = |specs: &[(&str, &str)]| with_specs("gpu", ComponentType::Gpu, specs);
+    let case = |specs: &[(&str, &str)]| with_specs("case", ComponentType::Case, specs);
+    let limit = case(&[("max_gpu_length_mm", "260")]);
+    let code = |gpu: &Component| match gpu_case_fit(gpu, &limit) {
+        GpuCaseFit::Checked(check) => (check.code, check.status),
+        GpuCaseFit::Unverified { .. } => panic!("as duas medidas existem"),
+    };
+    assert_eq!(
+        code(&gpu(&[("length_mm", "260")])),
+        ("gpu_length_ok", CompatStatus::Confirmed)
+    );
+    assert_eq!(
+        code(&gpu(&[("length_mm", "261")])),
+        ("gpu_too_long", CompatStatus::Incompatible)
+    );
+    for (card, chassis, expected) in [
+        (gpu(&[]), &limit, Some(260)),
+        (gpu(&[("length_mm", "26 cm")]), &limit, Some(260)),
+        (gpu(&[("length_mm", "220")]), &case(&[]), None),
+    ] {
+        assert_eq!(
+            gpu_case_fit(&card, chassis),
+            GpuCaseFit::Unverified {
+                max_length_mm: expected
+            }
+        );
+    }
 }

@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest'
+import { biosNotice, lengthNotice } from './notices'
+
+describe('avisos antes de comprar', () => {
+  it('sem exigência, não avisa', () => {
+    expect(biosNotice(null)).toBeNull()
+    expect(biosNotice({ min_bios: null })).toBeNull()
+    expect(lengthNotice(null, 'RX 580', 'Edge')).toBeNull()
+  })
+
+  it('diz o limite do gabinete quando a loja não informa o comprimento da placa', () => {
+    expect(lengthNotice({ max_length_mm: 260 }, 'RX 580', 'Keytime Edge')).toBe(
+      'Antes de comprar, pergunte ao vendedor o comprimento da RX 580. A loja não informa, e o gabinete Keytime Edge aceita placa de até 260 mm.',
+    )
+  })
+
+  it('sem limite do gabinete, diz que falta essa medida', () => {
+    expect(lengthNotice({ max_length_mm: null }, 'RX 580', 'Zalman')).toMatch(/Não achamos quanto espaço o gabinete Zalman tem/)
+  })
+
+  it('quem já tem a placa mede, não pergunta ao vendedor', () => {
+    expect(lengthNotice({ max_length_mm: 260 }, 'RX 580', 'Edge', true)).toMatch(/^Meça o comprimento da sua RX 580\./)
+  })
+})

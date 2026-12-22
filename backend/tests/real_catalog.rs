@@ -361,6 +361,19 @@ fn shipped_recommendations_only_use_supported_cpus_and_coolers_that_fit() {
             "{}",
             config.id
         );
+        // Placa sem medida pode ser recomendada, mas nunca em silêncio.
+        if let Some(gpu) = config.gpu {
+            match gpu.specs.get("length_mm") {
+                Some(length) => {
+                    assert!(
+                        millimeters(Some(length))
+                            <= millimeters(config.case.specs.get("max_gpu_length_mm"))
+                    );
+                    assert!(config.gpu_length_unverified.is_none());
+                }
+                None => assert!(config.gpu_length_unverified.is_some(), "{}", config.id),
+            }
+        }
         // A MSI só cita o 3200G em BIOS beta e a ASUS não o lista: ele só vale na PCYes.
         if config.cpu.id == "cpu-amd-ryzen-3-3200g" {
             assert_eq!(config.motherboard.id, "mb-pcyes-b450-pcyb450-rz564");

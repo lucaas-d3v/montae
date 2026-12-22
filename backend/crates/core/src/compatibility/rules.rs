@@ -353,6 +353,33 @@ fn cooler_height_fits(height: Option<u64>, case: &Component) -> CompatResult {
     }
 }
 
+/// O que se sabe do comprimento da placa de vídeo no gabinete.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GpuCaseFit {
+    /// As duas medidas existem: vale como verificação de compatibilidade.
+    Checked(CompatResult),
+    /// Falta uma medida. Não rebaixa a montagem, porque muitas lojas não publicam o comprimento, mas a
+    /// interface precisa avisar, com o limite do gabinete quando ele existe.
+    Unverified { max_length_mm: Option<u64> },
+}
+
+pub fn gpu_case_fit(gpu: &Component, case: &Component) -> GpuCaseFit {
+    let length = get_spec(gpu, &["length_mm"]).and_then(parse_non_negative_int);
+    let limit = get_spec(case, &["max_gpu_length_mm"]).and_then(parse_non_negative_int);
+    match (length, limit) {
+        (Some(length), Some(limit)) if length <= limit => {
+            GpuCaseFit::Checked(confirmed("gpu fits the case length", "gpu_length_ok"))
+        }
+        (Some(_), Some(_)) => GpuCaseFit::Checked(incompatible(
+            "gpu is longer than the case allows",
+            "gpu_too_long",
+        )),
+        _ => GpuCaseFit::Unverified {
+            max_length_mm: limit,
+        },
+    }
+}
+
 pub fn check_gpu(gpu: Option<&Component>) -> CompatResult {
     let Some(gpu) = gpu else {
         return unknown("missing gpu", "missing_gpu");

@@ -47,6 +47,7 @@ for (const budgetCents of BUDGETS_CENTS) {
       requiredWatts: config.psu_assessment.required_watts,
       psuWatts: config.psu_assessment.psu_watts,
       boxedCooler: config.cooler === null ? (config.cpu.included_cooler?.name ?? null) : null,
+      gpuLengthUnverified: config.gpu_length_unverified,
       minBios: config.cpu_support?.min_bios ?? null,
       parts: parts.filter(Boolean).map(({ id }) => part(id)),
     },

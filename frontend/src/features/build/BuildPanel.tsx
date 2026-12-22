@@ -270,7 +270,7 @@ export function BuildPanel() {
                 <Link to={`${recommendPath(origin.budgetCents, [], benchOwnedIds(slots, owned))}&config=${encodeURIComponent(origin.configId)}`}>Ver a avaliação</Link>. Trocar uma peça desfaz esse vínculo.
               </Alert>
             ) : (
-              <BenchCheckResult check={check} byId={byId} boardOwned={resolved.some((entry) => entry.slot === 'motherboard' && entry.owned)} />
+              <BenchCheckResult check={check} byId={byId} parts={slots} owned={owned} />
             )
           ) : null}
         </div>

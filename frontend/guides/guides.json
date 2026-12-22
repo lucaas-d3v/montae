@@ -8,6 +8,7 @@
         "requiredWatts": 150,
         "psuWatts": 600,
         "boxedCooler": "AMD Wraith Stealth",
+        "gpuLengthUnverified": null,
         "minBios": null,
         "parts": [
           {
@@ -81,6 +82,7 @@
         "requiredWatts": 150,
         "psuWatts": 600,
         "boxedCooler": "AMD Wraith Stealth",
+        "gpuLengthUnverified": null,
         "minBios": null,
         "parts": [
           {
@@ -154,6 +156,9 @@
         "requiredWatts": 390,
         "psuWatts": 600,
         "boxedCooler": null,
+        "gpuLengthUnverified": {
+          "max_length_mm": 260
+        },
         "minBios": "7C96v19",
         "parts": [
           {
@@ -247,6 +252,9 @@
         "requiredWatts": 390,
         "psuWatts": 600,
         "boxedCooler": null,
+        "gpuLengthUnverified": {
+          "max_length_mm": 260
+        },
         "minBios": "7C96v19",
         "parts": [
           {
@@ -340,6 +348,7 @@
         "requiredWatts": 299,
         "psuWatts": 600,
         "boxedCooler": null,
+        "gpuLengthUnverified": null,
         "minBios": "7C96v19",
         "parts": [
           {
@@ -433,6 +442,7 @@
         "requiredWatts": 299,
         "psuWatts": 600,
         "boxedCooler": null,
+        "gpuLengthUnverified": null,
         "minBios": "7C96v19",
         "parts": [
           {

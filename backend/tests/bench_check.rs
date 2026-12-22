@@ -50,6 +50,7 @@ fn complete_builds_get_the_same_answer_as_the_engine() {
         let bench = assess(&catalog, &chosen).unwrap();
         assert_eq!(bench.checks, config.checks, "{}", config.id);
         assert_eq!(bench.compatibility, Some(config.compatibility));
+        assert_eq!(bench.gpu_length_unverified, config.gpu_length_unverified);
         assert_eq!(bench.psu_assessment.as_ref(), Some(&config.psu_assessment));
         assert!(bench.missing_component_types.is_empty());
         assert_eq!(
@@ -199,6 +200,7 @@ async fn endpoint_answers_in_the_documented_shape() {
                 "reason": "cpu is in the board support list",
                 "code": "cpu_supported"
             }],
+            "gpu_length_unverified": null,
             "cpu_support": {
                 "cpu_id": "cpu1",
                 "status": "supported",

@@ -80,6 +80,13 @@ pub struct IncludedCooler {
     pub checked_at: String,
 }
 
+/// Placa de vídeo cujo comprimento não deu para conferir no gabinete da montagem.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct UnverifiedGpuLength {
+    /// Limite do gabinete, quando a ficha dele informa.
+    pub max_length_mm: Option<u64>,
+}
+
 /// Componente do catálogo. Informação desconhecida é `None` (ou `Platform::Unknown`), nunca um
 /// valor inventado.
 #[derive(Debug, Clone, PartialEq, Eq)]

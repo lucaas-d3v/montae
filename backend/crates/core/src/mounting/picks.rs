@@ -58,6 +58,40 @@ const BALANCED_MIN_STORAGE_GB: u32 = 480;
 /// quando a pessoa já tem ou fixou as peças (`docs/DESEMPENHO.md`).
 const GPU_LEVELS_ABOVE_CPU: u32 = 4;
 
+/// Até que nível a placa de vídeo conta com menos de 16 GB de RAM. As placas atuais (7 ou mais) engasgam com 8 GB,
+/// e a nota trocava a memória por elas (`docs/DESEMPENHO.md`).
+const GPU_LEVEL_WITH_LITTLE_RAM: u32 = 6;
+
+/// Abaixo disso, o Windows e um jogo grande já enchem o SSD (`docs/DESEMPENHO.md`).
+const MIN_STORAGE_GB: u32 = 240;
+
+fn has_min_storage(candidate: &Candidate<'_>) -> bool {
+    capacity_gb(candidate.selection.storage) >= MIN_STORAGE_GB
+}
+
+/// Tira dos destaques o SSD pequeno que a pessoa não precisa aceitar: o que custa tanto quanto ou mais que outro PC
+/// com o mínimo e, em Jogos, todo o que vem com placa de vídeo. Se o orçamento não dá para nenhum com o mínimo, ou só
+/// para um em que a placa passa do processador, nada sai. `candidates` vem em ordem crescente de total.
+fn enough_storage<'c, 'a>(
+    candidates: &[&'c Candidate<'a>],
+    usage: Usage,
+) -> Vec<&'c Candidate<'a>> {
+    let none_keeps_up = candidates.iter().all(|candidate| outpaced(candidate));
+    let first = candidates.iter().position(|candidate| {
+        has_min_storage(candidate) && (none_keeps_up || !outpaced(candidate))
+    });
+    let keeps = |index: usize, candidate: &Candidate<'_>| {
+        let plays = usage == Usage::Games && candidate.selection.gpu.is_some();
+        has_min_storage(candidate) || first.is_none_or(|first| index < first && !plays)
+    };
+    candidates
+        .iter()
+        .enumerate()
+        .filter(|(index, candidate)| keeps(*index, candidate))
+        .map(|(_, candidate)| *candidate)
+        .collect()
+}
+
 /// A placa de vídeo passa do limite do processador, então parte do que ela custa não vira desempenho.
 /// `false` sem classificação de alguma das duas: não há o que afirmar.
 pub(super) fn gpu_outpaces_cpu(cpu: &Component, gpu: &Component) -> bool {
@@ -106,10 +140,10 @@ pub fn score(selection: &Selection<'_>, usage: Usage) -> Option<u32> {
         Some(gpu) => u32::from(gpu.performance_tier?).min(cpu + GPU_LEVELS_ABOVE_CPU),
         None => 0,
     };
-    let ram = if capacity_gb(selection.ram) >= 16 {
-        weights.ram_16
+    let (gpu, ram) = if capacity_gb(selection.ram) >= 16 {
+        (gpu, weights.ram_16)
     } else {
-        0
+        (gpu.min(GPU_LEVEL_WITH_LITTLE_RAM), 0)
     };
     let storage = match capacity_gb(selection.storage) {
         480.. => weights.storage_480,
@@ -141,7 +175,8 @@ pub fn cheapest<'c, 'a>(candidates: &[&'c Candidate<'a>]) -> Option<&'c Candidat
 /// fixou essas peças. Uma opção só aparece se a nota for maior que a da anterior: pagar mais sem ganhar nada
 /// não é opção.
 pub fn choose<'c, 'a>(recommended: &[&'c Candidate<'a>], usage: Usage) -> Vec<Pick<'c, 'a>> {
-    let Some(cheapest) = cheapest(recommended) else {
+    let recommended = enough_storage(recommended, usage);
+    let Some(cheapest) = cheapest(&recommended) else {
         return Vec::new();
     };
     let mut picks = vec![Pick {
@@ -296,9 +331,13 @@ pub fn next_upgrade<'c, 'a>(
         let (new, old) = (&candidate.selection, &best.selection);
         !outpaced(candidate) || (new.cpu.id == old.cpu.id && new.gpu == old.gpu)
     };
+    let eligible = |candidate: &Candidate<'_>| only_over_budget(candidate) && keeps_up(candidate);
+    // O próximo passo segue o mesmo mínimo de SSD, a não ser que a pessoa tenha fixado um menor.
+    let any_min_storage = others.iter().any(|c| has_min_storage(c) && eligible(c));
     let (_, _, candidate) = others
         .iter()
-        .filter(|candidate| only_over_budget(candidate) && keeps_up(candidate))
+        .filter(|candidate| eligible(candidate))
+        .filter(|candidate| has_min_storage(candidate) || !any_min_storage)
         .filter_map(|&candidate| {
             let total = candidate.total_cents.filter(|total| *total <= limit)?;
             let extra = total.checked_sub(best_total).filter(|extra| *extra > 0)?;

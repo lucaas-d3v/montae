@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { collectPageErrors, count, realCatalog, realRecommend, sheet, showAll } from './helpers.ts'
+import { brl, collectPageErrors, count, realCatalog, realRecommend, sheet, showAll } from './helpers.ts'
 
 test.describe('Montagem por orçamento', () => {
   test('da home ao resultado de R$ 5.000, com os dados reais do motor', async ({ page, request }) => {
@@ -188,6 +188,29 @@ test.describe('Catálogo', () => {
     expect(await page.getByRole('article').allInnerTexts()).toEqual(before)
   })
 
+  test('mostra 12 peças por vez, e voltar de uma peça mantém o lugar na lista', async ({ page, request }) => {
+    const { catalog } = await realCatalog(request)
+    await page.goto('/catalogo')
+    const cards = page.getByRole('article')
+    await expect(cards).toHaveCount(12)
+    await page.getByRole('button', { name: 'Mostrar mais' }).click()
+    await expect(cards).toHaveCount(24)
+    await expect(page).toHaveURL(/\/catalogo\?mostrar=24$/)
+    await expect(cards.nth(12).getByRole('link')).toBeFocused()
+
+    const scrolled = await page.evaluate(() => window.scrollY)
+    await cards.nth(12).getByRole('link').click()
+    await expect(page.getByRole('heading', { name: 'Onde comprar' })).toBeVisible()
+    await page.goBack()
+    await expect(cards).toHaveCount(24)
+    // A rolagem é animada: espera ela chegar.
+    await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - scrolled)).toBeLessThan(200)
+
+    for (let shown = 24; shown < catalog.component_count; shown += 12) await page.getByRole('button', { name: 'Mostrar mais' }).click()
+    await expect(cards).toHaveCount(catalog.component_count)
+    await expect(page.getByRole('button', { name: 'Mostrar mais' })).toHaveCount(0)
+  })
+
   test('pesquisa sem resultado explica e permite limpar', async ({ page }) => {
     await page.goto('/catalogo?q=nao-existe-xyz')
     await expect(page.getByText('Nenhum componente com esses filtros')).toBeVisible()
@@ -305,6 +328,52 @@ test.describe('Bancada', () => {
     await page.evaluate(() => window.sessionStorage.setItem('montae.build', JSON.stringify({ version: 0, slots: { cpu: 7 } })))
     await page.goto('/catalogo')
     await expect(page.getByRole('complementary', { name: 'Bancada de montagem' }).getByText('0/8 peças')).toBeVisible()
+    expect(errors).toEqual([])
+  })
+
+  test('marcar SSD, gabinete e fonte como já tenho derruba o total exatamente o preço deles', async ({ page, request }) => {
+    const errors = collectPageErrors(page)
+    const paid = await realRecommend(request, 500_000)
+    const first = paid.configs[0]
+    if (!first?.total_price_cents) throw new Error('o catálogo de referência precisa de uma recomendação paga')
+    const ids = first.id.split('|')
+    const { components } = await realCatalog(request)
+    const byId = new Map(components.map((component) => [component.id, component]))
+    const ownedIds = ids.filter((id) => ['storage', 'case', 'psu'].includes(byId.get(id)?.component_type ?? ''))
+    const mustIds = ids.filter((id) => !ownedIds.includes(id))
+    expect(ownedIds).toHaveLength(3)
+    const ownedSum = ownedIds.reduce((sum, id) => sum + (byId.get(id)?.price_cents ?? 0), 0)
+    expect(ownedSum).toBeGreaterThan(0)
+
+    // No motor: as mesmas peças, pagas vs. já tenho — a diferença é exatamente a soma das três.
+    const mine = await realRecommend(request, 500_000, 10, { mustUseExisting: mustIds, ownedComponentIds: ownedIds })
+    expect(mine.configs).toHaveLength(1)
+    expect(mine.configs[0]?.id).toBe(first.id)
+    expect(mine.configs[0]?.owned_component_ids).toEqual(expect.arrayContaining(ownedIds))
+    expect(first.total_price_cents - (mine.configs[0]?.total_price_cents ?? 0)).toBe(ownedSum)
+    const expectedTotal = mine.configs[0]?.total_price_cents ?? 0
+
+    // Na tela: leva a montagem para a bancada, marca as três peças e completa.
+    await page.goto('/montar/orcamento?orcamento=500000')
+    const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
+    await showAll(page)
+    await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).click()
+    await expect(bench.getByText('8/8 peças')).toBeVisible()
+    await bench.getByRole('button', { name: 'Vou comprar: marcar armazenamento como já tenho' }).click()
+    await bench.getByRole('button', { name: 'Vou comprar: marcar gabinete como já tenho' }).click()
+    await bench.getByRole('button', { name: 'Vou comprar: marcar fonte como já tenho' }).click()
+    await expect(bench.getByText('Falta comprar')).toBeVisible()
+    await expect(bench).toContainText(brl(expectedTotal))
+    await bench.getByRole('link', { name: /Completar a montagem/ }).click()
+
+    const resultUrl = new URL(page.url())
+    expect(resultUrl.searchParams.get('pecas')).toBe(mustIds.join(','))
+    expect(resultUrl.searchParams.get('ja_tenho')).toBe(ownedIds.join(','))
+    await expect(sheet(page).getByText('Falta comprar')).toBeVisible()
+    await expect(sheet(page)).toContainText(brl(expectedTotal))
+    await expect(sheet(page).getByText('Você já tem')).toHaveCount(3)
+    await expect(sheet(page).getByRole('link', { name: /^Ver na / })).toHaveCount(ids.length - 3)
+    await expect(page.getByText('Com 3 peças que você já tem')).toBeVisible()
     expect(errors).toEqual([])
   })
 

@@ -50,6 +50,31 @@ describe('BuildPanel', () => {
     expect(screen.getByText(/Confira antes de comprar/)).toBeTruthy()
   })
 
+  it('marcar como já tenho tira a peça do total e separa as listas no link', async () => {
+    const { store } = renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-a', psu: 'psu-a' }, budgetCents: 100_000 } })
+    expect(await screen.findByText('Soma das peças')).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Vou comprar: marcar fonte como já tenho' }))
+    expect(store.getState().owned).toEqual(['psu'])
+    expect(screen.getByText('Falta comprar')).toBeTruthy()
+    expect(screen.getAllByText('R$ 699,99').length).toBeGreaterThan(0)
+    expect(screen.queryByText('R$ 897,10')).toBeNull()
+    expect(screen.getByText('Você já tem')).toBeTruthy()
+    const link = screen.getByRole('link', { name: /Completar a montagem/ })
+    expect(link.getAttribute('href')).toBe('/montar/orcamento?orcamento=100000&pecas=cpu-a&ja_tenho=psu-a')
+    // Alternar de volta devolve a peça ao total.
+    await userEvent.click(screen.getByRole('button', { name: 'Já tenho: marcar fonte como vou comprar' }))
+    expect(store.getState().owned).toEqual([])
+    expect(screen.getByText('Soma das peças')).toBeTruthy()
+    expect(screen.getAllByText('R$ 897,10').length).toBeGreaterThan(0)
+  })
+
+  it('peça já tenho sem preço não deixa o subtotal incompleto', async () => {
+    renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-a', ram: 'ram-a' }, owned: ['ram'] } })
+    expect(await screen.findByRole('link', { name: 'CPU Alfa' })).toBeTruthy()
+    expect(screen.queryByText(/Subtotal incompleto/)).toBeNull()
+    expect(screen.getByText('Falta comprar')).toBeTruthy()
+  })
+
   it('mostra desde quando os preços foram vistos (C-02)', async () => {
     renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-a' } } })
     expect(await screen.findByText(/vistos nas lojas desde 25\/10\/2026/)).toBeTruthy()
@@ -150,6 +175,20 @@ describe('BuildPanel', () => {
     expect(screen.getByRole('link', { name: 'Ver a avaliação' }).getAttribute('href')).toBe('/montar/orcamento?orcamento=300000&config=c%7C1')
     store.dispatch({ type: 'setSlot', slot: 'psu', componentId: 'psu-a', name: 'Fonte Alfa' })
     expect(await screen.findByText('Ainda não há peças para comparar')).toBeTruthy()
+  })
+
+  it('a avaliação de uma montagem com peça já tenho continua contando essa peça', async () => {
+    renderRoute(<BuildPanel />, {
+      build: { slots: { cpu: 'cpu-a', psu: 'psu-a' }, owned: ['psu'], origin: { type: 'config', configId: 'c|1', budgetCents: 300_000 } },
+    })
+    const link = await screen.findByRole('link', { name: 'Ver a avaliação' })
+    expect(link.getAttribute('href')).toBe('/montar/orcamento?orcamento=300000&ja_tenho=psu-a&config=c%7C1')
+  })
+
+  it('o botão de já tenho diz o estado no nome, sem repetir em aria-pressed', async () => {
+    renderRoute(<BuildPanel />, { build: { slots: { psu: 'psu-a' }, owned: ['psu'] } })
+    const toggle = await screen.findByRole('button', { name: 'Já tenho: marcar fonte como vou comprar' })
+    expect(toggle.getAttribute('aria-pressed')).toBeNull()
   })
 
   it('remove, limpa e desfaz', async () => {

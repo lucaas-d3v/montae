@@ -6,7 +6,10 @@ import { parseRecommendResponse } from '../../api/guards'
 import { resetStores, jsonResponse } from '../../test/helpers'
 import recommendFixture from '../../test/fixtures/recommend-500000.json'
 import reviewFixture from '../../test/fixtures/recommend-100000-review-only.json'
-import { configEyebrow, configLabel, configSlotRows, configToBuildSlots, countBenchMatches, suggestBudget } from './configHelpers'
+import { configEyebrow, configLabel, configSlotRows, configToBuildSlots, configToOwnedSlots, countBenchMatches, suggestBudget } from './configHelpers'
+import { listText, pixTotal, sheetRows } from './pickSummary'
+import { parseBuildConfig, parseCatalogResponse } from '../../api/guards'
+import catalogFixture from '../../test/fixtures/catalog.json'
 import { useRecommend } from './useRecommend'
 
 const recommended = parseRecommendResponse(recommendFixture)
@@ -39,6 +42,41 @@ describe('configHelpers', () => {
     expect(configEyebrow(firstConfig, 3)).toBe('OPÇÃO 03')
     const candidate = reviewOnly.review_candidates[0]
     expect(candidate && configLabel(candidate, 3)).toBe('Candidato 3')
+  })
+})
+
+describe('peças já tenho no resultado', () => {
+  const ownedIds = [firstConfig.storage[0]?.id, firstConfig.psu.id, firstConfig.case.id].filter((id): id is string => id !== undefined)
+  const ownedConfig = { ...firstConfig, owned_component_ids: ownedIds }
+
+  it('converte os ids da resposta para slots da bancada', () => {
+    expect(configToOwnedSlots(ownedConfig)).toEqual(['storage', 'case', 'psu'])
+    expect(configToOwnedSlots(firstConfig)).toEqual([])
+  })
+
+  it('a folha marca a peça como já tenho, sem preço nem PIX', () => {
+    const catalog = parseCatalogResponse(catalogFixture)
+    const byId = new Map(catalog.components.map((component) => [component.id, component]))
+    const rows = sheetRows(ownedConfig, byId)
+    const ownedRows = rows.filter((row) => row.owned)
+    expect(ownedRows.map((row) => row.id).sort()).toEqual([...ownedConfig.owned_component_ids].sort())
+    expect(ownedRows.every((row) => row.cents === null)).toBe(true)
+    const text = listText('Título', rows, 100_000, 'https://exemplo.test/x')
+    expect(text).toContain('você já tem')
+    expect(text).toContain('Falta comprar: R$ 1.000,00')
+    const pix = pixTotal(rows)
+    if (pix) {
+      const paidCents = rows.filter((row) => !row.owned).reduce((sum, row) => sum + (row.cents ?? 0), 0)
+      expect(pix.cents).toBeLessThanOrEqual(paidCents)
+    }
+  })
+
+  it('resposta antiga sem owned_component_ids vale lista vazia', () => {
+    const parsed = parseBuildConfig({ ...firstConfig })
+    expect(parsed.owned_component_ids).toEqual(firstConfig.owned_component_ids)
+    const legacy = { ...firstConfig } as Record<string, unknown>
+    delete legacy['owned_component_ids']
+    expect(parseBuildConfig(legacy).owned_component_ids).toEqual([])
   })
 })
 

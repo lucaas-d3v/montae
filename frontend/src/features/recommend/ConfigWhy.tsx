@@ -84,7 +84,12 @@ function CriteriaList({ config }: { config: BuildConfigOut }) {
     { ok: config.unavailable_component_ids.length === 0 && config.availability_unknown_component_ids.length === 0, text: availabilityText(config) },
     {
       ok: config.missing_price_component_ids.length === 0 && config.incomparable_price_component_ids.length === 0,
-      text: config.missing_price_component_ids.length === 0 ? 'Todas as peças têm preço em BRL' : 'Falta preço em BRL para alguma peça',
+      text:
+        config.missing_price_component_ids.length === 0
+          ? config.owned_component_ids.length > 0
+            ? 'As peças que você vai comprar têm preço em BRL'
+            : 'Todas as peças têm preço em BRL'
+          : 'Falta preço em BRL para alguma peça',
     },
     { ok: config.spec_conflict_component_ids.length === 0, text: config.spec_conflict_component_ids.length === 0 ? 'Sem conflito de especificação' : 'Há conflito de especificação registrado' },
   ]
@@ -240,6 +245,17 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
     <div>
       <ul className={styles.offers}>
         {entries.map((component) => {
+          if (config.owned_component_ids.includes(component.id)) {
+            return (
+              <li key={component.id} className={styles.offer}>
+                <div className={styles.offerInfo}>
+                  <span className={styles.estimateType}>{CATEGORY_LABELS[component.component_type]}</span>
+                  <span className={styles.offerName}>{component.short_name}</span>
+                  <span className={styles.note}>Você já tem</span>
+                </div>
+              </li>
+            )
+          }
           // A oferta em destaque é a que o backend escolheu (`price_*`), a mesma que o motor soma.
           const price = componentPrice(component)
           const selectedOffer = component.prices.find((offer) => offer.id === component.price_id)

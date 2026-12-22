@@ -45,6 +45,35 @@ describe('buildReducer', () => {
     expect(buildReducer(applied, { type: 'removeSlot', slot: 'ram', name: 'R' }).origin).toEqual({ type: 'manual' })
   })
 
+  it('alternar já tenho marca e desmarca a peça do slot', () => {
+    const filled = buildReducer(state, { type: 'setSlot', slot: 'storage', componentId: 'st-a', name: 'SSD A' })
+    const owned = buildReducer(filled, { type: 'toggleOwned', slot: 'storage', name: 'SSD A' })
+    expect(owned.owned).toEqual(['storage'])
+    expect(owned.announcement).toContain('já tenho')
+    const back = buildReducer(owned, { type: 'toggleOwned', slot: 'storage', name: 'SSD A' })
+    expect(back.owned).toEqual([])
+    expect(back.announcement).toContain('vou comprar')
+    // Slot vazio não tem o que alternar.
+    expect(buildReducer(state, { type: 'toggleOwned', slot: 'storage', name: 'SSD A' })).toBe(state)
+  })
+
+  it('trocar ou remover a peça limpa a marcação já tenho do slot', () => {
+    let next = buildReducer(state, { type: 'setSlot', slot: 'storage', componentId: 'st-a', name: 'SSD A' })
+    next = buildReducer(next, { type: 'toggleOwned', slot: 'storage', name: 'SSD A' })
+    next = buildReducer(next, { type: 'setSlot', slot: 'storage', componentId: 'st-b', name: 'SSD B' })
+    expect(next.owned).toEqual([])
+    next = buildReducer(next, { type: 'toggleOwned', slot: 'storage', name: 'SSD B' })
+    expect(buildReducer(next, { type: 'removeSlot', slot: 'storage', name: 'SSD B' }).owned).toEqual([])
+  })
+
+  it('aplicar configuração guarda as peças já tenho dela', () => {
+    const applied = buildReducer(state, { type: 'applyConfig', configId: 'c1', budgetCents: 1, slots: { cpu: 'cpu-x', storage: 'st-x' }, owned: ['storage'], label: 'Opção 1' })
+    expect(applied.owned).toEqual(['storage'])
+    // Sem o campo, nenhuma peça marcada (chamadas antigas).
+    const plain = buildReducer(state, { type: 'applyConfig', configId: 'c1', budgetCents: 1, slots: { storage: 'st-x' }, label: 'Opção 1' })
+    expect(plain.owned).toEqual([])
+  })
+
   it('limpar preserva o orçamento e pode ser desfeito', () => {
     const filled = buildReducer({ ...state, budgetCents: 100 }, { type: 'setSlot', slot: 'cpu', componentId: 'cpu-a', name: 'A' })
     const cleared = buildReducer(filled, { type: 'clear' })
@@ -55,13 +84,25 @@ describe('buildReducer', () => {
 })
 
 describe('persistência', () => {
-  const snapshot: BuildSnapshot = { budgetCents: 300_000, slots: { cpu: 'cpu-a' }, origin: { type: 'manual' } }
+  const snapshot: BuildSnapshot = { budgetCents: 300_000, slots: { cpu: 'cpu-a' }, owned: [], origin: { type: 'manual' } }
 
   it('salva e carrega com versão', () => {
     saveBuild(snapshot)
     const raw = window.sessionStorage.getItem(STORAGE_KEY)
     expect(JSON.parse(String(raw)).version).toBe(STORAGE_VERSION)
     expect(loadBuild()).toEqual(snapshot)
+  })
+
+  it('salva e carrega as peças já tenho', () => {
+    const withOwned: BuildSnapshot = { budgetCents: 300_000, slots: { cpu: 'cpu-a', storage: 'st-a' }, owned: ['storage'], origin: { type: 'manual' } }
+    saveBuild(withOwned)
+    expect(JSON.parse(String(window.sessionStorage.getItem(STORAGE_KEY))).owned).toEqual(['storage'])
+    expect(loadBuild()).toEqual(withOwned)
+  })
+
+  it('montagem salva no formato antigo, sem owned, abre com tudo para comprar', () => {
+    const raw = JSON.stringify({ version: 1, budgetCents: 300_000, slots: { cpu: 'cpu-a' }, origin: { type: 'manual' } })
+    expect(parseStored(raw)).toEqual({ budgetCents: 300_000, slots: { cpu: 'cpu-a' }, owned: [], origin: { type: 'manual' } })
   })
 
   it('não persiste undo nem anúncio', () => {
@@ -78,6 +119,7 @@ describe('persistência', () => {
     ['orçamento fracionário', JSON.stringify({ ...snapshot, version: STORAGE_VERSION, budgetCents: 10.5 })],
     ['orçamento negativo', JSON.stringify({ ...snapshot, version: STORAGE_VERSION, budgetCents: -1 })],
     ['origem desconhecida', JSON.stringify({ ...snapshot, version: STORAGE_VERSION, origin: { type: 'outra' } })],
+    ['já tenho inválido', JSON.stringify({ version: STORAGE_VERSION, budgetCents: null, slots: { cpu: 'cpu-a' }, owned: 'cpu', origin: { type: 'manual' } })],
     ['não objeto', '42'],
   ])('descarta %s', (_name, raw) => {
     expect(parseStored(raw)).toBeNull()
@@ -133,7 +175,7 @@ describe('slots e subtotal', () => {
   it('soma em centavos inteiros e marca como completo', () => {
     const subtotal = computeSubtotal(resolveSlots({ cpu: 'cpu-a', motherboard: 'mb-a' }, byId))
     // As duas peças vêm sem estoque informado: entram na soma, contadas à parte.
-    expect(subtotal).toEqual({ knownCents: 101_199, pricedCount: 2, missingCount: 0, filledCount: 2, complete: true, unavailableCount: 0, unknownStockCount: 2 })
+    expect(subtotal).toEqual({ knownCents: 101_199, pricedCount: 2, missingCount: 0, ownedCount: 0, filledCount: 2, complete: true, unavailableCount: 0, unknownStockCount: 2 })
   })
 
   it('conta à parte as peças esgotadas e as sem estoque informado', () => {
@@ -153,6 +195,25 @@ describe('slots e subtotal', () => {
   it('outra moeda não entra na soma nem é convertida', () => {
     const subtotal = computeSubtotal(resolveSlots({ cpu: 'cpu-a', gpu: 'gpu-usd' }, byId))
     expect(subtotal).toMatchObject({ knownCents: 69_999, missingCount: 1, complete: false })
+  })
+
+  it('peça já tenho fica fora da soma, do incompleto e dos avisos de estoque', () => {
+    const soldOutOwned = makeComponent({ id: 'st-x', component_type: 'storage', price_cents: 50_000, price_currency: 'BRL', price_in_stock: false })
+    const index = new Map<string, ComponentOut>([...byId.values(), soldOutOwned].map((component) => [component.id, component]))
+    const resolved = resolveSlots({ cpu: 'cpu-a', storage: 'st-x', ram: 'ram-a' }, index, ['storage', 'ram'])
+    expect(resolved.find((entry) => entry.slot === 'storage')?.owned).toBe(true)
+    expect(resolved.find((entry) => entry.slot === 'cpu')?.owned).toBe(false)
+    // RAM já tenho também não deixa o subtotal incompleto, mesmo sem preço.
+    expect(computeSubtotal(resolved)).toEqual({
+      knownCents: 69_999,
+      pricedCount: 1,
+      missingCount: 0,
+      ownedCount: 2,
+      filledCount: 3,
+      complete: true,
+      unavailableCount: 0,
+      unknownStockCount: 1,
+    })
   })
 
   it('bancada vazia não é completa', () => {

@@ -33,6 +33,8 @@ export interface RecommendParams {
   reviewPageSize?: number
   /** Peças fixadas (enviado só quando não vazio). */
   mustUseExisting?: string[]
+  /** Peças que a pessoa já tem (enviado só quando não vazio; custam zero). */
+  ownedComponentIds?: string[]
 }
 
 export function recommendKey(params: RecommendParams): string {
@@ -43,12 +45,14 @@ export function recommendKey(params: RecommendParams): string {
     params.reviewPage ?? 1,
     params.reviewPageSize ?? PAGE_SIZE_DEFAULT,
     (params.mustUseExisting ?? []).join(','),
+    (params.ownedComponentIds ?? []).join(','),
   ].join('|')
 }
 
 export function postRecommend(params: RecommendParams, signal?: AbortSignal): Promise<MountRecommendResponse> {
   const body: MountRecommendRequest = { budget_cents: params.budgetCents }
   if (params.mustUseExisting && params.mustUseExisting.length > 0) body.must_use_existing = params.mustUseExisting
+  if (params.ownedComponentIds && params.ownedComponentIds.length > 0) body.owned_component_ids = params.ownedComponentIds
   return request(PATHS.recommend, parseRecommendResponse, {
     method: 'POST',
     body,

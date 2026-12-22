@@ -331,6 +331,7 @@ export function parseBuildConfig(value: unknown, path = 'config'): BuildConfigOu
     incomparable_price_component_ids: strArray(o, 'incomparable_price_component_ids', path),
     spec_conflict_component_ids: strArray(o, 'spec_conflict_component_ids', path),
     power_missing_component_ids: strArray(o, 'power_missing_component_ids', path),
+    owned_component_ids: optStrArray(o, 'owned_component_ids', path),
   }
 }
 

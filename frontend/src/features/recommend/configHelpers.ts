@@ -35,6 +35,14 @@ export function configComponentIds(config: BuildConfigOut): string[] {
   return configSlotRows(config).flatMap((row) => row.components.map((component) => component.id))
 }
 
+/** Slots cujas peças a pessoa já tem nesta configuração, na ordem da bancada. */
+export function configToOwnedSlots(config: BuildConfigOut): Slot[] {
+  const owned = new Set(config.owned_component_ids)
+  return configSlotRows(config)
+    .filter((row) => row.components.some((component) => owned.has(component.id)))
+    .map((row) => row.slot)
+}
+
 /** Slots para a bancada. O motor gera hoje uma RAM e um armazenamento; a bancada guarda um por slot. */
 export function configToBuildSlots(config: BuildConfigOut): BuildSlots {
   const slots: BuildSlots = {}

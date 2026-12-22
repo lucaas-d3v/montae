@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { expectNoHorizontalOverflow, sheet } from './helpers.ts'
+import { brl, expectNoHorizontalOverflow, realCatalog, realRecommend, sheet, showAll } from './helpers.ts'
 
 test.describe('Celular (360 px)', () => {
   test('navega, usa a barra da bancada e não rola para os lados', async ({ page }) => {
@@ -35,6 +35,50 @@ test.describe('Celular (360 px)', () => {
     await expect(page).toHaveURL(/\/montar\/pecas\?tipo=cpu/)
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await expect(bench.getByText('Soma das peças')).toBeHidden()
+  })
+
+  test('marcar SSD, gabinete e fonte como já tenho derruba o total exatamente o preço deles', async ({ page, request }) => {
+    const paid = await realRecommend(request, 500_000)
+    const first = paid.configs[0]
+    if (!first?.total_price_cents) throw new Error('o catálogo de referência precisa de uma recomendação paga')
+    const ids = first.id.split('|')
+    const { components } = await realCatalog(request)
+    const byId = new Map(components.map((component) => [component.id, component]))
+    const ownedIds = ids.filter((id) => ['storage', 'case', 'psu'].includes(byId.get(id)?.component_type ?? ''))
+    const mustIds = ids.filter((id) => !ownedIds.includes(id))
+    expect(ownedIds).toHaveLength(3)
+    const ownedSum = ownedIds.reduce((sum, id) => sum + (byId.get(id)?.price_cents ?? 0), 0)
+
+    const mine = await realRecommend(request, 500_000, 10, { mustUseExisting: mustIds, ownedComponentIds: ownedIds })
+    expect(mine.configs[0]?.id).toBe(first.id)
+    expect(first.total_price_cents - (mine.configs[0]?.total_price_cents ?? 0)).toBe(ownedSum)
+    const expectedTotal = mine.configs[0]?.total_price_cents ?? 0
+
+    await page.goto('/montar/orcamento?orcamento=500000')
+    await expect(sheet(page)).toBeVisible()
+    await showAll(page)
+    await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).tap()
+    const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
+    const toggle = page.getByRole('button', { name: /Bancada 8\/8/ })
+    await expect(toggle).toContainText('Bancada 8/8')
+    await toggle.tap()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await bench.getByRole('button', { name: 'Vou comprar: marcar armazenamento como já tenho' }).tap()
+    await bench.getByRole('button', { name: 'Vou comprar: marcar gabinete como já tenho' }).tap()
+    await bench.getByRole('button', { name: 'Vou comprar: marcar fonte como já tenho' }).tap()
+    await expect(bench.getByText('Falta comprar')).toBeVisible()
+    await expect(bench).toContainText(brl(expectedTotal))
+    await expectNoHorizontalOverflow(page)
+    await bench.getByRole('link', { name: /Completar a montagem/ }).tap()
+
+    const resultUrl = new URL(page.url())
+    expect(resultUrl.searchParams.get('pecas')).toBe(mustIds.join(','))
+    expect(resultUrl.searchParams.get('ja_tenho')).toBe(ownedIds.join(','))
+    await expect(sheet(page).getByText('Falta comprar')).toBeVisible()
+    await expect(sheet(page)).toContainText(brl(expectedTotal))
+    await expect(sheet(page).getByText('Você já tem')).toHaveCount(3)
+    await expect(sheet(page).getByRole('link', { name: /^Ver na / })).toHaveCount(ids.length - 3)
+    await expectNoHorizontalOverflow(page)
   })
 
   test('filtros recolhidos abrem por botão', async ({ page }) => {

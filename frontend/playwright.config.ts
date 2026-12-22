@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { defineConfig, devices } from '@playwright/test'
+import { API_GATEWAY, SITE_ORIGIN, SLEEPY_SITE_ORIGIN } from './e2e/static-host.ts'
 
 /**
  * E2E contra o backend Rust real. Duas instâncias: uma com o catálogo do repositório e outra apontando
@@ -16,6 +17,8 @@ const backendCommand = 'cargo run --release --features e2e-clock --manifest-path
 const referenceCatalog = JSON.parse(readFileSync(new URL('../data/catalog.json', import.meta.url), 'utf-8')) as { updated_at: string }
 export const REFERENCE_TIME = referenceCatalog.updated_at
 process.env.E2E_REFERENCE_TIME = REFERENCE_TIME
+/** Build do site estático de `docs/DEPLOY_ESTATICO.md`, à parte de `dist/`. */
+const STATIC_DIST = 'node_modules/.cache/montae-estatico'
 const previewCommand = (port: number) => `npx vite preview --host 127.0.0.1 --port ${port} --strictPort`
 
 export default defineConfig({
@@ -49,7 +52,7 @@ export default defineConfig({
       name: 'backend',
       command: backendCommand,
       url: 'http://127.0.0.1:18080/health',
-      env: { MONTADOR_PORT: '18080', RUST_LOG: 'warn', MONTADOR_REFERENCE_TIME: REFERENCE_TIME },
+      env: { MONTADOR_PORT: '18080', MONTADOR_CORS_ORIGINS: `${SITE_ORIGIN},${SLEEPY_SITE_ORIGIN}`, RUST_LOG: 'warn', MONTADOR_REFERENCE_TIME: REFERENCE_TIME },
       reuseExistingServer: true,
       timeout: 300_000,
       gracefulShutdown: { signal: 'SIGTERM', timeout: 2_000 },
@@ -77,6 +80,14 @@ export default defineConfig({
       url: 'http://127.0.0.1:14174',
       env: { VITE_PROXY_TARGET: 'http://127.0.0.1:18081' },
       reuseExistingServer: true,
+    },
+    {
+      name: 'site-estatico',
+      command: `npx vite build --logLevel warn --outDir ${STATIC_DIST} && node e2e/static-server.ts ${STATIC_DIST}`,
+      url: SITE_ORIGIN,
+      env: { VITE_API_BASE: API_GATEWAY, VITE_SITE_URL: SITE_ORIGIN },
+      // Sempre o build desta árvore: reaproveitar um servidor antigo testaria outro site.
+      reuseExistingServer: false,
     },
   ],
 })

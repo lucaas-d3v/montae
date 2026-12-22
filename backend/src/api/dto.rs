@@ -237,6 +237,10 @@ impl<'a> CatalogResponse<'a> {
     }
 }
 
+fn is_empty_ids(ids: &[&str]) -> bool {
+    ids.is_empty()
+}
+
 #[derive(Serialize)]
 pub struct BuildConfigOut<'a> {
     id: &'a str,
@@ -269,6 +273,10 @@ pub struct BuildConfigOut<'a> {
     incomparable_price_component_ids: &'a [&'a str],
     spec_conflict_component_ids: &'a [&'a str],
     power_missing_component_ids: &'a [&'a str],
+    /// Peças que a pessoa já tem nesta montagem; omitido quando nenhuma foi pedida, para a
+    /// resposta sem `owned_component_ids` continuar idêntica à de antes.
+    #[serde(skip_serializing_if = "is_empty_ids")]
+    owned_component_ids: &'a [&'a str],
 }
 
 impl<'a> From<&'a BuildConfig<'a>> for BuildConfigOut<'a> {
@@ -319,6 +327,7 @@ impl<'a> From<&'a BuildConfig<'a>> for BuildConfigOut<'a> {
             incomparable_price_component_ids: &config.incomparable_price_component_ids,
             spec_conflict_component_ids: &config.spec_conflict_component_ids,
             power_missing_component_ids: config.power_missing_component_ids(),
+            owned_component_ids: &config.owned_component_ids,
         }
     }
 }

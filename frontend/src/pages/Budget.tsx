@@ -9,11 +9,11 @@ import { Button } from '../components/ui/Button'
 import { Panel } from '../components/ui/Panel'
 import { Skeleton } from '../components/ui/Skeleton'
 import { WakingNotice } from '../components/WakingNotice'
-import { benchIds, pinKey } from '../features/build/buildReducer'
+import { benchIds, benchOwnedIds, benchToBuyIds, pinKey } from '../features/build/buildReducer'
 import { useCatalogIndex } from '../features/catalog/catalogStore'
-import { useBuildBudget, useBuildDispatch, useBuildOrigin, useBuildSlots } from '../features/build/useBuild'
+import { useBuildBudget, useBuildDispatch, useBuildOrigin, useBuildOwned, useBuildSlots } from '../features/build/useBuild'
 import { BudgetForm } from '../features/recommend/BudgetForm'
-import { configLabel, configToBuildSlots } from '../features/recommend/configHelpers'
+import { configLabel, configToBuildSlots, configToOwnedSlots } from '../features/recommend/configHelpers'
 import { RecommendResults } from '../features/recommend/RecommendResults'
 import { useRecommend } from '../features/recommend/useRecommend'
 import { readIds, readInt, readPage, withParams } from '../lib/url'
@@ -47,6 +47,7 @@ export function Component() {
   const expandedId = params.get('config')
   const pick = PICK_KINDS.find((kind) => kind === params.get('opcao')) ?? null
   const pins = useMemo(() => readIds(params, 'pecas'), [params])
+  const ownedIds = useMemo(() => readIds(params, 'ja_tenho'), [params])
 
   const query: RecommendParams | null = useMemo(
     () =>
@@ -59,12 +60,14 @@ export function Component() {
             reviewPage,
             reviewPageSize: PAGE_SIZE,
             ...(pins.length > 0 ? { mustUseExisting: pins } : {}),
+            ...(ownedIds.length > 0 ? { ownedComponentIds: ownedIds } : {}),
           },
-    [budgetCents, configPage, reviewPage, pins],
+    [budgetCents, configPage, reviewPage, pins, ownedIds],
   )
   const result = useRecommend(query)
   const catalogById = useCatalogIndex()
   const bench = useBuildSlots()
+  const benchOwned = useBuildOwned()
   const origin = useBuildOrigin()
   const benchBudget = useBuildBudget()
   const dispatch = useBuildDispatch()
@@ -96,26 +99,43 @@ export function Component() {
 
   const applyConfig = (config: BuildConfigOut, position: number) => {
     if (budgetCents === null) return
-    dispatch({ type: 'applyConfig', configId: config.id, budgetCents, slots: configToBuildSlots(config), label: configLabel(config, position) })
+    dispatch({ type: 'applyConfig', configId: config.id, budgetCents, slots: configToBuildSlots(config), owned: configToOwnedSlots(config), label: configLabel(config, position) })
   }
 
   const editConfig = (config: BuildConfigOut) => {
     if (budgetCents === null) return
-    dispatch({ type: 'applyConfig', configId: config.id, budgetCents, slots: configToBuildSlots(config), label: config.cpu.short_name })
+    dispatch({ type: 'applyConfig', configId: config.id, budgetCents, slots: configToBuildSlots(config), owned: configToOwnedSlots(config), label: config.cpu.short_name })
     void navigate('/montar/pecas')
   }
 
   const failure = result.status === 'error' ? result.failure : null
   const serverFieldError = failure ? (describeFailure(failure).fieldErrors['budget'] ?? null) : null
   const manualSlots = origin.type === 'manual' ? benchIds(bench) : []
+  const manualToBuy = origin.type === 'manual' ? benchToBuyIds(bench, benchOwned) : []
+  const manualOwned = origin.type === 'manual' ? benchOwnedIds(bench, benchOwned) : []
   const manualBench = manualSlots.length > 0
-  const benchMatchesPins = manualBench && pinKey(manualSlots) === pinKey(pins)
+  const benchMatchesPins =
+    manualBench && pinKey(manualToBuy) === pinKey(pins) && pinKey(manualOwned) === pinKey(ownedIds)
 
   const clearPins = () => {
     setParams((current) => withParams(current, { pecas: null, config_page: null, review_page: null, config: null }))
   }
+  const clearPinsAndOwned = () => {
+    setParams((current) => withParams(current, { pecas: null, ja_tenho: null, config_page: null, review_page: null, config: null }))
+  }
+  const clearOwned = () => {
+    setParams((current) => withParams(current, { ja_tenho: null, config_page: null, review_page: null, config: null }))
+  }
   const useBenchPins = () => {
-    setParams((current) => withParams(current, { pecas: manualSlots.join(','), config_page: null, review_page: null, config: null }))
+    setParams((current) =>
+      withParams(current, {
+        pecas: manualToBuy.length > 0 ? manualToBuy.join(',') : null,
+        ja_tenho: manualOwned.length > 0 ? manualOwned.join(',') : null,
+        config_page: null,
+        review_page: null,
+        config: null,
+      }),
+    )
   }
 
   return (
@@ -138,6 +158,16 @@ export function Component() {
         </Alert>
       ) : null}
 
+      {ownedIds.length > 0 && budgetCents !== null ? (
+        <Alert tone="info" live="none" title={ownedIds.length === 1 ? 'Com 1 peça que você já tem' : `Com ${ownedIds.length} peças que você já tem`}>
+          <p>Estas peças entram na montagem sem custo: o orçamento vale só para o que falta comprar.</p>
+          <p className="text-sm">{ownedIds.map((id) => catalogById.get(id)?.short_name ?? id).join(', ')}</p>
+          <Button size="sm" onClick={clearOwned}>
+            Comprar todas as peças
+          </Button>
+        </Alert>
+      ) : null}
+
       {manualBench && !benchMatchesPins && budgetCents !== null ? (
         <Alert tone="info" live="none" title="Sua bancada tem peças escolhidas manualmente">
           <p>Dá para manter essas peças e completar o resto dentro deste valor.</p>
@@ -154,15 +184,15 @@ export function Component() {
             failure={failure}
             onRetry={result.retry}
             extraActions={
-              pins.length > 0 && failure.kind === 'http' && (failure.errorCode === 'NO_CONFIG_MATCH' || failure.errorCode === 'VALIDATION_ERROR') ? (
-                <Button onClick={clearPins}>Montar sem as peças</Button>
+              (pins.length > 0 || ownedIds.length > 0) && failure.kind === 'http' && (failure.errorCode === 'NO_CONFIG_MATCH' || failure.errorCode === 'VALIDATION_ERROR') ? (
+                <Button onClick={clearPinsAndOwned}>Montar sem as peças</Button>
               ) : undefined
             }
           />
         ) : null}
         {result.data && budgetCents !== null ? (
           <RecommendResults
-            key={`${budgetCents}|${pinKey(pins)}`}
+            key={`${budgetCents}|${pinKey(pins)}|${pinKey(ownedIds)}`}
             data={result.data}
             budgetCents={budgetCents}
             catalogById={catalogById}

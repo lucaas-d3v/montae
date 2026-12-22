@@ -62,3 +62,135 @@ Observações (não são defeitos confirmados nos critérios acima):
   atual"), mas o contrato não diz isso: vira dúvida para consumidor novo da
   API. Severidade baixa (documentação de contrato), suspeita — não defeito de
   motor.
+
+## 2. Fichas (49 peças de `data/catalog.json` × site do fabricante)
+
+Conferidos, conforme o tipo: socket, tipo de memória, consumo/TDP/potência,
+vídeo integrado, formato e potência. "Confere" = o campo do catálogo bate com
+a fonte oficial; "não confirmado" = não achei página oficial do fabricante
+acessível com o dado (anúncio de loja não conta como fonte oficial).
+
+### Defeitos confirmados
+
+#### F1 — Alto: gabinete Zalman ZM-T2 Plus não aceita placa ATX (catálogo diz que aceita)
+
+- Passos: `POST /api/v1/mount/check` com
+  `cpu-intel-xeon-e5-2650-v4, mb-oracyn-vortex-plus-x99 (ATX), case-zalman-zm-t2-plus, cooler-redragon-rind-cc-1054, ram-atermiter-22-01-16gb-ecc-reg, ssd-s3-plus-s3ssdc120, gpu-rx550-4gb, psu-duex-dx-500fse-plus`.
+- Esperado: `case` = `incompatible` — a Zalman oficial diz
+  "Motherboard Support: Micro ATX / Mini ITX" (sem ATX).
+- Obtido: `compatibility: "confirmed"`, check `case_form_match` confirmado.
+- Causa: `data/catalog.json` registra `form_factor: "ATX, Micro-ATX"` para
+  `case-zalman-zm-t2-plus` (e omite Mini-ITX). Hoje nenhuma recomendação usa
+  esse gabinete porque o preço está indisponível (`in_stock: false`); se o
+  estoque voltar, o motor passa a montar PC ATX fisicamente impossível.
+- Fonte: https://www.zalman.com/EN/Product/ProductDetail.do?productSeq=277
+- Arquivo provável: `data/catalog.json` (campo `form_factor` do Zalman).
+
+#### F2 — Alto: cooler alto recomendado dentro do Keytime Edge (não cabe)
+
+- Passos: `POST /api/v1/mount/recommend` orçamento R$ 15.000 e filtrar
+  `case-keytime-edge` + `cooler-cm-hyper-212-spectrum-v3`; ou
+  `POST /mount/check` com Ryzen 5 5500 + MSI A520M-A PRO + Keytime Edge +
+  Hyper 212 + resto da montagem mais barata.
+- Esperado: incompatível/aviso — o Keytime Edge oficial aceita cooler de até
+  **140 mm**; o Hyper 212 Spectrum V3 tem **152 mm** (está no catálogo) e o
+  Redragon Rind tem **157 mm** (oficial).
+- Obtido: `compatibility: "confirmed"` nos dois casos. Em R$ 15.000, das
+  2.088 configurações com Keytime Edge, **1.656** usam cooler de 152/157 mm
+  (576 Hyper 212 + 1.080 Redragon) — todas "recomendadas".
+- Causa: o catálogo não guarda altura máxima de cooler dos gabinetes (nem
+  altura do Redragon) e o motor só compara formato de placa-mãeXgabinete — a
+  limitação está escrita no README ("ainda não valida dimensões físicas"),
+  mas a API/site exibem "confirmado" sem ressalva.
+- Fontes: https://www.keytime.com.br/produtos/edge/kty045 (GPU máx. 260 mm,
+  cooler máx. 140 mm) · https://www.coolermaster.com/en-global/products/hyper-212-spectrum-v3.html ·
+  https://www.redragon.store/cooler-redragon-rgb-preto-modelo-cc-1054-rgb (157 mm)
+- Arquivo provável: `data/catalog.json` (gabinetes/cooler sem altura) +
+  regra de compatibilidade de gabinete no motor (`backend/crates/core/src/compatibility/`).
+
+#### F3 — Médio: placa-mãe × CPU "confirmado" sem checar versão de BIOS
+
+As três placas AMD do catálogo exigem BIOS mínima para as CPUs que o site
+combina com elas; o catálogo não tem campo de BIOS e a compatibilidade é só
+por socket:
+
+| Par | Exigência oficial |
+| --- | --- |
+| MSI A520M-A PRO + Ryzen 5 5500 | Painel de CPU da MSI: validado na BIOS `7C96v19`. Placa sem botão Flash BIOS — com BIOS de fábrica antiga, não dá vídeo e a atualização exige uma CPU já suportada. |
+| ASUS PRIME B550M-A + Ryzen 5 5500 | Lista oficial ASUS: "Validated since BIOS 2423". |
+| MSI PRO B650M-B + Ryzen 5 8500G | BIOS com AGESA 1.0.8.0 ("Support AMD Ryzen 8000-series CPU", página de suporte MSI); a AMD avisa que atualização pode ser necessária para Ryzen 8000 em chipsets série 600. Com Ryzen 5 7600 (série 7000), não confirmado (não acessei a versão exata no painel MSI). |
+
+- Esperado: aviso "pode exigir atualização de BIOS" ou dado de BIOS no
+  catálogo. Obtido: `POST /mount/check` e as recomendações tratam os três
+  pares como `confirmed` puro (o `cheapest` de toda a varredura é
+  5500 + A520M-A PRO). Em estoque novo (2026) a BIOS de fábrica provavelmente
+  já é suficiente — o defeito é a ausência de qualquer ressalva para estoque
+  antigo/recondicionado, não a certeza de falha.
+- Fontes: https://www.msi.com/Motherboard/A520M-A-PRO/Specification ·
+  https://www.asus.com/motherboards-components/motherboards/prime/prime-b550m-a/helpdesk_cpu?model2Name=PRIME-B550M-A ·
+  https://www.msi.com/Motherboard/PRO-B650M-B/support ·
+  https://www.amd.com/en/products/processors/chipsets/am5.html
+- Arquivo provável: regra CPU×placa-mãe do motor + `data/catalog.json` (sem campo de BIOS).
+- X99 (Machinist/Oracyn/etc. + Xeon v3/v4): as páginas oficiais listam suporte
+  a v3/v4 sem matriz de BIOS — **não confirmado** se alguma revisão exige
+  atualização; o risco é menor porque as placas atuais já nascem atualizadas.
+
+#### F4 — Baixo: Machinist PR9 X99 com slots de RAM errados no catálogo
+
+- Catálogo: `mb-machinist-pr9-x99` com `ram_slots: 8`.
+- Oficial (fabricante JUXIESHI/Machinist): 4 slots DDR4, máx. 128 GB (4×32).
+- Impacto hoje: nenhum prático (a peça está fora das recomendações por
+  `spec_conflicts` de formato, e montagens usam 1 módulo), mas a ficha está
+  errada. Fonte: https://www.juxieshi.com.cn/en/product/131.html
+
+### Tabela das 49 peças
+
+| Peça | Veredito (campos conferidos) | Fonte oficial |
+| --- | --- | --- |
+| cpu-intel-xeon-e5-2650-v4 | Confere: LGA2011-3, DDR4, TDP 105 W, sem vídeo integrado | https://www.intel.com/content/www/us/en/products/sku/91767/specifications.html |
+| cpu-intel-xeon-e5-2620-v3 | Confere: LGA2011-3, DDR4, TDP 85 W, sem vídeo | https://www.intel.com/content/www/us/en/products/sku/83352/specifications.html |
+| cpu-intel-xeon-e5-2637-v4 | Confere: LGA2011-3, DDR4, TDP 135 W, sem vídeo | https://www.intel.com/content/www/us/en/products/sku/92983/specifications.html |
+| cpu-amd-ryzen-5-5500 | Confere: AM4, DDR4, TDP 65 W, "Discrete Graphics Card Required" (sem vídeo) | https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5500.html |
+| cpu-amd-ryzen-5-7600 | Confere: AM5, DDR5, TDP 65 W, Radeon Graphics integrado | https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7600.html |
+| cpu-amd-ryzen-5-8500g | Confere: AM5, DDR5, TDP 65 W, Radeon 740M integrado | https://www.amd.com/en/products/processors/desktops/ryzen/8000-series/amd-ryzen-5-8500g.html |
+| mb-msi-a520m-a-pro | Confere: AM4/A520, DDR4, Micro-ATX (BIOS: ver F3) | https://www.msi.com/Motherboard/A520M-A-PRO/Specification |
+| mb-asus-prime-b550m-a | Confere: AM4/B550, DDR4, Micro-ATX (BIOS: ver F3) | https://www.asus.com/motherboards-components/motherboards/prime/prime-b550m-a/techspec/ |
+| mb-msi-pro-b650m-b | Confere: AM5/B650, DDR5, Micro-ATX (BIOS: ver F3) | https://www.msi.com/Motherboard/PRO-B650M-B/Specification |
+| mb-machinist-mr9a-pro | Confere: LGA2011-3, DDR4. Formato ATX oficial **ausente** no catálogo (omissão conservadora) | https://www.juxieshi.com.cn/en/product/128.html |
+| mb-machinist-pr9-x99 | Socket/DDR4 conferem; **slots errados (F4)**; formato: oficial Micro-ATX (catálogo omite por conflito registrado) | https://www.juxieshi.com.cn/en/product/131.html |
+| mb-machinist-x99-pr9-amazon | Mesma PR9: socket/DDR4 conferem; formato/slots ausentes no catálogo (oficial: Micro-ATX, 4 slots) | https://www.juxieshi.com.cn/en/product/131.html |
+| mb-shangzhaoyuan-x99-pr9 | Socket/DDR4 conferem (mesma plataforma PR9); formato ausente no catálogo. Marca/alias: **não confirmado** se é a mesma placa | https://www.juxieshi.com.cn/en/product/131.html |
+| mb-oracyn-vortex-plus-x99 | Confere: LGA2011-3, DDR4, ATX. `ecc_support: registered` — **não confirmado** (só o modelo Dual consta ECC/REG na página oficial) | https://oracyn.com.br/placa-mae |
+| mb-aitek-delta-x99 | **Não confirmado** (sem página oficial do fabricante localizada) | — |
+| mb-revenger-g-x99c-50v4 | **Não confirmado** (sem site oficial localizado; varejo bate com o catálogo) | — |
+| mb-x99h-b85-4x-ddr4-reg-ecc | **Não confirmado** como fabricante único (placa genérica revendida por várias marcas; varejo indica 4 slots DDR4 ECC/REG e formato Micro-ATX ausente no catálogo) | — |
+| ram-kingston-kvr32n22s8-16 | Confere: DDR4 3200, UDIMM não-ECC | https://www.kingston.com/dataSheets/KVR32N22S8_16.pdf |
+| ram-kingston-kvr32n22s8-8 | Confere: DDR4 3200 não-ECC (catálogo diz "DIMM", oficial UDIMM) | https://www.kingston.com/en/memory/client/ddr4-3200mts-non_ecc-unbuffered-dimm |
+| ram-kingston-fury-beast-kf432c16bb-8 | Confere: DDR4 3200 CL16, não-ECC | https://www.kingston.com/datasheets/KF432C16BB_8.pdf |
+| ram-kingston-fury-beast-kf556c40bb-16 | Confere: DDR5 5600 CL40. `ecc_type`/`form_factor` ausentes no catálogo (oficial: não-ECC, UDIMM) | https://www.kingston.com/datasheets/KF556C40BB-16.pdf |
+| ram-lexar-ld4au008g-b3200gsst | Confere: DDR4 3200 UDIMM CL22; ECC não consta no catálogo nem na página oficial | https://americas.lexar.com/product/lexar-ddr4-3200-udimm-desktop-memory |
+| ram-sgmax-sgm16gl2666cl21d / ram-sgmax-sgm8gl2666l21d | **Não confirmado** (sem site oficial do fabricante localizado) | — |
+| ram-atermiter-22-01-16gb-ecc-reg | **Não confirmado** (sem site oficial localizado; varejo: DDR4 REG RDIMM 2400) | — |
+| ram-ecc-reg-16gb-ddr4-2133 | **Não confirmado** (peça genérica, sem marca identificável) | — |
+| ssd-sandisk-sdssda-480g-g26 | Confere: 480 GB, SATA III, 2.5" | https://shop.sandisk.com/products/ssd/internal-ssd/sandisk-ssd-plus-sata-iii-ssd?sku=SDSSDA-480G-G26 |
+| ssd-kingston-sa400s37-480g | Confere: 480 GB, SATA Rev. 3.0, 2.5" | https://www.kingston.com/en/ssd/a400-solid-state-drive |
+| ssd-wd-green-wds240g3g0a | Confere: 240 GB, SATA III, 2.5"/7 mm | https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-green-ssd/product-brief-wd-green-sata-ssd.pdf |
+| ssd-wd-green-sn3000-500 | Confere: PCIe Gen4 x4, M.2 2280 | https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-green-ssd/data-sheet-wd-green-sn3000-nvme-ssd.pdf |
+| ssd-kingston-nv3-500 | Confere: PCIe 4.0 x4 NVMe, M.2 2280 | https://www.kingston.com/en/ssd/nv3-nvme-pcie-ssd |
+| ssd-sgmax-sgm480st / ssd-s3-plus-s3ssdc120 / ssd-prodrive-prosata301-240g | **Não confirmado** (sem ficha oficial acessível localizada; varejo bate com formato/interface do catálogo) | — |
+| psu-duex-dx-500fse-plus | Confere: 500 W, 80 Plus Bronze, PFC ativo | https://www.duex.com.br/produtos/fonte-de-alimentacao/fonte-de-alimentacao-dx-500fsex-500w |
+| psu-msi-mag-a600dn | Confere: 600 W, 80 Plus (White/Standard) | https://www.msi.com/Power-Supply/MAG-A600DN/Specification |
+| psu-corsair-cx650 | Confere: 650 W contínuos, Bronze | https://www.corsair.com/us/en/p/psu/cp-9020278-na/cx-series-cx650-650-watt-80-plus-bronze-atx-power-supply-cp-9020278-na |
+| psu-gigabyte-p650g-pg5 | Confere: 650 W, Gold | https://www.gigabyte.com/Power-Supply/GP-P650G-PG5/sp |
+| psu-gamemax-gs600 | Confere: 600 W, 80 Plus White | https://www.gamemax-br.com/produto/GS600 |
+| gpu-rx550-4gb (Afox) | Confere consumo: 50 W típico (AMD); loja oficial Afox confirma o modelo PCIe 3.0 GDDR5 | https://www.amd.com/en/support/graphics/radeon-500-series/radeon-rx-500-series/radeon-rx-550 · http://www.afox-corp.com/show-51-643-1.html |
+| gpu-husky-alpha-rx580-8gb | Consumo 185 W confere pela referência AMD; página oficial Husky **não confirmada** | https://www.amd.com/en/support/graphics/radeon-500-series/radeon-rx-500-series/radeon-rx-580 |
+| gpu-husky-alpha-rtx3060-12gb | Consumo 170 W confere pela referência NVIDIA; oficial Husky **não confirmado** | https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti |
+| gpu-pcyes-rtx4060-8gb | Confere: 115 W, PCIe 4.0 x8, 216 mm | https://www.pcyes.com.br/gpu-rtx-4060-gddr-6-8-gb-128-bits-full-size-dual-fan-pvr-40608-gr-6-df-2 |
+| cooler-redragon-rind-cc-1054 | Confere: sockets e 180 W; altura 157 mm **ausente** no catálogo (ver F2) | https://www.redragon.store/cooler-redragon-rgb-preto-modelo-cc-1054-rgb |
+| cooler-cm-hyper-212-spectrum-v3 | Sockets conferem para as CPUs do catálogo; catálogo omite `cooling_capacity_watts` (oficial: plataforma 200 W) e LGA1851 — sem efeito prático hoje | https://www.coolermaster.com/en-global/cpu-compatibility.html |
+| cooler-brazilpc-cl-823 | Confere: sockets (sem AM5) e TDP 65 W no site oficial BR | https://www.brazilpc.com.br/cooler-brazilpc-cl--823-65w-para-intel-e-amd |
+| case-zalman-zm-t2-plus | **ERRADO (F1)**: catálogo "ATX, Micro-ATX"; oficial só Micro-ATX/Mini-ITX | https://www.zalman.com/EN/Product/ProductDetail.do?productSeq=277 |
+| case-keytime-edge | Confere formato/GPU máx. 260 mm; altura máx. de cooler 140 mm **ausente** no catálogo (ver F2) | https://www.keytime.com.br/produtos/edge/kty045 |
+| case-squad-qg200 | Formato confere no varejo (Micro-ATX/Mini-ITX); site oficial do fabricante **não confirmado** | — |
+

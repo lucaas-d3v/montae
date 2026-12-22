@@ -650,6 +650,29 @@ test.describe('Rotas', () => {
     await expect(sheet(page)).toBeVisible()
   })
 
+  test('voltar e avançar refazem a tela com a query de cada endereço', async ({ page }) => {
+    await page.goto('/montar/orcamento?orcamento=500000')
+    await expect(sheet(page)).toBeVisible()
+    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Catálogo' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Peças e preços' })).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(/\/montar\/orcamento\?orcamento=500000$/)
+    await expect(sheet(page)).toBeVisible()
+    await page.goForward()
+    await expect(page).toHaveURL(/\/catalogo$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Peças e preços' })).toBeVisible()
+  })
+
+  test('página que não carrega mostra a tela de erro, com saída para o início', async ({ page }) => {
+    // Acontece com quem está com o site aberto durante um deploy: o arquivo da página deixa de existir.
+    await page.route('**/assets/Contact-*.js', (route) => route.abort())
+    await page.goto('/contato')
+    await expect(page.getByText('Algo falhou ao abrir esta página')).toBeVisible()
+    await page.getByRole('link', { name: 'Voltar ao início' }).click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.getByRole('navigation', { name: 'Navegação principal' })).toBeVisible()
+  })
+
   test('rota desconhecida tem página própria', async ({ page }) => {
     await page.goto('/nao-existe')
     await expect(page.getByRole('heading', { name: 'Esta página não existe' })).toBeVisible()

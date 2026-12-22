@@ -245,6 +245,14 @@ export interface UnverifiedGpuLength {
   max_length_mm: number | null
 }
 
+/** `POST /api/v1/mount/options`: como uma peça combina com as da bancada. */
+export interface PartOption {
+  component_id: string
+  /** `null` quando não há o que comparar. */
+  fit: CompatStatus | null
+  problems: RuleCheck[]
+}
+
 export interface NextUpgradeOut {
   config: BuildConfigOut
   over_budget_cents: number

@@ -1,11 +1,13 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Disclosure } from '../components/ui/Disclosure'
 import { BenchAction } from '../features/build/BenchAction'
 import { benchIds, benchOwnedIds, benchToBuyIds } from '../features/build/buildReducer'
+import { usePartOptions } from '../features/build/usePartOptions'
 import { useBuildBudget, useBuildDispatch, useBuildOwned, useBuildSlots } from '../features/build/useBuild'
 import { CatalogBrowser } from '../features/catalog/CatalogBrowser'
 import { CatalogGate } from '../features/catalog/CatalogGate'
 import { BudgetForm } from '../features/recommend/BudgetForm'
+import { SLOT_ORDER } from '../lib/ids'
 import { recommendPath } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './Parts.module.css'
@@ -21,6 +23,12 @@ export function Component() {
   const toBuy = benchToBuyIds(slots, owned)
   const alreadyOwned = benchOwnedIds(slots, owned)
 
+  // A mesma categoria que o CatalogBrowser abre quando a URL não diz nenhuma.
+  const [params] = useSearchParams()
+  const type = SLOT_ORDER.find((slot) => slot === params.get('tipo')) ?? 'cpu'
+  const others = SLOT_ORDER.filter((slot) => slot !== type).flatMap((slot) => slots[slot] ?? [])
+  const fits = usePartOptions(others, type, others.length > 0)
+
   const goToRecommendations = (cents: number) => {
     dispatch({ type: 'setBudget', budgetCents: cents })
     void navigate(recommendPath(cents, toBuy, alreadyOwned))
@@ -30,7 +38,7 @@ export function Component() {
     <div className={styles.page}>
       <header className="page-header">
         <h1>Montar por peças</h1>
-        <p>Escolha as peças que você quer ou já tem. A bancada soma os preços e avisa quando duas peças não funcionam juntas.</p>
+        <p>Escolha as peças que você quer ou já tem. A lista mostra quais servem com as que já estão na bancada.</p>
       </header>
 
       <Disclosure summary="Completar o resto por um valor">
@@ -47,7 +55,7 @@ export function Component() {
       </Disclosure>
 
       <CatalogGate>
-        {(data) => <CatalogBrowser data={data} includeAll={false} tabsLabel="Tipo de peça" renderAction={(component) => <BenchAction component={component} />} />}
+        {(data) => <CatalogBrowser data={data} includeAll={false} tabsLabel="Tipo de peça" fits={fits} renderAction={(component) => <BenchAction component={component} />} />}
       </CatalogGate>
     </div>
   )

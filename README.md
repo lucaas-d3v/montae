@@ -70,6 +70,7 @@ Se o arquivo do catálogo não existir, o servidor sobe e `/health` responde 503
 | GET | `/api/v1/catalog/components` | Peças e preços |
 | POST | `/api/v1/mount/recommend` | Montagens para um orçamento, com peças fixadas opcionais |
 | POST | `/api/v1/mount/check` | Confere as peças escolhidas |
+| POST | `/api/v1/mount/options` | Diz quais peças de uma categoria combinam com as escolhidas |
 | POST | `/api/v1/mount/compare` | Responde `501`: ainda não existe |
 
 Com o backend no ar, a documentação interativa fica em <http://127.0.0.1:8080/docs>. O contrato completo está em

@@ -551,6 +551,7 @@ async fn openapi_matches_the_routes_actually_served() {
             ("GET", "/r/{price_id}"),
             ("POST", "/api/v1/mount/check"),
             ("POST", "/api/v1/mount/compare"),
+            ("POST", "/api/v1/mount/options"),
             ("POST", "/api/v1/mount/recommend"),
         ]
         .map(|(method, path)| (method.to_owned(), path.to_owned()))

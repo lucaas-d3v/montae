@@ -235,3 +235,107 @@ pub fn assess<'a>(
             .and_then(|(board, cpu)| board.cpu_support_for(cpu)),
     })
 }
+
+/// Como uma peça do catálogo combina com as que já estão na bancada.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PartOption<'a> {
+    pub component_id: &'a str,
+    /// `None` quando a bancada ainda não tem peça que combine ou deixe de combinar com esta.
+    pub fit: Option<CompatStatus>,
+    /// As verificações desta peça que não foram confirmadas.
+    pub problems: Vec<RuleCheck>,
+}
+
+/// As categorias que cada regra compara. `gpu` fica de fora: olha só a própria placa.
+fn compared_types(rule: &str) -> &'static [ComponentType] {
+    match rule {
+        "cpu_motherboard" => &[ComponentType::Cpu, ComponentType::Motherboard],
+        "ram" => &[ComponentType::Ram, ComponentType::Motherboard],
+        "cooler" => &[ComponentType::Cooler, ComponentType::Cpu],
+        "case" => &[ComponentType::Case, ComponentType::Motherboard],
+        // O cooler da caixa também precisa caber, então o processador conta.
+        "cooler_case" => &[
+            ComponentType::Cooler,
+            ComponentType::Case,
+            ComponentType::Cpu,
+        ],
+        "gpu_case" => &[ComponentType::Gpu, ComponentType::Case],
+        _ => &[],
+    }
+}
+
+/// Avalia cada peça de `component_type` no lugar da que está na bancada, só pelas regras que a envolvem:
+/// um problema entre duas outras peças não é culpa dela.
+pub fn options<'a>(
+    catalog: &'a Catalog,
+    component_ids: &[String],
+    component_type: ComponentType,
+) -> Result<Vec<PartOption<'a>>, BenchError> {
+    // Valida a bancada inteira antes de trocar a peça.
+    Bench::new(catalog, component_ids)?;
+    let others: Vec<String> = component_ids
+        .iter()
+        .filter(|id| {
+            catalog
+                .component_by_id(id)
+                .is_some_and(|component| component.component_type != component_type)
+        })
+        .cloned()
+        .collect();
+    // Com um cooler comprado, a altura dele no gabinete não depende do processador.
+    let cooler_already_chosen = component_type == ComponentType::Cpu
+        && others.iter().any(|id| {
+            catalog
+                .component_by_id(id)
+                .is_some_and(|component| component.component_type == ComponentType::Cooler)
+        });
+    let draws_power = matches!(
+        component_type,
+        ComponentType::Psu | ComponentType::Cpu | ComponentType::Gpu
+    );
+    catalog
+        .components_of_type(component_type)
+        .map(|candidate| {
+            let mut chosen = others.clone();
+            chosen.push(candidate.id.clone());
+            let assessment = assess(catalog, &chosen)?;
+            let mut checks: Vec<RuleCheck> = assessment
+                .checks
+                .into_iter()
+                .filter(|check| compared_types(check.rule).contains(&component_type))
+                .filter(|check| !(check.rule == "cooler_case" && cooler_already_chosen))
+                .collect();
+            if draws_power && let Some(psu) = assessment.psu_assessment {
+                // A fonte já escolhida só é problema desta peça quando não dá conta; e só a própria fonte
+                // merece a confirmação.
+                match psu.adequacy {
+                    PsuAdequacy::Insufficient => checks.push(RuleCheck {
+                        rule: "psu",
+                        status: CompatStatus::Incompatible,
+                        reason: "psu wattage is below the estimated need",
+                        code: "psu_wattage_insufficient",
+                    }),
+                    PsuAdequacy::AdequateByModel | PsuAdequacy::Confirmed
+                        if component_type == ComponentType::Psu =>
+                    {
+                        checks.push(RuleCheck {
+                            rule: "psu",
+                            status: CompatStatus::Confirmed,
+                            reason: "psu wattage meets the estimated need",
+                            code: "psu_wattage_sufficient",
+                        });
+                    }
+                    _ => {}
+                }
+            }
+            Ok(PartOption {
+                component_id: &candidate.id,
+                fit: summarize(&checks),
+                problems: checks
+                    .into_iter()
+                    .filter(|check| check.status != CompatStatus::Confirmed)
+                    .collect(),
+            })
+        })
+        .collect()
+}

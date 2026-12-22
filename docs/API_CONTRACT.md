@@ -733,6 +733,45 @@ Response `200`:
 Lista vazia, com mais de 8 itens, com ID fora do catálogo ou com categoria repetida: `422 VALIDATION_ERROR`, com o
 motivo em texto em `details`.
 
+## POST /api/v1/mount/options
+
+Diz quais peças de uma categoria combinam com as da bancada, pelas mesmas regras de `/mount/check`. Avalia cada peça do
+catálogo no lugar da que estiver na bancada. Não olha preço, estoque nem orçamento.
+
+Request:
+
+```json
+{ "component_ids": ["mb1", "case1"], "component_type": "cpu" }
+```
+
+`component_ids` tem até 8 IDs, no máximo um por categoria, e pode ser vazia. `component_type` é uma categoria de montagem.
+
+Response `200`:
+
+```json
+{
+  "component_type": "cpu",
+  "options": [
+    { "component_id": "cpu1", "fit": "confirmed", "problems": [] },
+    {
+      "component_id": "cpu2",
+      "fit": "incompatible",
+      "problems": [
+        { "rule": "cpu_motherboard", "status": "incompatible", "reason": "socket mismatch", "code": "socket_mismatch" }
+      ]
+    }
+  ]
+}
+```
+
+- `fit`: resumo das regras que comparam esta peça com outra da bancada. É `null` quando não há o que comparar, como num
+  SSD ou com a bancada vazia. Um problema entre duas outras peças não aparece aqui.
+- `problems`: as verificações da peça que não foram confirmadas. A fonte aparece com `rule: "psu"` quando não dá conta das
+  peças presentes.
+- A lista vem na ordem do catálogo e traz todas as peças da categoria.
+
+Erros: os mesmos de `/mount/check`, e `component_type` fora da montagem.
+
 ## POST /api/v1/mount/compare
 
 Permanece não implementado nesta etapa. O corpo da requisição não é avaliado.

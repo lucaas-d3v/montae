@@ -1,6 +1,6 @@
 import { request } from './client'
-import { PAGE_SIZE_DEFAULT, type CatalogResponse, type HealthResponse, type MountCheckResponse, type MountRecommendRequest, type MountRecommendResponse } from './dto'
-import { parseCatalogResponse, parseCheckResponse, parseHealth, parseRecommendResponse } from './guards'
+import { PAGE_SIZE_DEFAULT, type CatalogResponse, type ComponentType, type HealthResponse, type MountCheckResponse, type MountRecommendRequest, type MountRecommendResponse, type PartOption } from './dto'
+import { parseCatalogResponse, parseCheckResponse, parseOptionsResponse, parseHealth, parseRecommendResponse } from './guards'
 
 /** No plano gratuito o servidor dorme e leva cerca de um minuto para voltar. */
 const WAKE_TIMEOUT_MS = 90_000
@@ -10,6 +10,7 @@ export const PATHS = {
   catalog: '/api/v1/catalog/components',
   recommend: '/api/v1/mount/recommend',
   check: '/api/v1/mount/check',
+  options: '/api/v1/mount/options',
 } as const
 
 export function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
@@ -23,6 +24,11 @@ export function getCatalog(signal?: AbortSignal): Promise<CatalogResponse> {
 /** Avalia só as peças enviadas, uma por categoria. */
 export function postCheck(componentIds: readonly string[], signal?: AbortSignal): Promise<MountCheckResponse> {
   return request(PATHS.check, parseCheckResponse, { method: 'POST', body: { component_ids: componentIds }, signal, timeoutMs: 15_000 })
+}
+
+/** Como cada peça da categoria combina com as da bancada. */
+export function postOptions(componentIds: readonly string[], componentType: ComponentType, signal?: AbortSignal): Promise<PartOption[]> {
+  return request(PATHS.options, parseOptionsResponse, { method: 'POST', body: { component_ids: componentIds, component_type: componentType }, signal, timeoutMs: 15_000 })
 }
 
 export interface RecommendParams {

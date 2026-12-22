@@ -10,7 +10,7 @@ use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::config::default_catalog_path;
 use montador_backend::domain::enums::{CompatStatus, ComponentType, PsuAdequacy};
 use montador_backend::domain::mount::MountRequest;
-use montador_backend::mounting::bench::{BenchError, assess};
+use montador_backend::mounting::bench::{BenchError, assess, options};
 use montador_backend::mounting::generator::{materialize, search_at};
 use serde_json::json;
 
@@ -287,4 +287,154 @@ fn the_boxed_cooler_fills_the_cooler_slot() {
     // Um cooler escolhido à mão toma o lugar do que vem na caixa.
     let chosen = codes(&catalog, &["cpu1", "mb1", "cooler1"]);
     assert!(chosen.contains(&("cooler", "cooler_socket_match")));
+}
+
+/// Numa montagem recomendada, cada peça continua servindo quando é a própria candidata.
+#[test]
+fn every_part_of_a_recommended_build_fits_its_own_place() {
+    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let now =
+        montador_backend::domain::price::parse_utc_micros(catalog.updated_at.as_deref().unwrap())
+            .unwrap();
+    let request = MountRequest::new(400_000);
+    let found = search_at(&catalog, &request, 50_000, now).unwrap();
+    for candidate in found.candidates.iter().take(4_000).step_by(211) {
+        let config = materialize(&catalog, candidate, &request, now);
+        let chosen: Vec<String> = config
+            .selected_components()
+            .iter()
+            .map(|component| component.id.clone())
+            .collect();
+        for part in config.selected_components() {
+            let list = options(&catalog, &chosen, part.component_type).unwrap();
+            assert_eq!(
+                list.len(),
+                catalog.components_of_type(part.component_type).count()
+            );
+            let own = list
+                .iter()
+                .find(|option| option.component_id == part.id)
+                .unwrap();
+            assert!(own.problems.is_empty(), "{}: {own:?}", config.id);
+            assert_ne!(own.fit, Some(CompatStatus::Incompatible));
+            // O armazenamento é o único sem regra nenhuma.
+            assert_eq!(
+                own.fit.is_none(),
+                matches!(part.component_type, ComponentType::Storage)
+                    || (part.component_type == ComponentType::Gpu
+                        && config.gpu_length_unverified.is_some()),
+                "{}: {own:?}",
+                part.id
+            );
+        }
+    }
+}
+
+#[test]
+fn options_only_blame_the_part_for_its_own_pairs() {
+    let mut components = Standard::default().parts().0;
+    components.push(with_socket("cpu-am4", ComponentType::Cpu, "AM4", &[]));
+    components.push(with_specs(
+        "case-baixo",
+        ComponentType::Case,
+        &[("form_factor", "ATX"), ("max_cooler_height_mm", "90")],
+    ));
+    components.push(with_specs(
+        "psu-fraca",
+        ComponentType::Psu,
+        &[("wattage", "100")],
+    ));
+    let catalog = common::make_catalog(components, Vec::new());
+    let fit = |chosen: &[&str], component_type, id: &str| {
+        let list = options(&catalog, &ids(chosen), component_type).unwrap();
+        let option = list
+            .into_iter()
+            .find(|option| option.component_id == id)
+            .unwrap();
+        (
+            option.fit,
+            option
+                .problems
+                .iter()
+                .map(|check| check.code)
+                .collect::<Vec<_>>(),
+        )
+    };
+    use CompatStatus::{Confirmed, Incompatible};
+    // Bancada vazia: nada para comparar.
+    assert_eq!(fit(&[], ComponentType::Cpu, "cpu1"), (None, vec![]));
+    assert_eq!(
+        fit(&["mb1"], ComponentType::Cpu, "cpu1"),
+        (Some(Confirmed), vec![])
+    );
+    assert_eq!(
+        fit(&["mb1"], ComponentType::Cpu, "cpu-am4"),
+        (Some(Incompatible), vec!["socket_mismatch"])
+    );
+    // Trocar a peça do mesmo tipo ignora a que está lá.
+    assert_eq!(
+        fit(&["cpu-am4", "mb1"], ComponentType::Cpu, "cpu1"),
+        (Some(Confirmed), vec![])
+    );
+    // O cooler não cabe no gabinete, e isso não é problema do processador nem da memória.
+    let tall = ["mb1", "cooler1", "case-baixo"];
+    assert_eq!(
+        fit(&tall, ComponentType::Cooler, "cooler1"),
+        (Some(Incompatible), vec!["cooler_too_tall"])
+    );
+    assert_eq!(
+        fit(&tall, ComponentType::Cpu, "cpu1"),
+        (Some(Confirmed), vec![])
+    );
+    assert_eq!(
+        fit(&tall, ComponentType::Ram, "ram1"),
+        (Some(Confirmed), vec![])
+    );
+    // A fonte fraca já reprova com a montagem incompleta, e a boa só se confirma com ela completa.
+    assert_eq!(
+        fit(&["cpu1", "mb1"], ComponentType::Psu, "psu-fraca"),
+        (Some(Incompatible), vec!["psu_wattage_insufficient"])
+    );
+    assert_eq!(
+        fit(&["cpu1", "mb1"], ComponentType::Psu, "psu1"),
+        (None, vec![])
+    );
+    let full = ["cpu1", "mb1", "ram1", "st1", "cooler1", "case1"];
+    assert_eq!(
+        fit(&full, ComponentType::Psu, "psu1"),
+        (Some(Confirmed), vec![])
+    );
+}
+
+#[tokio::test]
+async fn options_endpoint_answers_and_refuses_in_the_contract_shape() {
+    const OPTIONS: &str = "/api/v1/mount/options";
+    let app = build_app(standard());
+    let reply = post_json(
+        &app,
+        OPTIONS,
+        json!({"component_ids": ["mb1"], "component_type": "cpu"}),
+    )
+    .await;
+    assert_eq!(reply.status, 200);
+    assert_eq!(
+        reply.json(),
+        json!({
+            "component_type": "cpu",
+            "options": [{"component_id": "cpu1", "fit": "confirmed", "problems": []}],
+        })
+    );
+    for body in [
+        json!({"component_ids": ["mb1"]}),
+        json!({"component_ids": ["mb1"], "component_type": "other"}),
+        json!({"component_ids": ["mb1"], "component_type": "teclado"}),
+        json!({"component_ids": ["fantasma"], "component_type": "cpu"}),
+        json!({"component_ids": ["mb1", "mb1"], "component_type": "cpu"}),
+        json!({"component_ids": ["mb1"], "component_type": "cpu", "extra": 1}),
+    ] {
+        let reply = post_json(&app, OPTIONS, body.clone()).await;
+        assert_eq!(reply.status, 422, "{body}");
+        common::assert_error_shape(&reply.json(), "VALIDATION_ERROR");
+    }
+    assert_eq!(get(&app, OPTIONS).await.status, 405);
 }

@@ -41,6 +41,52 @@ function recommendBody(call: [RequestInfo | URL, RequestInit?] | undefined): unk
   return JSON.parse(String(call?.[1]?.body))
 }
 
+describe('Peças que servem na bancada', () => {
+  const board = catalogFixture.components.find((c) => c.id === 'mb-msi-a520m-a-pro')!
+  const problem = { rule: 'cpu_motherboard', status: 'incompatible', reason: 'socket mismatch', code: 'socket_mismatch' }
+  const options = () =>
+    jsonResponse({
+      component_type: 'cpu',
+      options: catalogFixture.components
+        .filter((c) => c.component_type === 'cpu')
+        .map((c) => (c.socket === 'AM4' ? { component_id: c.id, fit: 'confirmed', problems: [] } : { component_id: c.id, fit: 'incompatible', problems: [problem] })),
+    })
+
+  it('marca o que serve, põe o resto no fim com o motivo e deixa esconder', async () => {
+    const fetchMock = stubApi({ options })
+    renderRoute(<PartsPage />, { path: '/montar/pecas', build: { slots: { motherboard: board.id } } })
+    expect((await screen.findAllByText('Serve na sua montagem')).length).toBeGreaterThan(0)
+    const call = fetchMock.mock.calls.find(([url]) => String(url).includes('/mount/options'))
+    expect(recommendBody(call)).toEqual({ component_ids: [board.id], component_type: 'cpu' })
+    const rows = screen.getAllByRole('article')
+    const firstUnfit = rows.findIndex((row) => within(row).queryByText('Não serve'))
+    expect(firstUnfit).toBeGreaterThan(0)
+    expect(rows.slice(firstUnfit).every((row) => within(row).queryByText('Não serve'))).toBe(true)
+    expect(within(rows[firstUnfit]!).getByText('O socket do processador e o da placa-mãe são diferentes.')).toBeTruthy()
+
+    await userEvent.click(screen.getByRole('button', { name: /^Esconder \d+ que não servem$/ }))
+    expect(screen.queryByText('Não serve')).toBeNull()
+    expect(location()).toContain('servem=1')
+    await userEvent.click(screen.getByRole('button', { name: /^Mostrar \d+ que não servem$/ }))
+    expect(screen.getAllByText('Não serve').length).toBeGreaterThan(0)
+  })
+
+  it('com a bancada vazia não consulta nem marca nada', async () => {
+    const fetchMock = stubApi({ options })
+    renderRoute(<PartsPage />, { path: '/montar/pecas' })
+    expect((await screen.findAllByRole('article')).length).toBeGreaterThan(0)
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/mount/options'))).toBe(false)
+    expect(screen.queryByText('Serve na sua montagem')).toBeNull()
+  })
+
+  it('se a consulta falha, a lista continua usável', async () => {
+    stubApi({ options: () => jsonResponse({}, 500) })
+    renderRoute(<PartsPage />, { path: '/montar/pecas', build: { slots: { motherboard: board.id } } })
+    expect((await screen.findAllByRole('article')).length).toBeGreaterThan(0)
+    expect(screen.queryByText('Não serve')).toBeNull()
+  })
+})
+
 describe('Montagem por orçamento', () => {
   it('sem orçamento na URL, não consulta o motor', () => {
     const fetchMock = stubApi()
@@ -556,7 +602,7 @@ describe('Montagem por peças', () => {
   it('explica que o motor verifica as peças e não usa selo verde antes da hora', async () => {
     stubApi()
     renderRoute(<PartsPage />, { path: '/montar/pecas' })
-    expect(screen.getByText(/avisa quando duas peças não funcionam juntas/)).toBeTruthy()
+    expect(screen.getByText(/A lista mostra quais servem/)).toBeTruthy()
     await screen.findByRole('tab', { name: /Processadores/ })
     expect(screen.queryByText('Compatibilidade confirmada')).toBeNull()
     expect(screen.queryByRole('tab', { name: /Todos/ })).toBeNull()

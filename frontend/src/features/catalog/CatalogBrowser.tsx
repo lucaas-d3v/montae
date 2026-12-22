@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import type { CatalogResponse, ComponentOut, ComponentType } from '../../api/dto'
+import type { CatalogResponse, ComponentOut, ComponentType, PartOption } from '../../api/dto'
 import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Tabs, type TabItem } from '../../components/ui/Tabs'
@@ -20,16 +20,20 @@ interface CatalogBrowserProps {
   /** Ação de cada componente (adicionar à bancada, por exemplo). */
   renderAction?: (component: ComponentOut) => ReactNode
   tabsLabel?: string
+  /** Como cada peça da categoria aberta combina com a bancada; `null` sem resposta. */
+  fits?: ReadonlyMap<string, PartOption> | null
 }
 
 const CATEGORY_ORDER: readonly ComponentType[] = [...SLOT_ORDER, 'other']
 
 const PAGE_STEP = 12
+/** `?servem=1` esconde as peças que não servem na bancada. */
+const FIT_PARAM = 'servem'
 /** Quantas peças a lista mostra. Fica na URL para voltar de uma peça sem perder o lugar. */
 const SHOWN_PARAM = 'mostrar'
 
 /** Abas, busca, filtros e lista, com todo o estado na URL. */
-export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabel = 'Categorias de componentes' }: CatalogBrowserProps) {
+export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabel = 'Categorias de componentes', fits = null }: CatalogBrowserProps) {
   const [params, setParams] = useSearchParams()
 
   const presentTypes = useMemo(() => {
@@ -44,7 +48,14 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
   )
 
   const query = readCatalogQuery(params, allowed)
-  const results = useMemo(() => applyCatalogQuery(data.components, query), [data.components, query])
+  const matches = useMemo(() => applyCatalogQuery(data.components, query), [data.components, query])
+  const onlyFitting = params.get(FIT_PARAM) === '1'
+  // O que não serve vai para o fim, na mesma ordem escolhida; escondido, só se a pessoa pedir.
+  const [fitting, unfit] = useMemo(() => {
+    const isUnfit = (component: ComponentOut) => fits?.get(component.id)?.fit === 'incompatible'
+    return [matches.filter((component) => !isUnfit(component)), matches.filter(isUnfit)]
+  }, [matches, fits])
+  const results = onlyFitting ? fitting : [...fitting, ...unfit]
   const inCategory = useMemo(
     () => (query.category === 'all' ? data.components : data.components.filter((component) => component.component_type === query.category)),
     [data.components, query.category],
@@ -103,6 +114,11 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
         <p className={styles.count} role="status">
           <span className="num">{results.length}</span> {results.length === 1 ? 'peça encontrada' : 'peças encontradas'}
         </p>
+        {unfit.length > 0 ? (
+          <Button size="sm" className={styles.unfit} onClick={() => update({ [FIT_PARAM]: onlyFitting ? null : 1 })}>
+            {onlyFitting ? 'Mostrar' : 'Esconder'} {unfit.length} que não {unfit.length === 1 ? 'serve' : 'servem'}
+          </Button>
+        ) : null}
         {results.length === 0 ? (
           <EmptyState
             icon="search"
@@ -115,7 +131,7 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
             <ul ref={listRef}>
               {results.slice(0, shown).map((component) => (
                 <li key={component.id}>
-                  <ComponentCard component={component} action={renderAction?.(component)} />
+                  <ComponentCard component={component} action={renderAction?.(component)} fit={fits?.get(component.id)} />
                 </li>
               ))}
             </ul>

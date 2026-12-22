@@ -28,6 +28,7 @@ import {
   type MountCheckResponse,
   type MountRecommendResponse,
   type NextUpgradeOut,
+  type PartOption,
   type PageInfoOut,
   type PickOut,
   type PowerAssessment,
@@ -324,6 +325,18 @@ function parsePowerAssessment(value: unknown, path: string): PowerAssessment {
     missing_component_ids: strArray(o, 'missing_component_ids', path),
     estimates: arr(o, 'estimates', path, parseEstimate),
   }
+}
+
+export function parseOptionsResponse(value: unknown): PartOption[] {
+  const path = 'options'
+  return arr(obj(value, path), 'options', path, (entry, itemPath) => {
+    const o = obj(entry, itemPath)
+    return {
+      component_id: str(o, 'component_id', itemPath),
+      fit: o['fit'] === null ? null : compatStatus(o, 'fit', itemPath),
+      problems: arr(o, 'problems', itemPath, parseRuleCheck),
+    }
+  })
 }
 
 export function parseCheckResponse(value: unknown): MountCheckResponse {

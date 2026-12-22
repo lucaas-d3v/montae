@@ -1,4 +1,5 @@
-//! `POST /api/v1/mount/check`: avalia as peças escolhidas à mão.
+//! `POST /api/v1/mount/check` avalia as peças escolhidas à mão, e `/mount/options` diz quais peças de uma
+//! categoria combinam com elas.
 
 use axum::http::{HeaderMap, header};
 use serde::{Deserialize, Serialize};
@@ -10,7 +11,7 @@ use crate::domain::compat::RuleCheck;
 use crate::domain::component::{CpuSupport, UnverifiedGpuLength};
 use crate::domain::enums::{CompatStatus, ComponentType};
 use crate::domain::power::PowerAssessment;
-use crate::mounting::bench::{BenchError, assess};
+use crate::mounting::bench::{BenchError, assess, options as part_options};
 
 /// Uma peça por categoria da bancada.
 const MAX_COMPONENTS: usize = 8;
@@ -32,7 +33,8 @@ struct CheckResponse<'a> {
     spec_conflict_component_ids: Vec<&'a str>,
 }
 
-pub fn check(catalog: &Catalog, headers: &HeaderMap, body: &[u8]) -> Result<Vec<u8>, ApiError> {
+/// O corpo JSON do pedido, com erro no formato do contrato.
+fn parse_body<'b, T: Deserialize<'b>>(headers: &HeaderMap, body: &'b [u8]) -> Result<T, ApiError> {
     let is_json = headers
         .get(header::CONTENT_TYPE)
         .is_some_and(|value| is_json_content_type(&String::from_utf8_lossy(value.as_bytes())));
@@ -41,25 +43,30 @@ pub fn check(catalog: &Catalog, headers: &HeaderMap, body: &[u8]) -> Result<Vec<
             "O corpo precisa ser JSON, com Content-Type application/json.".to_owned(),
         ));
     }
-    let request: CheckRequest =
-        serde_json::from_slice(body).map_err(|error| ApiError::validation(error.to_string()))?;
+    serde_json::from_slice(body).map_err(|error| ApiError::validation(error.to_string()))
+}
+
+fn bench_error(error: BenchError) -> ApiError {
+    ApiError::validation(match error {
+        BenchError::UnknownComponent(id) => format!("Componente fora do catálogo: {id}."),
+        BenchError::DuplicateType(component_type) => format!(
+            "Só uma peça por categoria: {} apareceu mais de uma vez.",
+            component_type.as_str()
+        ),
+        BenchError::UnsupportedType(id) => {
+            format!("A categoria do componente não faz parte de uma montagem: {id}.")
+        }
+    })
+}
+
+pub fn check(catalog: &Catalog, headers: &HeaderMap, body: &[u8]) -> Result<Vec<u8>, ApiError> {
+    let request: CheckRequest = parse_body(headers, body)?;
     if request.component_ids.is_empty() || request.component_ids.len() > MAX_COMPONENTS {
         return Err(ApiError::validation(format!(
             "component_ids precisa ter de 1 a {MAX_COMPONENTS} itens."
         )));
     }
-    let assessment = assess(catalog, &request.component_ids).map_err(|error| {
-        ApiError::validation(match error {
-            BenchError::UnknownComponent(id) => format!("Componente fora do catálogo: {id}."),
-            BenchError::DuplicateType(component_type) => format!(
-                "Só uma peça por categoria: {} apareceu mais de uma vez.",
-                component_type.as_str()
-            ),
-            BenchError::UnsupportedType(id) => {
-                format!("A categoria do componente não faz parte de uma montagem: {id}.")
-            }
-        })
-    })?;
+    let assessment = assess(catalog, &request.component_ids).map_err(bench_error)?;
     Ok(serde_json::to_vec(&CheckResponse {
         compatibility: assessment.compatibility,
         compatibility_checks: assessment.checks,
@@ -68,6 +75,57 @@ pub fn check(catalog: &Catalog, headers: &HeaderMap, body: &[u8]) -> Result<Vec<
         missing_component_types: assessment.missing_component_types,
         psu_assessment: assessment.psu_assessment,
         spec_conflict_component_ids: assessment.spec_conflict_component_ids,
+    })
+    .expect("a resposta é sempre serializável"))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct OptionsRequest {
+    component_ids: Vec<String>,
+    component_type: String,
+}
+
+#[derive(Serialize)]
+struct OptionOut<'a> {
+    component_id: &'a str,
+    fit: Option<CompatStatus>,
+    problems: Vec<RuleCheck>,
+}
+
+#[derive(Serialize)]
+struct OptionsResponse<'a> {
+    component_type: ComponentType,
+    options: Vec<OptionOut<'a>>,
+}
+
+pub fn options(catalog: &Catalog, headers: &HeaderMap, body: &[u8]) -> Result<Vec<u8>, ApiError> {
+    let request: OptionsRequest = parse_body(headers, body)?;
+    if request.component_ids.len() > MAX_COMPONENTS {
+        return Err(ApiError::validation(format!(
+            "component_ids aceita até {MAX_COMPONENTS} itens."
+        )));
+    }
+    let component_type = ComponentType::parse(&request.component_type)
+        .filter(|component_type| *component_type != ComponentType::Other)
+        .ok_or_else(|| {
+            ApiError::validation(format!(
+                "component_type não é uma categoria de montagem: {}.",
+                request.component_type
+            ))
+        })?;
+    let options =
+        part_options(catalog, &request.component_ids, component_type).map_err(bench_error)?;
+    Ok(serde_json::to_vec(&OptionsResponse {
+        component_type,
+        options: options
+            .into_iter()
+            .map(|option| OptionOut {
+                component_id: option.component_id,
+                fit: option.fit,
+                problems: option.problems,
+            })
+            .collect(),
     })
     .expect("a resposta é sempre serializável"))
 }

@@ -305,6 +305,22 @@ test.describe('Bancada', () => {
     await expect(bench.getByText('Peças compatíveis. Fonte adequada pela estimativa.')).toBeVisible()
   })
 
+  test('a lista diz quais processadores servem na placa escolhida', async ({ page, request }) => {
+    const { components } = await realCatalog(request)
+    const board = components.find((component) => component.id === 'mb-pcyes-b450-pcyb450-rz564')
+    if (!board) throw new Error('o catálogo de referência mudou: o teste precisa da PCYes B450')
+    await page.goto('/montar/pecas?tipo=motherboard')
+    await page.getByLabel('Buscar').fill(board.short_name)
+    await page.getByRole('button', { name: `Adicionar à bancada: ${board.short_name}`, exact: true }).click()
+    await page.goto('/montar/pecas?tipo=cpu')
+    const row = (name: string) => page.getByRole('article').filter({ has: page.getByRole('link', { name, exact: true }) })
+    await expect(row('Ryzen 3 3200G').getByText('Serve na sua montagem')).toBeVisible()
+    await expect(row('Ryzen 5 7600').getByText('Não serve')).toBeVisible()
+    await page.getByRole('button', { name: /^Esconder \d+ que não servem$/ }).click()
+    await expect(row('Ryzen 5 7600')).toHaveCount(0)
+    await expect(row('Ryzen 3 3200G')).toBeVisible()
+  })
+
   test('peça esgotada aparece como indisponível, e o subtotal avisa', async ({ page, request }) => {
     const { components } = await realCatalog(request)
     const soldOut = components.find((component) => component.price_cents !== null && component.price_in_stock === false)

@@ -14,3 +14,7 @@
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
+
+.unfit {
+  margin-block: var(--space-3);
+}

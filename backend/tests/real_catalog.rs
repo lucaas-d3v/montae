@@ -100,8 +100,9 @@ fn archive_uses_the_strict_loader_and_never_overlaps_the_active_catalog() {
     let archive = archived();
     assert_eq!(archive.state, CatalogState::Loaded);
     assert_eq!(archive.format_version, Some(2));
-    assert!(archive.components.len() >= 127);
-    assert_eq!(archive.prices.len(), 2);
+    assert!(archive.components.len() >= 133);
+    // O preço antigo da Amazon saiu em 22/12/2026: nem o arquivo guarda preço dela digitado à mão.
+    assert_eq!(archive.prices.len(), 1);
     assert!(
         archive.component_by_id("case-husky-dome-100").is_some(),
         "case-husky-dome-100 deve estar arquivado"
@@ -306,13 +307,14 @@ fn shipped_catalog_counts_at_2026_12_21_match_expected_4000_and_5000() {
         .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
         .count()
     };
-    assert_eq!([400_000, 500_000].map(rec_count), [91, 688]);
+    // Eram [91, 688] com as 18 ofertas da Amazon. As que entraram no lugar são do dia 22 e não contam aqui.
+    assert_eq!([400_000, 500_000].map(rec_count), [44, 304]);
 }
 
 #[test]
 fn shipped_catalog_recommends_under_2000_at_2026_12_22() {
     let catalog = shipped();
-    let now = parse_utc_micros("2026-12-22T19:00:00-03:00").unwrap();
+    let now = parse_utc_micros("2026-12-22T19:30:00-03:00").unwrap();
     let rec_count = |budget| {
         generate_at(
             &catalog,
@@ -326,10 +328,11 @@ fn shipped_catalog_recommends_under_2000_at_2026_12_22() {
         .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
         .count()
     };
+    // Contagens de 22/12/2026, já sem a Amazon: menos SSDs, placas-mãe e processadores com oferta para trocar entre si.
     let budgets = [80_000, 90_000, 150_000, 200_000, 300_000, 400_000, 500_000];
     assert_eq!(
         budgets.map(rec_count),
-        [0, 3, 114, 438, 7_002, 29_802, 37_035]
+        [0, 3, 81, 318, 4_839, 25_041, 36_838]
     );
 }
 

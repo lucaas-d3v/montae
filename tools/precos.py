@@ -120,6 +120,9 @@ def command_check(args):
         if price.get("import_tax_cents") is not None:
             print("  Oferta importada: atualize com tools/ofertas.py, que recalcula o imposto.")
             continue
+        if "amazon" in price["store"].lower():
+            print("  Preço da Amazon só pode vir da API oficial dela, nunca digitado (docs/AFFILIATES.md).")
+            continue
         if args.abrir:
             webbrowser.open(price["url"])
         try:

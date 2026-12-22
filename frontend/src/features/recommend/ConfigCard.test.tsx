@@ -81,7 +81,7 @@ describe('ConfigCard', () => {
 
   it('o preço de cada peça vem do catálogo e fica ausente sem ele', () => {
     setup(recommended, { catalogById: new Map() })
-    expect(screen.queryByText(/KaBuM!|Amazon Brasil/)).toBeNull()
+    expect(screen.queryByText(/KaBuM!|Terabyte/)).toBeNull()
     expect(screen.getByText(TOTAL)).toBeTruthy()
   })
 
@@ -234,7 +234,7 @@ describe('Por que essas peças?', () => {
     const toggle = screen.getByRole('button', { name: 'Onde comprar' })
     await userEvent.click(toggle)
     const offers = document.getElementById(toggle.getAttribute('aria-controls') ?? '') as HTMLElement
-    expect(within(offers).getByText(/Amazon Brasil · visto na loja em 01\/11\/2026/)).toBeTruthy()
+    expect(within(offers).getByText(/KaBuM! · visto na loja em 01\/11\/2026/)).toBeTruthy()
   })
 })
 

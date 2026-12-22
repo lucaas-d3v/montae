@@ -330,6 +330,7 @@ fn affiliate_url_on_store_domain_is_accepted() {
         ),
     ] {
         let mut payload = valid_payload();
+        payload["prices"][0]["origin"] = json!("api");
         payload["prices"][0]["url"] = json!(listing);
         payload["prices"][0]["affiliate_url"] = json!(affiliate);
         assert!(load(&payload).is_ok(), "{listing} -> {affiliate}");
@@ -383,6 +384,8 @@ fn affiliate_url_on_awin_is_accepted_only_for_valid_kabum_links() {
     for (label, store, listing, affiliate) in invalid_cases {
         let mut payload = valid_payload();
         payload["prices"][0]["store"] = json!(store);
+        // Sem isto, as ofertas da Amazon cairiam pela origem, e não pelo link.
+        payload["prices"][0]["origin"] = json!("api");
         if listing.is_empty() {
             payload["prices"][0].as_object_mut().unwrap().remove("url");
         } else {
@@ -450,6 +453,42 @@ fn an_unsupported_origin_is_rejected() {
     let mut payload = valid_payload();
     payload["prices"][0]["origin"] = json!("scraping");
     assert_rejected(&payload, "origin");
+}
+
+/// A regra do Programa de Associados está em docs/AFFILIATES.md.
+#[test]
+fn an_amazon_price_is_only_accepted_from_the_official_api() {
+    let offer = |store: &str, url: Option<&str>, origin: Option<&str>| {
+        let mut payload = valid_payload();
+        let price = payload["prices"][0].as_object_mut().unwrap();
+        price.insert("store".to_owned(), json!(store));
+        price.insert("url".to_owned(), json!(url));
+        price.insert("origin".to_owned(), json!(origin));
+        price.remove("affiliate_url");
+        payload
+    };
+    let page = "https://www.amazon.com.br/dp/B07V3S6CTN";
+    for (store, url) in [
+        ("Amazon Brasil", Some(page)),
+        ("amazon", None),
+        ("Amazon.com.br", Some("https://www.kabum.com.br/produto/1")),
+        ("Outra loja", Some(page)),
+        ("Outra loja", Some("https://amzn.to/abc")),
+    ] {
+        for origin in [Some("manual"), None] {
+            assert_rejected(&offer(store, url, origin), "official API");
+        }
+        assert!(
+            load(&offer(store, url, Some("api"))).is_ok(),
+            "{store} {url:?}"
+        );
+    }
+    let other = offer(
+        "Amazonas Informática",
+        Some("https://amazonas.example/1"),
+        Some("manual"),
+    );
+    assert!(load(&other).is_ok());
 }
 
 // ---- Preço à vista / PIX

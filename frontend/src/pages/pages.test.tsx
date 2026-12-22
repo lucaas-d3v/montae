@@ -129,11 +129,15 @@ describe('Montagem por orçamento', () => {
   })
 
   it('o total no PIX soma o valor normal nas peças sem PIX e diz quais são', async () => {
-    stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    const best = recommendFixture.picks.find((pick) => pick.kind === 'best')!.config
+    // Hoje toda peça desta montagem tem preço no PIX: a loja da fonte deixa de informar.
+    const components = catalogFixture.components.map((component) =>
+      component.id === best.psu.id ? { ...component, pix_price_cents: null, prices: component.prices.map((price) => ({ ...price, pix_price_cents: null })) } : component,
+    )
+    stubApi({ recommend: () => jsonResponse(recommendFixture), catalog: () => jsonResponse({ ...catalogFixture, components }) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=best' })
     const sheet = await screen.findByRole('article', { name: 'O melhor PC até R$ 5.000' })
-    const best = recommendFixture.picks.find((pick) => pick.kind === 'best')!.config
-    const parts = [best.cpu, best.motherboard, ...best.ram, ...best.storage, best.gpu, best.cooler, best.case, best.psu].flatMap((part) => catalogFixture.components.filter((c) => c.id === part?.id))
+    const parts = [best.cpu, best.motherboard, ...best.ram, ...best.storage, best.gpu, best.cooler, best.case, best.psu].flatMap((part) => components.filter((c) => c.id === part?.id))
     const pix = parts.reduce((sum, part) => sum + (part.pix_price_cents ?? part.price_cents ?? 0), 0)
     expect(parts.filter((part) => part.pix_price_cents === null).map((part) => part.component_type)).toEqual(['psu'])
     expect(await within(sheet).findByText(formatBRL(pix))).toBeTruthy()
@@ -617,9 +621,9 @@ describe('Detalhe do componente', () => {
     await screen.findByRole('heading', { level: 1, name: /E5-2650 v4/ })
     first.unmount()
     document.title = ''
-    renderRoute(<ComponentDetailPage />, route('cpu-intel-xeon-e5-2620-v3'))
-    await screen.findByRole('heading', { level: 1, name: /E5-2620 v3/ })
-    expect(document.title).toContain('E5-2620')
+    renderRoute(<ComponentDetailPage />, route('cpu-amd-ryzen-3-3200g'))
+    await screen.findByRole('heading', { level: 1, name: /Ryzen 3 3200G/ })
+    expect(document.title).toContain('Ryzen 3 3200G')
   })
 
   it('id inexistente tem estado próprio', async () => {

@@ -223,6 +223,23 @@ test.describe('Montagem por orçamento', () => {
     await expect(page.getByRole('radio', { name: /^Estudo e trabalho/ })).toBeChecked()
   })
 
+  test('o topo, a bancada e a avaliação voltam para a consulta com as mesmas escolhas', async ({ page }) => {
+    const choices = 'modo=seguro&uso=trabalho'
+    await page.goto(`/montar/orcamento?orcamento=400000&${choices}&opcao=best`)
+    const total = await sheet(page).locator('p > strong').innerText()
+    await sheet(page).getByRole('button', { name: 'Editar na bancada' }).click()
+    await expect(page).toHaveURL(/\/montar\/pecas/)
+    await expect(page.getByRole('link', { name: 'Ver a avaliação' })).toHaveAttribute('href', new RegExp(choices))
+    await expect(page.getByRole('link', { name: 'Ver a lista de compras' })).toHaveAttribute('href', new RegExp(choices))
+
+    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Orçamento' }).click()
+    await expect(page).toHaveURL(new RegExp(`orcamento=400000&${choices}$`))
+    await expect(page.getByRole('radio', { name: /^Seguro/ })).toBeChecked()
+    await expect(page.getByRole('radio', { name: /^Estudo e trabalho/ })).toBeChecked()
+    await page.getByRole('tab', { name: /^Melhor/ }).click()
+    await expect(sheet(page).locator('p > strong')).toHaveText(total)
+  })
+
   test('o kit com risco só aparece no Econômico, com o risco antes do total, e segue até a bancada', async ({ page, request }) => {
     const real = await realRecommend(request, 300_000)
     const best = real.picks[real.picks.length - 1]?.config

@@ -1,15 +1,17 @@
 import { Link, NavLink } from 'react-router-dom'
 import logo from '../../assets/logo-64.png'
 import { Icon } from '../../components/ui/Icon'
-import { useBuildBudget, useFilledSlotCount } from '../../features/build/useBuild'
+import { useBuildBudget, useBuildBuying, useFilledSlotCount } from '../../features/build/useBuild'
+import { recommendPath } from '../../lib/url'
 import styles from './SiteHeader.module.css'
 
 export function SiteHeader() {
   const filled = useFilledSlotCount()
   const budget = useBuildBudget()
+  const buying = useBuildBuying()
   // Voltar ao orçamento reabre a última consulta, em vez de começar do zero.
   const nav = [
-    { to: budget === null ? '/montar/orcamento' : `/montar/orcamento?orcamento=${budget}`, label: 'Orçamento' },
+    { to: recommendPath(budget, [], [], buying), label: 'Orçamento' },
     { to: '/montar/pecas', label: 'Peças' },
     { to: '/catalogo', label: 'Catálogo' },
     { to: '/como-funciona', label: 'Como funciona' },
@@ -23,7 +25,7 @@ export function SiteHeader() {
         </Link>
         <nav aria-label="Navegação principal" className={styles.nav}>
           {nav.map((item) => (
-            <NavLink key={item.to} to={item.to} className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}>
+            <NavLink key={item.label} to={item.to} className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}>
               {item.label}
             </NavLink>
           ))}

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useSyncExternalStore } from 'react'
 import type { Slot } from '../../lib/ids'
+import { DEFAULT_BUYING, type Buying } from '../../lib/url'
 import type { BuildAction, BuildOrigin, BuildSlots, BuildState } from './buildReducer'
 import type { BuildStore } from './buildStore'
 
@@ -31,6 +32,11 @@ export function useBuildOwned(): Slot[] {
 
 export function useBuildBudget(): number | null {
   return useBuildSelector((state) => state.budgetCents)
+}
+
+/** Como a pessoa escolheu comprar e usar o PC na última consulta. */
+export function useBuildBuying(): Buying {
+  return useBuildSelector((state) => state.buying ?? DEFAULT_BUYING)
 }
 
 export function useBuildOrigin(): BuildOrigin {

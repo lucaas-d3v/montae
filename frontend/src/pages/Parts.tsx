@@ -3,7 +3,7 @@ import { Disclosure } from '../components/ui/Disclosure'
 import { BenchAction } from '../features/build/BenchAction'
 import { benchIds, benchOwnedIds, benchToBuyIds } from '../features/build/buildReducer'
 import { usePartOptions } from '../features/build/usePartOptions'
-import { useBuildBudget, useBuildDispatch, useBuildOwned, useBuildSlots } from '../features/build/useBuild'
+import { useBuildBudget, useBuildBuying, useBuildDispatch, useBuildOwned, useBuildSlots } from '../features/build/useBuild'
 import { CatalogBrowser } from '../features/catalog/CatalogBrowser'
 import { CatalogGate } from '../features/catalog/CatalogGate'
 import { BudgetForm } from '../features/recommend/BudgetForm'
@@ -15,6 +15,7 @@ import styles from './Parts.module.css'
 export function Component() {
   useDocumentTitle('Montar por peças')
   const budget = useBuildBudget()
+  const buying = useBuildBuying()
   const slots = useBuildSlots()
   const owned = useBuildOwned()
   const dispatch = useBuildDispatch()
@@ -31,7 +32,7 @@ export function Component() {
 
   const goToRecommendations = (cents: number) => {
     dispatch({ type: 'setBudget', budgetCents: cents })
-    void navigate(recommendPath(cents, toBuy, alreadyOwned))
+    void navigate(recommendPath(cents, toBuy, alreadyOwned, buying))
   }
 
   return (

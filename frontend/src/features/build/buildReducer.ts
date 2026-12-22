@@ -1,4 +1,5 @@
 import { SLOT_ORDER, type Slot } from '../../lib/ids'
+import { DEFAULT_BUYING, sameBuying, type Buying } from '../../lib/url'
 
 /** IDs das peças na bancada, na ordem dos slots. */
 export function benchIds(slots: BuildSlots): string[] {
@@ -37,12 +38,14 @@ export function pinKey(ids: readonly string[] | undefined): string {
 }
 
 /** De onde vieram as peças: montagem manual ou uma configuração do motor ainda sem alterações. */
-export type BuildOrigin = { type: 'manual' } | { type: 'config'; configId: string; budgetCents: number }
+export type BuildOrigin = { type: 'manual' } | { type: 'config'; configId: string; budgetCents: number; buying?: Buying }
 
 export type BuildSlots = Partial<Record<Slot, string>>
 
 export interface BuildSnapshot {
   budgetCents: number | null
+  /** Escolhas da última consulta por orçamento; ausente é o padrão. */
+  buying?: Buying
   slots: BuildSlots
   /** Slots cuja peça a pessoa já tem: não entra no total, vai como `owned_component_ids`. */
   owned: Slot[]
@@ -61,6 +64,7 @@ export type BuildAction =
   | { type: 'removeSlot'; slot: Slot; name: string }
   | { type: 'toggleOwned'; slot: Slot; name: string }
   | { type: 'setBudget'; budgetCents: number | null }
+  | { type: 'setBuying'; buying: Buying }
   | { type: 'applyConfig'; configId: string; budgetCents: number; slots: BuildSlots; label: string; owned?: readonly Slot[] }
   | { type: 'loadParts'; slots: BuildSlots; owned: readonly Slot[]; label: string }
   | { type: 'clear' }
@@ -78,7 +82,7 @@ export function initialState(snapshot: BuildSnapshot = INITIAL_SNAPSHOT): BuildS
 }
 
 function snapshotOf(state: BuildState): BuildSnapshot {
-  return { budgetCents: state.budgetCents, slots: state.slots, owned: state.owned, origin: state.origin }
+  return { budgetCents: state.budgetCents, buying: state.buying, slots: state.slots, owned: state.owned, origin: state.origin }
 }
 
 /** Puro e previsível: ação sem efeito devolve o mesmo objeto, o que evita novas renderizações. */
@@ -121,12 +125,18 @@ export function buildReducer(state: BuildState, action: BuildAction): BuildState
       if (state.budgetCents === action.budgetCents) return state
       return { ...state, budgetCents: action.budgetCents }
     }
+    case 'setBuying': {
+      if (sameBuying(state.buying ?? DEFAULT_BUYING, action.buying)) return state
+      return { ...state, buying: action.buying }
+    }
     case 'applyConfig':
       return {
         budgetCents: action.budgetCents,
+        buying: state.buying,
         slots: action.slots,
         owned: normalizeOwned(action.slots, action.owned),
-        origin: { type: 'config', configId: action.configId, budgetCents: action.budgetCents },
+        // O id só aparece de novo numa consulta com as mesmas escolhas.
+        origin: { type: 'config', configId: action.configId, budgetCents: action.budgetCents, ...(state.buying ? { buying: state.buying } : {}) },
         undo: snapshotOf(state),
         announcement: `${action.label} levada para a bancada.`,
       }

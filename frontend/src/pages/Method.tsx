@@ -63,7 +63,7 @@ export function Component() {
 
         <h2 id="limitacoes">O que ainda não fazemos</h2>
         <ul>
-          <li>Cada PC usa um módulo de memória e um SSD.</li>
+          <li>Cada PC usa um SSD só. A memória é um pente ou dois iguais.</li>
           <li>O catálogo é pequeno, e nem toda loja está nele.</li>
           <li>Não há conta: as peças da bancada ficam guardadas só nesta sessão do navegador.</li>
           <li>As ilustrações mostram o tipo de peça, porque ainda não temos autorização para usar fotos.</li>

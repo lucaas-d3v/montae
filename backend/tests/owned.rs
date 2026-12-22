@@ -512,6 +512,7 @@ fn brute_force(catalog: &Catalog, request: &MountRequest) -> Vec<BruteExpected> 
                                     let candidate = Candidate {
                                         id: id.join("|"),
                                         selection,
+                                        kit: None,
                                         key: RankKey::new(
                                             RecommendationStatus::Review,
                                             CompatStatus::Confirmed,

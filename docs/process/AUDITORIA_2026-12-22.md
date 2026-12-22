@@ -6,7 +6,10 @@ foi alterado; esta auditoria só mexe neste arquivo, em `README.md` e em
 `docs/BACKLOG.md`. Backend local subido com `MONTADOR_PORT=18200`
 (`/health` → `ok`, 49 componentes, 50 preços, 9 indisponíveis).
 
-Seções: 1 Motor · 2 Fichas · 3 Site · 4 Documentação · ranking final por gravidade.
+Seções: 1 Motor · 2 Fichas · 3 Site · 4 Documentação · 5 Segunda conferência · 6 Ranking final.
+
+> As seções 1 a 3 são o texto original do testador. A seção 5 repetiu cada achado e **corrige alguns deles**: onde
+> houver diferença, vale a seção 5.
 
 ## 1. Motor (recomendação R$ 2.000–15.000, de 250 em 250)
 
@@ -243,3 +246,72 @@ navegador, não versionados).
 Nada mais encontrado nesta etapa: console sem erros, 1366 px com bancada
 lateral íntegra e 390 px sem cortes nos casos testados.
 
+## 4. Documentação
+
+- **README:** descrevia só o backend, dizia que não há frontend, citava `format_version: 1` e contagens de 2026-11-01, e
+  não listava `/mount/check`. Foi reescrito, e cada comando citado foi executado nesta pasta.
+- **BACKLOG:** B7, B8 e as quatro observações antigas estavam resolvidos ou defasados. Foram atualizados com a prova, e
+  os defeitos daqui entraram como B10 a B17.
+- **Achado novo, D1 (médio): o rollback para o Python não funciona.** `make rollback` termina com
+  `CatalogLoadError: unsupported catalog format_version 2; supported version is 1`. `make compare` para no mesmo erro, e
+  `make test-py` tem 187 testes que passam e 6 que falham. O catálogo mudou de formato em `e6c4c12`, em 2026-12-21.
+  `docs/MIGRATION_RUST.md` ainda afirma que o rollback funciona.
+
+| Comando | Resultado em 2026-12-22 |
+| --- | --- |
+| `make install`, `make build`, `make build-b` | Passaram |
+| `make run`, `run-b`, `run-f`, `run-b-release` | Subiram e responderam 200; o processo na porta foi conferido |
+| `make check-prices` | Passou: 50 preços, 0 vencidos, 9 indisponíveis |
+| `make test` | 303 passaram |
+| `make test-f` | 312 passaram |
+| `make lint`, `npm run typecheck` | Passaram |
+| `make test-e2e` | 117 passaram |
+| `make install-py` | Passou |
+| `make rollback`, `make compare`, `make test-py` | **Falharam** (D1) |
+| `make lint-py` | **Falhou:** 45 avisos do ruff. Não é citado no README |
+| `make audit` | Não rodou: `cargo-audit` não está instalado. Não é citado no README |
+| `docker compose` | Só `config` foi validado: o daemon estava desligado |
+
+## 5. Segunda conferência
+
+Outro agente repetiu os achados em 2026-12-22: API local com o código desta branch, site publicado em navegador sem
+sessão anterior e páginas dos fabricantes.
+
+| Id | Veredito | Prova |
+| --- | --- | --- |
+| F1 | **Confirmado** | `/mount/check` com as oito peças responde `confirmed` e `case_form_match`. A Zalman informa "Micro ATX / Mini ITX". Nenhuma das 4.176 recomendadas em R$ 15.000 usa o gabinete, que está sem estoque. |
+| F2 | **Confirmado, mais grave que o descrito** | Contagem repetida: 2.088 montagens com o Keytime, 1.656 com cooler alto (576 + 1.080). Além disso, nos 24 orçamentos de R$ 9.250 a R$ 15.000, de 250 em 250, a opção "Melhor" usa o Hyper 212 nesse gabinete. Keytime: "Air cooler máximo 140 mm". Cooler Master: 152 mm. |
+| F3 | **Confirmado em parte** | Os três pares respondem `confirmed` sem ressalva. A ASUS lista o Ryzen 5 5500 desde a BIOS 2423. As exigências da MSI e da AMD **não foram confirmadas**: a MSI respondeu 403 e a AMD não respondeu. |
+| F4 | **Confirmado** | Catálogo com 8 slots; o fabricante informa "DDR4 x4" e 128 GB no máximo. Sem efeito nas recomendações. |
+| S1 | **Não confirmado como descrito** | Em navegador limpo, `abc`, `-100`, `5000.5`, vazio e número gigante deixam o campo **vazio**, sem consulta e sem resultados. O `5.000,00` só aparece quando a mesma sessão já tinha pedido R$ 5.000, e mesmo assim sem resultados. O que sobra é a falta de aviso (baixo). |
+| S2a | **Confirmado** | "Verifique sua conexão ou se o backend está em execução e tente novamente." |
+| S2b | **Confirmado** | "Passa R$ 3.513,46 dos seus R$ 0." |
+| S2c | **Não confirmado** | "fonte" não é citação solta: é a peça sem preço no PIX. Em R$ 5.000 a frase termina com "armazenamento, fonte". |
+| S2d | **Exagerado** | O rótulo "Inclui fonte" e o valor têm cor e tamanho diferentes, como todas as outras linhas da ficha. O dois-pontos falta só no texto puro. |
+| S2e | **Exagerado** | As abas arredondam para o real mais próximo (R$ 4.194,52 vira R$ 4.195), e o valor exato aparece na folha logo abaixo. |
+| S3 | **Confirmado** | A ficha publicada do Zalman mostra "ATX, Micro-ATX". É o mesmo defeito do F1. |
+| Valor enorme | **Confirmado** | R$ 999.999.999.999 é aceito sem aviso. |
+| M1 | **Confirmado** | Nos 53 orçamentos, recomendadas e em revisão somam 50.000. É o B1. |
+| M2 | **Confirmado como falha do contrato** | O código omite os preços de propósito, e `docs/API_CONTRACT.md` não diz isso. |
+
+Ressalvas:
+
+- A Redragon informa "130 x 135 x 157 mm" sem dizer qual medida é a altura. Os 157 mm são a leitura mais provável, não um
+  dado explícito.
+- O F2 diz que a tela da montagem não avisa sobre tamanho. A folha não avisa, mas a bancada mostra "Não conferimos o
+  tamanho das peças".
+- A tabela das 49 peças não foi refeita. Só as fichas citadas em F1 a F4 foram conferidas de novo.
+
+## 6. Ranking final
+
+| Ordem | Achado | Gravidade | Backlog |
+| --- | --- | --- | --- |
+| 1 | F2: cooler que não cabe na opção "Melhor" | Alta | B11 |
+| 2 | F1 e S3: gabinete Zalman aceita ATX só no catálogo | Alta se voltar ao estoque; hoje média | B10 |
+| 3 | D1: rollback para o Python quebrado | Média | B16 |
+| 4 | F3: BIOS mínima sem aviso | Média | B12 |
+| 5 | S2a, S2b e valor enorme: textos e avisos | Baixa | B15 |
+| 6 | S1: link inválido sem aviso | Baixa | B14 |
+| 7 | M1: busca cortada sem aviso | Baixa | B1 |
+| 8 | M2: contrato não explica a falta de preço | Baixa | B17 |
+| 9 | F4: slots de memória da Machinist PR9 | Baixa | B13 |

@@ -1,6 +1,6 @@
 {
   "format_version": 2,
-  "updated_at": "2026-12-20T15:47:11Z",
+  "updated_at": "2026-12-22T04:00:45Z",
   "components": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",
@@ -199,7 +199,7 @@
         "form_factor": "DIMM",
         "ecc_type": "non_ecc"
       },
-      "notes": "DIMM desktop não-ECC de 288 pinos, 3200 MHz, CL22, 1,2 V.",
+      "notes": "DIMM desktop não-ECC de 288 pinos, 3200 MHz, CL22, 1,2 V conforme ficha oficial da Kingston: https://www.kingston.com/datasheets/KVR32N22S8_8.pdf",
       "image_url": "/img/products/ram-kingston-kvr32n22s8-8.jpg",
       "image_source_url": "https://www.kabum.com.br/produto/1064822/memoria-kingston-ddr4-8gb-3200mhz-pc4-25600-cl22-1-2v-288-pin-dimm-kvr32n22s8-8",
       "image_verified_at": "2026-10-27"
@@ -964,6 +964,97 @@
         "form_factor": "Micro-ATX, Mini-ITX"
       },
       "notes": "Suporte a placas Micro-ATX e Mini-ITX e fonte ATX conforme a ficha do anúncio, que não informa fonte inclusa. Fonte técnica: https://www.kabum.com.br/produto/1056523"
+    },
+    {
+      "id": "cpu-amd-ryzen-3-3200g",
+      "component_type": "cpu",
+      "name": "Processador AMD Ryzen 3 3200G, 3.6GHz (4GHz Max Turbo), Cache 4MB, 4 Núcleos, 4 Threads, AM4, Com Vídeo Integrado - YD3200C5FHBOX",
+      "short_name": "Ryzen 3 3200G",
+      "brand": "AMD",
+      "platform": "amd_am4",
+      "socket": "AM4",
+      "specs": {
+        "cores": "4",
+        "threads": "4",
+        "base_clock_ghz": "3.6",
+        "turbo_clock_ghz": "4.0",
+        "cache_mb": "4",
+        "memory_types": "DDR4",
+        "tdp_watts": "65",
+        "integrated_graphics": "yes"
+      },
+      "notes": "4 núcleos, 4 threads, clock base de 3,6 GHz e boost de até 4,0 GHz, 4 MB de cache L3, TDP padrão de 65 W, socket AM4, memória DDR4 e gráficos integrados Radeon Vega 8 conforme a ficha da AMD. A caixa inclui cooler Wraith Stealth, mas o Montaê ainda não modela cooler incluso. Fonte técnica: https://www.amd.com/en/products/specifications/processors.html (AMD Ryzen™ 3 3200G).",
+      "performance_tier": 3,
+      "performance_basis": "4 núcleos Zen+ até 4,0 GHz, com 4 MB de cache L3 e vídeo integrado Radeon Vega 8"
+    },
+    {
+      "id": "ssd-adata-su650-240g",
+      "component_type": "storage",
+      "name": "SSD ADATA Ultimate SU650, 240GB, 2.5\", SATA III, Leitura 520 MB/s, Gravação 450 MB/s - ASU650SS-240GT-R",
+      "short_name": "SSD ADATA SU650 240 GB",
+      "brand": "ADATA",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "240",
+        "interface": "SATA III",
+        "form_factor": "2.5\"",
+        "read_mb_s": "520",
+        "write_mb_s": "450"
+      },
+      "notes": "SSD 2,5\" SATA 6 Gb/s (SATA III) com 3D NAND, 240 GB, leitura sequencial de até 520 MB/s e gravação de até 450 MB/s conforme a ficha oficial da ADATA. Fonte técnica: https://www.adata.com/en/consumer/category/ssds/503/"
+    },
+    {
+      "id": "ssd-wd-green-480g",
+      "component_type": "storage",
+      "name": "SSD Western Digital WD Green 480GB SATA III 2.5\" Leitura 545 MB/s",
+      "short_name": "SSD WD Green 480 GB",
+      "brand": "Western Digital",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "480",
+        "interface": "SATA III",
+        "form_factor": "2.5\"",
+        "read_mb_s": "545"
+      },
+      "notes": "SSD SATA III 6 Gb/s de 2,5 polegadas, 480 GB, leitura sequencial de até 545 MB/s conforme a ficha oficial da Western Digital / SanDisk. Velocidade de gravação não publicada na ficha oficial do fabricante."
+    },
+    {
+      "id": "gpu-pcyes-rx550-4gb-edge",
+      "component_type": "gpu",
+      "name": "Placa de Vídeo PCYES RX 550 4GB GDDR5 128 Bits Dual-Fan Projeto Edge - PVEX5504GBDF",
+      "short_name": "PCYES RX 550 4 GB",
+      "brand": "PCYES",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "interface": "PCIe 3.0 x8",
+        "memory_gb": "4",
+        "memory_type": "GDDR5",
+        "power_draw_watts": "50"
+      },
+      "notes": "Barramento PCIe 3.0 x8 e 4 GB GDDR5 128-bit conforme ficha do produto; potência típica de placa (TBP) de 50 W da Radeon RX 550 conforme ficha oficial da AMD (https://www.amd.com/en/products/specifications/graphics.html). Reativada do arquivo em 2026-12-22 com oferta da Amazon Brasil.",
+      "performance_tier": 1,
+      "performance_basis": "Placa de entrada de 2017, com 50 W e 4 GB"
+    },
+    {
+      "id": "gpu-vinik-rx580-8gb",
+      "component_type": "gpu",
+      "name": "Placa de Vídeo Vinik AMD Radeon RX 580, 8GB, GDDR5, 256 Bits, Dual Fan - GPUVK5808GB2F",
+      "short_name": "Vinik RX 580 8 GB",
+      "brand": "Vinik",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "interface": "PCIe 3.0 x16",
+        "memory_gb": "8",
+        "memory_type": "GDDR5",
+        "power_draw_watts": "185"
+      },
+      "notes": "Interface PCI Express 3.0 x16 e 8 GB GDDR5 256-bit (2048SP, Dual Fan) conforme a ficha do anúncio. Consumo pela potência típica de placa (TBP) de 185 W da Radeon RX 580 na ficha oficial da AMD: https://www.amd.com/en/products/specifications/graphics.html",
+      "performance_tier": 4,
+      "performance_basis": "Placa intermediária de 2017, com 185 W e 8 GB"
     }
   ],
   "prices": [
@@ -1656,6 +1747,172 @@
       "origin": "manual",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 114,99; vendido por KaBuM!."
+    },
+    {
+      "id": "cpu-amd-ryzen-3-3200g-amazon-brasil",
+      "component_id": "cpu-amd-ryzen-3-3200g",
+      "store": "Amazon Brasil",
+      "price_cents": 40757,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B07STGHZK8",
+      "in_stock": true,
+      "observed_at": "2026-12-22T04:00:14Z",
+      "origin": "manual",
+      "source": "Amazon Brasil - página do produto (preço principal exibido)",
+      "note": "Preço principal do buybox; vendido e enviado por Amazon.com.br; disponibilidade observada: Em estoque."
+    },
+    {
+      "id": "cpu-amd-ryzen-3-3200g-kabum",
+      "component_id": "cpu-amd-ryzen-3-3200g",
+      "store": "KaBuM!",
+      "price_cents": 46315,
+      "pix_price_cents": 43999,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/102248/processador-amd-ryzen-3-3200g-36ghz-4ghz-max-turbo-cache-4mb-4-nucleos-4-threads-am4-com-video-integrado-yd3200c5fhbox",
+      "in_stock": true,
+      "observed_at": "2026-12-22T03:39:17Z",
+      "origin": "manual",
+      "source": "KaBuM! - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 439,99; vendido por KaBuM!. Campanha \"OFERTAS KABUM\" anunciada até 31/12/2026; preço anterior exibido: R$ 526,31."
+    },
+    {
+      "id": "cpu-amd-ryzen-5-5500-amazon-brasil",
+      "component_id": "cpu-amd-ryzen-5-5500",
+      "store": "Amazon Brasil",
+      "price_cents": 61900,
+      "pix_price_cents": 59998,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B09VCJ171S",
+      "in_stock": true,
+      "observed_at": "2026-12-22T04:00:23Z",
+      "origin": "manual",
+      "source": "Amazon Brasil - página do produto (preço regular exibido)",
+      "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 599,98; vendido e enviado por Amazon.com.br; disponibilidade observada: Em estoque."
+    },
+    {
+      "id": "ram-kingston-kvr32n22s8-8-kabum-cavuca",
+      "component_id": "ram-kingston-kvr32n22s8-8",
+      "store": "KaBuM!",
+      "price_cents": 44147,
+      "pix_price_cents": 44147,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/1093440/memoria-8gb-kingston-ddr4-3200mhz-cl22-kvr32n22s8-8",
+      "in_stock": true,
+      "observed_at": "2026-12-22T03:39:18Z",
+      "origin": "manual",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 441,47; vendedor no marketplace: Cavuca."
+    },
+    {
+      "id": "ssd-adata-su650-240g-amazon-brasil",
+      "component_id": "ssd-adata-su650-240g",
+      "store": "Amazon Brasil",
+      "price_cents": 27998,
+      "pix_price_cents": 26598,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B07HYPWY9R",
+      "in_stock": true,
+      "observed_at": "2026-12-22T04:00:27Z",
+      "origin": "manual",
+      "source": "Amazon Brasil - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 265,98; vendido e enviado por QuantumLD; disponibilidade observada: Em estoque."
+    },
+    {
+      "id": "ssd-adata-su650-240g-kabum",
+      "component_id": "ssd-adata-su650-240g",
+      "store": "KaBuM!",
+      "price_cents": 28999,
+      "pix_price_cents": 28999,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/202655/ssd-adata-su650-240gb-leitura-520-mb-s-gravacao-450mb-s-asu650ss-240gt-r",
+      "in_stock": true,
+      "observed_at": "2026-12-22T03:39:19Z",
+      "origin": "manual",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 289,99; vendedor no marketplace: TERABYTE."
+    },
+    {
+      "id": "ssd-wd-green-480g-amazon-brasil",
+      "component_id": "ssd-wd-green-480g",
+      "store": "Amazon Brasil",
+      "price_cents": 49800,
+      "pix_price_cents": 47310,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B09TN1VKZL",
+      "in_stock": true,
+      "observed_at": "2026-12-22T04:00:31Z",
+      "origin": "manual",
+      "source": "Amazon Brasil - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 473,10; vendido e enviado por magazine ttnt; disponibilidade observada: Em estoque."
+    },
+    {
+      "id": "ssd-kingston-sa400s37-480g-amazon-brasil",
+      "component_id": "ssd-kingston-sa400s37-480g",
+      "store": "Amazon Brasil",
+      "price_cents": 55999,
+      "pix_price_cents": 53199,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B01N0TQPQB",
+      "in_stock": true,
+      "observed_at": "2026-12-22T04:00:34Z",
+      "origin": "manual",
+      "source": "Amazon Brasil - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 531,99; vendido e enviado por magazine ttnt; disponibilidade observada: Em estoque."
+    },
+    {
+      "id": "gpu-pcyes-rx550-4gb-edge-amazon-brasil",
+      "component_id": "gpu-pcyes-rx550-4gb-edge",
+      "store": "Amazon Brasil",
+      "price_cents": 62546,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B0CV2C7WTB",
+      "in_stock": true,
+      "observed_at": "2026-12-22T04:00:39Z",
+      "origin": "manual",
+      "source": "Amazon Brasil - página do produto (preço principal exibido)",
+      "note": "Preço principal do buybox; vendido e enviado por Amazon.com.br; disponibilidade observada: Em estoque."
+    },
+    {
+      "id": "gpu-vinik-rx580-8gb-amazon-brasil",
+      "component_id": "gpu-vinik-rx580-8gb",
+      "store": "Amazon Brasil",
+      "price_cents": 99999,
+      "pix_price_cents": 94999,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B0HGJQWNKT",
+      "in_stock": true,
+      "observed_at": "2026-12-22T04:00:41Z",
+      "origin": "manual",
+      "source": "Amazon Brasil - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 949,99; vendido por UP LINK DISTRIBUIDORA, enviado pela Amazon; disponibilidade observada: Em estoque."
+    },
+    {
+      "id": "gpu-vinik-rx580-8gb-kabum",
+      "component_id": "gpu-vinik-rx580-8gb",
+      "store": "KaBuM!",
+      "price_cents": 99999,
+      "pix_price_cents": 99999,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/888143/placa-de-video-vinik-amd-radeon-rx580-8gb-gddr5-256-bits-dual-fan-gpuvk5808gb2f",
+      "in_stock": true,
+      "observed_at": "2026-12-22T03:39:20Z",
+      "origin": "manual",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 999,99; vendedor no marketplace: UP DISTRIBUIDORA."
+    },
+    {
+      "id": "mb-msi-a520m-a-pro-amazon-brasil",
+      "component_id": "mb-msi-a520m-a-pro",
+      "store": "Amazon Brasil",
+      "price_cents": 40110,
+      "pix_price_cents": 38065,
+      "currency": "BRL",
+      "url": "https://www.amazon.com.br/dp/B08HHMCCXV",
+      "in_stock": true,
+      "observed_at": "2026-12-22T04:00:45Z",
+      "origin": "manual",
+      "source": "Amazon Brasil - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 380,65; vendido por Shop Favs, enviado pela Amazon; disponibilidade observada: Somente 5 em estoque."
     }
   ]
 }

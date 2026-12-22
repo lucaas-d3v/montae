@@ -39,7 +39,9 @@ fn options(catalog: &Catalog, budget_cents: u128) -> Vec<(PickKind, u128, String
 #[test]
 fn options_go_from_cheapest_to_best_and_each_one_is_worth_more() {
     let catalog = shipped();
-    for budget in [400_000, 500_000, 600_000, 800_000, 1_200_000] {
+    for budget in [
+        250_000, 300_000, 400_000, 500_000, 600_000, 800_000, 1_200_000,
+    ] {
         let options = options(&catalog, budget);
         assert_eq!(options[0].0, PickKind::Cheapest, "{budget}");
         assert!(options.len() >= 2, "{budget}: {options:?}");
@@ -56,7 +58,7 @@ fn options_go_from_cheapest_to_best_and_each_one_is_worth_more() {
 fn more_money_never_gives_a_worse_best_option() {
     let catalog = shipped();
     let mut previous = 0;
-    for budget in (360_000..=1_300_000).step_by(20_000) {
+    for budget in (200_000..=1_300_000).step_by(20_000) {
         let best = options(&catalog, budget).last().unwrap().3;
         assert!(best >= previous, "{budget}");
         previous = best;
@@ -68,7 +70,8 @@ fn larger_budgets_reach_a_better_graphics_card() {
     let catalog = shipped();
     let options = options(&catalog, 800_000);
     assert!(options.last().unwrap().2.contains("gpu-pcyes-rtx4060-8gb"));
-    assert!(options[0].2.contains("gpu-husky-alpha-rx580-8gb"));
+    assert!(options[0].2.contains("cpu-amd-ryzen-3-3200g"));
+    assert!(!options[0].2.contains("gpu-"));
 }
 
 #[test]

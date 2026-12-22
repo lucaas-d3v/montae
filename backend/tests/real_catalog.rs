@@ -96,14 +96,12 @@ fn archive_uses_the_strict_loader_and_never_overlaps_the_active_catalog() {
     let archive = archived();
     assert_eq!(archive.state, CatalogState::Loaded);
     assert_eq!(archive.format_version, Some(2));
-    assert!(archive.components.len() >= 129);
-    assert_eq!(archive.prices.len(), 3);
-    for id in ["case-husky-dome-100", "gpu-pcyes-rx550-4gb-edge"] {
-        assert!(
-            archive.component_by_id(id).is_some(),
-            "{id} deve estar arquivado"
-        );
-    }
+    assert!(archive.components.len() >= 128);
+    assert_eq!(archive.prices.len(), 2);
+    assert!(
+        archive.component_by_id("case-husky-dome-100").is_some(),
+        "case-husky-dome-100 deve estar arquivado"
+    );
     for price in &archive.prices {
         assert!(is_valid_price_id(&price.id));
         assert_eq!(archive.price_by_id(&price.id), Some(price));
@@ -305,4 +303,27 @@ fn shipped_catalog_counts_at_2026_12_21_match_expected_4000_and_5000() {
     };
     assert_eq!(rec_count(400_000), 208);
     assert_eq!(rec_count(500_000), 1278);
+}
+
+#[test]
+fn shipped_catalog_recommends_under_3000_at_2026_12_22() {
+    let catalog = shipped();
+    let now = parse_utc_micros("2026-12-22T12:00:00-03:00").unwrap();
+    let rec_count = |budget| {
+        generate_at(
+            &catalog,
+            &MountRequest::new(budget),
+            DEFAULT_MAX_COMBOS,
+            now,
+        )
+        .unwrap()
+        .configs
+        .iter()
+        .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+        .count()
+    };
+    assert_eq!(rec_count(250_000), 515);
+    assert_eq!(rec_count(300_000), 1744);
+    assert_eq!(rec_count(400_000), 9188);
+    assert_eq!(rec_count(500_000), 12235);
 }

@@ -1,15 +1,18 @@
 # Catálogo — pendências de dados
 
-Estado em 2026-12-20, depois da curadoria da Fase 3 da missão de lançamento. Nada aqui foi inventado: o que não pôde
-ser conferido ficou fora do catálogo ativo.
+Estado em 2026-12-22, depois da rodada de peças de entrada (`feat/pc-barato`) sobre a curadoria de 2026-12-20. Nada aqui
+foi inventado: o que não pôde ser conferido ficou fora do catálogo ativo.
 
 ## Como os dados atuais foram obtidos
 
-- **Preços:** página de cada produto, observada entre 15:37 e 15:47 UTC de 2026-12-20. No KaBuM!, o preço regular,
-  o preço PIX, o vendedor, a disponibilidade e a campanha promocional vêm dos dados da própria página; na Amazon
-  Brasil, o preço do buybox e o texto de disponibilidade. O horário exato está em `observed_at`.
+- **Preços:** página de cada produto, observada em 2026-12-20 (lote original) e 2026-12-22 (peças e ofertas mais baratas
+  para montagens abaixo de R$ 3.000). No KaBuM!, o preço regular, o preço PIX, o vendedor, a disponibilidade e a campanha
+  promocional vêm dos dados da própria página; na Amazon Brasil, o preço parcelado/principal do buybox, o valor à vista no
+  PIX quando exibido, o vendedor e o texto de disponibilidade. O horário exato está em `observed_at`. Terabyte e Pichau
+  retornaram HTTP 403 com desafio Cloudflare em 2026-12-22 e foram puladas.
 - **Especificações:** ficha oficial da AMD (CPUs Ryzen e consumo das Radeon), da NVIDIA (consumo das GeForce), da
-  ASUS (PRIME B550M-A) e da Intel ARK (Xeon). O que veio só da ficha do anúncio está dito em `notes`.
+  ASUS (PRIME B550M-A), da Kingston (KVR32N22S8/8), da ADATA (SU650), da Western Digital / SanDisk (WD Green) e da Intel
+  ARK (Xeon). O que veio só da ficha do anúncio está dito em `notes`.
 
 ## Pendências, por prioridade
 
@@ -38,8 +41,8 @@ ser conferido ficou fora do catálogo ativo.
 
 ## Arquivo
 
-`data/catalog-archive.json` guarda 129 componentes (103 CPUs, 6 SSDs, 5 placas-mãe, 5 memórias, 3 GPUs, 3 fontes,
-3 gabinetes e 1 cooler) e 3 preços históricos: a MSI A650BN (2026-10-25) e os dois itens exclusivos da `main`
-(`case-husky-dome-100` e `gpu-pcyes-rx550-4gb-edge`, observados em 2026-11-01). Para reativar uma peça, mova o componente para
-`data/catalog.json` com um preço verificado e rode `make test`: o teste de curadoria rejeita componente ativo sem
-preço e CPU ou placa-mãe com plataforma `unknown`.
+`data/catalog-archive.json` guarda 128 componentes (103 CPUs, 6 SSDs, 5 placas-mãe, 5 memórias, 2 GPUs, 3 fontes,
+3 gabinetes e 1 cooler) e 2 preços históricos: a MSI A650BN (2026-10-25) e `case-husky-dome-100` (observado em
+2026-11-01). `gpu-pcyes-rx550-4gb-edge` foi reativada em 2026-12-22 com oferta verificada na Amazon Brasil. Para
+reativar uma peça, mova o componente para `data/catalog.json` com um preço verificado e rode `make test`: o teste de
+curadoria rejeita componente ativo sem preço e CPU ou placa-mãe com plataforma `unknown`.

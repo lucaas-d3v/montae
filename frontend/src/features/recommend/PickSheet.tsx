@@ -26,7 +26,7 @@ interface PickSheetProps {
   catalogById: ReadonlyMap<string, ComponentOut>
   /** Nível do título conforme a página. */
   headingLevel?: 2 | 3
-  /** Versão de amostra da home: sem links de loja nem ações. */
+  /** Versão de amostra da home: sem links de loja nem ações. Risco e avisos continuam, sempre antes do total. */
   sample?: boolean
   /** Como a montagem foi somada; `catalogById` vem de `catalogFor` com o mesmo valor. */
   buying?: Buying
@@ -149,8 +149,8 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   const Subheading = headingLevel === 2 ? 'h3' : 'h4'
   const power = config.psu_assessment
-  const notices = sample ? [] : configNotices(config)
-  const risks = sample ? [] : (config.kit?.risks ?? [])
+  const notices = configNotices(config)
+  const risks = config.kit?.risks ?? []
 
   const componentIds = configComponentIds(config)
   const swap = (row: SheetRow, component: ComponentOut) => {

@@ -4,28 +4,34 @@ import type { ComponentType } from '../api/dto'
 import type { RecommendParams } from '../api/endpoints'
 import { useBuildBudget } from '../features/build/useBuild'
 import { useCatalog, useCatalogIndex } from '../features/catalog/catalogStore'
+import { catalogFor } from '../features/catalog/price'
 import { BudgetForm } from '../features/recommend/BudgetForm'
 import { PickSheet } from '../features/recommend/PickSheet'
 import { pickTitle } from '../features/recommend/pickSummary'
 import { useRecommend } from '../features/recommend/useRecommend'
 import { SLOT_ORDER } from '../lib/ids'
 import { CATEGORY_PLURAL } from '../lib/labels'
+import { DEFAULT_BUYING, recommendPath } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './Home.module.css'
 
 const SAMPLE_BUDGET = 500_000
+/** O exemplo é a primeira impressão: modo Seguro, sem kit de risco. */
+const SAMPLE_BUYING = { ...DEFAULT_BUYING, safe: true }
 
 /** Um PC de verdade, com os dados da API. Se ela não responder, a home segue sem a amostra. */
 function Sample() {
-  const params: RecommendParams = useMemo(() => ({ budgetCents: SAMPLE_BUDGET, configPage: 1, configPageSize: 1, reviewPage: 1, reviewPageSize: 1 }), [])
+  const params: RecommendParams = useMemo(() => ({ budgetCents: SAMPLE_BUDGET, configPage: 1, configPageSize: 1, reviewPage: 1, reviewPageSize: 1, buying: SAMPLE_BUYING }), [])
   const { data } = useRecommend(params)
-  const catalogById = useCatalogIndex()
+  const catalogIndex = useCatalogIndex()
+  const catalogById = useMemo(() => catalogFor(catalogIndex, SAMPLE_BUYING), [catalogIndex])
   const best = data?.picks[data.picks.length - 1]
   if (!best || catalogById.size === 0) return <div className={styles.samplePlaceholder} aria-hidden="true" />
   return (
     <div>
-      <PickSheet sample title={pickTitle(best.kind, SAMPLE_BUDGET)} config={best.config} budgetCents={SAMPLE_BUDGET} catalogById={catalogById} />
-      <Link to={`/montar/orcamento?orcamento=${SAMPLE_BUDGET}`} className={styles.sampleLink}>
+      <PickSheet sample title={pickTitle(best.kind, SAMPLE_BUDGET)} config={best.config} budgetCents={SAMPLE_BUDGET} catalogById={catalogById} buying={SAMPLE_BUYING} />
+      <p className={styles.sampleNote}>Exemplo no modo Seguro: só peças vendidas pela própria loja. O modo Econômico pode sair mais barato e avisa quando há risco.</p>
+      <Link to={recommendPath(SAMPLE_BUDGET, [], [], SAMPLE_BUYING)} className={styles.sampleLink}>
         Abrir este PC com os links das lojas
       </Link>
     </div>
@@ -60,7 +66,7 @@ export function Component() {
       <section className={`container ${styles.hero}`}>
         <div className={styles.text}>
           <h1 className={styles.title}>O melhor PC que cabe no seu bolso</h1>
-          <p className={styles.lead}>Diga quanto dá para gastar. A gente junta peças que funcionam entre si e mostra o preço e o link de cada uma.</p>
+          <p className={styles.lead}>Diga quanto dá para gastar. A gente junta as peças, confere se elas combinam e mostra o preço e o link de cada uma.</p>
           <BudgetForm budgetCents={budget} onSubmit={(cents) => void navigate(`/montar/orcamento?orcamento=${cents}`)} />
           <p>
             Já tem alguma peça? <Link to="/montar/pecas">Monte a partir dela</Link>
@@ -73,7 +79,7 @@ export function Component() {
         <h2 id="titulo-como">Por que confiar na lista</h2>
         <dl className={styles.reasons}>
           <div>
-            <dt>As peças funcionam juntas</dt>
+            <dt>As peças são conferidas</dt>
             <dd>Conferimos soquete, memória, cooler, gabinete e fonte pelas fichas. O que não dá para confirmar aparece como não confirmado. No modo Econômico, um kit barato com alguma dúvida pode aparecer, sempre com o risco escrito.</dd>
           </div>
           <div>

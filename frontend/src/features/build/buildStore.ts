@@ -17,7 +17,7 @@ export function createBuildStore(initial: BuildSnapshot = loadBuild()): BuildSto
       const next = buildReducer(state, action)
       if (next === state) return
       state = next
-      saveBuild({ budgetCents: next.budgetCents, slots: next.slots, owned: next.owned, origin: next.origin })
+      saveBuild({ budgetCents: next.budgetCents, buying: next.buying, slots: next.slots, owned: next.owned, origin: next.origin })
       for (const listener of listeners) listener()
     },
     subscribe: (listener) => {

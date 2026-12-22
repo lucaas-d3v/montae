@@ -92,10 +92,12 @@ export function Component() {
     countEvent(outcome)
   }, [outcome, budgetCents])
 
-  // O orçamento consultado fica visível na bancada.
+  // A consulta fica na bancada: o valor aparece nela, e os links de volta levam as mesmas escolhas.
   useEffect(() => {
-    if (budgetCents !== null) dispatch({ type: 'setBudget', budgetCents })
-  }, [budgetCents, dispatch])
+    if (budgetCents === null) return
+    dispatch({ type: 'setBudget', budgetCents })
+    dispatch({ type: 'setBuying', buying })
+  }, [budgetCents, buying, dispatch])
 
   // Link direto para uma configuração expandida: rola até ela quando os dados chegam.
   // Vale só para o id da abertura da página: expandir manualmente não deve rolar.

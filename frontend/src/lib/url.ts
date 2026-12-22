@@ -35,6 +35,10 @@ export interface Buying {
 
 export const DEFAULT_BUYING: Buying = { pix: false, safe: false, work: false }
 
+export function sameBuying(a: Buying, b: Buying): boolean {
+  return a.pix === b.pix && a.safe === b.safe && a.work === b.work
+}
+
 export function readBuying(params: URLSearchParams): Buying {
   return { pix: params.get('pagar') === 'pix', safe: params.get('modo') === 'seguro', work: params.get('uso') === 'trabalho' }
 }

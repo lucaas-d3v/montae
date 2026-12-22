@@ -1,4 +1,5 @@
 import { SLOT_ORDER, isSlot, type Slot } from '../../lib/ids'
+import { DEFAULT_BUYING, sameBuying, type Buying } from '../../lib/url'
 import { INITIAL_SNAPSHOT, normalizeOwned, type BuildOrigin, type BuildSlots, type BuildSnapshot } from './buildReducer'
 
 export const STORAGE_KEY = 'montae.build'
@@ -22,12 +23,21 @@ function parseSlots(value: unknown): BuildSlots | null {
   return slots
 }
 
+/** Ausente, com forma inválida ou igual ao padrão: `undefined`. A bancada não se perde por causa disso. */
+function parseBuying(value: unknown): Buying | undefined {
+  if (typeof value !== 'object' || value === null) return undefined
+  const { pix, safe, work } = value as Record<string, unknown>
+  const buying = { pix: pix === true, safe: safe === true, work: work === true }
+  return sameBuying(buying, DEFAULT_BUYING) ? undefined : buying
+}
+
 function parseOrigin(value: unknown): BuildOrigin | null {
   if (typeof value !== 'object' || value === null) return null
   const record = value as Record<string, unknown>
   if (record['type'] === 'manual') return { type: 'manual' }
   if (record['type'] === 'config' && typeof record['configId'] === 'string' && Number.isSafeInteger(record['budgetCents'])) {
-    return { type: 'config', configId: record['configId'], budgetCents: record['budgetCents'] as number }
+    const buying = parseBuying(record['buying'])
+    return { type: 'config', configId: record['configId'], budgetCents: record['budgetCents'] as number, ...(buying ? { buying } : {}) }
   }
   return null
 }
@@ -58,7 +68,8 @@ export function parseStored(raw: string | null): BuildSnapshot | null {
   if (!slots || !origin || !budgetValid) return null
   const owned = parseOwned(record['owned'], slots)
   if (!owned) return null
-  return { budgetCents: budget as number | null, slots, owned, origin }
+  const buying = parseBuying(record['buying'])
+  return { budgetCents: budget as number | null, ...(buying ? { buying } : {}), slots, owned, origin }
 }
 
 function storage(): Storage | null {
@@ -94,6 +105,7 @@ export function saveBuild(snapshot: BuildSnapshot): void {
   const payload: StoredBuild = {
     version: STORAGE_VERSION,
     budgetCents: snapshot.budgetCents,
+    ...(snapshot.buying && !sameBuying(snapshot.buying, DEFAULT_BUYING) ? { buying: snapshot.buying } : {}),
     slots,
     ...(owned.length > 0 ? { owned } : {}),
     origin: snapshot.origin,

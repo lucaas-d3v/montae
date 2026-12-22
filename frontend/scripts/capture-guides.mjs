@@ -22,6 +22,7 @@ function part(id) {
     id,
     type: component.component_type,
     name: component.short_name,
+    pair: component.pair_of !== null,
     priceId: offer.id,
     priceCents: offer.price_cents,
     pixPriceCents: offer.pix_price_cents,

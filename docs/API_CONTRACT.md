@@ -135,7 +135,8 @@ claro). `store_price_id` e `store_pix_price_id` são as ofertas escolhidas com `
 O endpoint não tem paginação.
 
 O snapshot embarcado possui **64 componentes e 74 preços**: 8 CPUs, 15 placas-mãe, 9 memórias, 11 SSDs, 6 fontes,
-8 GPUs, 3 coolers e 4 gabinetes, com 54 preços da KaBuM!, 18 da Amazon Brasil e 2 da Terabyte. O teste de integração exige
+8 GPUs, 3 coolers e 4 gabinetes, com 54 preços da KaBuM!, 18 da Amazon Brasil e 2 da Terabyte. Dois pares de memória
+(`pair_of`) somam 2 itens e 3 preços calculados à resposta. O teste de integração exige
 pelo menos 49 componentes e confere a integridade referencial.
 
 ## GET /r/{price_id}
@@ -622,6 +623,18 @@ vende sem cooler um processador que o fabricante lista com ele.
 
 `source_url` é a página que diz que o cooler vem na caixa; `height_source_url`, a origem da altura.
 
+### Formato de `pair_of`
+
+Só em memórias: `null` em uma peça comum; em um par, o id do pente de que o item são **dois iguais, do mesmo anúncio**. No
+arquivo do catálogo o par é só `{"id": "...", "pair_of": "id do pente"}`, listado depois dele. O resto é calculado:
+
+- a ficha é a do pente, com `capacity_gb` em dobro e `modules: "2"`;
+- cada oferta do pente vira uma oferta do par, com o id terminado em `-x2`, o dobro do preço (e do PIX) e o mesmo link;
+- oferta importada fica de fora, porque o imposto dos dois juntos não é o dobro do imposto de um.
+
+A interface precisa avisar que são 2 unidades, do mesmo anúncio, na mesma compra, e não pode prometer dual channel: isso
+depende dos encaixes usados e da placa-mãe.
+
 ### Formato de `compatibility_checks`
 
 Cada verificação tem:
@@ -652,7 +665,9 @@ status.
   - `not_listed` é `incompatible` (`cpu_not_listed`);
   - processador ausente da lista é `unknown` (`missing_cpu_support_data`).
 - RAM × motherboard: compara `ram_type`/`memory_type` quando ambos existem
-  (case-insensitive). Verifica `ram_slots`/`memory_slots` quando presentes.
+  (case-insensitive). Verifica `ram_slots`/`memory_slots` quando presentes, somando
+  `modules` de cada memória (1 quando ausente). Com mais de um pente e sem o número de
+  encaixes da placa, retorna `unknown` (`missing_memory_slots`).
   Para módulos `ecc_type: "registered"`/RDIMM, exige suporte explícito
   `ecc_support` na motherboard; sem esse dado, retorna `unknown`. Se a placa
   documentar que não suporta ECC registrada, retorna `incompatible`.

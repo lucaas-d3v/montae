@@ -41,6 +41,9 @@ const COMPONENT_KEYS: &[&str] = &[
     "cpu_support",
     "included_cooler",
 ];
+const PAIR_KEYS: &[&str] = &["id", "pair_of"];
+/// Final do id de preço de dois pentes: `/r/{id}` leva ao mesmo anúncio.
+const PAIR_PRICE_SUFFIX: &str = "-x2";
 const INCLUDED_COOLER_KEYS: &[&str] = &[
     "name",
     "height_mm",
@@ -438,11 +441,55 @@ fn parse_component(raw: &PyValue, context: &str) -> Result<Component, CatalogLoa
         performance_basis,
         cpu_support,
         included_cooler,
+        pair_of: None,
     };
     if let Err(error) = component.validate() {
         return fail(format!("{context} is invalid: {error}"));
     }
     Ok(component)
+}
+
+/// Dois pentes do mesmo anúncio. O arquivo só diz de qual peça: ficha e preço vêm dela, então uma
+/// atualização de preço vale para as duas sem nada a sincronizar.
+fn parse_pair(
+    data: &Object,
+    components: &[Component],
+    context: &str,
+) -> Result<Component, CatalogLoadError> {
+    reject_unknown_keys(data, PAIR_KEYS, context)?;
+    let id = require_string(data, "id", context)?;
+    let single_id = require_string(data, "pair_of", context)?;
+    let Some(single) = components.iter().find(|other| other.id == single_id) else {
+        return fail(format!(
+            "{context}.pair_of must reference a component listed before it: {}",
+            str_repr(&single_id)
+        ));
+    };
+    Component::pair(id, single).map_err(|error| CatalogLoadError(format!("{context}: {error}")))
+}
+
+/// O preço de dois pentes é o dobro do de um, na mesma oferta. A importada fica de fora: o imposto da
+/// compra dos dois juntos não é o dobro.
+fn pair_prices(components: &[Component], prices: &[PriceRecord]) -> Vec<PriceRecord> {
+    let mut pairs = Vec::new();
+    for pair in components {
+        let Some(single_id) = &pair.pair_of else {
+            continue;
+        };
+        for price in prices {
+            if price.component_id != *single_id || price.import_tax_cents.is_some() {
+                continue;
+            }
+            let mut both = price.clone();
+            both.id = format!("{}{PAIR_PRICE_SUFFIX}", price.id);
+            both.component_id.clone_from(&pair.id);
+            both.price_cents = price.price_cents.saturating_mul(2);
+            both.pix_price_cents = price.pix_price_cents.map(|cents| cents.saturating_mul(2));
+            both.note = Some("Preço de duas unidades do mesmo anúncio.".to_owned());
+            pairs.push(both);
+        }
+    }
+    pairs
 }
 
 fn parse_components(raw: &PyValue, path: &str) -> Result<Vec<Component>, CatalogLoadError> {
@@ -456,7 +503,8 @@ fn parse_components(raw: &PyValue, path: &str) -> Result<Vec<Component>, Catalog
         let item_context = format!("{context}[{index}]");
         // A duplicidade é verificada antes das demais regras do item, como na validação original.
         if let PyValue::Object(fields) = item
-            && reject_unknown_keys(fields, COMPONENT_KEYS, &item_context).is_ok()
+            && (reject_unknown_keys(fields, COMPONENT_KEYS, &item_context).is_ok()
+                || reject_unknown_keys(fields, PAIR_KEYS, &item_context).is_ok())
             && let Ok(id) = require_string(fields, "id", &item_context)
             && !seen.insert(id.clone())
         {
@@ -465,7 +513,13 @@ fn parse_components(raw: &PyValue, path: &str) -> Result<Vec<Component>, Catalog
                 str_repr(&id)
             ));
         }
-        components.push(parse_component(item, &item_context)?);
+        if let PyValue::Object(fields) = item
+            && lookup(fields, "pair_of").is_some()
+        {
+            components.push(parse_pair(fields, &components, &item_context)?);
+        } else {
+            components.push(parse_component(item, &item_context)?);
+        }
     }
     // Um id errado aqui viraria "desconhecido" em silêncio.
     for (index, component) in components.iter().enumerate() {
@@ -732,7 +786,9 @@ fn parse_catalog(text: &str, path: &str) -> Result<Catalog, CatalogLoadError> {
     };
 
     let components = parse_components(raw_components, path)?;
-    let prices = parse_prices(raw_prices, &components, format_version, path)?;
+    let mut prices = parse_prices(raw_prices, &components, format_version, path)?;
+    let pairs = pair_prices(&components, &prices);
+    prices.extend(pairs);
     if components.is_empty() && !prices.is_empty() {
         return fail(format!("{path}: prices cannot exist without components"));
     }

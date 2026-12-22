@@ -205,6 +205,10 @@
       "image_verified_at": "2026-10-27"
     },
     {
+      "id": "ram-kingston-kvr32n22s8-8-x2",
+      "pair_of": "ram-kingston-kvr32n22s8-8"
+    },
+    {
       "id": "ram-atermiter-22-01-16gb-ecc-reg",
       "component_type": "ram",
       "name": "Memória RAM Servidor Atermiter 16GB 2400MHz DDR4 Game Memory PPX ECC Registrada (REG-ECC)",
@@ -910,6 +914,10 @@
         "form_factor": "UDIMM"
       },
       "notes": "U-DIMM de 288 pinos para desktop, 8 GB, 3200 MHz, CL22 e 1,2 V conforme a ficha do anúncio, que não informa ECC. Fonte técnica: https://www.kabum.com.br/produto/548584"
+    },
+    {
+      "id": "ram-lexar-ld4au008g-b3200gsst-x2",
+      "pair_of": "ram-lexar-ld4au008g-b3200gsst"
     },
     {
       "id": "ram-kingston-fury-beast-kf556c40bb-16",

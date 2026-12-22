@@ -257,7 +257,7 @@ fn ram_slots_are_checked() {
 }
 
 #[test]
-fn invalid_slot_value_is_ignored_like_legacy() {
+fn more_than_one_stick_is_not_confirmed_when_the_slots_are_unreadable() {
     let board = with_specs(
         "mb1",
         Motherboard,
@@ -267,8 +267,9 @@ fn invalid_slot_value_is_ignored_like_legacy() {
         .map(|index| with_specs(&format!("ram{index}"), Ram, &[("ram_type", "DDR5")]))
         .collect();
     let refs: Vec<&Component> = rams.iter().collect();
+    assert_eq!(check_ram(Some(&board), &refs).status, CompatStatus::Unknown);
     assert_eq!(
-        check_ram(Some(&board), &refs).status,
+        check_ram(Some(&board), &refs[..1]).status,
         CompatStatus::Confirmed
     );
 }

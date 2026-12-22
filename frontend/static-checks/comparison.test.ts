@@ -9,7 +9,7 @@ const data = read<GuidesData>('guides/guides.json')
 const catalog = read<{ components: { id: string; performance_tier?: number }[]; prices: { id: string; price_cents: number }[] }>('../data/catalog.json')
 
 function part(overrides: Partial<ComparedPart>): ComparedPart {
-  return { id: 'a', type: 'gpu', name: 'RTX A 8 GB', priceId: 'p', priceCents: 100_000, pixPriceCents: null, store: 'Loja', observedAt: '2026-12-22T00:00:00Z', specs: {}, tier: 5, basis: 'Base', pc: { totalCents: 300_000, cpu: 'CPU', gpu: 'RTX A 8 GB', ram: 'RAM', storage: 'SSD' }, ...overrides }
+  return { id: 'a', type: 'gpu', name: 'RTX A 8 GB', pair: false, priceId: 'p', priceCents: 100_000, pixPriceCents: null, store: 'Loja', observedAt: '2026-12-22T00:00:00Z', specs: {}, tier: 5, basis: 'Base', pc: { totalCents: 300_000, cpu: 'CPU', gpu: 'RTX A 8 GB', ram: 'RAM', storage: 'SSD' }, ...overrides }
 }
 
 describe('comparações', () => {

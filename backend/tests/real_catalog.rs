@@ -277,7 +277,8 @@ fn shipped_catalog_pix_prices_match_notes() {
     }
 
     for catalog in [shipped(), archived()] {
-        for price in &catalog.prices {
+        // O preço de dois pentes é calculado: a nota dele não traz o valor no PIX.
+        for price in catalog.prices.iter().filter(|p| !p.id.ends_with("-x2")) {
             let from_note = price.note.as_deref().and_then(parse_pix_note);
             assert_eq!(price.pix_price_cents, from_note, "{}", price.id);
         }
@@ -301,8 +302,7 @@ fn shipped_catalog_counts_at_2026_12_21_match_expected_4000_and_5000() {
         .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
         .count()
     };
-    assert_eq!(rec_count(400_000), 81);
-    assert_eq!(rec_count(500_000), 431);
+    assert_eq!([400_000, 500_000].map(rec_count), [81, 532]);
 }
 
 #[test]
@@ -322,13 +322,13 @@ fn shipped_catalog_recommends_under_2000_at_2026_12_22() {
         .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
         .count()
     };
-    assert_eq!(rec_count(169_000), 0);
-    assert_eq!(rec_count(175_000), 5);
-    assert_eq!(rec_count(180_000), 15);
-    assert_eq!(rec_count(200_000), 154);
-    assert_eq!(rec_count(300_000), 3466);
-    assert_eq!(rec_count(400_000), 12985);
-    assert_eq!(rec_count(500_000), 14760);
+    let budgets = [
+        169_000, 175_000, 180_000, 200_000, 300_000, 400_000, 500_000,
+    ];
+    assert_eq!(
+        budgets.map(rec_count),
+        [0, 5, 15, 154, 4_101, 16_895, 20_664]
+    );
 }
 
 /// Encaixar não basta: toda recomendação tem processador na lista da placa e cooler que cabe.

@@ -95,6 +95,8 @@ export interface ComponentOut {
   image_verified_at: string | null
   /** Só processadores. */
   included_cooler: IncludedCooler | null
+  /** Só memória: o id do pente de que este item são dois iguais, do mesmo anúncio. */
+  pair_of: string | null
   /** Oferta em destaque, a mesma que o motor soma. `null` dentro de montagens. */
   price_id: string | null
   /** A oferta usada quando a pessoa paga no PIX; pode ser de outra loja. */

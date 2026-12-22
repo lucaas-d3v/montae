@@ -115,6 +115,8 @@ pub struct ComponentOut<'a> {
     image_verified_at: Option<&'a str>,
     /// Cooler que vem na caixa; só processadores.
     included_cooler: Option<&'a IncludedCooler>,
+    /// Só memória: o id do pente de que este item são dois iguais.
+    pair_of: Option<&'a str>,
     /// Id da oferta em destaque, para `/r/{price_id}`.
     price_id: Option<&'a str>,
     /// A oferta que o motor usa quando a pessoa paga no PIX; pode ser de outra loja.
@@ -155,6 +157,7 @@ impl<'a> ComponentOut<'a> {
             image_source_url: component.image_source_url.as_deref(),
             image_verified_at: component.image_verified_at.as_deref(),
             included_cooler: component.included_cooler.as_ref(),
+            pair_of: component.pair_of.as_deref(),
             price_id: None,
             pix_price_id: None,
             store_price_id: None,

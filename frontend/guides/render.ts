@@ -6,13 +6,15 @@ import { hitUrl } from '../src/lib/goatcounter.ts'
 import { AFFILIATE_DISCLOSURE } from '../src/features/catalog/affiliate.ts'
 import { notIncluded } from '../src/lib/extras.ts'
 import { checkText } from '../src/lib/labels.ts'
-import { biosNotice, lengthNotice } from '../src/lib/notices.ts'
+import { biosNotice, lengthNotice, pairNotice } from '../src/lib/notices.ts'
 import { formatBRL } from '../src/lib/money.ts'
 
 export interface GuidePart {
   id: string
   type: string
   name: string
+  /** Dois pentes de memória iguais, do mesmo anúncio. */
+  pair: boolean
   priceId: string
   priceCents: number
   pixPriceCents: number | null
@@ -304,7 +306,7 @@ function boxedCoolerItem(name: string): string {
 function buildSection({ build, budgetCents }: GuidePage, apiBase: string): string {
   const observed = oldestObservation(build)
   const named = (type: string) => build.parts.find((part) => part.type === type)?.name ?? ''
-  const notices = [biosNotice({ min_bios: build.minBios }), lengthNotice(build.gpuLengthUnverified, named('gpu'), named('case'))].filter((notice) => notice !== null)
+  const notices = [biosNotice({ min_bios: build.minBios }), pairNotice(build.parts.some((part) => part.pair)), lengthNotice(build.gpuLengthUnverified, named('gpu'), named('case'))].filter((notice) => notice !== null)
   const pix = build.parts.reduce((sum, part) => sum + (part.pixPriceCents ?? part.priceCents), 0)
   return `
       <section class="sheet" aria-label="A montagem">

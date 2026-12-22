@@ -359,6 +359,7 @@ export const CHECK_CODE_TEXT: Record<string, string> = {
   ram_compatible: 'O tipo de memória coincide com o da placa, sem exceder os slots informados e sem impedimento de ECC.',
   memory_type_mismatch: 'O tipo de memória do módulo é diferente do aceito pela placa.',
   memory_slots_exceeded: 'A quantidade de módulos excede os slots informados pela placa.',
+  missing_memory_slots: 'A placa-mãe não informa quantos pentes aceita.',
   missing_memory_type: 'A placa-mãe não informa o tipo de memória.',
   missing_ram_type: 'O módulo não informa o tipo de memória.',
   missing_ecc_support: 'O módulo é ECC registrada e a placa não documenta se oferece suporte.',

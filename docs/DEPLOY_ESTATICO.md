@@ -4,29 +4,130 @@ No plano gratuito, o serviço dorme depois de 15 minutos sem visita e leva cerca
 `/robots.txt` responde que nada pode ser indexado ([Render](https://render.com/docs/free)). Um site estático gratuito com
 as páginas, chamando a API do serviço atual, resolve os dois: a página abre na hora e o `robots.txt` é o nosso.
 
-**Estado:** o código já aceita esse formato. Falta criar o site na conta do Render e testar.
+**Estado:** o código aceita esse formato e o E2E o testa (`frontend/e2e/static-site.spec.ts`), com os headers e as regras
+lidos das tabelas deste guia. Falta criar o site na conta do Render.
+
+## Antes de começar
+
+O serviço da API precisa estar no ar com a versão de `Dockerfile.render` que repassa o header `Origin`. Nas anteriores, o
+Nginx o apagava e o navegador recusava toda chamada vinda de outro endereço, qualquer que fosse a variável de CORS.
 
 ## Criar
 
-1. No painel: New → Static Site, repositório `lucaas-d3v/montae`, branch `main`.
-2. Root Directory `frontend`; Build Command `npm ci && npm run build`; Publish Directory `dist`.
-3. Variáveis do build:
-   - `VITE_API_BASE` = `https://montae.onrender.com`
-   - `VITE_SITE_URL` = o endereço do site estático ou o domínio próprio
-4. Em Redirects/Rewrites, um rewrite de `/*` para `/index.html`. Arquivo que existe tem prioridade sobre a regra.
-5. Em Headers, para `/*`:
-   - `Content-Security-Policy`: `default-src 'self'; connect-src https://montae.onrender.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`
-   - `X-Content-Type-Options`: `nosniff`
-   - `Referrer-Policy`: `strict-origin-when-cross-origin`
-6. No serviço da API, `MONTADOR_CORS_ORIGINS` = o endereço do site estático.
+### 1. O site estático
+
+No [painel](https://dashboard.render.com), New → Static Site, repositório `lucaas-d3v/montae`:
+
+| Campo | Valor |
+| --- | --- |
+| Name | `montae-site` |
+| Branch | `main` |
+| Root Directory | `frontend` |
+| Build Command | `npm ci --include=dev && npm run build` |
+| Publish Directory | `dist` (relativo ao Root Directory) |
+
+Em Environment Variables, ainda na criação:
+
+| Variável | Valor |
+| --- | --- |
+| `VITE_API_BASE` | `https://montae.onrender.com` |
+| `NODE_VERSION` | `22.23.2`, a mesma do CI. Sem ela, o Render usa a versão padrão dele, que muda com o tempo |
+
+Crie o site e anote o endereço que o Render mostrar no topo da página, como `https://montae-site.onrender.com`. Ele pode vir
+com um sufixo. Nos próximos passos, esse endereço é o `ENDERECO_DO_SITE`: com `https://` e sem barra no final.
+
+### 2. O endereço público
+
+No site estático, em Environment, acrescente a variável e salve com **Save, rebuild, and deploy**:
+
+| Variável | Valor |
+| --- | --- |
+| `VITE_SITE_URL` | `ENDERECO_DO_SITE` |
+
+As variáveis `VITE_` entram nos arquivos durante o build. Mudou uma, precisa de build novo.
+
+### 3. A regra de rota
+
+No site estático, em Redirects/Rewrites:
+
+| Source | Destination | Action |
+| --- | --- | --- |
+| `/*` | `/index.html` | Rewrite |
+
+Arquivo que existe tem prioridade sobre a regra ([Render](https://render.com/docs/redirects-rewrites)). Não crie regra para
+`/r/`: com `VITE_API_BASE` definida, os botões de loja já apontam para a API, no app e nos guias.
+
+### 4. Os headers
+
+No site estático, em Headers. O caminho `/*` vale para todas as páginas, inclusive as de dentro de pastas
+([Render](https://render.com/docs/static-site-headers)):
+
+| Path | Name | Value |
+| --- | --- | --- |
+| `/*` | `Content-Security-Policy` | `default-src 'self'; connect-src https://montae.onrender.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` |
+| `/*` | `X-Content-Type-Options` | `nosniff` |
+| `/*` | `Referrer-Policy` | `strict-origin-when-cross-origin` |
+
+O endereço em `connect-src` é o de `VITE_API_BASE`. Se um mudar, mude o outro.
+
+### 5. O serviço da API
+
+No serviço `montae`, em Environment, acrescente as duas e salve com **Save, rebuild, and deploy**:
+
+| Variável | Valor | Para quê |
+| --- | --- | --- |
+| `MONTADOR_CORS_ORIGINS` | `ENDERECO_DO_SITE` | Libera o site a chamar a API. Aceita vários, separados por vírgula, sem curinga nem caminho. Valor inválido impede a API de iniciar |
+| `VITE_SITE_URL` | `ENDERECO_DO_SITE` | O serviço continua servindo uma cópia do site. Com isso, o canonical e o sitemap da cópia apontam para o site estático |
 
 ## Conferir antes de divulgar
 
-- `/pc-ate-5000-reais` e `/catalogo/cpu-amd-ryzen-5-5500` abrem sem `.html` e trazem o próprio `<title>` no código da página.
-  Se caírem no início, crie um rewrite para cada guia.
-- Uma montagem por orçamento funciona, inclusive com a API dormindo: depois de 3 segundos aparece o aviso de espera.
-- "Ver na KaBuM!" abre o anúncio. O clique passa pela API.
-- `/robots.txt` mostra as nossas regras com a API dormindo.
+Troque o endereço na primeira linha e rode:
 
-Os guias estáticos usam `/r/{id}` no próprio domínio. No site estático, crie também um redirect de `/r/*` para
-`https://montae.onrender.com/r/:splat` ou o equivalente do painel.
+```bash
+SITE=https://montae-site.onrender.com
+API=https://montae.onrender.com
+curl -s $SITE/robots.txt                                              # Disallow: /r/ e Sitemap com o endereço do site
+curl -s $SITE/sitemap.xml | grep -c "<loc>$SITE/"                     # maior que zero
+curl -s $SITE/pc-ate-5000-reais | grep -o '<title>[^<]*'              # PC até R$ 5.000: ...
+curl -s $SITE/pc-ate-5000-reais | grep -o "$API/r/[^\"]*" | head -1    # link de loja na API
+curl -s $SITE/catalogo/cpu-amd-ryzen-5-5500 | grep -o '<title>[^<]*'  # Ryzen 5 5500: preço e ficha
+curl -sI $SITE/ | grep -i content-security-policy
+curl -s -m 90 -o /dev/null -D - -H "Origin: $SITE" $API/health | grep -i access-control-allow-origin  # o endereço do site
+```
+
+No navegador:
+
+- Uma montagem por orçamento conclui.
+- "Ver na KaBuM!" abre o anúncio, no resultado e em um guia.
+- Depois de 15 minutos sem visita, a home abre na hora. Ao montar, o aviso "Acordando o servidor" surge em 3 segundos e a
+  montagem conclui em cerca de um minuto. O teste local simula a demora, mas não o que o Render responde enquanto acorda.
+
+### Se um guia ou uma peça abrir com o título do início
+
+A documentação do Render não diz se `/pagina` abre `pagina.html`. Em 22/12/2026, os sites de exemplo do próprio Render
+abriam ([com](https://jekyll.onrender.com/jekyll/update/2019/01/04/welcome-to-jekyll.html) e
+[sem](https://jekyll.onrender.com/jekyll/update/2019/01/04/welcome-to-jekyll) a extensão). Se aqui não abrir, crie estas
+regras **acima** da regra `/*`, porque vale a primeira que combina:
+
+| Source | Destination | Action |
+| --- | --- | --- |
+| `/pc-ate-*` | `/pc-ate-*.html` | Rewrite |
+| `/catalogo/*` | `/catalogo/*.html` | Rewrite |
+
+Com elas, o endereço de uma peça que não existe responde 404 do Render, e não a nossa página.
+
+## Domínio próprio
+
+Adicione o domínio ao site estático, em Settings → Custom Domains. Depois troque `VITE_SITE_URL` nos dois serviços e
+acrescente o domínio a `MONTADOR_CORS_ORIGINS`, mantendo o endereço `onrender.com` enquanto ele estiver no ar. `www` e o
+domínio sem `www` são origens diferentes.
+
+## Limite conhecido
+
+O limite de consultas por visitante é do Nginx, e a resposta 429 dele não leva CORS. No site estático, quem passar do limite
+vê o erro de conexão em vez de "Muitas consultas seguidas".
+
+## Desfazer
+
+Apague o site estático. O serviço `montae` continua servindo o site completo. Tire dele `VITE_SITE_URL` e
+`MONTADOR_CORS_ORIGINS` e salve com **Save, rebuild, and deploy**.

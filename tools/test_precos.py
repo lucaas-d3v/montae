@@ -1,0 +1,90 @@
+"""Testes de tools/precos.py; nenhuma loja é consultada."""
+
+import contextlib
+import io
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ofertas  # noqa: E402
+import precos  # noqa: E402
+
+RX = "gpu-pcyes-rx7600-8gb-edge"
+
+
+class Precos(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.catalog = self.dir / "catalog.json"
+        shutil.copy(ofertas.CATALOG, self.catalog)
+        for patch in (mock.patch.object(ofertas, "CATALOG", self.catalog),
+                      mock.patch.object(precos, "now_iso", return_value="2027-01-10T12:00:00Z")):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def check(self, *answers, args=("--peca", RX)):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), mock.patch("builtins.input", side_effect=[*answers, EOFError]):
+            precos.main(["conferir", *args])
+        return out.getvalue()
+
+    def price(self):
+        return next(p for p in ofertas.load(self.catalog)["prices"] if p["component_id"] == RX)
+
+    def test_same_price_only_moves_the_date(self):
+        before = self.price()
+        self.check("", "")
+        self.assertEqual(self.price(), {**before, "observed_at": "2027-01-10T12:00:00Z"})
+        self.assertEqual(ofertas.load(self.catalog)["updated_at"], "2027-01-10T12:00:00Z")
+
+    def test_new_price_rewrites_the_note_and_keeps_the_seller(self):
+        self.check("10x320,00", "2.720,00")
+        price = self.price()
+        self.assertEqual((price["price_cents"], price["pix_price_cents"]), (320000, 272000))
+        self.assertEqual(price["note"], "Preço regular registrado; valor à vista/PIX exibido: R$ 2.720,00; "
+                                        "vendedor no marketplace: Net Alfa Computadores.")
+
+    def test_store_without_pix(self):
+        self.check("3.400,00", "0")
+        self.assertNotIn("pix_price_cents", self.price())
+        self.assertNotIn("PIX", self.price()["note"])
+
+    def test_sold_out_keeps_the_last_price(self):
+        before = self.price()
+        self.check("e")
+        self.assertEqual((self.price()["in_stock"], self.price()["price_cents"]), (False, before["price_cents"]))
+
+    def test_mistakes_are_asked_again(self):
+        # Texto sem sentido, PIX maior que o normal e vírgula fora do lugar.
+        out = self.check("abc", "3.000,00", "3.100,00", "34,98", "29,73", "n", "3.300,00", "2.900,00")
+        self.assertIn("Não entendi", out)
+        self.assertIn("ficou maior", out)
+        self.assertEqual(self.price()["price_cents"], 330000)
+
+    def test_skip_and_quit_change_nothing(self):
+        before = self.catalog.read_text()
+        self.check("p")
+        self.check("s")
+        self.assertEqual(self.catalog.read_text(), before)
+
+    def test_recommended_builds_come_first(self):
+        rows = precos.queue(ofertas.load(self.catalog), True)
+        used = [row[2] for row in rows]
+        self.assertEqual(used, sorted(used, reverse=True))
+        self.assertTrue(used[0])
+        dates = [row[0]["observed_at"] for row in rows if row[2]]
+        self.assertEqual(dates, sorted(dates))
+
+    def test_age_limit_matches_the_backend(self):
+        source = (ofertas.ROOT / "backend/crates/core/src/catalog/mod.rs").read_text(encoding="utf-8")
+        self.assertIn(f"DEFAULT_MAX_PRICE_AGE_DAYS: u32 = {precos.MAX_AGE.days};", source)
+
+
+if __name__ == "__main__":
+    unittest.main()

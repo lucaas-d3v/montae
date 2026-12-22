@@ -2,9 +2,9 @@
 
 **Responsável: a definir.** O catálogo não se atualiza sozinho. Sem essa rotina, o site para de recomendar.
 
-| Item | Situação em 21/12/2026 |
+| Item | Situação em 22/12/2026 |
 | --- | --- |
-| Preços da KaBuM! (40) e da Amazon (10) | Observados em 20/12/2026; ganham aviso em 27/12/2026 e **vencem em 19/01/2027** |
+| Preços da KaBuM! (54), da Amazon (18) e da Terabyte (2) | Observados de 20 a 22/12/2026; os primeiros ganham aviso em 27/12/2026 e **vencem em 19/01/2027** |
 | Fonte autorizada de preços | Decisão pendente (`docs/ROADMAP.md`, seção 12) |
 | Janela de validade | Até 7 dias sem aviso; de 8 a 30 dias recomendável com aviso; acima de 30 dias não recomenda |
 
@@ -16,17 +16,18 @@ até 23%. **Olhar só o vencimento em 30 dias não basta.**
 
 ## Passo a passo
 
-1. Rode `make check-prices` para ver o que venceu, o que vence em breve e o que está sem estoque.
-2. Abra a URL de cada oferta e registre em `data/catalog.json`:
-   - `price_cents`: o preço regular, em centavos inteiros;
-   - `pix_price_cents`: o valor no PIX, só quando a página o mostra; é o mesmo valor escrito em `note`;
-   - `in_stock`: `true` ou `false`, conforme a página;
-   - `observed_at`: o instante da observação, com timezone;
-   - `source` e `note`: vendedor, se é marketplace, valor à vista/PIX e importação, quando houver.
-3. Confira se a página ainda é **do mesmo produto**. URL antiga pode apontar para outro item.
-4. Atualize `updated_at` com a observação mais recente.
-5. Rode `bash frontend/scripts/capture-guides.sh` para refazer os guias de R$ 4.000 e R$ 5.000.
-6. Rode `make check-prices`, `make test` e `make test-e2e`.
+1. Rode `python3 tools/precos.py conferir --abrir`. Ele abre um anúncio por vez, pergunta o preço e grava data, estoque e
+   nota a cada resposta. Começa pelas ofertas dos PCs recomendados nos guias, que sustentam o site: em 22/12/2026 eram 16
+   das 74. Com `--todas`, continua no resto do catálogo. `python3 tools/precos.py listar` só mostra a fila.
+   - **Preço normal:** o total no cartão, ou as parcelas, como `10x349,87`.
+   - **PIX:** o valor à vista. Responda `0` se a loja não mostrar.
+   - **`e`:** esgotado. O último preço fica guardado.
+   - **`p` e `s`:** pular a oferta e sair. O que já foi conferido fica gravado.
+2. Confira se a página ainda é **do mesmo produto**. URL antiga pode apontar para outro item. Se não for, pule.
+3. Se o vendedor mudou, corrija a `note` da oferta em `data/catalog.json`: a ferramenta mantém o vendedor anterior.
+4. Em `frontend/`, rode `bash scripts/capture-guides.sh` e `bash scripts/capture-fixtures.sh`.
+5. Atualize em `backend/tests/real_catalog.rs` as contagens de montagens por orçamento, que mudam com os preços.
+6. Rode `make check-prices`, `make test`, `make test-f` e `make test-e2e`.
 7. Publique, porque o catálogo faz parte da imagem. **Só atualizar o arquivo não muda a produção.**
 8. Confira `GET /health` no endereço público.
 

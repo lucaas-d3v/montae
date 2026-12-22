@@ -1,5 +1,6 @@
 /** Páginas estáticas de busca, geradas no build a partir de guides.json (capturado do motor). */
 import { assemblyPage } from './assembly.ts'
+import { comparisonPages } from './comparison.ts'
 import { normalizeApiBase, offerUrl } from '../src/api/offerUrl.ts'
 import { hitUrl } from '../src/lib/goatcounter.ts'
 import { AFFILIATE_DISCLOSURE } from '../src/features/catalog/affiliate.ts'
@@ -60,8 +61,17 @@ export interface CpuGuide {
   rejected: { id: string; name: string; code: string; reason: string }[]
 }
 
+/** Um lado da comparação, com o PC mais barato que o motor recomenda usando a peça. */
+export interface ComparedPart extends GuidePart {
+  specs: Record<string, string>
+  tier: number
+  basis: string
+  pc: { totalCents: number; cpu: string; gpu: string | null; ram: string; storage: string }
+}
+
 export interface GuidesData {
   parts: PartPage[]
+  comparisons: [ComparedPart, ComparedPart][]
   cpus: CpuGuide[]
   budgets: { budgetCents: number; recommended: number; build: GuideBuild }[]
 }
@@ -92,8 +102,12 @@ export interface GuidePage {
 }
 
 /** O que uma página de busca precisa para existir, qualquer que seja o assunto. */
+/** Títulos da lista "Outros guias", na ordem em que aparecem. */
+export const GUIDE_GROUPS = ['PC por valor', 'Qual comprar', 'Placa-mãe certa', 'Depois da compra'] as const
+
 export interface SearchPage {
   slug: string
+  group: (typeof GUIDE_GROUPS)[number]
   label: string
   title: string
   heading: string
@@ -140,9 +154,14 @@ export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
 }
 
-const reais = (cents: number) => formatBRL(cents).replace(/,00$/, '')
+/** "R$ 1.742" e "RX 7600" não se partem no fim da linha. */
+function keepTogether(html: string): string {
+  return html.replace(/(R\$|RTX|RX) (?=\d)/g, '$1&nbsp;')
+}
 
-function dateBR(iso: string): string {
+export const reais = (cents: number) => formatBRL(cents).replace(/,00$/, '')
+
+export function dateBR(iso: string): string {
   return new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso))
 }
 
@@ -218,6 +237,7 @@ function boardsIntro({ boards }: CpuGuide): string {
 export function boardPages(data: GuidesData): SearchPage[] {
   return data.cpus.map((cpu) => ({
     slug: `placa-mae-para-${cpu.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    group: 'Placa-mãe certa',
     label: `Placa-mãe para ${cpu.name}`,
     title: `Que placa-mãe serve no ${cpu.name}?`,
     heading: `Que placa-mãe serve no ${cpu.name}?`,
@@ -227,10 +247,11 @@ export function boardPages(data: GuidesData): SearchPage[] {
   }))
 }
 
-/** Todas as páginas de busca: uma por orçamento, a de montagem e uma por processador. */
+/** Todas as páginas de busca: uma por orçamento, a de montagem, uma por par de peças e uma por processador. */
 export function searchPages(data: GuidesData): SearchPage[] {
   const budgets = guidePages(data).map((page): SearchPage => ({
     slug: page.slug,
+    group: 'PC por valor',
     label: page.label,
     title: page.title,
     heading: page.title,
@@ -239,7 +260,7 @@ export function searchPages(data: GuidesData): SearchPage[] {
     body: (apiBase) => `
       <p>${escapeHtml(page.intro)}</p>${buildSection(page, apiBase)}`,
   }))
-  return [...budgets, assemblyPage, ...boardPages(data)]
+  return [...budgets, assemblyPage, ...comparisonPages(data), ...boardPages(data)]
 }
 
 export function guidePages(data: GuidesData): GuidePage[] {
@@ -337,9 +358,10 @@ export function renderGuide(page: SearchPage, all: SearchPage[], { siteUrl, cssH
   const url = `${siteUrl}/${page.slug}`
   const title = escapeHtml(page.title)
   const description = escapeHtml(page.description)
-  const others = all
-    .filter((other) => other.slug !== page.slug)
-    .map((other) => `<a href="/${other.slug}">${escapeHtml(other.label)}</a>`)
+  const others = GUIDE_GROUPS.map((group) => [group, all.filter((other) => other.group === group && other.slug !== page.slug)] as const)
+    .filter(([, pages]) => pages.length > 0)
+    .map(([group, pages]) => `<h3>${escapeHtml(group)}</h3>
+        <p>${pages.map((other) => `<a href="/${other.slug}">${escapeHtml(other.label)}</a>`).join('\n        ')}</p>`)
     .join('\n        ')
   return `<!doctype html>
 <html lang="pt-BR">
@@ -368,7 +390,7 @@ export function renderGuide(page: SearchPage, all: SearchPage[], { siteUrl, cssH
       <a href="/montar/orcamento">Montar pelo meu valor</a>
     </header>
     <main>
-      <h1>${escapeHtml(page.heading)}</h1>${page.body(normalizeApiBase(apiBase))}
+      <h1>${keepTogether(escapeHtml(page.heading))}</h1>${keepTogether(page.body(normalizeApiBase(apiBase)))}
       <h2>Outros guias</h2>
       <nav aria-label="Outros guias">
         ${others}

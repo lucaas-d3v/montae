@@ -1,5 +1,5 @@
-// Chamado por capture-guides.sh. Só copia o que a API respondeu; nenhum valor é calculado aqui.
-import { writeFileSync } from 'node:fs'
+// Chamado por capture-guides.sh. Só copia o que a API respondeu; a classificação vem do catálogo; nenhum valor é calculado aqui.
+import { readFileSync, writeFileSync } from 'node:fs'
 
 const api = process.argv[2]
 const BUDGETS_CENTS = [200_000, 250_000, 300_000, 400_000, 600_000, 800_000]
@@ -12,6 +12,8 @@ async function json(path, init) {
 
 const { components } = await json('/api/v1/catalog/components')
 const byId = new Map(components.map((component) => [component.id, component]))
+// A API não expõe a classificação: ela vem do mesmo catálogo que o motor carregou.
+const ranking = new Map(JSON.parse(readFileSync('../data/catalog.json', 'utf8')).components.map((component) => [component.id, component]))
 
 function part(id) {
   const component = byId.get(id)
@@ -78,6 +80,42 @@ for (const cpu of components.filter((component) => component.component_type === 
   cpus.push({ id: cpu.id, name: cpu.short_name, socket: cpu.socket, boxedCooler: cpu.included_cooler?.name ?? null, integratedGraphics: cpu.specs.integrated_graphics === 'yes', boards, rejected })
 }
 
+// Pares que a pessoa costuma ter em dúvida. O PC é o mais barato que o motor recomenda com cada peça.
+const PAIRS = [
+  ['gpu-pcyes-rtx4060-8gb', 'gpu-pcyes-rx7600-8gb-edge'],
+  ['gpu-msi-rtx5060-ventus-2x-oc', 'gpu-pcyes-rtx4060-8gb'],
+  ['gpu-msi-rtx5060-ventus-2x-oc', 'gpu-pcyes-rx7600-8gb-edge'],
+  ['gpu-husky-alpha-rtx3060-12gb', 'gpu-pcyes-rtx4060-8gb'],
+  ['gpu-pcyes-rx7600-8gb-edge', 'gpu-vinik-rx580-8gb'],
+  ['cpu-amd-ryzen-3-3200g', 'cpu-intel-core-i3-12100'],
+  ['cpu-amd-ryzen-5-5500', 'cpu-amd-ryzen-3-3200g'],
+  ['cpu-amd-ryzen-5-5500', 'cpu-intel-core-i3-12100'],
+  ['cpu-amd-ryzen-5-7600', 'cpu-amd-ryzen-5-8500g'],
+]
+const NO_LIMIT_CENTS = 1_500_000
+
+const comparisons = []
+for (const pair of PAIRS) {
+  const sides = []
+  for (const id of pair) {
+    const component = byId.get(id)
+    if (component?.price_in_stock !== true || component.price_currency !== 'BRL') break
+    const body = await post('/api/v1/mount/recommend?config_page_size=1&review_page_size=1', { budget_cents: NO_LIMIT_CENTS, must_use_existing: [id] })
+    const config = body.picks[0]?.config
+    if (!config) break
+    if (typeof ranking.get(id).performance_tier !== 'number') throw new Error(`${id} sem classificação`)
+    sides.push({
+      ...part(id),
+      specs: component.specs,
+      tier: ranking.get(id).performance_tier,
+      basis: ranking.get(id).performance_basis,
+      pc: { totalCents: config.total_price_cents, cpu: config.cpu.short_name, gpu: config.gpu?.short_name ?? null, ram: config.ram[0].short_name, storage: config.storage[0].short_name },
+    })
+  }
+  if (sides.length === 2) comparisons.push(sides)
+  else console.log(`sem comparação: ${pair.join(' e ')}, porque uma delas está sem oferta ou sem PC recomendado`)
+}
+
 const parts = components.map(({ id, component_type, name, short_name }) => ({ id, type: component_type, name: short_name, fullName: name }))
-writeFileSync('guides/guides.json', `${JSON.stringify({ budgets, cpus, parts }, null, 2)}\n`)
+writeFileSync('guides/guides.json', `${JSON.stringify({ budgets, cpus, comparisons, parts }, null, 2)}\n`)
 console.log(budgets.map((guide) => `${guide.budgetCents}: ${guide.recommended} (${guide.build.totalCents})`).join(', '), cpus.map((cpu) => `${cpu.name}: ${cpu.boards.length} placas`).join(', '))

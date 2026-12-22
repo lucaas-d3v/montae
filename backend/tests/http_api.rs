@@ -580,6 +580,7 @@ async fn openapi_matches_the_routes_actually_served() {
             "budget_cents",
             "currency",
             "must_use_existing",
+            "owned_component_ids",
             "prefer_lower_price"
         ]
     );

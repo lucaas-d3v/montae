@@ -153,6 +153,7 @@ Request:
   "budget_cents": 300000,
   "currency": "BRL",
   "must_use_existing": [],
+  "owned_component_ids": [],
   "prefer_lower_price": true
 }
 ```
@@ -162,6 +163,7 @@ Campos:
 - `budget_cents` (obrigatório): inteiro `>= 0`, em centavos.
 - `currency` (opcional): `BRL` (padrão), `USD` ou `EUR`. Não há conversão.
 - `must_use_existing` (opcional): lista de IDs do catálogo (no máximo um por categoria de montagem) que devem estar presentes em toda configuração gerada; o motor completa as demais peças com as mesmas regras. IDs inexistentes, repetidos, categoria repetida ou peça que não participa da montagem retornam `422 VALIDATION_ERROR`. Quando nenhuma montagem compatível combina todas as peças fixadas, retorna `422 NO_CONFIG_MATCH`.
+- `owned_component_ids` (opcional): lista de IDs do catálogo (no máximo um por categoria de montagem) das peças que a pessoa já tem. Elas também ficam fixas em toda configuração gerada, mas **custam zero**: `total_price_cents`, `financial_status`, a ordenação, `picks`, `cheapest_available` e a paginação consideram só o que falta comprar, e o orçamento vale só para esse restante. Falta de preço, preço vencido, preço em outra moeda ou falta de estoque **da peça já tenho** não impedem a recomendação nem entram nas listas de preço; compatibilidade, adequação da fonte e conflito de especificação continuam valendo para ela. As mesmas validações de `must_use_existing` valem (ID existente, um por categoria — contando as duas listas juntas — e peça que participa da montagem), e um ID presente nas duas listas retorna `422 VALIDATION_ERROR`. A peça nunca aparece com preço zero de loja: cada configuração traz `owned_component_ids` com os IDs dela (omitido quando a lista do pedido é vazia ou ausente, caso em que a resposta é idêntica à anterior a este campo).
 - `prefer_lower_price` (opcional): booleano, padrão `true`. Preservado para a
   ordenação/score; não altera os critérios de elegibilidade.
 - Campos desconhecidos são rejeitados com `422 VALIDATION_ERROR`.
@@ -212,6 +214,15 @@ abaixo são verdadeiros:
 - nenhum preço apenas em outra moeda (`incomparable_price_component_ids`
   vazio);
 - nenhum conflito de especificação (`spec_conflict_component_ids` vazio).
+
+Os critérios de preço acima valem para as peças que faltam comprar: uma peça em
+`owned_component_ids` não entra em `total_price_cents` nem nas listas de preço
+(`missing_price_component_ids`, `stale_price_component_ids`,
+`aging_price_component_ids`, `unavailable_component_ids`,
+`availability_unknown_component_ids`, `incomparable_price_component_ids`), não
+conta para `price_freshness`/`oldest_price_observed_at` e é listada em
+`owned_component_ids`. Conflito de especificação dela continua em
+`spec_conflict_component_ids` e tira a configuração de `configs`.
 
 Quando existem configurações geradas mas nenhuma é recomendável, a resposta é
 **`200`** com:
@@ -449,6 +460,8 @@ não apenas o tamanho da página.
   moeda; não há conversão.
 - `spec_conflict_component_ids`: componentes com conflito de especificação
   registrado no catálogo.
+- `owned_component_ids`: componentes que a pessoa já tem nesta configuração.
+  Omitido quando nenhum foi pedido; nunca entram em nenhum campo de preço acima.
 - `unavailable_component_ids`: componentes cuja oferta selecionada estava
   indisponível na última observação.
 - `availability_unknown_component_ids`: componentes cuja oferta selecionada não
@@ -610,8 +623,8 @@ contados somente em `fonte adequada pelo modelo`, nunca em `fonte confirmada` ou
 `fonte desconhecida`.
 
 `422 VALIDATION_ERROR` para JSON inválido, campos ausentes, orçamento negativo,
-moeda desconhecida, campos extras, tipos incorretos ou `must_use_existing` com ID
-inexistente, repetido, categoria repetida ou peça fora da montagem.
+moeda desconhecida, campos extras, tipos incorretos ou `must_use_existing`/`owned_component_ids` com ID
+inexistente, repetido, categoria repetida (contando as duas listas), peça fora da montagem ou mesmo ID nas duas listas.
 
 ## POST /api/v1/mount/check
 

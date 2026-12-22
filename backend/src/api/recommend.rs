@@ -367,7 +367,7 @@ fn no_match(result: &GenerationResult<'_>, catalog: &Catalog, request: &MountReq
     ApiError::new(
         StatusCode::UNPROCESSABLE_ENTITY,
         "NO_CONFIG_MATCH",
-        if request.must_use_existing.is_empty() {
+        if request.must_use_existing.is_empty() && request.owned_component_ids.is_empty() {
             "Não foi possível gerar nenhuma configuração com o catálogo atual."
         } else {
             "Nenhuma montagem compatível usa todas as peças escolhidas."
@@ -408,8 +408,14 @@ pub fn recommend_at(
     pagination: &Pagination,
     now_utc_micros: i64,
 ) -> Result<Vec<u8>, ApiError> {
-    let found = search_at(catalog, request, DEFAULT_MAX_COMBOS, now_utc_micros)
-        .map_err(|error| existing_parts_error(&error, &request.must_use_existing))?;
+    let found =
+        search_at(catalog, request, DEFAULT_MAX_COMBOS, now_utc_micros).map_err(|error| {
+            existing_parts_error(
+                &error,
+                &request.must_use_existing,
+                &request.owned_component_ids,
+            )
+        })?;
     if found.candidates.is_empty() {
         let result = GenerationResult {
             configs: Vec::new(),

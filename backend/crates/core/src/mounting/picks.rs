@@ -50,6 +50,10 @@ const UPGRADE_MAX_OVER_PERCENT: u128 = 50;
 const BALANCED_MIN_RAM_GB: u32 = 16;
 const BALANCED_MIN_STORAGE_GB: u32 = 480;
 
+/// Até quantos níveis acima do processador a placa de vídeo ainda rende por inteiro. O que passa disso não
+/// soma pontos: senão, uma placa cara compensaria um processador que a segura (`docs/DESEMPENHO.md`).
+const GPU_LEVELS_ABOVE_CPU: u32 = 4;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PickKind {
@@ -78,7 +82,7 @@ pub fn score(selection: &Selection<'_>, usage: Usage) -> Option<u32> {
     let weights = weights(usage);
     let cpu = u32::from(selection.cpu.performance_tier?);
     let gpu = match selection.gpu {
-        Some(gpu) => u32::from(gpu.performance_tier?),
+        Some(gpu) => u32::from(gpu.performance_tier?).min(cpu + GPU_LEVELS_ABOVE_CPU),
         None => 0,
     };
     let ram = if capacity_gb(selection.ram) >= 16 {

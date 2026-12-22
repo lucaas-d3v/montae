@@ -867,3 +867,100 @@ fn owned_gpu_is_fixed_even_with_integrated_graphics() {
         .collect();
     assert_eq!(ids.len(), 1);
 }
+
+/// Oráculo: a peça própria equivale a uma peça fixada de 1 centavo, com o orçamento 1 centavo maior
+/// por peça. Confere a resposta inteira da API: opções, mínimo, ordem, páginas e contagens.
+#[tokio::test]
+async fn response_matches_the_same_parts_pinned_at_one_cent() {
+    use common::{RECOMMEND, post_json};
+
+    let (mut components, prices) = parts();
+    for component in &mut components {
+        component.performance_tier = match component.id.as_str() {
+            "cpu-a" | "gpu-b" => Some(3),
+            "cpu-b" | "gpu-a" => Some(6),
+            _ => None,
+        };
+        component.performance_basis = component
+            .performance_tier
+            .map(|_| "classe de teste".to_owned());
+    }
+    let real = build_app(make_catalog(components.clone(), prices.clone()));
+    let mut seen_picks = 0;
+    let mut seen_cheapest = 0;
+    for ids in [
+        vec!["st-sem-preco"],
+        vec!["gpu-a"],
+        vec!["st-a", "case-a", "psu-b"],
+        vec!["cpu-b", "mb-a"],
+    ] {
+        let mut cheap_prices: Vec<PriceRecord> = prices
+            .iter()
+            .filter(|price| !ids.contains(&price.component_id.as_str()))
+            .cloned()
+            .collect();
+        cheap_prices.extend(ids.iter().map(|id| make_price(id, 1)));
+        let cheap = build_app(make_catalog(components.clone(), cheap_prices));
+        let offset = ids.len() as u64;
+        for budget in [100_000_u64, 330_000, 430_000, 10_000_000] {
+            for page in ["1", "2"] {
+                let path = format!(
+                    "{RECOMMEND}?config_page={page}&config_page_size=3&review_page={page}&review_page_size=3"
+                );
+                let mine = post_json(
+                    &real,
+                    &path,
+                    json!({"budget_cents": budget, "owned_component_ids": ids}),
+                )
+                .await;
+                let pinned = post_json(
+                    &cheap,
+                    &path,
+                    json!({"budget_cents": budget + offset, "must_use_existing": ids}),
+                )
+                .await;
+                assert_eq!(mine.status, StatusCode::OK, "{ids:?} {budget}");
+                assert_eq!(pinned.status, StatusCode::OK, "{ids:?} {budget}");
+                let summary = |body: &serde_json::Value, offset: u64| {
+                    let config = |config: &serde_json::Value| {
+                        json!([
+                            config["id"],
+                            config["total_price_cents"]
+                                .as_u64()
+                                .map(|cents| cents - offset),
+                            config["recommendation_status"],
+                            config["financial_status"],
+                        ])
+                    };
+                    let list = |key: &str| -> Vec<serde_json::Value> {
+                        body[key].as_array().unwrap().iter().map(config).collect()
+                    };
+                    let picks: Vec<_> = body["picks"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|pick| json!([pick["kind"], config(&pick["config"])]))
+                        .collect();
+                    json!({
+                        "picks": picks,
+                        "cheapest": body.get("cheapest_available").filter(|v| !v.is_null()).map(config),
+                        "configs": list("configs"),
+                        "review": list("review_candidates"),
+                        "configs_pagination": body["configs_pagination"],
+                        "review_pagination": body["review_candidates_pagination"],
+                    })
+                };
+                let actual = summary(&mine.json(), 0);
+                assert_eq!(
+                    actual,
+                    summary(&pinned.json(), offset),
+                    "{ids:?} {budget} {page}"
+                );
+                seen_picks = seen_picks.max(actual["picks"].as_array().unwrap().len());
+                seen_cheapest += usize::from(!actual["cheapest"].is_null());
+            }
+        }
+    }
+    assert!(seen_picks > 1, "{seen_picks}");
+    assert!(seen_cheapest > 0);
+}

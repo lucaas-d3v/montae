@@ -221,7 +221,7 @@
   color: var(--color-text);
 }
 
-.ownedToggle[aria-pressed='true'] {
+.ownedToggle[data-owned='true'] {
   color: var(--color-primary);
   border-color: var(--color-primary);
 }

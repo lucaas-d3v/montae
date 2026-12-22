@@ -177,6 +177,20 @@ describe('BuildPanel', () => {
     expect(await screen.findByText('Ainda não há peças para comparar')).toBeTruthy()
   })
 
+  it('a avaliação de uma montagem com peça já tenho continua contando essa peça', async () => {
+    renderRoute(<BuildPanel />, {
+      build: { slots: { cpu: 'cpu-a', psu: 'psu-a' }, owned: ['psu'], origin: { type: 'config', configId: 'c|1', budgetCents: 300_000 } },
+    })
+    const link = await screen.findByRole('link', { name: 'Ver a avaliação' })
+    expect(link.getAttribute('href')).toBe('/montar/orcamento?orcamento=300000&ja_tenho=psu-a&config=c%7C1')
+  })
+
+  it('o botão de já tenho diz o estado no nome, sem repetir em aria-pressed', async () => {
+    renderRoute(<BuildPanel />, { build: { slots: { psu: 'psu-a' }, owned: ['psu'] } })
+    const toggle = await screen.findByRole('button', { name: 'Já tenho: marcar fonte como vou comprar' })
+    expect(toggle.getAttribute('aria-pressed')).toBeNull()
+  })
+
   it('remove, limpa e desfaz', async () => {
     const { store } = renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-a', psu: 'psu-a' } } })
     await screen.findByRole('link', { name: 'CPU Alfa' })

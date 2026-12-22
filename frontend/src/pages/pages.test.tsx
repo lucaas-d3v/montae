@@ -248,6 +248,24 @@ describe('Montagem por orçamento', () => {
     await waitFor(() => expect(location()).toBe('/montar/orcamento?orcamento=500000'))
   })
 
+  it('tirar as peças escolhidas não tira as que a pessoa já tem', async () => {
+    const first = recommendFixture.configs[0]
+    const cpuId = first?.cpu.id ?? ''
+    const storageId = first?.storage[0]?.id ?? ''
+    stubApi({ recommend: () => jsonResponse(listFixture) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: `/montar/orcamento?orcamento=500000&pecas=${cpuId}&ja_tenho=${storageId}` })
+    await userEvent.click(await screen.findByRole('button', { name: 'Montar sem as peças' }))
+    await waitFor(() => expect(location()).toBe(`/montar/orcamento?orcamento=500000&ja_tenho=${storageId}`))
+  })
+
+  it('com peça já tenho, o mínimo é o que falta comprar, não o preço do PC completo', async () => {
+    const cheapest = { ...reviewFixture.cheapest_available, owned_component_ids: [reviewFixture.cheapest_available.psu.id] }
+    stubApi({ recommend: () => jsonResponse({ ...reviewFixture, cheapest_available: cheapest }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: `/montar/orcamento?orcamento=100000&ja_tenho=${cheapest.psu.id}` })
+    expect(await screen.findByText(/Com o que você já tem, completar o PC custa pelo menos/)).toBeTruthy()
+    expect(screen.queryByText(/PC completo mais barato/)).toBeNull()
+  })
+
   it('envia ja_tenho da URL como owned_component_ids e permite desligar a marcação', async () => {
     const first = recommendFixture.configs[0]
     const storageId = first?.storage[0]?.id ?? ''

@@ -118,6 +118,9 @@ export function Component() {
     manualBench && pinKey(manualToBuy) === pinKey(pins) && pinKey(manualOwned) === pinKey(ownedIds)
 
   const clearPins = () => {
+    setParams((current) => withParams(current, { pecas: null, config_page: null, review_page: null, config: null }))
+  }
+  const clearPinsAndOwned = () => {
     setParams((current) => withParams(current, { pecas: null, ja_tenho: null, config_page: null, review_page: null, config: null }))
   }
   const clearOwned = () => {
@@ -182,7 +185,7 @@ export function Component() {
             onRetry={result.retry}
             extraActions={
               (pins.length > 0 || ownedIds.length > 0) && failure.kind === 'http' && (failure.errorCode === 'NO_CONFIG_MATCH' || failure.errorCode === 'VALIDATION_ERROR') ? (
-                <Button onClick={clearPins}>Montar sem as peças</Button>
+                <Button onClick={clearPinsAndOwned}>Montar sem as peças</Button>
               ) : undefined
             }
           />

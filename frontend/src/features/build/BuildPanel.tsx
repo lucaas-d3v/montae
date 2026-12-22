@@ -95,7 +95,7 @@ function SlotRow({ entry, catalogLoading }: { entry: ResolvedSlot; catalogLoadin
             <button
               type="button"
               className={styles.ownedToggle}
-              aria-pressed={entry.owned}
+              data-owned={entry.owned}
               aria-label={`${entry.owned ? 'Já tenho' : 'Vou comprar'}: marcar ${label.toLowerCase()} como ${entry.owned ? 'vou comprar' : 'já tenho'}`}
               onClick={() => dispatch({ type: 'toggleOwned', slot: entry.slot, name: component?.short_name ?? label })}
             >
@@ -258,7 +258,7 @@ export function BuildPanel() {
           {hasParts ? (
             origin.type === 'config' ? (
               <Alert tone="info" live="none" title="Montagem do Montaê, sem alterações">
-                <Link to={`/montar/orcamento?orcamento=${origin.budgetCents}&config=${encodeURIComponent(origin.configId)}`}>Ver a avaliação</Link>. Trocar uma peça desfaz esse vínculo.
+                <Link to={`${recommendPath(origin.budgetCents, [], benchOwnedIds(slots, owned))}&config=${encodeURIComponent(origin.configId)}`}>Ver a avaliação</Link>. Trocar uma peça desfaz esse vínculo.
               </Alert>
             ) : (
               <BenchCheckResult check={check} byId={byId} />

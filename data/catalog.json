@@ -1,6 +1,6 @@
 {
   "format_version": 2,
-  "updated_at": "2026-12-22T19:21:00Z",
+  "updated_at": "2026-12-22T20:03:00Z",
   "components": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",
@@ -2830,6 +2830,21 @@
       "sold_by": "store",
       "source": "Terabyte - página do produto (preço regular exibido)",
       "note": "Preço regular registrado (12x de R$ 44,12 sem juros); valor à vista/PIX exibido: R$ 449,99; vendido por TerabyteShop; a página mostrava 4856 unidades."
+    },
+    {
+      "id": "gpu-pcyes-rx7600-8gb-edge-terabyte",
+      "component_id": "gpu-pcyes-rx7600-8gb-edge",
+      "store": "Terabyte",
+      "price_cents": 329411,
+      "pix_price_cents": 279999,
+      "currency": "BRL",
+      "url": "https://www.terabyteshop.com.br/produto/45079/placa-de-video-pcyes-amd-radeon-rx-7600-projeto-edge-8gb-gddr6-128-bits-fsr-ray-tracing-pvr760008gbpedfv02",
+      "in_stock": true,
+      "observed_at": "2026-12-22T20:02:00Z",
+      "origin": "manual",
+      "sold_by": "store",
+      "source": "Terabyte - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado (12x de R$ 274,51 sem juros); valor à vista/PIX exibido: R$ 2.799,99; vendido por TerabyteShop; a página mostrava 3 unidades e um contador de promoção de menos de 21 horas."
     }
   ]
 }

@@ -26,6 +26,16 @@ Fica em `backend/crates/core/src/mounting/picks.rs` e vai de 0 a 100:
 Os pesos são uma escolha editorial, como a classificação. Em estudo e trabalho, a placa de vídeo só aparece quando o
 processador não tem vídeo integrado. Quem edita vídeo ou usa 3D depende dela e deve escolher Jogos.
 
+### Placa e processador no mesmo passo
+
+A placa de vídeo conta só até **4 níveis acima do processador**. Com um Ryzen 3 3200G (3), uma RTX 5060 (10) vale como
+7: em jogo, o processador não prepara quadros no ritmo dela. Sem esse limite, o "melhor" PC de R$ 6.000 no PIX juntava
+as duas peças.
+
+O número é editorial. Foi escolhido para não cortar pares usuais, como Ryzen 5 5500 (6) com RTX 5060 (10), que um teste
+de dezembro de 2026 aponta como adequado em 1080p
+(https://www.noobfeed.com/hardware/amd-ryzen-5-5500-bottleneck-test-rtx-5070-ti), e i3-12100 (5) com RTX 4060 (9).
+
 ## Opções
 
 - **Mais barato:** o menor total entre as recomendadas.

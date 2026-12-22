@@ -264,3 +264,71 @@ fn for_work_a_card_only_comes_with_a_cpu_that_needs_one() {
         }
     }
 }
+
+#[test]
+fn a_card_far_above_the_cpu_does_not_make_the_best_pc() {
+    let catalog = shipped();
+    let now = parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap();
+    for budget in [400_000, 500_000, 600_000, 700_000, 800_000] {
+        for pay_with_pix in [false, true] {
+            for store_sold_only in [false, true] {
+                let request = MountRequest {
+                    pay_with_pix,
+                    store_sold_only,
+                    ..MountRequest::new(budget)
+                };
+                let found = search_at(&catalog, &request, DEFAULT_MAX_COMBOS, now).unwrap();
+                let recommended: Vec<&Candidate<'_>> = found
+                    .candidates
+                    .iter()
+                    .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+                    .collect();
+                for pick in choose(&recommended, Usage::Games) {
+                    let selection = pick.candidate.selection;
+                    if let Some(gpu) = selection.gpu {
+                        let (gpu, cpu) = (
+                            gpu.performance_tier.unwrap(),
+                            selection.cpu.performance_tier.unwrap(),
+                        );
+                        assert!(gpu <= cpu + 4, "{budget}: {}", pick.candidate.id);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn the_part_of_the_card_the_cpu_holds_back_scores_nothing() {
+    let catalog = shipped();
+    let now = parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap();
+    let found = search_at(
+        &catalog,
+        &MountRequest::new(800_000),
+        DEFAULT_MAX_COMBOS,
+        now,
+    )
+    .unwrap();
+    let points = |cpu: &str, gpu: &str| {
+        found
+            .candidates
+            .iter()
+            .find(|c| {
+                c.selection.cpu.id == cpu
+                    && c.selection.gpu.is_some_and(|part| part.id == gpu)
+                    && c.selection.ram.id == "ram-synex-sx-fr4r-16-3200-bk-c22"
+                    && c.selection.storage.id == "ssd-hawking-hkpsa-480"
+            })
+            .and_then(|c| score(&c.selection, Usage::Games))
+            .unwrap()
+    };
+    // 3200G (3) segura a RTX 5060 (10) em 7; o Ryzen 5 5500 (6) aproveita a placa inteira.
+    assert_eq!(
+        points("cpu-amd-ryzen-3-3200g", "gpu-msi-rtx5060-ventus-2x-oc"),
+        7 * 6 + 3 * 2 + 20
+    );
+    assert_eq!(
+        points("cpu-amd-ryzen-5-5500", "gpu-msi-rtx5060-ventus-2x-oc"),
+        10 * 6 + 6 * 2 + 20
+    );
+}

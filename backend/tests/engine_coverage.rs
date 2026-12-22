@@ -357,7 +357,9 @@ fn reference(catalog: &Catalog) -> (Vec<String>, BTreeMap<String, u64>) {
     for cpu in &cpus {
         let gpu_options: Vec<Option<&Component>> =
             if cpu_has_integrated_graphics(cpu).0 == Some(true) {
-                vec![None]
+                std::iter::once(None)
+                    .chain(gpus.iter().map(|gpu| Some(*gpu)))
+                    .collect()
             } else if gpus.is_empty() {
                 reject("missing_required:gpu".to_owned());
                 continue;

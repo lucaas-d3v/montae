@@ -14,6 +14,7 @@ use crate::domain::enums::{
 use crate::domain::power::PowerAssessment;
 use crate::domain::price::{PriceRecord, parse_utc_micros};
 use crate::mounting::build::BuildConfig;
+use crate::mounting::picks::PickKind;
 
 #[derive(Serialize)]
 pub struct HealthResponse<'a> {
@@ -98,6 +99,8 @@ pub struct ComponentOut<'a> {
     id: &'a str,
     component_type: ComponentType,
     name: &'a str,
+    /// Nome curto para listas; igual a `name` quando o catálogo não tem um.
+    short_name: &'a str,
     brand: Option<&'a str>,
     platform: Platform,
     socket: Option<&'a str>,
@@ -131,6 +134,7 @@ impl<'a> ComponentOut<'a> {
             id: &component.id,
             component_type: component.component_type,
             name: &component.name,
+            short_name: component.display_name(),
             brand: component.brand.as_deref(),
             platform: component.platform,
             socket: component.socket.as_deref(),
@@ -346,7 +350,17 @@ pub struct PageInfoOut {
 }
 
 #[derive(Serialize)]
+pub struct PickOut<'a> {
+    pub kind: PickKind,
+    pub config: BuildConfigOut<'a>,
+}
+
+#[derive(Serialize)]
 pub struct MountRecommendResponse<'a> {
+    /// Até três opções em destaque, da mais barata para a mais cara.
+    pub picks: Vec<PickOut<'a>>,
+    /// Só quando nada cabe no orçamento: a montagem recomendável mais barata do catálogo.
+    pub cheapest_available: Option<BuildConfigOut<'a>>,
     pub configs: Vec<BuildConfigOut<'a>>,
     pub configs_pagination: PageInfoOut,
     pub review_candidates: Vec<ReviewCandidateOut<'a>>,

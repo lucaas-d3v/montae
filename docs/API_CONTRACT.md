@@ -166,6 +166,14 @@ Campos:
   ordenação/score; não altera os critérios de elegibilidade.
 - Campos desconhecidos são rejeitados com `422 VALIDATION_ERROR`.
 
+A resposta traz, além das listas completas:
+
+- `picks`: até três opções em destaque, da mais barata para a mais cara. `kind` é `cheapest`, `balanced` ou `best`, e
+  `config` tem o mesmo formato de um item de `configs`. Critérios em `docs/DESEMPENHO.md`. Vazia quando nada é recomendado.
+- `cheapest_available`: só quando nada cabe no orçamento, a montagem recomendável mais barata do catálogo; senão, `null`.
+
+Todo componente tem `short_name`, o nome curto para listas. Sem um no catálogo, repete `name`.
+
 Query params de paginação, independentes para as duas listas:
 
 - `config_page` e `config_page_size` (padrão `1` e `20`);
@@ -186,7 +194,8 @@ O motor mantém estados independentes:
 
 Toda configuração gerada é completa: CPU, placa-mãe, RAM, armazenamento, cooler,
 gabinete, fonte e, quando a CPU não comprova gráficos integrados, GPU discreta com
-interface PCI Express documentada. Sem caminho de vídeo confirmado, a geração é
+interface PCI Express documentada. Uma CPU com gráficos integrados aparece em montagens sem GPU e
+também com cada GPU do catálogo. Sem caminho de vídeo confirmado, a geração é
 rejeitada (`missing_required:gpu`). O `id` concatena os IDs de todos os
 componentes selecionados na ordem CPU, placa-mãe, RAM, armazenamento, GPU (quando
 presente), cooler, gabinete e fonte.

@@ -6,7 +6,8 @@ use axum::http::StatusCode;
 use serde_json::value::RawValue;
 
 use super::dto::{
-    BuildConfigOut, MountRecommendResponse, PageInfoOut, ReviewCandidateOut, ReviewReasonOut,
+    BuildConfigOut, MountRecommendResponse, PageInfoOut, PickOut, ReviewCandidateOut,
+    ReviewReasonOut,
 };
 use super::errors::ApiError;
 use super::validation::{PageNumber, Pagination, existing_parts_error};
@@ -18,6 +19,7 @@ use crate::domain::mount::MountRequest;
 use crate::domain::price::Money;
 use crate::mounting::build::{BuildConfig, GenerationResult};
 use crate::mounting::generator::{Candidate, DEFAULT_MAX_COMBOS, materialize, search_at};
+use crate::mounting::picks;
 use crate::py::datetime::{civil_from_days, now_utc_micros};
 
 /// Brasília não tem horário de verão desde 2019: o fuso é UTC−3 fixo.
@@ -374,6 +376,22 @@ fn no_match(result: &GenerationResult<'_>, catalog: &Catalog, request: &MountReq
     )
 }
 
+/// A montagem recomendável mais barata, sem limite de orçamento e mantendo as peças fixadas.
+fn cheapest_available<'a>(
+    catalog: &'a Catalog,
+    request: &MountRequest,
+    now_utc_micros: i64,
+) -> Option<BuildConfig<'a>> {
+    let unlimited = MountRequest {
+        budget_cents: u128::MAX,
+        ..request.clone()
+    };
+    let found = search_at(catalog, &unlimited, DEFAULT_MAX_COMBOS, now_utc_micros).ok()?;
+    let first = found.candidates.first()?;
+    (first.recommendation_status == RecommendationStatus::Recommended)
+        .then(|| materialize(catalog, first, &unlimited, now_utc_micros))
+}
+
 /// Executa o motor e serializa a resposta. É trabalho de CPU: quem chama usa uma thread bloqueante.
 pub fn recommend(
     catalog: &Catalog,
@@ -430,7 +448,28 @@ pub fn recommend_at(
         None
     };
 
+    let picked: Vec<_> = picks::choose(&recommended)
+        .into_iter()
+        .map(|pick| {
+            let config = materialize(catalog, pick.candidate, request, now_utc_micros);
+            (pick.kind, config)
+        })
+        .collect();
+    let cheapest = if recommended.is_empty() {
+        cheapest_available(catalog, request, now_utc_micros)
+    } else {
+        None
+    };
+
     let response = MountRecommendResponse {
+        picks: picked
+            .iter()
+            .map(|(kind, config)| PickOut {
+                kind: *kind,
+                config: BuildConfigOut::from(config),
+            })
+            .collect(),
+        cheapest_available: cheapest.as_ref().map(BuildConfigOut::from),
         configs: recommended_configs
             .iter()
             .map(BuildConfigOut::from)

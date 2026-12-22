@@ -9,3 +9,5 @@ services:
     dockerfilePath: ./Dockerfile.render
     dockerContext: .
     healthCheckPath: /health
+    # Só publica depois que os testes do GitHub passam.
+    autoDeployTrigger: checksPass

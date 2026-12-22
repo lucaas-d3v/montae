@@ -427,8 +427,15 @@ impl<'a> Space<'a> {
             let cpu_outside = !cpu.recommendable;
             let gpu_options: Vec<Option<&(Part<'a>, CompatResult)>> =
                 if !self.gpu_pinned && cpu_has_integrated_graphics(cpu.component).0 == Some(true) {
-                    // A CPU documenta gráficos integrados e nenhuma GPU foi fixada: sem placa dedicada.
-                    vec![None]
+                    // Com gráficos integrados, a placa dedicada é opcional: as duas formas entram.
+                    std::iter::once(None)
+                        .chain(
+                            self.gpus
+                                .iter()
+                                .filter(|(part, _)| pass.admits(part))
+                                .map(Some),
+                        )
+                        .collect()
                 } else if self.gpus.is_empty() {
                     if pass.owns(cpu_outside) {
                         out.rejected.push(Rejection {

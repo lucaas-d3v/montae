@@ -47,6 +47,8 @@ impl Serialize for Specs {
     }
 }
 
+pub const MAX_PERFORMANCE_TIER: u8 = 10;
+
 /// Componente do catálogo. Informação desconhecida é `None` (ou `Platform::Unknown`), nunca um
 /// valor inventado.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -54,6 +56,8 @@ pub struct Component {
     pub id: String,
     pub component_type: ComponentType,
     pub name: String,
+    /// Nome curto para listas, como "Ryzen 5 5500". Sem ele vale `name`, o título da loja.
+    pub short_name: Option<String>,
     pub brand: Option<String>,
     pub platform: Platform,
     pub socket: Option<String>,
@@ -63,6 +67,10 @@ pub struct Component {
     pub image_url: Option<String>,
     pub image_source_url: Option<String>,
     pub image_verified_at: Option<String>,
+    /// Classificação própria do Montaê, de 0 a 10, só para CPU e GPU (`docs/DESEMPENHO.md`).
+    pub performance_tier: Option<u8>,
+    /// Em que a classificação se baseia. Obrigatória quando há classificação.
+    pub performance_basis: Option<String>,
 }
 
 impl Component {
@@ -75,6 +83,7 @@ impl Component {
             id: id.into(),
             component_type,
             name: name.into(),
+            short_name: None,
             brand: None,
             platform: Platform::Unknown,
             socket: None,
@@ -84,7 +93,13 @@ impl Component {
             image_url: None,
             image_source_url: None,
             image_verified_at: None,
+            performance_tier: None,
+            performance_basis: None,
         }
+    }
+
+    pub fn display_name(&self) -> &str {
+        self.short_name.as_deref().unwrap_or(&self.name)
     }
 
     /// Invariantes do domínio; `Catalog::new` as aplica a todo componente.
@@ -94,6 +109,20 @@ impl Component {
         }
         if is_blank(&self.name) {
             return Err("component name must be a non-empty string".to_owned());
+        }
+        if self.short_name.as_deref().is_some_and(is_blank) {
+            return Err("component short_name must be a non-empty string or None".to_owned());
+        }
+        if self
+            .performance_tier
+            .is_some_and(|tier| tier > MAX_PERFORMANCE_TIER)
+        {
+            return Err(format!(
+                "performance_tier must be between 0 and {MAX_PERFORMANCE_TIER}"
+            ));
+        }
+        if self.performance_tier.is_some() != self.performance_basis.is_some() {
+            return Err("performance_tier and performance_basis must come together".to_owned());
         }
         if self.socket.as_deref().is_some_and(is_blank) {
             return Err("component socket must not be blank; use None when unknown".to_owned());

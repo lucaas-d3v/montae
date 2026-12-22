@@ -23,6 +23,7 @@ const COMPONENT_KEYS: &[&str] = &[
     "id",
     "component_type",
     "name",
+    "short_name",
     "brand",
     "platform",
     "socket",
@@ -32,6 +33,8 @@ const COMPONENT_KEYS: &[&str] = &[
     "image_url",
     "image_source_url",
     "image_verified_at",
+    "performance_tier",
+    "performance_basis",
 ];
 const PRICE_KEYS_V1: &[&str] = &[
     "component_id",
@@ -220,6 +223,7 @@ fn parse_component(raw: &PyValue, context: &str) -> Result<Component, CatalogLoa
         ));
     };
     let name = require_string(data, "name", context)?;
+    let short_name = optional_string(data, "short_name", context)?;
     let brand = optional_string(data, "brand", context)?;
     let socket = optional_string(data, "socket", context)?;
     let notes = optional_string(data, "notes", context)?;
@@ -295,10 +299,21 @@ fn parse_component(raw: &PyValue, context: &str) -> Result<Component, CatalogLoa
         ));
     }
 
+    let performance_tier = match lookup(data, "performance_tier") {
+        None | Some(PyValue::Null) => None,
+        Some(PyValue::Int(digits)) => match digits.parse::<u8>() {
+            Ok(value) => Some(value),
+            Err(_) => return fail(format!("{context}.performance_tier is out of range")),
+        },
+        Some(_) => return fail(format!("{context}.performance_tier must be an integer")),
+    };
+    let performance_basis = optional_string(data, "performance_basis", context)?;
+
     let component = Component {
         id,
         component_type,
         name,
+        short_name,
         brand,
         platform,
         socket,
@@ -308,6 +323,8 @@ fn parse_component(raw: &PyValue, context: &str) -> Result<Component, CatalogLoa
         image_url,
         image_source_url,
         image_verified_at,
+        performance_tier,
+        performance_basis,
     };
     if let Err(error) = component.validate() {
         return fail(format!("{context} is invalid: {error}"));

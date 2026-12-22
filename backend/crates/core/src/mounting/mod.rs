@@ -3,4 +3,5 @@
 pub mod bench;
 pub mod build;
 pub mod generator;
+pub mod picks;
 pub mod ranking;

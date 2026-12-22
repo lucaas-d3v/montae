@@ -2,7 +2,7 @@
 
 ## Identidade
 - Nome: Montaê
-- Domínio: montae.site
+- Endereço: <https://montae.onrender.com> (ainda sem domínio próprio)
 - Mercado: Brasil
 - Categoria: Plataforma de planejamento, montagem e recomendação de PCs
 - Proposta: Ajudar pessoas a montar o PC certo para o orçamento, entender a compatibilidade e encontrar ofertas em lojas brasileiras.

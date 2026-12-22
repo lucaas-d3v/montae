@@ -1,4 +1,4 @@
-//! Construtores de dados sintéticos, equivalentes a `tests/helpers.py`.
+//! Construtores de dados sintéticos para os testes.
 #![allow(dead_code)]
 
 use axum::Router;

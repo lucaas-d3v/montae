@@ -6,7 +6,7 @@ description: Direção de design, design system e processo de design do frontend
 # Montaê Design
 
 ## Identidade do produto
-- Plataforma brasileira (domínio montae.site) de montagem e recomendação de PCs.
+- Plataforma brasileira (<https://montae.onrender.com>) de montagem e recomendação de PCs.
 - Público: iniciantes (não conhecem termos técnicos) e usuários experientes.
 - Dois fluxos principais: (1) montar por orçamento; (2) montar manualmente por componentes.
 - Tom de comunicação: acessível, técnico mas legível, com personalidade brasileira.
@@ -20,14 +20,14 @@ description: Direção de design, design system e processo de design do frontend
 
 ## Tokens obrigatórios (fonte: docs/design/DESIGN_TOKENS.md)
 - `--color-bg: #0F1115`, `--color-surface: #171A21`, `--color-border: #2A2D34`
-- `--color-primary: #B87333` (cobre), `--color-text: #F5F5F5`, `--color-text-secondary: #A7ADB8`
+- `--color-primary: #FF6A1F` (laranja do logo), `--color-text: #F5F5F5`, `--color-text-secondary: #A7ADB8`
 - `--color-success: #35C979` (somente estados positivos comprovados).
 - Identidade só escura; fonte dos tokens em `frontend/src/styles/tokens.css`.
 - Espaçamento modular, escala tipográfica, radius, sombras e breakpoints definidos em tokens;
   nunca valores mágicos soltos no CSS.
 
 ## Tipografia e hierarquia
-- Pilha de fontes de sistema e fonte monoespaçada para dados técnicos, sem fonte externa; escala deliberada.
+- Archivo, servida pelo próprio site, e fonte monoespaçada de sistema para dados técnicos; escala deliberada.
 - Line length < 80 caracteres; line-height confortável; sentence case; pesos intencionais.
 - Hierarquia visual clara; um H1 por página; títulos descritivos.
 

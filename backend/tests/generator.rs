@@ -1,5 +1,5 @@
-//! Porte de `tests/unit/test_generator.py`, `test_phase4_requirements.py`, `test_ranking.py` e
-//! `test_reporting.py`.
+//! Porte de `test_generator.py`, `test_phase4_requirements.py`, `test_ranking.py` e
+//! `test_reporting.py`, do antigo backend Python.
 //!
 //! Sem equivalente por imposição do sistema de tipos: `max_combos` negativo ou booleano,
 //! `must_use_existing` como string e ranking de moedas diferentes (uma geração só tem uma moeda).

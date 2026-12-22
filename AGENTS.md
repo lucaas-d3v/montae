@@ -1,13 +1,14 @@
 # Montaê — Instruções do Projeto (OpenCode)
 
 ## Contexto
-- Produto: Montaê (montae.site) — plataforma brasileira de montagem e recomendação de PCs.
-- Backend: Rust/axum em `backend/`. Python/FastAPI em `app/` é só referência e rollback (`docs/MIGRATION_RUST.md`). Não alterar contratos sem justificativa.
+- Produto: Montaê (<https://montae.onrender.com>) — plataforma brasileira de montagem e recomendação de PCs.
+- Backend: Rust/axum em `backend/`, sem banco de dados. Python existe só nas ferramentas de `tools/` (ofertas, preços e afiliados). Não alterar contratos sem justificativa.
 - Contrato de API: `docs/API_CONTRACT.md` é a fonte da verdade. Não inventar campos/estados.
 - Dados: catálogo real em `data/catalog.json` (snapshot versionável); preços BRL reais.
 
 ## Comandos
-- Backend: `make run-b` | `make test` | `make lint` | `make compare`.
+- Backend: `make run-b` | `make test` | `make lint` | `make check-prices`.
+- Ferramentas de `tools/`: `make test-tools`.
 - Frontend: `cd frontend && npm run dev` | `build` | `lint` | `preview` | `test` | `test:e2e`.
 - Frontend pela raiz: `make run-f` | `make dev` | `make test-f` | `make test-e2e`.
 
@@ -37,4 +38,5 @@
 
 ## Validação
 - Frontend: `npm run build`, `npm run lint`, `npm test`, `npm run test:e2e` (contra o backend Rust real).
-- Backend: `make test` / `make lint` (não alterar enquanto front-end amadurecer).
+- Backend: `make test` / `make lint`.
+- Ferramentas: `make test-tools`.

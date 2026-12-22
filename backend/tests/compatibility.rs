@@ -1,4 +1,4 @@
-//! Porte de `tests/unit/test_compatibility.py`.
+//! Porte de `test_compatibility.py`, do antigo backend Python.
 
 mod common;
 

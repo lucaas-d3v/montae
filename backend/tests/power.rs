@@ -1,4 +1,4 @@
-//! Porte de `tests/unit/test_power.py`.
+//! Porte de `test_power.py`, do antigo backend Python.
 
 mod common;
 

@@ -891,6 +891,7 @@ Response `501`:
 - JSON com mais de 1.000 níveis de aninhamento: `400 BAD_REQUEST`.
 - Corpo sem `Content-Type` JSON (`application/json` ou `application/*+json`) não é interpretado:
   `422 VALIDATION_ERROR`.
+- Surrogato isolado em um texto JSON (`"\ud800"`) vira U+FFFD. Em bytes UTF-8 ou UTF-16/32, é `400 BAD_REQUEST`.
 
 ## Formato de erro
 
@@ -914,6 +915,16 @@ Códigos usados:
 - `BAD_REQUEST`
 - `PAYLOAD_TOO_LARGE`
 - `HTTP_<status>` para outros erros HTTP encaminhados pelo framework.
+
+Em `VALIDATION_ERROR`, `details` é um texto com a lista de erros em JSON, no formato do Pydantic. Esse formato veio do
+primeiro backend, em Python, e continua fazendo parte do contrato. `backend/tests/golden.rs` o confere com respostas
+capturadas daquele backend, em `backend/tests/fixtures/`. Esses arquivos não são mais gerados: se o contrato mudar de
+propósito, corrija à mão só os casos afetados.
+
+## Manter o OpenAPI
+
+`backend/assets/openapi.json` é servido como está, sem ser gerado do código. Toda mudança de contrato precisa atualizar
+esse arquivo à mão, junto com este documento.
 
 ## Catálogo e dados
 

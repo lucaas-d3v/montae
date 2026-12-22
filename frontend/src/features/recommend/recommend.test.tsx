@@ -15,6 +15,7 @@ import { PickSheet } from './PickSheet'
 import { kitCategories, listText, pixTotal, sellersText, sheetRows } from './pickSummary'
 import { parseBuildConfig, parseCatalogResponse } from '../../api/guards'
 import catalogFixture from '../../test/fixtures/catalog.json'
+import { formatBRL } from '../../lib/money'
 import { useRecommend } from './useRecommend'
 
 const recommended = parseRecommendResponse(recommendFixture)
@@ -142,6 +143,14 @@ describe('kit no resultado', () => {
     const prices = new Map([...byId, ...others.map((id) => loose(id, 1_000))])
     const row = sheetRows(config, prices).find((candidate) => candidate.id === first)
     expect(row?.swapCents).toBe(kit.offer.price_cents - others.length * 1_000)
+  })
+
+  it('diz quanto custa o mesmo PC sem o risco e leva até ele', () => {
+    const pick = parseRecommendResponse(kitFixture).picks[0]
+    if (!pick?.without_risk || pick.config.total_price_cents === null) throw new Error('fixture sem alternativa')
+    render(<MemoryRouter><PickSheet title="Lista" config={pick.config} budgetCents={90_000} catalogById={byId} withoutRisk={pick.without_risk} /></MemoryRouter>)
+    expect(screen.getByText(/Sem esse risco/).textContent).toContain(formatBRL(pick.without_risk.total_price_cents - pick.config.total_price_cents))
+    expect(screen.getByRole('link', { name: 'Ver esse PC' }).getAttribute('href')).toContain(encodeURIComponent(pick.without_risk.component_ids.join(',')))
   })
 
   it('a folha escreve todos os riscos e não diz que está tudo confirmado', () => {

@@ -7,7 +7,7 @@ use serde_json::value::RawValue;
 
 use super::dto::{
     BuildConfigOut, MountRecommendResponse, NextUpgradeOut, PageInfoOut, PickOut,
-    ReviewCandidateOut, ReviewReasonOut,
+    ReviewCandidateOut, ReviewReasonOut, WithoutRiskOut,
 };
 use super::errors::ApiError;
 use super::validation::{PageNumber, Pagination, existing_parts_error};
@@ -470,7 +470,8 @@ pub fn recommend_at(
         .into_iter()
         .map(|pick| {
             let config = materialize(catalog, pick.candidate, request, now_utc_micros);
-            (pick.kind, config)
+            let safer = picks::without_risk(pick.candidate, &found.candidates);
+            (pick.kind, config, safer)
         })
         .collect();
     let cheapest = if recommended.is_empty() {
@@ -482,9 +483,15 @@ pub fn recommend_at(
     let response = MountRecommendResponse {
         picks: picked
             .iter()
-            .map(|(kind, config)| PickOut {
+            .map(|(kind, config, safer)| PickOut {
                 kind: *kind,
                 config: BuildConfigOut::from(config),
+                without_risk: safer.and_then(|candidate| {
+                    Some(WithoutRiskOut {
+                        component_ids: candidate.id.split('|').collect(),
+                        total_price_cents: candidate.total_cents?,
+                    })
+                }),
             })
             .collect(),
         cheapest_available: cheapest.as_ref().map(BuildConfigOut::from),

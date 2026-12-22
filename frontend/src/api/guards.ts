@@ -462,7 +462,12 @@ function parsePageInfo(value: unknown, path: string): PageInfoOut {
 
 function parsePick(value: unknown, path: string): PickOut {
   const o = obj(value, path)
-  return { kind: pickKind(o, 'kind', path), config: parseBuildConfig(o['config'], `${path}.config`) }
+  const safer = o['without_risk'] === null || o['without_risk'] === undefined ? null : obj(o['without_risk'], `${path}.without_risk`)
+  return {
+    kind: pickKind(o, 'kind', path),
+    config: parseBuildConfig(o['config'], `${path}.config`),
+    without_risk: safer && { component_ids: strArray(safer, 'component_ids', path), total_price_cents: num(safer, 'total_price_cents', path) },
+  }
 }
 
 function parseNextUpgrade(value: unknown, path: string): NextUpgradeOut | null {

@@ -6,11 +6,11 @@ use common::without_risky_kits;
 use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::config::default_catalog_path;
-use montador_backend::domain::enums::{ComponentType, RecommendationStatus};
+use montador_backend::domain::enums::{CompatStatus, ComponentType, RecommendationStatus};
 use montador_backend::domain::mount::MountRequest;
 use montador_backend::domain::price::parse_utc_micros;
 use montador_backend::mounting::generator::{Candidate, DEFAULT_MAX_COMBOS, search_at};
-use montador_backend::mounting::picks::{PickKind, choose, next_upgrade, score};
+use montador_backend::mounting::picks::{PickKind, choose, next_upgrade, score, without_risk};
 
 fn shipped() -> Catalog {
     load_catalog_or_unavailable(&default_catalog_path()).unwrap()
@@ -186,4 +186,36 @@ fn the_next_upgrade_is_the_best_value_and_never_worse() {
         assert!(!upgrade.improved.is_empty(), "{budget}");
     }
     assert!(suggested >= 5, "{suggested}");
+}
+
+#[test]
+fn a_risky_option_tells_the_cheapest_equal_without_the_risk() {
+    let catalog = shipped();
+    let now = parse_utc_micros("2026-12-22T18:00:00Z").unwrap();
+    for budget in [90_000, 200_000, 400_000, 800_000] {
+        let found = search_at(
+            &catalog,
+            &MountRequest::new(budget),
+            DEFAULT_MAX_COMBOS,
+            now,
+        )
+        .unwrap();
+        let recommended: Vec<&Candidate<'_>> = found
+            .candidates
+            .iter()
+            .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+            .collect();
+        for pick in choose(&recommended) {
+            let safer = without_risk(pick.candidate, &found.candidates);
+            if pick.candidate.kit.is_none() {
+                assert!(safer.is_none());
+                continue;
+            }
+            let safer = safer.expect("o catálogo tem peças avulsas para todas as faixas");
+            assert!(safer.kit.is_none());
+            assert_eq!(safer.compatibility, CompatStatus::Confirmed);
+            assert!(safer.total_cents > pick.candidate.total_cents);
+            assert!(score(&safer.selection) >= score(&pick.candidate.selection));
+        }
+    }
 }

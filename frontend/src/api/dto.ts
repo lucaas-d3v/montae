@@ -276,9 +276,17 @@ export interface PageInfoOut {
 export const PICK_KINDS = ['cheapest', 'balanced', 'best'] as const
 export type PickKind = (typeof PICK_KINDS)[number]
 
+/** O mesmo nível de PC sem o risco do kit; pode passar do orçamento. */
+export interface WithoutRiskOut {
+  component_ids: string[]
+  total_price_cents: number
+}
+
 export interface PickOut {
   kind: PickKind
   config: BuildConfigOut
+  /** Só em opção de kit com risco. */
+  without_risk: WithoutRiskOut | null
 }
 
 /** Falta medida para conferir a placa de vídeo no gabinete. */

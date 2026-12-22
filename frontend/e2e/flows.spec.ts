@@ -218,6 +218,12 @@ test.describe('Montagem por orçamento', () => {
     const [riskBox, totalBox] = await Promise.all([risk.boundingBox(), sheet(page).locator('p > strong').boundingBox()])
     expect((riskBox?.y ?? 0) + (riskBox?.height ?? 0)).toBeLessThanOrEqual(totalBox?.y ?? 0)
 
+    await risk.getByRole('link', { name: 'Ver esse PC' }).click()
+    const safer = page.getByRole('article', { name: 'Lista de compras' })
+    await expect(safer).toContainText('confirmam que elas funcionam juntas')
+    await expect(safer.getByText('Sai barato porque tem risco')).toHaveCount(0)
+    await page.goBack()
+
     await sheet(page).getByRole('button', { name: 'Editar na bancada' }).click()
     await expect(page.getByRole('complementary', { name: 'Bancada de montagem' })).toContainText(brl(best.total_price_cents))
 

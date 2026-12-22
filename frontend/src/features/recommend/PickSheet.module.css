@@ -229,6 +229,14 @@
   font-size: var(--text-base);
 }
 
+.risks a {
+  color: inherit;
+}
+
+.risks p :global(.num) {
+  white-space: nowrap;
+}
+
 .risks ul {
   display: flex;
   flex-direction: column;

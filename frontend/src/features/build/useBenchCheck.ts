@@ -26,7 +26,7 @@ export function useBenchCheck(componentIds: readonly string[], ownedIds: readonl
     const controller = new AbortController()
     const timer = setTimeout(() => {
       const [ids = [], owned = [], how = []] = key.split('#').map((list) => list.split('|').filter(Boolean))
-      postCheck(ids, owned, { pix: how.includes('pix'), safe: how.includes('seguro') }, controller.signal)
+      postCheck(ids, owned, { pix: how.includes('pix'), safe: how.includes('seguro'), work: false }, controller.signal)
         .then((data) => setResult({ key, data }))
         .catch((error: unknown) => {
           if (toApiFailure(error).kind !== 'aborted') setResult({ key, data: null })

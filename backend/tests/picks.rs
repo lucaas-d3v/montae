@@ -6,11 +6,13 @@ use common::without_risky_kits;
 use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::config::default_catalog_path;
-use montador_backend::domain::enums::{CompatStatus, ComponentType, RecommendationStatus};
+use montador_backend::domain::enums::{CompatStatus, ComponentType, RecommendationStatus, Usage};
 use montador_backend::domain::mount::MountRequest;
 use montador_backend::domain::price::parse_utc_micros;
 use montador_backend::mounting::generator::{Candidate, DEFAULT_MAX_COMBOS, search_at};
-use montador_backend::mounting::picks::{PickKind, choose, next_upgrade, score, without_risk};
+use montador_backend::mounting::picks::{
+    Pick, PickKind, choose, next_upgrade, score, without_risk,
+};
 
 fn shipped() -> Catalog {
     load_catalog_or_unavailable(&default_catalog_path()).unwrap()
@@ -26,14 +28,14 @@ fn options(catalog: &Catalog, budget_cents: u128) -> Vec<(PickKind, u128, String
         .iter()
         .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
         .collect();
-    choose(&recommended)
+    choose(&recommended, Usage::Games)
         .into_iter()
         .map(|pick| {
             (
                 pick.kind,
                 pick.candidate.total_cents.unwrap(),
                 pick.candidate.id.clone(),
-                score(&pick.candidate.selection).unwrap(),
+                score(&pick.candidate.selection, Usage::Games).unwrap(),
             )
         })
         .collect()
@@ -142,12 +144,13 @@ fn the_next_upgrade_is_the_best_value_and_never_worse() {
             .candidates
             .iter()
             .partition(|c| c.recommendation_status == RecommendationStatus::Recommended);
-        let best = choose(&recommended).last().unwrap().candidate;
+        let best = choose(&recommended, Usage::Games).last().unwrap().candidate;
         // Com orçamento de sobra, as mesmas peças seriam recomendadas: é o universo da sugestão.
         let roomy = MountRequest::new(budget + budget / 2);
         let affordable = search_at(&catalog, &roomy, DEFAULT_MAX_COMBOS, at).unwrap();
         let rate = |candidate: &Candidate<'_>| {
-            let gain = i64::from(score(&candidate.selection)?) - i64::from(score(&best.selection)?);
+            let gain = i64::from(score(&candidate.selection, Usage::Games)?)
+                - i64::from(score(&best.selection, Usage::Games)?);
             let extra = candidate.total_cents? as i64 - best.total_cents? as i64;
             (extra > 0 && gain >= 6).then(|| gain as f64 / extra as f64)
         };
@@ -169,7 +172,7 @@ fn the_next_upgrade_is_the_best_value_and_never_worse() {
                 Some(top.map_or(rate, |top| top.max(rate)))
             });
 
-        let upgrade = next_upgrade(best, &others, budget);
+        let upgrade = next_upgrade(best, &others, budget, Usage::Games);
         assert_eq!(upgrade.is_some(), expected.is_some(), "{budget}");
         let Some(upgrade) = upgrade else { continue };
         suggested += 1;
@@ -205,8 +208,8 @@ fn a_risky_option_tells_the_cheapest_equal_without_the_risk() {
             .iter()
             .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
             .collect();
-        for pick in choose(&recommended) {
-            let safer = without_risk(pick.candidate, &found.candidates);
+        for pick in choose(&recommended, Usage::Games) {
+            let safer = without_risk(pick.candidate, &found.candidates, Usage::Games);
             if pick.candidate.kit.is_none() {
                 assert!(safer.is_none());
                 continue;
@@ -215,7 +218,49 @@ fn a_risky_option_tells_the_cheapest_equal_without_the_risk() {
             assert!(safer.kit.is_none());
             assert_eq!(safer.compatibility, CompatStatus::Confirmed);
             assert!(safer.total_cents > pick.candidate.total_cents);
-            assert!(score(&safer.selection) >= score(&pick.candidate.selection));
+            assert!(
+                score(&safer.selection, Usage::Games)
+                    >= score(&pick.candidate.selection, Usage::Games)
+            );
+        }
+    }
+}
+
+#[test]
+fn for_work_a_card_only_comes_with_a_cpu_that_needs_one() {
+    let catalog = shipped();
+    let now = parse_utc_micros("2026-12-22T18:00:00Z").unwrap();
+    for budget in [200_000, 300_000, 400_000, 800_000] {
+        let found = search_at(
+            &catalog,
+            &MountRequest::new(budget),
+            DEFAULT_MAX_COMBOS,
+            now,
+        )
+        .unwrap();
+        let recommended: Vec<&Candidate<'_>> = found
+            .candidates
+            .iter()
+            .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+            .collect();
+        let work = choose(&recommended, Usage::Work);
+        let games = choose(&recommended, Usage::Games);
+        // O mais barato é o mesmo: o uso só muda o que conta como melhor.
+        assert_eq!(work[0].candidate.id, games[0].candidate.id);
+        let best = |picks: &[Pick<'_, '_>], usage| {
+            score(&picks.last().unwrap().candidate.selection, usage).unwrap()
+        };
+        assert!(best(&work, Usage::Work) >= best(&games, Usage::Work));
+        for pick in work {
+            let selection = pick.candidate.selection;
+            if selection.gpu.is_some() {
+                assert_eq!(
+                    selection.cpu.specs.get("integrated_graphics"),
+                    Some("no"),
+                    "{}",
+                    pick.candidate.id
+                );
+            }
         }
     }
 }

@@ -1,4 +1,4 @@
-use super::enums::Currency;
+use super::enums::{Currency, Usage};
 
 /// Como a pessoa vai comprar: muda qual oferta vale para cada peça.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -24,6 +24,7 @@ pub struct MountRequest {
     pub store_sold_only: bool,
     /// Preservado no contrato. Como o preço é sempre o desempate, não altera a ordem observável.
     pub prefer_lower_price: bool,
+    pub usage: Usage,
 }
 
 impl MountRequest {
@@ -36,6 +37,7 @@ impl MountRequest {
             pay_with_pix: false,
             store_sold_only: false,
             prefer_lower_price: true,
+            usage: Usage::Games,
         }
     }
     pub const fn buying(&self) -> Buying {

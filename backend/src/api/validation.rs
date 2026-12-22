@@ -7,7 +7,7 @@
 use axum::http::{HeaderMap, header};
 
 use super::errors::ApiError;
-use crate::domain::enums::Currency;
+use crate::domain::enums::{Currency, Usage};
 use crate::domain::mount::MountRequest;
 use crate::mounting::generator::MountOptionError;
 use crate::py::json::{JsonError, PyValue, dumps, loads_bytes};
@@ -323,6 +323,25 @@ fn validate_currency(value: Option<&PyValue>, errors: &mut Vec<PyValue>) -> Curr
     Currency::Brl
 }
 
+fn validate_usage(value: Option<&PyValue>, errors: &mut Vec<PyValue>) -> Usage {
+    let Some(value) = value else {
+        return Usage::Games;
+    };
+    if let PyValue::Str(text) = value
+        && let Some(usage) = Usage::parse(text)
+    {
+        return usage;
+    }
+    errors.push(error_with_ctx(
+        "enum",
+        loc("body", &[PyValue::str("usage")]),
+        "Input should be 'games' or 'work'",
+        value.clone(),
+        PyValue::object([("expected", PyValue::str("'games' or 'work'"))]),
+    ));
+    Usage::Games
+}
+
 fn validate_existing(
     value: Option<&PyValue>,
     field: &'static str,
@@ -491,7 +510,7 @@ fn validate_bool(
 }
 
 fn validate_body(input: &BodyInput, errors: &mut Vec<PyValue>) -> MountRequest {
-    const KNOWN: [&str; 7] = [
+    const KNOWN: [&str; 8] = [
         "budget_cents",
         "currency",
         "must_use_existing",
@@ -499,6 +518,7 @@ fn validate_body(input: &BodyInput, errors: &mut Vec<PyValue>) -> MountRequest {
         "pay_with_pix",
         "prefer_lower_price",
         "store_sold_only",
+        "usage",
     ];
     let not_an_object = |value: PyValue, errors: &mut Vec<PyValue>| {
         errors.push(error(
@@ -551,6 +571,7 @@ fn validate_body(input: &BodyInput, errors: &mut Vec<PyValue>) -> MountRequest {
         false,
         errors,
     );
+    let usage = validate_usage(value.get("usage"), errors);
     for (name, item) in fields {
         if !KNOWN.contains(&name.as_str()) {
             errors.push(error(
@@ -569,6 +590,7 @@ fn validate_body(input: &BodyInput, errors: &mut Vec<PyValue>) -> MountRequest {
         pay_with_pix,
         store_sold_only,
         prefer_lower_price,
+        usage,
     }
 }
 

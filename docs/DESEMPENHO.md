@@ -15,12 +15,16 @@ montagens entre si e escolher as opções em destaque.
 
 Fica em `backend/crates/core/src/mounting/picks.rs` e vai de 0 a 100:
 
-| Parte | Pontos |
-| --- | --- |
-| Placa de vídeo | classificação × 6 |
-| Processador | classificação × 2 |
-| RAM | 12 com 16 GB ou mais |
-| SSD | 8 com 480 GB ou mais; 3 com 240 GB ou mais |
+| Parte | Jogos (`games`) | Estudo e trabalho (`work`) |
+| --- | --- | --- |
+| Placa de vídeo | classificação × 6 | não vale pontos |
+| Processador | classificação × 2 | classificação × 6 |
+| RAM, com 16 GB ou mais | 12 | 24 |
+| SSD, com 480 GB ou mais | 8 | 16 |
+| SSD, com 240 GB ou mais | 3 | 8 |
+
+Os pesos são uma escolha editorial, como a classificação. Em estudo e trabalho, a placa de vídeo só aparece quando o
+processador não tem vídeo integrado. Quem edita vídeo ou usa 3D depende dela e deve escolher Jogos.
 
 ## Opções
 

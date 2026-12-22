@@ -6,6 +6,11 @@ import { MAX_BUDGET_CENTS, formatBRL, isPlausibleBudget, parseBRLInput } from '.
 import { DEFAULT_BUYING, type Buying } from '../../lib/url'
 import styles from './BudgetForm.module.css'
 
+const USES = [
+  { work: false, title: 'Jogos', hint: 'O dinheiro vai primeiro para a placa de vídeo.' },
+  { work: true, title: 'Estudo e trabalho', hint: 'O dinheiro vai para processador, memória e SSD.' },
+] as const
+
 const MODES = [
   { safe: false, title: 'Econômico', hint: 'Menor preço: aceita parceiros das lojas e kits com risco, sempre avisados.' },
   { safe: true, title: 'Seguro', hint: 'Só o que a própria loja vende. Sai mais caro.' },
@@ -45,7 +50,7 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
   // A escolha marca na hora do toque, sem esperar o endereço da página mudar.
   const [chosen, setChosen] = useState(buying)
   const [synced, setSynced] = useState(buying)
-  if (synced.pix !== buying.pix || synced.safe !== buying.safe) {
+  if (synced.pix !== buying.pix || synced.safe !== buying.safe || synced.work !== buying.work) {
     setSynced(buying)
     setChosen(buying)
   }
@@ -108,6 +113,18 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
       </div>
       {onBuying ? (
         <>
+          <fieldset className={styles.modes}>
+            <legend className={styles.presetsLabel}>Para que é o PC?</legend>
+            {USES.map((use) => (
+              <label key={use.title} className={styles.mode} data-checked={chosen.work === use.work}>
+                <input type="radio" name="uso" checked={chosen.work === use.work} onChange={() => choose({ ...chosen, work: use.work })} />
+                <span>
+                  {use.title}
+                  <span className={styles.hint}>{use.hint}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
           <fieldset className={styles.modes}>
             <legend className={styles.presetsLabel}>Como prefere comprar?</legend>
             {MODES.map((mode) => (

@@ -80,7 +80,7 @@ describe('peças já tenho no resultado', () => {
   it('no modo PIX, a folha usa a oferta do PIX e ainda sabe o total no cartão', () => {
     const catalog = parseCatalogResponse(catalogFixture)
     const byId = new Map(catalog.components.map((component) => [component.id, component]))
-    const rows = sheetRows(firstConfig, catalogFor(byId, { pix: true, safe: false }))
+    const rows = sheetRows(firstConfig, catalogFor(byId, { pix: true, safe: false, work: false }))
     const sum = rows.reduce((total, row) => total + (row.cents ?? 0), 0)
     const pix = pixTotal(rows)
     expect(pix?.cents).toBe(sum)
@@ -93,7 +93,7 @@ describe('peças já tenho no resultado', () => {
   it('no modo seguro, só valem ofertas da própria loja, e a folha diz quem vende', () => {
     const catalog = parseCatalogResponse(catalogFixture)
     const byId = new Map(catalog.components.map((component) => [component.id, component]))
-    const safe = catalogFor(byId, { pix: false, safe: true })
+    const safe = catalogFor(byId, { pix: false, safe: true, work: false })
     for (const component of safe.values()) {
       const offer = component.prices.find((price) => price.id === component.price_id)
       expect(component.price_cents === null || offer?.sold_by === 'store', component.id).toBe(true)

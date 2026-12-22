@@ -597,9 +597,26 @@ async fn openapi_matches_the_routes_actually_served() {
             "owned_component_ids",
             "pay_with_pix",
             "prefer_lower_price",
-            "store_sold_only"
+            "store_sold_only",
+            "usage"
         ]
     );
+}
+
+#[tokio::test]
+async fn usage_accepts_only_games_or_work() {
+    let app = client();
+    for usage in ["games", "work"] {
+        let body = json!({"budget_cents": 1_000_000, "usage": usage});
+        let reply = post_json(&app, RECOMMEND, body).await;
+        assert_eq!(reply.status, StatusCode::OK, "{usage}");
+    }
+    for usage in [json!("office"), json!(1), Value::Null] {
+        let body = json!({"budget_cents": 1_000_000, "usage": usage});
+        let reply = post_json(&app, RECOMMEND, body).await;
+        assert_eq!(reply.status, StatusCode::UNPROCESSABLE_ENTITY, "{usage}");
+        assert_error_shape(&reply.json(), "VALIDATION_ERROR");
+    }
 }
 
 #[tokio::test]

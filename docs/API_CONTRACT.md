@@ -172,6 +172,9 @@ Campos:
 - `pay_with_pix` (opcional): booleano, padrão `false`. Orçamento, totais e escolha de oferta pelo preço no PIX.
 - `store_sold_only` (opcional): booleano, padrão `false`. É o modo seguro do site: só valem ofertas nacionais com
   `sold_by: "store"`. Peça sem oferta assim sai da busca; se foi fixada em `must_use_existing`, entra sem preço.
+- `usage` (opcional): `games` (padrão) ou `work`. Muda só a nota que escolhe `picks`, `without_risk` e `next_upgrade`: em
+  `work`, a placa de vídeo não vale pontos (`docs/DESEMPENHO.md`). Elegibilidade, `configs` e a montagem `cheapest` não
+  mudam. Outro valor retorna `422 VALIDATION_ERROR`.
 - `prefer_lower_price` (opcional): booleano, padrão `true`. Preservado para a
   ordenação/score; não altera os critérios de elegibilidade.
 - Campos desconhecidos são rejeitados com `422 VALIDATION_ERROR`.

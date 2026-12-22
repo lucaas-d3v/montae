@@ -7,7 +7,7 @@ import { createReadStream } from 'node:fs'
 import { createServer, request as httpRequest } from 'node:http'
 import { extname, join, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { API_GATEWAY, GUIDE_API, SITE_ORIGIN, SLEEPY_SITE_ORIGIN, WAKE_MS, fileExists, guideHeaders, guideRules, resolveFile } from './static-host.ts'
+import { API_GATEWAY, GUIDE_API, SITE_ORIGIN, SLEEPY_SITE_ORIGIN, WAKE_MS, fileExists, guideHeaders, resolveFile } from './static-host.ts'
 
 const root = resolve(process.argv[2] ?? 'dist')
 const backend = process.env['STATIC_E2E_BACKEND'] ?? 'http://127.0.0.1:18080'
@@ -21,15 +21,15 @@ const headers = guideHeaders().map((header) => {
   if (header.path !== '/*') throw new Error(`caminho de header não simulado: ${header.path}`)
   return [header.name, header.value.replaceAll(GUIDE_API, API_GATEWAY)] as const
 })
-const rules = guideRules('main')
 const exists = fileExists(root)
 
 const site = () =>
   createServer((req, res) => {
     for (const [name, value] of headers) res.setHeader(name, value)
-    const file = resolveFile(decodeURIComponent(new URL(req.url ?? '/', SITE_ORIGIN).pathname), exists, rules, true)
+    const file = resolveFile(decodeURIComponent(new URL(req.url ?? '/', SITE_ORIGIN).pathname), exists, [], true)
     if (!file) {
-      res.writeHead(404).end('Not Found')
+      res.writeHead(404, { 'content-type': TYPES['.html'] })
+      createReadStream(join(root, '404.html')).pipe(res)
       return
     }
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' })

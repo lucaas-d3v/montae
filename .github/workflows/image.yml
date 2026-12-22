@@ -1,4 +1,4 @@
-# Imagem de produção do Render (Dockerfile.render): build, nginx -t, /health e limite 429 por cliente.
+# Imagem de produção do Render (Dockerfile.render): build, nginx -t, status das rotas, /health e limite 429 por cliente.
 # Roda só quando muda algo que o CI principal não exercita (Dockerfiles, nginx, script de início, manifestos),
 # em todo push para main e quando acionada à mão, para não gastar a cota de minutos à toa.
 name: Imagem do Render
@@ -20,6 +20,7 @@ on:
       - backend/Cargo.lock
       - backend/crates/*/Cargo.toml
       - tools/smoke-render-image.sh
+      - tools/smoke-rotas.sh
       - .github/workflows/image.yml
   workflow_dispatch:
 
@@ -48,7 +49,7 @@ jobs:
           push: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: nginx, /health e 429
+      - name: nginx, rotas, /health e 429
         env:
           SKIP_BUILD: "1"
         run: tools/smoke-render-image.sh montae-render:smoke

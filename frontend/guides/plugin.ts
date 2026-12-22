@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import { goatcounterUrl } from '../src/lib/goatcounter.ts'
-import { appPages, renderAppPage, renderGuide, renderRobots, renderSitemap, resolveSiteUrl, searchPages, type GuidesData } from './render.ts'
+import { UNLISTED_PAGES, appPages, renderAppPage, renderGuide, renderNotFound, renderRobots, renderSitemap, resolveSiteUrl, searchPages, type GuidesData } from './render.ts'
 
 const here = import.meta.dirname
 const FONT = join(here, '../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')
 
-/** Preenche a URL pública do index.html e, no build, emite as páginas de busca, o sitemap e o robots.txt. */
+/** Preenche a URL pública do index.html e, no build, emite as páginas de busca, uma por rota do app, a 404, o sitemap e o robots.txt. */
 export function guidesPlugin(env: Record<string, string>): Plugin {
   const siteUrl = resolveSiteUrl(env['VITE_SITE_URL'])
   const countUrl = goatcounterUrl(env['VITE_GOATCOUNTER'])
@@ -29,7 +29,8 @@ export function guidesPlugin(env: Record<string, string>): Plugin {
       const html = String(index.source)
       const files: [string, string][] = [
         ...pages.map((page): [string, string] => [`${page.slug}.html`, renderGuide(page, pages, { siteUrl, cssHref, apiBase: env['VITE_API_BASE'], countUrl })]),
-        ...apps.map((page): [string, string] => [`${page.path.slice(1)}.html`, renderAppPage(html, page, siteUrl)]),
+        ...[...apps, ...UNLISTED_PAGES].map((page): [string, string] => [`${page.path.slice(1)}.html`, renderAppPage(html, page, siteUrl)]),
+        ['404.html', renderNotFound(html, pages, { siteUrl, cssHref })],
         ['sitemap.xml', renderSitemap(pages, apps, siteUrl)],
         ['robots.txt', renderRobots(siteUrl)],
       ]

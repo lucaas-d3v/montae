@@ -49,16 +49,14 @@ código escolhido, como `montae`. É opcional: sem ela, nada é contado. O texto
 
 As variáveis `VITE_` entram nos arquivos durante o build. Mudou uma, precisa de build novo.
 
-### 3. A regra de rota
+### 3. Rotas: nenhuma regra
 
-No site estático, em Redirects/Rewrites:
+Deixe Redirects/Rewrites vazio. O build gera um arquivo para cada rota do app, peça e guia, e um `404.html` para o resto, então
+o Render já responde 200 para o que existe e 404 para o que não existe.
 
-| Source | Destination | Action |
-| --- | --- | --- |
-| `/*` | `/index.html` | Rewrite |
-
-Arquivo que existe tem prioridade sobre a regra ([Render](https://render.com/docs/redirects-rewrites)). Não crie regra para
-`/r/`: com `VITE_API_BASE` definida, os botões de loja já apontam para a API, no app e nos guias.
+Não crie a regra `/*` → `/index.html`, comum em apps React: com ela, todo endereço errado abre o início com status 200, e o
+Google passa a guardar páginas que não existem. Também não crie regra para `/r/`: com `VITE_API_BASE` definida, os botões de
+loja já apontam para a API, no app e nos guias.
 
 ### 4. Os headers
 
@@ -94,6 +92,8 @@ curl -s $SITE/sitemap.xml | grep -c "<loc>$SITE/"                     # maior qu
 curl -s $SITE/pc-ate-4000-reais | grep -o '<title>[^<]*'              # PC até R$ 4.000: ...
 curl -s $SITE/pc-ate-4000-reais | grep -o "$API/r/[^\"]*" | head -1    # link de loja na API
 curl -s $SITE/catalogo/cpu-amd-ryzen-5-5500 | grep -o '<title>[^<]*'  # Ryzen 5 5500: preço e ficha
+for p in /montar /montar/orcamento /montar/lista /catalogo /catalogo/; do curl -s -o /dev/null -w "%{http_code} $p\n" $SITE$p; done  # 200 em todas
+for p in /nao-existe /catalogo/nao-existe; do curl -s -w "\n%{http_code} $p\n" $SITE$p | grep -o '<title>[^<]*\|^404 .*'; done  # Página não encontrada e 404
 curl -sI $SITE/ | grep -i content-security-policy
 curl -s -m 90 -o /dev/null -D - -H "Origin: $SITE" $API/health | grep -i access-control-allow-origin  # o endereço do site
 ```
@@ -105,22 +105,20 @@ No navegador:
 - Depois de 15 minutos sem visita, a home abre na hora. Ao montar, o aviso "Acordando o servidor" surge em 3 segundos e a
   montagem conclui em cerca de um minuto. O teste local simula a demora, mas não o que o Render responde enquanto acorda.
 
-### Se um guia ou uma peça abrir com o título do início
+### Se uma página que existe responder 404
 
-A documentação do Render não diz se `/pagina` abre `pagina.html`. Em 22/12/2026, os sites de exemplo do próprio Render
-abriam ([com](https://jekyll.onrender.com/jekyll/update/2019/01/04/welcome-to-jekyll.html) e
-[sem](https://jekyll.onrender.com/jekyll/update/2019/01/04/welcome-to-jekyll) a extensão). Se aqui não abrir, crie estas
-regras **acima** da regra `/*`, porque vale a primeira que combina:
+A documentação do Render não diz se `/pagina` abre `pagina.html`, nem fala do `404.html`. Em 22/12/2026, o site de exemplo do
+próprio Render fazia os dois: abria a mesma página
+[com](https://jekyll.onrender.com/jekyll/update/2019/01/04/welcome-to-jekyll.html) e
+[sem](https://jekyll.onrender.com/jekyll/update/2019/01/04/welcome-to-jekyll) a extensão, também com barra no final, e
+respondia status 404 com o `404.html` do site em um [endereço que não existe](https://jekyll.onrender.com/nao-existe). Se
+aqui os guias, `/montar` ou `/catalogo` não abrirem, crie esta regra, que vale para todas as páginas:
 
 | Source | Destination | Action |
 | --- | --- | --- |
-| `/pc-ate-*` | `/pc-ate-*.html` | Rewrite |
-| `/comparar-*` | `/comparar-*.html` | Rewrite |
-| `/como-montar-pc` | `/como-montar-pc.html` | Rewrite |
-| `/placa-mae-para-*` | `/placa-mae-para-*.html` | Rewrite |
-| `/catalogo/*` | `/catalogo/*.html` | Rewrite |
+| `/*` | `/*.html` | Rewrite |
 
-Com elas, o endereço de uma peça que não existe responde 404 do Render, e não a nossa página.
+Ela só troca o arquivo servido, então confira de novo o status 404 depois de criá-la.
 
 ## Domínio próprio
 
@@ -128,7 +126,10 @@ Adicione o domínio ao site estático, em Settings → Custom Domains. Depois tr
 acrescente o domínio a `MONTADOR_CORS_ORIGINS`, mantendo o endereço `onrender.com` enquanto ele estiver no ar. `www` e o
 domínio sem `www` são origens diferentes.
 
-## Limite conhecido
+## Limites conhecidos
+
+O Render também abre o `404.html` pelo próprio endereço, `/404`, com status 200. A página leva `noindex`, então não vai para o
+Google.
 
 O limite de consultas por visitante é do Nginx, e a resposta 429 dele não leva CORS. No site estático, quem passar do limite
 vê o erro de conexão em vez de "Muitas consultas seguidas".

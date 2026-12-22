@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_SITE_URL, appPages, guidePages, renderAppPage, renderGuide, renderRobots, renderSitemap, resolveSiteUrl, searchPages, type GuidesData } from '../guides/render.ts'
+import { DEFAULT_SITE_URL, UNLISTED_PAGES, appPages, guidePages, renderAppPage, renderGuide, renderNotFound, renderRobots, renderSitemap, resolveSiteUrl, searchPages, type GuidesData } from '../guides/render.ts'
 
 const root = join(import.meta.dirname, '..')
 const read = <T>(path: string): T => JSON.parse(readFileSync(join(root, path), 'utf8')) as T
@@ -115,9 +115,12 @@ describe('páginas do app com título próprio', () => {
   const apps = appPages(data)
 
   // Falhou? O catálogo mudou: rode `bash scripts/capture-guides.sh`.
-  it('há uma por peça do catálogo, com título e endereço únicos', () => {
+  it('há uma por peça do catálogo e nenhuma a mais: peça arquivada vira 404 e sai do sitemap', () => {
     const ids = read<{ components: { id: string }[] }>('../data/catalog.json').components.map(({ id }) => `/catalogo/${id}`)
-    expect(apps.map((page) => page.path)).toEqual(expect.arrayContaining(ids))
+    expect(apps.map((page) => page.path).filter((path) => path.startsWith('/catalogo/')).sort()).toEqual(ids.sort())
+    const archived = read<{ components: { id: string }[] }>('../data/catalog-archive.json').components.map(({ id }) => `/catalogo/${id}`)
+    const sitemap = renderSitemap(pages, apps, siteUrl)
+    for (const path of archived.filter((path) => !ids.includes(path))) expect(sitemap).not.toContain(`${path}</loc>`)
     expect(new Set(apps.map((page) => page.title)).size).toBe(apps.length)
   })
 
@@ -129,6 +132,31 @@ describe('páginas do app com título próprio', () => {
     expect(page.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${siteUrl}/catalogo/cpu-amd-ryzen-5-5500`)
     expect(page.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('Ryzen 5 5500')
     expect(page.querySelector('#root')).toBeTruthy()
+  })
+
+  it('o início tem o próprio canonical; atalhos apontam para a página principal', () => {
+    const canonical = (html: string) => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('link[rel="canonical"]')].map((link) => link.getAttribute('href'))
+    expect(canonical(index)).toEqual(['__SITE_URL__/'])
+    for (const page of UNLISTED_PAGES) {
+      const html = renderAppPage(index, page, siteUrl)
+      expect(canonical(html), page.path).toEqual(page.canonical ? [`${siteUrl}${page.canonical}`] : [])
+      expect(html.includes('content="noindex"'), page.path).toBe(!page.canonical)
+      expect(renderSitemap(pages, apps, siteUrl)).not.toContain(`${siteUrl}${page.path}</loc>`)
+    }
+  })
+
+  it('a página 404 não é indexada e, sem JavaScript, leva a orçamento, catálogo e guias', () => {
+    const html = renderNotFound(index, pages, { siteUrl, cssHref: '/assets/g.css' })
+    const page = new DOMParser().parseFromString(html, 'text/html')
+    expect(page.title).toBe('Página não encontrada · Montaê')
+    expect(page.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex')
+    expect(page.querySelector('link[rel="canonical"], meta[property="og:url"]')).toBeNull()
+    // O app monta em #root vazio: não há marcação para o React conferir nem texto que pisque antes dele.
+    expect(page.querySelector('#root')?.childNodes).toHaveLength(0)
+    // DOMParser não executa scripts, então trata <noscript> como marcação comum.
+    const links = [...page.querySelectorAll('body noscript a')].map((link) => link.getAttribute('href'))
+    expect(links).toEqual(expect.arrayContaining(['/', '/montar/orcamento', '/catalogo', ...pages.map(({ slug }) => `/${slug}`)]))
+    expect(page.querySelectorAll('body noscript h1')).toHaveLength(1)
   })
 })
 

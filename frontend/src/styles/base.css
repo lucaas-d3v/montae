@@ -103,6 +103,10 @@ code,
   transform: translateY(0);
 }
 
+.no-script {
+  padding-top: var(--space-4);
+}
+
 .page {
   padding-block: var(--space-8) var(--space-16);
 }

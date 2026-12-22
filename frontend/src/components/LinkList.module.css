@@ -1,0 +1,21 @@
+.title {
+  font-size: var(--text-lg);
+}
+
+.title + p {
+  margin-top: var(--space-2);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+  margin-top: var(--space-2);
+}
+
+.list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  overflow-wrap: anywhere;
+}

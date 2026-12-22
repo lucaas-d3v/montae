@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Recaptura as fixtures de src/test/fixtures/ a partir do backend Rust real, com o catálogo do repositório
-# e relógio fixo no `updated_at` do catálogo.
+# e relógio fixo no `updated_at` do catálogo. `catalog.json` também é a fonte do HTML das páginas do app no build
+# (guides/plugin.ts): rode sempre que o catálogo mudar.
 #
 #   bash scripts/capture-fixtures.sh
 set -euo pipefail

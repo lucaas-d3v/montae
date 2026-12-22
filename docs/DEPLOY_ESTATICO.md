@@ -92,7 +92,8 @@ curl -s $SITE/sitemap.xml | grep -c "<loc>$SITE/"                     # maior qu
 curl -s $SITE/pc-ate-4000-reais | grep -o '<title>[^<]*'              # PC até R$ 4.000: ...
 curl -s $SITE/pc-ate-4000-reais | grep -o "$API/r/[^\"]*" | head -1    # link de loja na API
 curl -s $SITE/catalogo/cpu-amd-ryzen-5-5500 | grep -o '<title>[^<]*'  # Ryzen 5 5500: preço e ficha
-for p in /montar /montar/orcamento /montar/lista /catalogo /catalogo/; do curl -s -o /dev/null -w "%{http_code} $p\n" $SITE$p; done  # 200 em todas
+curl -s $SITE/catalogo/cpu-amd-ryzen-5-5500 | grep -o '<h1[^<]*'       # Ryzen 5 5500, já no HTML
+for p in /guias /montar /montar/orcamento /montar/lista /catalogo /catalogo/; do curl -s -o /dev/null -w "%{http_code} $p\n" $SITE$p; done  # 200 em todas
 for p in /nao-existe /catalogo/nao-existe; do curl -s -w "\n%{http_code} $p\n" $SITE$p | grep -o '<title>[^<]*\|^404 .*'; done  # Página não encontrada e 404
 curl -sI $SITE/ | grep -i content-security-policy
 curl -s -m 90 -o /dev/null -D - -H "Origin: $SITE" $API/health | grep -i access-control-allow-origin  # o endereço do site

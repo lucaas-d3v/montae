@@ -28,12 +28,14 @@ export function OfferList({ offers, now }: OfferListProps) {
     <div>
       <ul className={styles.list}>
         {offers.map((offer, index) => {
-          const state = priceStateOf(offerPrice(offer))
+          const seen = priceStateOf(offerPrice(offer))
+          // O HTML do build não sabe quando será lido: não chama preço nenhum de recente nem conta os dias.
+          const state = import.meta.env.SSR && seen === 'registered' ? 'aging' : seen
           const label = PRICE_STATE_LABELS[state]
           const notice = state === 'aging' ? priceNotice(offer.last_updated_iso8601) : null
           const pix = pixText(offer.pix_price_cents, offer.currency)
           const imported = importText(offer.import_tax_cents, offer.currency)
-          const days = daysSince(offer.last_updated_iso8601, now)
+          const days = import.meta.env.SSR ? null : daysSince(offer.last_updated_iso8601, now)
           const stock = availability(offer.in_stock)
           return (
             <li key={`${offer.store}-${index}`} className={styles.offer}>

@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { ComponentType } from '../api/dto'
 import type { RecommendParams } from '../api/endpoints'
+import { Keep, Kept } from '../components/Kept'
 import { useBuildBudget } from '../features/build/useBuild'
 import { useCatalog, useCatalogIndex } from '../features/catalog/catalogStore'
 import { catalogFor } from '../features/catalog/price'
@@ -40,20 +41,22 @@ function Sample() {
 
 function PartLinks() {
   const catalog = useCatalog()
-  if (catalog.status !== 'ready') return null
+  if (catalog.status !== 'ready') return <Kept name="tipos" />
   if (catalog.data.components.length === 0) return <p className="text-secondary">O catálogo está indisponível agora. Tente de novo mais tarde.</p>
   const counts = new Map<ComponentType, number>()
   for (const component of catalog.data.components) counts.set(component.component_type, (counts.get(component.component_type) ?? 0) + 1)
   return (
-    <ul className={styles.parts}>
-      {SLOT_ORDER.filter((slot) => counts.has(slot)).map((slot) => (
-        <li key={slot}>
-          <Link to={`/catalogo?tipo=${slot}`}>
-            {CATEGORY_PLURAL[slot]} <span className="num">({counts.get(slot)})</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <Keep name="tipos">
+      <ul className={styles.parts}>
+        {SLOT_ORDER.filter((slot) => counts.has(slot)).map((slot) => (
+          <li key={slot}>
+            <Link to={`/catalogo?tipo=${slot}`}>
+              {CATEGORY_PLURAL[slot]} <span className="num">({counts.get(slot)})</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Keep>
   )
 }
 

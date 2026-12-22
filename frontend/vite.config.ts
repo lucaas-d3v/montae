@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
+import { guideLinksPlugin } from './guides/links.ts'
 import { guidesPlugin } from './guides/plugin.ts'
 
 // Em desenvolvimento e no preview, /api, /health e /r/ são encaminhados ao backend Rust na mesma origem.
@@ -13,7 +14,7 @@ export default defineConfig(({ command, mode }) => {
     console.warn('\nAviso: VITE_API_BASE não definida; o build chamará a API na mesma origem. Em hospedagem separada, defina a URL da API no ambiente de build.\n')
   }
   return {
-    plugins: [react(), guidesPlugin(env)],
+    plugins: [react(), guideLinksPlugin(), guidesPlugin(env)],
     server: { proxy },
     preview: { proxy },
   }

@@ -42,6 +42,7 @@ export function SiteFooter() {
           <Link to="/catalogo">Peças e preços</Link>
           <Link to="/como-funciona">Como funciona</Link>
           {/* Páginas estáticas geradas no build, fora do React Router. */}
+          <a href="/guias">Todos os guias</a>
           <a href="/como-montar-pc">Como montar o PC</a>
           <a href="/pc-ate-2000-reais">PC até R$ 2.000</a>
           <a href="/pc-ate-2500-reais">PC até R$ 2.500</a>
@@ -55,7 +56,7 @@ export function SiteFooter() {
           <Link to="/privacidade">Privacidade</Link>
           <Link to="/afiliados">Aviso de afiliados</Link>
         </nav>
-        <EngineStatus />
+        {import.meta.env.SSR ? null : <EngineStatus />}
       </div>
     </footer>
   )

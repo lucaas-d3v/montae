@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { ComponentOut, PartOption } from '../../api/dto'
+import { Controls } from '../../components/Kept'
 import { Badge } from '../../components/ui/Badge'
 import { Icon } from '../../components/ui/Icon'
 import { HEADLINE_SPECS, checkText, specLabel, specValue } from '../../lib/labels'
@@ -74,7 +75,7 @@ export function ComponentCard({ component, action, fit }: ComponentCardProps) {
       </div>
       <div className={styles.side}>
         <PriceTag component={component} />
-        {action ? <div className={styles.action}>{action}</div> : null}
+        {action ? <div className={styles.action}><Controls>{action}</Controls></div> : null}
       </div>
     </article>
   )

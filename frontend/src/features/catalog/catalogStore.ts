@@ -49,6 +49,11 @@ export function retryCatalog(): void {
   loadCatalog()
 }
 
+/** Só no build: as páginas saem com o catálogo capturado, sem chamar a API. */
+export function seedCatalog(data: CatalogResponse): void {
+  snapshot = { status: 'ready', data, byId: new Map(data.components.map((component) => [component.id, component])) }
+}
+
 /** Só para testes: volta ao estado inicial entre cenários. */
 export function resetCatalogStore(): void {
   snapshot = { status: 'idle' }
@@ -56,7 +61,7 @@ export function resetCatalogStore(): void {
 }
 
 export function useCatalog(): CatalogSnapshot {
-  const current = useSyncExternalStore(subscribe, getSnapshot)
+  const current = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
   useEffect(() => {
     loadCatalog()
   }, [])

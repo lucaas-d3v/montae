@@ -45,6 +45,14 @@ npm run test:e2e   # build + Playwright contra o backend Rust real
 O servidor não tem lista de rotas: responde 200 só para arquivo que existe em `dist/`. Rota nova em `src/app/router.tsx`
 precisa de uma página em `guides/render.ts`; `src/app/router.test.tsx` falha se faltar.
 
+O build também desenha cada página do app com `react-dom/server` (`guides/prerender.ts` e `src/prerender.tsx`), com o catálogo
+de `src/test/fixtures/catalog.json`. É o que o Google e quem está sem JavaScript leem. No navegador, `src/main.tsx` troca esse
+HTML pela página viva de uma vez, sem hidratar: a bancada da sessão, a query string e o preço do dia mudam a primeira tela.
+
+- `import.meta.env.SSR` marca o que só vale no build: todo preço leva a data, e nada é "recente" ou "de hoje".
+- Conteúdo que depende da API passa por `Keep` e `Kept` (`src/components/Kept.tsx`), para não sumir enquanto ela responde.
+- A CSP recusa estilo e script em linha: nada de `style` no que aparece no build. `static-checks/html.test.ts` confere.
+
 `npm run test:e2e` sobe sozinho duas instâncias do backend (portas 18080 e 18081, esta sem catálogo) e duas do frontend
 (14173 e 14174). Com a compilação do backend pronta, leva cerca de três minutos. Na primeira vez, rode
 `npx playwright install chromium` se o navegador não estiver instalado.

@@ -1,5 +1,6 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import type { ComponentOut, KitOut } from '../api/dto'
+import { Controls } from '../components/Kept'
 import { Alert } from '../components/ui/Alert'
 import { Badge } from '../components/ui/Badge'
 import { ButtonLink } from '../components/ui/Button'
@@ -11,7 +12,9 @@ import { useCatalogIndex } from '../features/catalog/catalogStore'
 import { CatalogGate } from '../features/catalog/CatalogGate'
 import { ComponentImage } from '../features/catalog/ComponentImage'
 import { OfferList } from '../features/catalog/OfferList'
+import { RelatedLinks } from '../features/catalog/RelatedLinks'
 import { SpecList } from '../features/catalog/SpecList'
+import { keptHtml } from '../lib/entry'
 import { CATEGORY_LABELS, CATEGORY_PLURAL, PLATFORM_LABELS } from '../lib/labels'
 import { recommendPath } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
@@ -38,7 +41,9 @@ function Detail({ component, catalogById, kits }: { component: ComponentOut; cat
             {component.platform === 'unknown' ? null : <Badge>{PLATFORM_LABELS[component.platform]}</Badge>}
           </div>
           <div className={styles.action}>
-            <BenchAction component={component} size="md" />
+            <Controls>
+              <BenchAction component={component} size="md" />
+            </Controls>
             {component.component_type !== 'other' && component.spec_conflicts.length === 0 ? <ButtonLink to={recommendPath(null, [component.id])}>Montar um PC com esta peça</ButtonLink> : null}
           </div>
         </div>
@@ -93,6 +98,8 @@ function Detail({ component, catalogById, kits }: { component: ComponentOut; cat
 
       <PartMatches component={component} catalogById={catalogById} />
 
+      <RelatedLinks component={component} catalogById={catalogById} />
+
       {component.notes ? (
         <section aria-labelledby="titulo-notas">
           <h2 id="titulo-notas" className={styles.sectionTitle}>
@@ -110,12 +117,13 @@ function Detail({ component, catalogById, kits }: { component: ComponentOut; cat
 export function Component() {
   const { id } = useParams()
   const index = useCatalogIndex()
+  const { pathname } = useLocation()
   const known = id ? index.get(id) : undefined
   // Mapa vazio é catálogo ainda carregando ou fora do ar: não dá para dizer que a peça não existe.
   useDocumentTitle(known?.short_name ?? (index.size > 0 ? 'Peça não encontrada' : 'Componente'))
   return (
     <>
-      {known ? null : <h1 className="sr-only">Detalhes do componente</h1>}
+      {known || keptHtml('catalogo', pathname) !== null ? null : <h1 className="sr-only">Detalhes do componente</h1>}
       <CatalogGate>
       {(data, byId) => {
         const component = id ? byId.get(id) : undefined

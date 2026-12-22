@@ -13,7 +13,7 @@ export function UnconfirmedNote({ component, className }: { component: Component
       <Badge tone="warning">
         <Icon name="alert" size={12} /> Sem PC confirmado
       </Badge>
-      <span>Ainda não confirmamos nenhum PC que funcione com ela. Confira antes de comprar.</span>
+      <span>Ainda não confirmamos nenhum PC que funcione com esta peça. Confira antes de comprar.</span>
     </p>
   )
 }

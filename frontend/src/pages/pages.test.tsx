@@ -436,7 +436,7 @@ describe('Catálogo', () => {
       const id = screen.getByRole('button', { name }).getAttribute('aria-describedby')
       return id === null ? null : document.getElementById(id)?.textContent
     }
-    expect(describedText(/Adicionar à bancada: Xeon E5-2650 v4/)).toContain('Ainda não confirmamos nenhum PC que funcione com ela')
+    expect(describedText(/Adicionar à bancada: Xeon E5-2650 v4/)).toContain('Ainda não confirmamos nenhum PC que funcione com esta peça')
     expect(describedText(/Adicionar à bancada: Ryzen 3 3200G/)).toBeNull()
   })
 
@@ -602,7 +602,7 @@ describe('Detalhe do componente', () => {
     renderRoute(<ComponentDetailPage />, { path: '/catalogo/:id', route: '/catalogo/cpu-intel-xeon-e5-2650-v4' })
     expect(await screen.findByText(/Nenhuma placa-mãe do catálogo tem suporte confirmado/)).toBeTruthy()
     // O aviso vem antes do botão, e não há atalho para uma montagem que não existe.
-    const warning = screen.getByText(/Ainda não confirmamos nenhum PC que funcione com ela/)
+    const warning = screen.getByText(/Ainda não confirmamos nenhum PC que funcione com esta peça/)
     const add = screen.getByRole('button', { name: /^Adicionar à bancada/ })
     expect(warning.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.queryByRole('link', { name: 'Montar um PC com esta peça' })).toBeNull()

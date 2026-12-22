@@ -51,6 +51,16 @@ describe('páginas de busca', () => {
     expect(page.querySelector('script')).toBeNull()
   })
 
+  it('com VITE_API_BASE, os botões de loja vão direto à API, inclusive com barra no final', () => {
+    const [guide] = pages
+    if (!guide) throw new Error('sem guias')
+    for (const apiBase of ['https://api.exemplo.test', 'https://api.exemplo.test/']) {
+      const page = new DOMParser().parseFromString(renderGuide(guide, pages, { siteUrl, cssHref: '/assets/g.css', apiBase }), 'text/html')
+      expect([...page.querySelectorAll('.parts a.store')].map((offer) => offer.getAttribute('href'))).toEqual(guide.build.parts.map((part) => `https://api.exemplo.test/r/${part.priceId}`))
+      expect(page.querySelector('a.cta')?.getAttribute('href')).toMatch(/^\/montar\/orcamento/)
+    }
+  })
+
   it('sitemap lista as páginas e robots.txt bloqueia /r/', () => {
     const sitemap = renderSitemap(pages, appPages(data), siteUrl)
     for (const page of pages) expect(sitemap).toContain(`<loc>${siteUrl}/${page.slug}</loc>`)

@@ -1,12 +1,13 @@
 import { ApiError, parseValidationIssues, type ApiFailure } from './errors'
 import { GuardError, parseApiErrorBody } from './guards'
+import { normalizeApiBase, offerUrl } from './offerUrl'
 
 /** Único ponto que lê a URL da API. Vazia: mesma origem (proxy do Vite em dev). Produção: definida no build. */
-export const API_BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/+$/, '')
+export const API_BASE = normalizeApiBase(import.meta.env.VITE_API_BASE)
 
 /** Rota do backend que registra o clique anônimo e redireciona (302) para a loja. */
 export function offerHref(priceId: string): string {
-  return `${API_BASE}/r/${encodeURIComponent(priceId)}`
+  return offerUrl(API_BASE, priceId)
 }
 
 export interface RequestOptions {

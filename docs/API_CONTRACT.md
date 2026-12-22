@@ -134,8 +134,8 @@ validade; sem nenhuma assim, a mais barata das restantes. `price_id` identifica 
 claro). `store_price_id` e `store_pix_price_id` são as ofertas escolhidas com `store_sold_only`, no cartão e no PIX, ou `null`.
 O endpoint não tem paginação.
 
-O snapshot embarcado possui **74 componentes, 3 kits e 81 preços**: 11 CPUs, 17 placas-mãe, 12 memórias, 12 SSDs, 6 fontes,
-8 GPUs, 4 coolers e 4 gabinetes, com 57 preços da KaBuM!, 18 da Amazon Brasil e 6 da Terabyte. Dois pares de memória
+O snapshot embarcado possui **74 componentes, 3 kits e 82 preços**: 11 CPUs, 17 placas-mãe, 12 memórias, 12 SSDs, 6 fontes,
+8 GPUs, 4 coolers e 4 gabinetes, com 57 preços da KaBuM!, 18 da Amazon Brasil e 7 da Terabyte. Dois pares de memória
 (`pair_of`) somam 2 itens e 3 preços calculados à resposta. O teste de integração exige
 pelo menos 49 componentes e confere a integridade referencial.
 

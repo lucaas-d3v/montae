@@ -64,6 +64,12 @@ else
   fail "o guia /pc-ate-4000-reais não foi servido ($guide)"
 fi
 
+if curl -s "$BASE/catalogo/cpu-amd-ryzen-5-5500" | grep -q '<title>Ryzen 5 5500'; then
+  pass "a página de peça tem título próprio no HTML"
+else
+  fail "a página de peça não trouxe o título próprio"
+fi
+
 price_id="$(curl -s "$BASE/api/v1/catalog/components" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(p["id"] for c in d["components"] for p in c["prices"] if p.get("url")))')"
 redirect_headers="$(curl -s -D - -o /dev/null "$BASE/r/${price_id}")"
 if echo "$redirect_headers" | head -n 1 | grep -q ' 302' && echo "$redirect_headers" | grep -iq '^cache-control:.*no-store'; then

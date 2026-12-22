@@ -38,8 +38,8 @@ obtido fora dela. Não invente especificação: se a página não publica, deixe
 
 | Saída | Significado | O que fazer |
 | --- | --- | --- |
-| `0` | Nenhum preço vence em até 7 dias | Avaliar as ofertas listadas como indisponíveis |
-| `2` | Há preço vencendo em até 7 dias | Coletar nesta semana |
+| `0` | Nenhum preço vence em até 10 dias | Avaliar as ofertas listadas como indisponíveis |
+| `2` | Há preço vencendo em até 10 dias | Coletar nestes 10 dias |
 | `1` | Preço vencido, nenhum preço ou catálogo inválido | Coletar agora |
 
 Para simular uma data: `cargo run --manifest-path backend/Cargo.toml -- check-prices --at 2026-11-24T20:00:01Z`.
@@ -54,7 +54,7 @@ endereço público e alerte quando o corpo não contiver `"state":"current"`.
 | `503`, `"status":"unavailable"` | Catálogo ausente ou vazio |
 | `200`, `"status":"degraded"` | Preço vencido ou nenhum preço; recomendações afetadas |
 | `200`, `"status":"ok"`, `"state":"aging"` | Preços entre 8 e 30 dias; recomendados com aviso |
-| `200`, `"status":"ok"`, `"state":"expiring"` | Preços vencem em até 7 dias |
+| `200`, `"status":"ok"`, `"state":"expiring"` | Preços vencem em até 10 dias |
 | `200`, `"status":"ok"`, `"state":"current"` | Sem pendência de prazo; ver `unavailable` |
 
 ## Limite de carga

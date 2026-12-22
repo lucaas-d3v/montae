@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { collectPageErrors, count } from '../e2e/helpers.ts'
+import { collectPageErrors, count, sheet, showAll } from '../e2e/helpers.ts'
 
 /** Registra as chamadas à API: todas precisam ir à própria origem e responder com sucesso. */
 function collectApiCalls(page: Page): Array<{ url: URL; status: number }> {
@@ -31,6 +31,8 @@ test('iniciar com orçamento: da home ao resultado do motor, pelo Nginx', async 
   await page.getByRole('button', { name: 'Montar meu PC' }).click()
 
   await expect(page).toHaveURL(/\/montar\/orcamento\?orcamento=500000$/)
+  await expect(sheet(page)).toBeVisible()
+  await showAll(page)
   const recommended = page.getByRole('region', { name: /Cabem no orçamento/ })
   await expect(recommended.getByRole('heading', { name: /Cabem no orçamento/ })).toContainText(count(real.configs_pagination.total))
   const review = page.getByRole('region', { name: /Com ressalva/ })
@@ -38,7 +40,7 @@ test('iniciar com orçamento: da home ao resultado do motor, pelo Nginx', async 
 
   // O link direto passa pelo fallback do Nginx, não pelo roteador já carregado.
   await page.reload()
-  await expect(recommended.getByRole('heading', { name: /Cabem no orçamento/ })).toContainText(count(real.configs_pagination.total))
+  await expect(sheet(page)).toBeVisible()
 
   expectSameOriginSuccess(calls, new URL(baseURL ?? '').origin, '/api/v1/mount/recommend')
   expect(errors).toEqual([])
@@ -50,7 +52,7 @@ test('iniciar com peças: da home à bancada, pelo Nginx', async ({ page, baseUR
   const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
 
   await page.goto('/')
-  await page.getByRole('link', { name: 'Começar com peças' }).click()
+  await page.getByRole('link', { name: 'Monte a partir dela' }).click()
   await expect(page).toHaveURL(/\/montar\/pecas/)
 
   const add = page.getByRole('button', { name: /^Adicionar à bancada: / }).first()

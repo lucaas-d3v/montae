@@ -206,13 +206,13 @@ fn manual_prices_are_fresh_for_seven_days_and_expire_after_thirty() {
 }
 
 #[test]
-fn the_expiry_warning_starts_seven_days_before_the_deadline() {
+fn the_expiry_warning_starts_ten_days_before_the_deadline() {
     let catalog = catalog_with_default_window();
     let at = |micros: i64| catalog.price_report(observed_micros() + micros).state();
     assert_eq!(at(7 * DAY_MICROS), PriceState::Current);
     assert_eq!(at(7 * DAY_MICROS + 1), PriceState::Aging);
-    assert_eq!(at(23 * DAY_MICROS - 1), PriceState::Aging);
-    assert_eq!(at(23 * DAY_MICROS), PriceState::Expiring);
+    assert_eq!(at(20 * DAY_MICROS - 1), PriceState::Aging);
+    assert_eq!(at(20 * DAY_MICROS), PriceState::Expiring);
     assert_eq!(at(30 * DAY_MICROS), PriceState::Expiring);
     assert_eq!(at(30 * DAY_MICROS + 1), PriceState::Stale);
 }

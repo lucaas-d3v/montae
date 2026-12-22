@@ -11,7 +11,7 @@ Ficam em variáveis de ambiente, nunca no repositório. Loja sem credencial é p
 | --- | --- | --- |
 | AliExpress | `ALIEXPRESS_APP_KEY`, `ALIEXPRESS_APP_SECRET`, `ALIEXPRESS_TRACKING_ID` | Portal de afiliados do AliExpress e Open Platform. É um cadastro separado da Awin |
 | Shopee | `SHOPEE_APP_ID`, `SHOPEE_APP_SECRET` | Painel de afiliados, seção Open API, depois da aprovação |
-| Mercado Livre | `MERCADO_LIVRE_TOKEN` | Aplicação no portal de desenvolvedores. O token vence em 6 horas |
+| Mercado Livre | `MERCADO_LIVRE_APP_ID`, `MERCADO_LIVRE_SECRET` | Aplicação no portal de desenvolvedores, com o fluxo Client Credentials ligado. A ferramenta pede o token sozinha |
 
 A busca do Mercado Livre usa `/products/search`, porque há relatos de 403 em `/sites/MLB/search`. **Nenhuma das três
 integrações foi testada com credencial real ainda.** O link de afiliado do Mercado Livre é gerado no painel deles.

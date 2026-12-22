@@ -32,6 +32,11 @@ def fake_fetch(url, data=None, headers=None):
         return {"data": {"productOfferV2": {"nodes": [
             {"productName": "XEON E5-2650V4 Processador", "priceMin": "52.81",
              "productLink": "https://shopee.com.br/product/1/2", "offerLink": "https://s.shopee.com.br/abc"}]}}}
+    if "oauth/token" in url:
+        assert b"grant_type=client_credentials" in data
+        return {"access_token": "token-de-teste"}
+    if "mercadolibre" in url:
+        assert headers["authorization"] == "Bearer token-de-teste"
     if "products/search" in url:
         return {"results": [{"id": "MLB1", "name": "Intel Xeon E5-2650 v4"}]}
     return {"results": [{"price": 210, "currency_id": "BRL"}, {"price": 199.9, "currency_id": "BRL"}]}

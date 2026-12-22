@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures.ts'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { APP_WITHOUT_CATALOG, collectPageErrors, expectNoHorizontalOverflow } from './helpers.ts'
+import { APP_WITHOUT_CATALOG, collectPageErrors, expectNoHorizontalOverflow, sheet, showAll } from './helpers.ts'
 
 const WIDTHS = [360, 768, 1024, 1440] as const
 const OUT = join(import.meta.dirname, 'screenshots')
@@ -20,17 +20,17 @@ const heading = (page: Page, name: RegExp | string) => expect(page.getByRole('he
 
 const SCREENS: Screen[] = [
   { name: 'home', url: '/', ready: async (page) => { await expect(page.getByRole('link', { name: /Processadores/ })).toBeVisible() } },
-  { name: 'orcamento-vazio', url: '/montar/orcamento', ready: (page) => heading(page, 'Como ler os resultados') },
-  { name: 'orcamento-5000', url: '/montar/orcamento?orcamento=500000', ready: (page) => heading(page, /Cabem no orçamento/) },
-  { name: 'orcamento-1000-sem-recomendacao', url: '/montar/orcamento?orcamento=100000', ready: (page) => heading(page, /Com ressalva/) },
+  { name: 'orcamento-vazio', url: '/montar/orcamento', ready: (page) => heading(page, 'Seu PC pelo valor que você tem') },
+  { name: 'orcamento-5000', url: '/montar/orcamento?orcamento=500000', ready: async (page) => { await expect(sheet(page).getByRole('link', { name: /^Ver na / }).first()).toBeVisible() } },
+  { name: 'orcamento-1000-sem-recomendacao', url: '/montar/orcamento?orcamento=100000', ready: (page) => heading(page, 'Com R$ 1.000 ainda não dá') },
   { name: 'guia-4000', url: '/pc-ate-4000-reais', ready: (page) => heading(page, /^PC até R\$ 4\.000/) },
   { name: 'guia-5000', url: '/pc-ate-5000-reais', ready: (page) => heading(page, /^PC até R\$ 5\.000/) },
-  { name: 'pecas', url: '/montar/pecas?tipo=motherboard', ready: (page) => heading(page, 'Montagem por peças') },
+  { name: 'pecas', url: '/montar/pecas?tipo=motherboard', ready: (page) => heading(page, 'Montar por peças') },
   { name: 'catalogo', url: '/catalogo?tipo=cpu', ready: async (page) => { await expect(page.getByRole('article').first()).toBeVisible() } },
   { name: 'catalogo-sem-resultado', url: '/catalogo?q=nao-existe-xyz', ready: (page) => heading(page, 'Nenhum componente com esses filtros') },
   { name: 'detalhe', url: '/catalogo/cpu-intel-xeon-e5-2650-v4', ready: (page) => heading(page, 'Onde comprar') },
   { name: 'detalhe-conflito', url: '/catalogo/mb-machinist-pr9-x99', ready: (page) => heading(page, 'Onde comprar') },
-  { name: 'como-funciona', url: '/como-funciona', ready: (page) => heading(page, 'Limitações atuais') },
+  { name: 'como-funciona', url: '/como-funciona', ready: (page) => heading(page, 'O que ainda não fazemos') },
   { name: 'contato', url: '/contato', ready: (page) => heading(page, 'Contato') },
   { name: 'privacidade', url: '/privacidade', ready: (page) => heading(page, 'Privacidade') },
   { name: 'afiliados', url: '/afiliados', ready: (page) => heading(page, 'Aviso de afiliados') },
@@ -73,11 +73,12 @@ for (const width of WIDTHS) {
       await expectNoHorizontalOverflow(page)
       await checkAxe(page)
       mkdirSync(join(OUT, String(width)), { recursive: true })
-      await page.locator('article[data-expanded="true"]').first().screenshot({ path: join(OUT, String(width), 'por-que-esta-configuracao.png') })
+      await page.screenshot({ path: join(OUT, String(width), 'por-que-esta-configuracao.png') })
     })
 
     test('comparação e bancada preenchida', async ({ page }) => {
       await page.goto('/montar/orcamento?orcamento=500000')
+      await showAll(page)
       await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).click()
       await page.getByRole('button', { name: 'Comparar: Opção 1', exact: true }).click()
       await page.getByRole('button', { name: 'Comparar: Opção 2', exact: true }).click()
@@ -89,7 +90,7 @@ for (const width of WIDTHS) {
       await compare.screenshot({ path: join(OUT, String(width), 'comparacao.png') })
       if (width < 1024) await page.getByRole('button', { name: /Abrir bancada/ }).click()
       const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
-      await expect(bench.getByText('Subtotal registrado')).toBeVisible()
+      await expect(bench.getByText('Soma das peças')).toBeVisible()
       await expectNoHorizontalOverflow(page)
       await checkAxe(page)
       await page.screenshot({ path: join(OUT, String(width), 'bancada-preenchida.png') })

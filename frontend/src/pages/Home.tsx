@@ -35,6 +35,7 @@ function Sample() {
 function PartLinks() {
   const catalog = useCatalog()
   if (catalog.status !== 'ready') return null
+  if (catalog.data.components.length === 0) return <p className="text-secondary">O catálogo está indisponível agora. Tente de novo mais tarde.</p>
   const counts = new Map<ComponentType, number>()
   for (const component of catalog.data.components) counts.set(component.component_type, (counts.get(component.component_type) ?? 0) + 1)
   return (

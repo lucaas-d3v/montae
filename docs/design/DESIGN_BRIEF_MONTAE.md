@@ -11,7 +11,7 @@
 - Fundo principal: `#0F1115`
 - Superfícies: `#171A21`
 - Bordas: `#2A2D34`
-- Cobre, cor principal: `#B87333`
+- Laranja do logo, cor principal: `#FF6A1F` (substituiu o cobre `#B87333` em 22/12/2026)
 - Texto principal: `#F5F5F5`
 - Texto secundário: `#A7ADB8`
 - Sucesso: `#35C979`; atenção: `#F2C14E`; erro: `#F0616A`; informação: `#6AA9F4`
@@ -21,14 +21,14 @@ A lista completa de tokens está em `DESIGN_TOKENS.md`, e o arquivo de referênc
 ## Direção estética
 - Identidade escura e industrial, de ferramenta profissional de montagem, não de dashboard administrativo nem de loja.
 - A bancada de montagem é o elemento central: oito slots que acompanham o usuário em montagem e catálogo.
-- Trilhas de cobre, numeração em fonte monoespaçada e rótulos técnicos dão personalidade sem decoração gratuita.
-- Cobre para ações primárias, identidade e foco; estados têm cores próprias.
+- A montagem recomendada aparece como um orçamento impresso em formulário contínuo. É a única peça decorativa.
+- Laranja para ações primárias, identidade e foco; estados têm cores próprias.
 - Boa densidade de informação, com detalhes técnicos revelados progressivamente.
 
 ## Logo
 - Arquivo original: `assets/logo.png` (1254x1254, RGBA). Preservar sem distorção nem filtros.
 - Derivados em `frontend/public/` e `frontend/src/assets/logo-64.png`: só recorte de margem e redimensionamento.
-- O logo é laranja e não foi recolorido. Adotar uma versão em cobre é decisão de marca em aberto.
+- O logo e a interface usam o mesmo laranja.
 
 ## Regras visuais
 - Evitar gradientes gratuitos, brilho excessivo, glassmorphism, sombras pesadas e cartões para tudo.

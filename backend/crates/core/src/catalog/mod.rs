@@ -19,7 +19,7 @@ pub const DEFAULT_FRESH_PRICE_DAYS: u32 = 7;
 /// preço é `aging`: recomendável, com aviso "Preço visto em DD/MM, confira na loja".
 pub const DEFAULT_MAX_PRICE_AGE_DAYS: u32 = 30;
 /// Antecedência com que um preço prestes a vencer (sair da janela de 30 dias) é sinalizado.
-pub const PRICE_EXPIRY_WARNING_DAYS: i64 = 7;
+pub const PRICE_EXPIRY_WARNING_DAYS: i64 = 10;
 
 /// Situação dos preços do catálogo, da pior condição encontrada para a melhor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

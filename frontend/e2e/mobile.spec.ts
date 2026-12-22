@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { expectNoHorizontalOverflow } from './helpers.ts'
+import { expectNoHorizontalOverflow, sheet } from './helpers.ts'
 
 test.describe('Celular (360 px)', () => {
   test('navega, usa a barra da bancada e não rola para os lados', async ({ page }) => {
@@ -27,14 +27,14 @@ test.describe('Celular (360 px)', () => {
     await toggle.tap()
     await expect(toggle).toHaveAttribute('aria-expanded', 'true')
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
-    await expect(bench.getByText('Subtotal registrado')).toBeVisible()
+    await expect(bench.getByText('Soma das peças')).toBeVisible()
     await expect(bench.getByText('Ainda não há peças para comparar')).toBeVisible()
     await expectNoHorizontalOverflow(page)
 
     await bench.getByRole('link', { name: 'Escolher processador' }).tap()
     await expect(page).toHaveURL(/\/montar\/pecas\?tipo=cpu/)
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    await expect(bench.getByText('Subtotal registrado')).toBeHidden()
+    await expect(bench.getByText('Soma das peças')).toBeHidden()
   })
 
   test('filtros recolhidos abrem por botão', async ({ page }) => {
@@ -48,18 +48,18 @@ test.describe('Celular (360 px)', () => {
 
   test('resultados do orçamento cabem na tela e o último item não fica sob a barra', async ({ page }) => {
     await page.goto('/montar/orcamento?orcamento=500000')
-    await expect(page.getByRole('heading', { name: /Cabem no orçamento/ })).toBeVisible()
+    await expect(sheet(page)).toBeVisible()
     await expectNoHorizontalOverflow(page)
     await page.getByRole('contentinfo').scrollIntoViewIfNeeded()
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     const bar = await page.getByRole('button', { name: /Abrir bancada/ }).boundingBox()
-    const engineText = await page.getByText(/Motor de recomendação:/).boundingBox()
+    const engineText = await page.getByText(/Servidor:/).boundingBox()
     expect((engineText?.y ?? 0) + (engineText?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0)
   })
 
   test('controles têm área de toque confortável', async ({ page }) => {
     await page.goto('/montar/orcamento?orcamento=500000')
-    await expect(page.getByRole('heading', { name: /Cabem no orçamento/ })).toBeVisible()
+    await expect(sheet(page)).toBeVisible()
     const small = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('main button, main input, main select, header a, aside button')]
         .filter((element) => element.offsetParent !== null)

@@ -49,7 +49,7 @@ Responde se a aplicação tem produto para servir, e não só se o processo est�
 Um arquivo de catálogo inválido impede o início do processo, então não chega a esse estado.
 
 `prices.state`: `current` (todos até 7 dias), `aging` (algum entre 8 e 30 dias, ainda recomendável com aviso),
-`expiring` (algum vence em até 7 dias da janela máxima de 30 dias), `stale` (algum acima de 30 dias) ou `none` (sem preços).
+`expiring` (algum vence em até 10 dias da janela máxima de 30 dias), `stale` (algum acima de 30 dias) ou `none` (sem preços).
 Um preço com data de observação no futuro conta como vencido (`stale`).
 
 ## GET /api/v1/catalog/components

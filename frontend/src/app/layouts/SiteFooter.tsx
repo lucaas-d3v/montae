@@ -44,6 +44,8 @@ export function SiteFooter() {
           {/* Páginas estáticas geradas no build, fora do React Router. */}
           <a href="/pc-ate-4000-reais">PC até R$ 4.000</a>
           <a href="/pc-ate-5000-reais">PC até R$ 5.000</a>
+          <a href="/pc-ate-6000-reais">PC até R$ 6.000</a>
+          <a href="/pc-ate-8000-reais">PC até R$ 8.000</a>
           <Link to="/contato">Contato</Link>
           <Link to="/privacidade">Privacidade</Link>
           <Link to="/afiliados">Aviso de afiliados</Link>

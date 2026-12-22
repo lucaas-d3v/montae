@@ -3,18 +3,21 @@ import type { ComponentOut } from '../api/dto'
 import { Alert } from '../components/ui/Alert'
 import { Badge } from '../components/ui/Badge'
 import { ButtonLink } from '../components/ui/Button'
+import { ExternalLink } from '../components/ui/ExternalLink'
 import { EmptyState } from '../components/ui/EmptyState'
 import { BenchAction } from '../features/build/BenchAction'
+import { PartMatches } from '../features/build/PartMatches'
 import { useCatalogIndex } from '../features/catalog/catalogStore'
 import { CatalogGate } from '../features/catalog/CatalogGate'
 import { ComponentImage } from '../features/catalog/ComponentImage'
 import { OfferList } from '../features/catalog/OfferList'
 import { SpecList } from '../features/catalog/SpecList'
 import { CATEGORY_LABELS, CATEGORY_PLURAL, PLATFORM_LABELS } from '../lib/labels'
+import { recommendPath } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './ComponentDetail.module.css'
 
-function Detail({ component }: { component: ComponentOut }) {
+function Detail({ component, catalogById }: { component: ComponentOut; catalogById: ReadonlyMap<string, ComponentOut> }) {
   return (
     <article className={styles.detail}>
       <nav aria-label="Trilha" className={styles.trail}>
@@ -32,10 +35,11 @@ function Detail({ component }: { component: ComponentOut }) {
             <Badge>{CATEGORY_LABELS[component.component_type]}</Badge>
             {component.brand ? <Badge>{component.brand}</Badge> : null}
             {component.socket ? <Badge>{component.socket}</Badge> : null}
-            <Badge>{PLATFORM_LABELS[component.platform]}</Badge>
+            {component.platform === 'unknown' ? null : <Badge>{PLATFORM_LABELS[component.platform]}</Badge>}
           </div>
           <div className={styles.action}>
             <BenchAction component={component} size="md" />
+            {component.component_type !== 'other' && component.spec_conflicts.length === 0 ? <ButtonLink to={recommendPath(null, [component.id])}>Montar um PC com esta peça</ButtonLink> : null}
           </div>
         </div>
       </header>
@@ -64,8 +68,15 @@ function Detail({ component }: { component: ComponentOut }) {
             Especificações
           </h2>
           <SpecList specs={component.specs} />
+          {component.included_cooler ? (
+            <p className={styles.boxed}>
+              O cooler {component.included_cooler.name} vem na caixa, segundo <ExternalLink href={component.included_cooler.source_url}>o anúncio</ExternalLink>. Não precisa comprar outro.
+            </p>
+          ) : null}
         </section>
       </div>
+
+      <PartMatches component={component} catalogById={catalogById} />
 
       {component.notes ? (
         <section aria-labelledby="titulo-notas">
@@ -102,7 +113,7 @@ export function Component() {
             />
           )
         }
-        return <Detail component={component} />
+        return <Detail component={component} catalogById={byId} />
       }}
       </CatalogGate>
     </>

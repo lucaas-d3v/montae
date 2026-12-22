@@ -85,7 +85,7 @@ export default defineConfig({
       name: 'site-estatico',
       command: `npx vite build --logLevel warn --outDir ${STATIC_DIST} && node e2e/static-server.ts ${STATIC_DIST}`,
       url: SITE_ORIGIN,
-      env: { VITE_API_BASE: API_GATEWAY, VITE_SITE_URL: SITE_ORIGIN },
+      env: { VITE_API_BASE: API_GATEWAY, VITE_SITE_URL: SITE_ORIGIN, VITE_GOATCOUNTER: 'montae-e2e' },
       // Sempre o build desta árvore: reaproveitar um servidor antigo testaria outro site.
       reuseExistingServer: false,
     },

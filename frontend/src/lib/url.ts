@@ -24,13 +24,24 @@ export function readIds(params: URLSearchParams, key: string): string[] {
 }
 
 /** Caminho de `/montar/orcamento` com orçamento, peças fixadas e peças já tenho opcionais. */
-export function recommendPath(budgetCents: number | null, mustUseExisting: readonly string[] = [], ownedComponentIds: readonly string[] = []): string {
+export function recommendPath(budgetCents: number | null, mustUseExisting: readonly string[] = [], ownedComponentIds: readonly string[] = [], payWithPix = false): string {
   const params = new URLSearchParams()
   if (budgetCents !== null) params.set('orcamento', String(budgetCents))
   if (mustUseExisting.length > 0) params.set('pecas', mustUseExisting.join(','))
   if (ownedComponentIds.length > 0) params.set('ja_tenho', ownedComponentIds.join(','))
+  if (payWithPix) params.set('pagar', 'pix')
   const qs = params.toString()
   return `/montar/orcamento${qs ? `?${qs}` : ''}`
+}
+
+/** Caminho da lista com exatamente estas peças: `pecas` a comprar e `ja_tenho` as que a pessoa já tem. */
+export function listPath(toBuy: readonly string[], ownedComponentIds: readonly string[] = [], budgetCents: number | null = null, payWithPix = false): string {
+  return recommendPath(budgetCents, toBuy, ownedComponentIds, payWithPix).replace('/montar/orcamento', '/montar/lista')
+}
+
+/** `?pagar=pix`: a pessoa vai pagar no PIX. */
+export function readPix(params: URLSearchParams): boolean {
+  return params.get('pagar') === 'pix'
 }
 
 export type ParamUpdates = Record<string, string | number | null | undefined>

@@ -2,10 +2,10 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Field } from '../../components/ui/Field'
 import { MoneyInput } from '../../components/ui/MoneyInput'
-import { formatBRL, parseBRLInput } from '../../lib/money'
+import { MAX_BUDGET_CENTS, formatBRL, isPlausibleBudget, parseBRLInput } from '../../lib/money'
 import styles from './BudgetForm.module.css'
 
-const PRESETS = [400_000, 500_000, 600_000, 800_000] as const
+const PRESETS = [200_000, 300_000, 400_000, 800_000] as const
 
 function centsToInput(cents: number | null): string {
   return cents === null ? '' : formatBRL(cents).replace('R$ ', '')
@@ -18,9 +18,12 @@ interface BudgetFormProps {
   /** Erro do backend associado ao campo. */
   serverError?: string | null
   submitLabel?: string
+  payWithPix?: boolean
+  /** Sem ele, a escolha de pagamento não aparece. */
+  onPayWithPix?: (pix: boolean) => void
 }
 
-export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = null, submitLabel = 'Montar meu PC' }: BudgetFormProps) {
+export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = null, submitLabel = 'Montar meu PC', payWithPix = false, onPayWithPix }: BudgetFormProps) {
   const [text, setText] = useState(() => centsToInput(budgetCents))
   const [localError, setLocalError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -31,6 +34,14 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
     setSyncedBudget(budgetCents)
     setText(centsToInput(budgetCents))
     setLocalError(null)
+  }
+
+  // A caixa marca na hora do toque, sem esperar o endereço da página mudar.
+  const [pix, setPix] = useState(payWithPix)
+  const [syncedPix, setSyncedPix] = useState(payWithPix)
+  if (syncedPix !== payWithPix) {
+    setSyncedPix(payWithPix)
+    setPix(payWithPix)
   }
 
   useEffect(() => {
@@ -44,6 +55,10 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
       setLocalError('Informe um valor em reais, como 3000, 3.000 ou 3.000,00.')
       return
     }
+    if (!isPlausibleBudget(cents)) {
+      setLocalError(cents === 0 ? 'Digite um valor maior que zero.' : `Confira os zeros: o limite aqui é ${formatBRL(MAX_BUDGET_CENTS).replace(',00', '')}.`)
+      return
+    }
     setLocalError(null)
     onSubmit(cents)
   }
@@ -53,7 +68,7 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
       <div className={styles.row}>
         <Field label="Quanto você pretende gastar?" error={error} className={styles.field}>
           {({ id, describedBy, invalid }) => (
-            <MoneyInput ref={inputRef} id={id} value={text} onChange={setText} aria-describedby={describedBy} aria-invalid={invalid} placeholder="4.000" />
+            <MoneyInput ref={inputRef} id={id} value={text} onChange={setText} aria-describedby={describedBy} aria-invalid={invalid} placeholder="3.000" />
           )}
         </Field>
         <Button type="submit" variant="primary" size="lg" disabled={busy} className={styles.submit}>
@@ -81,6 +96,18 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
           ))}
         </div>
       </div>
+      {onPayWithPix ? (
+        <label className={styles.pix}>
+          <input type="checkbox" checked={pix} onChange={(event) => {
+            setPix(event.target.checked)
+            onPayWithPix(event.target.checked)
+          }} />
+          <span>
+            Vou pagar no PIX
+            <span className={styles.pixHint}>A conta usa o desconto à vista das lojas que informam um.</span>
+          </span>
+        </label>
+      ) : null}
     </form>
   )
 }

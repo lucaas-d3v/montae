@@ -16,7 +16,10 @@ import { BudgetForm } from '../features/recommend/BudgetForm'
 import { configLabel, configToBuildSlots, configToOwnedSlots } from '../features/recommend/configHelpers'
 import { RecommendResults } from '../features/recommend/RecommendResults'
 import { useRecommend } from '../features/recommend/useRecommend'
-import { readIds, readInt, readPage, withParams } from '../lib/url'
+import { countEvent } from '../lib/analytics'
+import { isPlausibleBudget } from '../lib/money'
+import { catalogWithPix } from '../features/catalog/price'
+import { listPath, readIds, readInt, readPage, readPix, withParams } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './Budget.module.css'
 
@@ -41,13 +44,17 @@ function ResultsSkeleton() {
 export function Component() {
   useDocumentTitle('Montar por orçamento')
   const [params, setParams] = useSearchParams()
-  const budgetCents = readInt(params, 'orcamento')
+  const linkBudget = readInt(params, 'orcamento')
+  const budgetCents = linkBudget !== null && isPlausibleBudget(linkBudget) ? linkBudget : null
+  // Um link quebrado ou editado à mão não pode parecer que a página ignorou a pessoa.
+  const brokenLink = budgetCents === null && Boolean(params.get('orcamento'))
   const configPage = readPage(params, 'config_page')
   const reviewPage = readPage(params, 'review_page')
   const expandedId = params.get('config')
   const pick = PICK_KINDS.find((kind) => kind === params.get('opcao')) ?? null
   const pins = useMemo(() => readIds(params, 'pecas'), [params])
   const ownedIds = useMemo(() => readIds(params, 'ja_tenho'), [params])
+  const payWithPix = readPix(params)
 
   const query: RecommendParams | null = useMemo(
     () =>
@@ -61,11 +68,13 @@ export function Component() {
             reviewPageSize: PAGE_SIZE,
             ...(pins.length > 0 ? { mustUseExisting: pins } : {}),
             ...(ownedIds.length > 0 ? { ownedComponentIds: ownedIds } : {}),
+            ...(payWithPix ? { payWithPix } : {}),
           },
-    [budgetCents, configPage, reviewPage, pins, ownedIds],
+    [budgetCents, configPage, reviewPage, pins, ownedIds, payWithPix],
   )
   const result = useRecommend(query)
-  const catalogById = useCatalogIndex()
+  const catalogIndex = useCatalogIndex()
+  const catalogById = useMemo(() => (payWithPix ? catalogWithPix(catalogIndex) : catalogIndex), [catalogIndex, payWithPix])
   const bench = useBuildSlots()
   const benchOwned = useBuildOwned()
   const origin = useBuildOrigin()
@@ -73,6 +82,15 @@ export function Component() {
   const dispatch = useBuildDispatch()
   const navigate = useNavigate()
   const resultsRef = useRef<HTMLDivElement>(null)
+
+  // Uma contagem por orçamento respondido: trocar de página ou de opção não conta de novo.
+  const outcome = result.status === 'success' && result.data ? (result.data.picks.length > 0 ? 'montagem' : 'montagem-sem-resultado') : null
+  const counted = useRef<number | null>(null)
+  useEffect(() => {
+    if (outcome === null || counted.current === budgetCents) return
+    counted.current = budgetCents
+    countEvent(outcome)
+  }, [outcome, budgetCents])
 
   // O orçamento consultado fica visível na bancada.
   useEffect(() => {
@@ -145,10 +163,10 @@ export function Component() {
       </header>
 
       <Panel as="section" aria-label="Orçamento">
-        <BudgetForm budgetCents={budgetCents ?? benchBudget} onSubmit={submitBudget} busy={result.isFetching} serverError={serverFieldError} />
+        <BudgetForm budgetCents={brokenLink ? null : (budgetCents ?? benchBudget)} onSubmit={submitBudget} payWithPix={payWithPix} onPayWithPix={(pix) => setParams((current) => withParams(current, { pagar: pix ? 'pix' : null, opcao: null, config_page: null, review_page: null, config: null }), { preventScrollReset: true })} busy={result.isFetching} serverError={serverFieldError ?? (brokenLink ? 'O valor que veio no link não é válido. Digite quanto você quer gastar.' : null)} />
       </Panel>
 
-      {pins.length > 0 && budgetCents !== null ? (
+      {pins.length > 0 ? (
         <Alert tone="info" live="none" title={pins.length === 1 ? 'Completando com 1 peça escolhida' : `Completando com ${pins.length} peças escolhidas`}>
           <p>Estas peças ficam em todas as montagens, e a gente completa o resto.</p>
           <p className="text-sm">{pins.map((id) => catalogById.get(id)?.short_name ?? id).join(', ')}</p>
@@ -192,7 +210,7 @@ export function Component() {
         ) : null}
         {result.data && budgetCents !== null ? (
           <RecommendResults
-            key={`${budgetCents}|${pinKey(pins)}|${pinKey(ownedIds)}`}
+            key={`${budgetCents}|${pinKey(pins)}|${pinKey(ownedIds)}|${payWithPix}`}
             data={result.data}
             budgetCents={budgetCents}
             catalogById={catalogById}
@@ -201,7 +219,9 @@ export function Component() {
             pick={pick}
             onPick={(kind) => setParams((current) => withParams(current, { opcao: kind }), { replace: true, preventScrollReset: true })}
             onEdit={editConfig}
+            onSwap={(toBuy, owned) => void navigate(listPath(toBuy, owned, budgetCents, payWithPix))}
             isFetching={result.isFetching}
+            payWithPix={payWithPix}
             onExpand={(id) => setParams((current) => withParams(current, { config: id }), { replace: true, preventScrollReset: true })}
             onConfigPage={(page) => setParams((current) => withParams(current, { config_page: page, config: null }))}
             onReviewPage={(page) => setParams((current) => withParams(current, { review_page: page, config: null }))}

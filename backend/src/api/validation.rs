@@ -469,28 +469,34 @@ pub fn existing_parts_error(
     ApiError::validation(dumps(&PyValue::Array(errors)))
 }
 
-fn validate_prefer_lower_price(value: Option<&PyValue>, errors: &mut Vec<PyValue>) -> bool {
+fn validate_bool(
+    value: Option<&PyValue>,
+    field: &str,
+    default: bool,
+    errors: &mut Vec<PyValue>,
+) -> bool {
     match value {
-        None => true,
+        None => default,
         Some(PyValue::Bool(flag)) => *flag,
         Some(other) => {
             errors.push(error(
                 "bool_type",
-                loc("body", &[PyValue::str("prefer_lower_price")]),
+                loc("body", &[PyValue::str(field)]),
                 "Input should be a valid boolean",
                 other.clone(),
             ));
-            true
+            default
         }
     }
 }
 
 fn validate_body(input: &BodyInput, errors: &mut Vec<PyValue>) -> MountRequest {
-    const KNOWN: [&str; 5] = [
+    const KNOWN: [&str; 6] = [
         "budget_cents",
         "currency",
         "must_use_existing",
         "owned_component_ids",
+        "pay_with_pix",
         "prefer_lower_price",
     ];
     let not_an_object = |value: PyValue, errors: &mut Vec<PyValue>| {
@@ -531,7 +537,13 @@ fn validate_body(input: &BodyInput, errors: &mut Vec<PyValue>) -> MountRequest {
         "owned_component_ids",
         errors,
     );
-    let prefer_lower_price = validate_prefer_lower_price(value.get("prefer_lower_price"), errors);
+    let pay_with_pix = validate_bool(value.get("pay_with_pix"), "pay_with_pix", false, errors);
+    let prefer_lower_price = validate_bool(
+        value.get("prefer_lower_price"),
+        "prefer_lower_price",
+        true,
+        errors,
+    );
     for (name, item) in fields {
         if !KNOWN.contains(&name.as_str()) {
             errors.push(error(
@@ -547,6 +559,7 @@ fn validate_body(input: &BodyInput, errors: &mut Vec<PyValue>) -> MountRequest {
         currency,
         must_use_existing,
         owned_component_ids,
+        pay_with_pix,
         prefer_lower_price,
     }
 }

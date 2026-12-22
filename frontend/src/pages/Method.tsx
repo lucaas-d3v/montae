@@ -35,23 +35,25 @@ export function Component() {
 
         <h2 id="compatibilidade">O que conferimos entre as peças</h2>
         <ul>
-          <li>Processador e placa-mãe: soquete.</li>
+          <li>Processador e placa-mãe: soquete e a lista de processadores aceitos pela placa. Quando ela exige uma versão mínima da BIOS, avisamos junto do PC.</li>
           <li>Memória e placa-mãe: tipo, quantidade de encaixes e suporte a memória ECC registrada.</li>
           <li>Cooler e processador: soquete e, quando a ficha informa, capacidade de resfriamento.</li>
           <li>Gabinete e placa-mãe: formato.</li>
-          <li>Placa de vídeo: interface PCI Express.</li>
+          <li>Cooler e gabinete: altura.</li>
+          <li>Cooler da caixa: só contamos quando o anúncio do processador diz que ele vem junto. Nesse caso, o total não soma outro.</li>
+          <li>Placa de vídeo: interface PCI Express e, quando a loja informa, se o comprimento cabe no gabinete. Sem a medida, o PC sai com um aviso e o limite do gabinete.</li>
         </ul>
         <p>Se a ficha mostra que duas peças não funcionam juntas, o PC é descartado. Se falta informação, ele aparece como não confirmado: não damos como certo o que não vimos.</p>
-        <p><strong>Não conferimos</strong> o tamanho da placa de vídeo e do cooler, a altura da memória, os canais de memória nem o tipo de conexão do SSD. Olhe essas medidas na página da loja antes de comprar.</p>
+        <p><strong>Não conferimos</strong> o tamanho da fonte, a altura da memória, os canais de memória nem o tipo de conexão do SSD. Olhe essas medidas na página da loja antes de comprar.</p>
 
         <h2 id="fonte">Como avaliamos a fonte</h2>
-        <p>É uma estimativa, não uma medição. Somamos o consumo publicado do processador e da placa de vídeo com valores fixos para o resto (placa-mãe 30 W; cada memória, SSD, cooler e gabinete 5 W) e acrescentamos 30% de folga. A fonte precisa ter pelo menos essa potência. Picos rápidos de consumo não entram na conta.</p>
+        <p>É uma estimativa, não uma medição. Somamos o consumo publicado do processador e da placa de vídeo com valores fixos para o resto (placa-mãe 30 W; cada memória, SSD, cooler e gabinete 5 W) e acrescentamos 30% de folga. A fonte precisa ter pelo menos essa potência. Quando o fabricante da placa de vídeo publica uma potência mínima de fonte, ela também vale: a conta não enxerga picos rápidos de consumo, e essa recomendação cobre.</p>
         <p>Sem o consumo publicado de alguma peça, a fonte aparece como não avaliada.</p>
 
         <h2 id="precos">Preços</h2>
         <p>Cada preço foi lido na página da loja ou informado por ela, na data indicada. Não é cotação em tempo real.</p>
         <p>Até {freshText}, o preço aparece sem aviso. Entre {freshText} e {windowText}, aparece com o aviso "Preço visto em DD/MM, confira na loja". Depois de {windowText}, a peça sai das recomendações.</p>
-        <p>O total usa o preço normal, e o valor no PIX aparece à parte. Em peça importada, o total já inclui o imposto estimado; o valor final aparece no pagamento da loja.</p>
+        <p>O total usa o preço normal, e o valor no PIX aparece à parte. Se você marcar que vai pagar no PIX, a conta e a escolha da loja passam a usar esse valor; a peça cuja loja não informa um entra pelo preço normal. Em peça importada, o total já inclui o imposto estimado; o valor final aparece no pagamento da loja.</p>
 
         <h2 id="lojas">Lojas e comissão</h2>
         <p>O Montaê não vende peças, não tem estoque e não recebe pagamentos. Os links passam por <code>/r/</code>, que conta o clique sem guardar IP nem dado pessoal e abre o anúncio.</p>

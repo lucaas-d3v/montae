@@ -3,7 +3,7 @@ use serde::Serialize;
 use super::enums::{ComponentType, PowerValueBasis, PsuAdequacy};
 
 /// Versão da metodologia de potência. Deve mudar quando allowances, margem ou comparação mudarem.
-pub const POWER_METHOD_VERSION: &str = "psu-v1";
+pub const POWER_METHOD_VERSION: &str = "psu-v2";
 
 /// Margem de segurança sobre a carga estimada: uma regra de planejamento, não uma medição.
 pub const SAFETY_MARGIN_PERCENT: u32 = 30;
@@ -61,6 +61,8 @@ pub struct PowerAssessment<'a> {
     pub subtotal_watts: u128,
     pub safety_margin_watts: u128,
     pub required_watts: u128,
+    /// Potência mínima de fonte que o fabricante da placa de vídeo pede, quando publicada.
+    pub gpu_recommended_psu_watts: Option<u64>,
     pub power_data_complete: bool,
     pub missing_component_ids: Vec<&'a str>,
     pub estimates: Vec<PowerComponentEstimate<'a>>,

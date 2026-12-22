@@ -14,6 +14,7 @@ import errorValidation from '../test/fixtures/error-validation.json'
 import recommendFixture from '../test/fixtures/recommend-500000.json'
 import reviewFixture from '../test/fixtures/recommend-100000-review-only.json'
 import { formatBRL } from '../lib/money'
+import { makeCheck } from '../test/factories'
 import { jsonResponse, renderRoute, resetStores, stubApi } from '../test/helpers'
 import { Component as BudgetPage } from './Budget'
 import { Component as CatalogPage } from './Catalog'
@@ -21,6 +22,7 @@ import { Component as ComponentDetailPage } from './ComponentDetail'
 import { Component as HomePage } from './Home'
 import { Component as MethodPage } from './Method'
 import { Component as PartsPage } from './Parts'
+import { Component as PartsListPage } from './PartsList'
 import { Component as PrivacyPage } from './Privacy'
 import { Component as ContactPage } from './Contact'
 import { Component as AffiliatesPage } from './Affiliates'
@@ -40,6 +42,52 @@ function location(): string {
 function recommendBody(call: [RequestInfo | URL, RequestInit?] | undefined): unknown {
   return JSON.parse(String(call?.[1]?.body))
 }
+
+describe('Peças que servem na bancada', () => {
+  const board = catalogFixture.components.find((c) => c.id === 'mb-msi-a520m-a-pro')!
+  const problem = { rule: 'cpu_motherboard', status: 'incompatible', reason: 'socket mismatch', code: 'socket_mismatch' }
+  const options = () =>
+    jsonResponse({
+      component_type: 'cpu',
+      options: catalogFixture.components
+        .filter((c) => c.component_type === 'cpu')
+        .map((c) => (c.socket === 'AM4' ? { component_id: c.id, fit: 'confirmed', problems: [] } : { component_id: c.id, fit: 'incompatible', problems: [problem] })),
+    })
+
+  it('marca o que serve, põe o resto no fim com o motivo e deixa esconder', async () => {
+    const fetchMock = stubApi({ options })
+    renderRoute(<PartsPage />, { path: '/montar/pecas', build: { slots: { motherboard: board.id } } })
+    expect((await screen.findAllByText('Serve na sua montagem')).length).toBeGreaterThan(0)
+    const call = fetchMock.mock.calls.find(([url]) => String(url).includes('/mount/options'))
+    expect(recommendBody(call)).toEqual({ component_ids: [board.id], component_type: 'cpu' })
+    const rows = screen.getAllByRole('article')
+    const firstUnfit = rows.findIndex((row) => within(row).queryByText('Não serve'))
+    expect(firstUnfit).toBeGreaterThan(0)
+    expect(rows.slice(firstUnfit).every((row) => within(row).queryByText('Não serve'))).toBe(true)
+    expect(within(rows[firstUnfit]!).getByText('O socket do processador e o da placa-mãe são diferentes.')).toBeTruthy()
+
+    await userEvent.click(screen.getByRole('button', { name: /^Esconder \d+ que não servem$/ }))
+    expect(screen.queryByText('Não serve')).toBeNull()
+    expect(location()).toContain('servem=1')
+    await userEvent.click(screen.getByRole('button', { name: /^Mostrar \d+ que não servem$/ }))
+    expect(screen.getAllByText('Não serve').length).toBeGreaterThan(0)
+  })
+
+  it('com a bancada vazia não consulta nem marca nada', async () => {
+    const fetchMock = stubApi({ options })
+    renderRoute(<PartsPage />, { path: '/montar/pecas' })
+    expect((await screen.findAllByRole('article')).length).toBeGreaterThan(0)
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/mount/options'))).toBe(false)
+    expect(screen.queryByText('Serve na sua montagem')).toBeNull()
+  })
+
+  it('se a consulta falha, a lista continua usável', async () => {
+    stubApi({ options: () => jsonResponse({}, 500) })
+    renderRoute(<PartsPage />, { path: '/montar/pecas', build: { slots: { motherboard: board.id } } })
+    expect((await screen.findAllByRole('article')).length).toBeGreaterThan(0)
+    expect(screen.queryByText('Não serve')).toBeNull()
+  })
+})
 
 describe('Montagem por orçamento', () => {
   it('sem orçamento na URL, não consulta o motor', () => {
@@ -64,12 +112,86 @@ describe('Montagem por orçamento', () => {
     expect(location()).toContain('opcao=cheapest')
   })
 
+  it('avisa a BIOS mínima junto da montagem, e muda o texto se a placa já é da pessoa', async () => {
+    const config = recommendFixture.picks[recommendFixture.picks.length - 1]?.config
+    const minBios = config?.cpu_support?.min_bios
+    expect(minBios).toBeTruthy()
+    stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    const { unmount } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=best' })
+    expect(await screen.findByText(`Antes de comprar, pergunte ao vendedor se a placa-mãe já vem com a BIOS ${minBios} ou mais nova. Com uma versão antiga, o PC pode não ligar com este processador.`)).toBeTruthy()
+    unmount()
+
+    const owned = { ...config, owned_component_ids: [config?.motherboard.id] }
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, picks: [{ kind: 'cheapest', config: owned }] }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: `/montar/orcamento?orcamento=500000&ja_tenho=${config?.motherboard.id}` })
+    expect(await screen.findByText(/^Confira se a sua placa-mãe tem a BIOS/)).toBeTruthy()
+  })
+
   it('o total no PIX soma o valor normal nas peças sem PIX e diz quais são', async () => {
+    stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=best' })
+    const sheet = await screen.findByRole('article', { name: 'O melhor PC até R$ 5.000' })
+    const best = recommendFixture.picks.find((pick) => pick.kind === 'best')!.config
+    const parts = [best.cpu, best.motherboard, ...best.ram, ...best.storage, best.gpu, best.cooler, best.case, best.psu].flatMap((part) => catalogFixture.components.filter((c) => c.id === part?.id))
+    const pix = parts.reduce((sum, part) => sum + (part.pix_price_cents ?? part.price_cents ?? 0), 0)
+    expect(parts.filter((part) => part.pix_price_cents === null).map((part) => part.component_type)).toEqual(['psu'])
+    expect(await within(sheet).findByText(formatBRL(pix))).toBeTruthy()
+    expect(within(sheet).getByText(/a loja não informa outro: fonte\./)).toBeTruthy()
+  })
+
+  it('o cooler que vem na caixa aparece na folha sem preço nem link', async () => {
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=cheapest' })
     const sheet = await screen.findByRole('article', { name: 'O PC mais barato' })
-    expect(await within(sheet).findByText('R$ 3.093,75')).toBeTruthy()
-    expect(within(sheet).getByText(/a loja não informa outro: fonte\./)).toBeTruthy()
+    const row = within(sheet).getByText('AMD Wraith Stealth').closest('li') as HTMLElement
+    expect(within(row).getByText('Vem na caixa')).toBeTruthy()
+    expect(within(row).queryByRole('link')).toBeNull()
+    expect(await within(sheet).findByText(formatBRL(recommendFixture.picks[0]!.config.total_price_cents))).toBeTruthy()
+  })
+
+  it('sugere o próximo passo acima do valor e leva a ele', async () => {
+    const fetchMock = stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=best' })
+    const upgrade = recommendFixture.next_upgrade
+    expect(await screen.findByRole('heading', { name: `Com mais ${formatBRL(upgrade.over_budget_cents)}, dá para levar ${upgrade.config.gpu.short_name}` })).toBeTruthy()
+    // O botão arredonda para cima, em reais inteiros.
+    const reais = Math.ceil(upgrade.config.total_price_cents / 100)
+    await userEvent.click(screen.getByRole('button', { name: `Ver com R$ ${reais.toLocaleString('pt-BR')}` }))
+    await waitFor(() => expect(recommendBody(fetchMock.mock.calls.filter(([url]) => String(url).includes('recommend')).at(-1))).toEqual({ budget_cents: reais * 100 }))
+    expect(location()).toBe(`/montar/orcamento?orcamento=${reais * 100}`)
+  })
+
+  it.each(['abc', '-5', '0', '99999999999999'])('link com orçamento "%s" explica o problema e não consulta o motor', async (value) => {
+    const fetchMock = stubApi()
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: `/montar/orcamento?orcamento=${value}`, build: { slots: {}, budgetCents: 300_000 } })
+    expect(await screen.findByText('O valor que veio no link não é válido. Digite quanto você quer gastar.')).toBeTruthy()
+    expect((screen.getByLabelText('Quanto você pretende gastar?') as HTMLInputElement).value).toBe('')
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('recommend'))).toBe(false)
+  })
+
+  it.each([
+    ['0', 'Digite um valor maior que zero.'],
+    ['999.999.999.999', 'Confira os zeros: o limite aqui é R$ 1.000.000.'],
+  ])('recusa %s no campo', async (typed, message) => {
+    stubApi()
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento' })
+    await userEvent.type(screen.getByLabelText('Quanto você pretende gastar?'), typed)
+    await userEvent.click(screen.getByRole('button', { name: 'Montar meu PC' }))
+    expect(screen.getByText(message)).toBeTruthy()
+  })
+
+  it('quando sobra dinheiro e nada compensa, diz para guardar', async () => {
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, next_upgrade: null }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
+    expect(await screen.findByText(/^Sobram/, { selector: 'p:not([class*="left"])' })).toBeTruthy()
+    expect(screen.getByText(/dá para guardar a diferença/)).toBeTruthy()
+  })
+
+  it('sem próximo passo, não sugere gastar mais', async () => {
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, next_upgrade: null }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
+    await screen.findByRole('article', { name: 'O melhor PC até R$ 5.000' })
+    expect(screen.queryByRole('heading', { name: /^Com mais/ })).toBeNull()
   })
 
   it('valor baixo demais: diz quanto falta e mostra o PC mais barato', async () => {
@@ -81,10 +203,10 @@ describe('Montagem por orçamento', () => {
     expect(screen.getByRole('article', { name: 'O PC mais barato' })).toBeTruthy()
   })
 
-  it('"Trocar peças" leva a montagem para a bancada', async () => {
+  it('"Editar na bancada" leva a montagem para a bancada', async () => {
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
     const { store } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000', extraRoutes: [{ path: '/montar/pecas', element: <PartsPage /> }] })
-    await userEvent.click(await screen.findByRole('button', { name: 'Trocar peças' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar na bancada' }))
     expect(await screen.findByRole('heading', { name: 'Montar por peças' })).toBeTruthy()
     expect(store.getState().slots.gpu).toBe(recommendFixture.picks[recommendFixture.picks.length - 1]?.config.gpu?.id)
   })
@@ -118,9 +240,9 @@ describe('Montagem por orçamento', () => {
   it('atalho de orçamento consulta direto', async () => {
     const fetchMock = stubApi({ recommend: () => jsonResponse(listFixture) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento' })
-    await userEvent.click(screen.getByRole('button', { name: 'R$ 5.000' }))
+    await userEvent.click(screen.getByRole('button', { name: 'R$ 3.000' }))
     await screen.findByRole('heading', { name: /Cabem no orçamento/ })
-    expect(recommendBody(fetchMock.mock.calls.find(([url]) => String(url).includes('recommend')))).toEqual({ budget_cents: 500_000 })
+    expect(recommendBody(fetchMock.mock.calls.find(([url]) => String(url).includes('recommend')))).toEqual({ budget_cents: 300_000 })
   })
 
   it('separa recomendadas de revisão, com totais reais da API', async () => {
@@ -429,6 +551,29 @@ describe('Catálogo', () => {
 })
 
 describe('Detalhe do componente', () => {
+  it('diz o cooler da caixa e as placas-mãe confirmadas, da mais barata para a mais cara', async () => {
+    const boards = catalogFixture.components.filter((c) => c.component_type === 'motherboard')
+    const am4 = boards.filter((c) => c.socket === 'AM4')
+    stubApi({
+      options: (_url, init) => {
+        expect(JSON.parse(String(init?.body))).toEqual({ component_ids: ['cpu-amd-ryzen-3-3200g'], component_type: 'motherboard' })
+        return jsonResponse({ component_type: 'motherboard', options: boards.map((c) => ({ component_id: c.id, fit: c.socket === 'AM4' ? 'confirmed' : 'incompatible', problems: [] })) })
+      },
+    })
+    renderRoute(<ComponentDetailPage />, { path: '/catalogo/:id', route: '/catalogo/cpu-amd-ryzen-3-3200g' })
+    const section = await screen.findByRole('region', { name: 'Placas-mãe que servem' })
+    const names = within(section).getAllByRole('link').map((link) => link.textContent)
+    expect(names).toEqual([...am4].sort((a, b) => (a.price_cents ?? 0) - (b.price_cents ?? 0)).map((c) => c.short_name))
+    expect(screen.getByText(/O cooler AMD Wraith Stealth vem na caixa/)).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Montar um PC com esta peça' }).getAttribute('href')).toBe('/montar/orcamento?pecas=cpu-amd-ryzen-3-3200g')
+  })
+
+  it('sem par confirmado, diz isso em vez de sumir', async () => {
+    stubApi({ options: () => jsonResponse({ component_type: 'motherboard', options: [] }) })
+    renderRoute(<ComponentDetailPage />, { path: '/catalogo/:id', route: '/catalogo/cpu-intel-xeon-e5-2650-v4' })
+    expect(await screen.findByText(/Nenhuma placa-mãe do catálogo tem suporte confirmado/)).toBeTruthy()
+  })
+
   const route = (id: string) => ({ path: '/catalogo/:id', route: `/catalogo/${id}` })
 
   it('reúne especificações, observações, aviso da ilustração e ofertas', async () => {
@@ -488,7 +633,7 @@ describe('Montagem por peças', () => {
   it('explica que o motor verifica as peças e não usa selo verde antes da hora', async () => {
     stubApi()
     renderRoute(<PartsPage />, { path: '/montar/pecas' })
-    expect(screen.getByText(/avisa quando duas peças não funcionam juntas/)).toBeTruthy()
+    expect(screen.getByText(/A lista mostra quais servem/)).toBeTruthy()
     await screen.findByRole('tab', { name: /Processadores/ })
     expect(screen.queryByText('Compatibilidade confirmada')).toBeNull()
     expect(screen.queryByRole('tab', { name: /Todos/ })).toBeNull()
@@ -616,5 +761,61 @@ describe('Páginas institucionais', () => {
     expect(screen.getByRole('heading', { level: 1, name: title })).toBeTruthy()
     expect(document.title).toContain(title)
     expect(screen.getAllByRole('link', { name: CONTACT_EMAIL })[0]?.getAttribute('href')).toBe(`mailto:${CONTACT_EMAIL}`)
+  })
+})
+
+describe('Trocar peça e lista de compras', () => {
+  const config = recommendFixture.picks[0]!.config
+  const ids = [config.cpu, config.motherboard, ...config.ram, ...config.storage, config.gpu, config.cooler, config.case, config.psu].flatMap((part) => (part ? [part.id] : []))
+  const current = config.storage[0]!
+  const others = catalogFixture.components.filter((c) => c.component_type === 'storage' && c.id !== current.id && c.price_in_stock === true && c.price_currency === 'BRL' && c.spec_conflicts.length === 0)
+  const listRoute = { path: '/montar/lista', element: <PartsListPage /> }
+  const option = (id: string, extra = {}) => ({ component_id: id, fit: null, problems: [], missing_component_types: [], ...extra })
+  const ready = makeCheck({ compatibility: 'confirmed', missing_component_types: [], psu_assessment: config.psu_assessment as never, config: config as never })
+
+  it('mostra o que serve com a diferença de preço e abre a lista com a troca', async () => {
+    const [first, second, third] = others
+    stubApi({
+      recommend: () => jsonResponse(recommendFixture),
+      options: () =>
+        jsonResponse({
+          component_type: 'storage',
+          options: [option(current.id), option(first!.id), option(second!.id, { missing_component_types: ['cooler'] }), option(third!.id, { fit: 'incompatible' })],
+        }),
+      check: () => jsonResponse(ready),
+    })
+    const { router } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=cheapest', extraRoutes: [listRoute] })
+    await userEvent.click(await screen.findByRole('button', { name: 'Trocar armazenamento' }))
+    const choice = await screen.findByRole('button', { name: new RegExp(`^${first!.short_name}.*(a mais|a menos|Mesmo preço)`) })
+    expect(screen.getByRole('button', { name: /Vai precisar de cooler à parte/ })).toBeTruthy()
+    // A incompatível e a atual não são sugeridas.
+    expect(choice.closest('ul')!.children).toHaveLength(2)
+    await userEvent.click(choice)
+    expect(router.state.location.pathname + router.state.location.search).toBe(`/montar/lista?orcamento=500000&pecas=${encodeURIComponent(ids.map((id) => (id === current.id ? first!.id : id)).join(','))}`)
+    expect(await screen.findByRole('article', { name: 'Lista de compras' })).toBeTruthy()
+  })
+
+  it('a lista leva as peças para a bancada, sem fingir que o motor as escolheu', async () => {
+    stubApi({ check: () => jsonResponse(ready) })
+    const { store } = renderRoute(<PartsListPage />, { path: '/montar/lista', route: `/montar/lista?pecas=${ids.slice(1).join(',')}&ja_tenho=${ids[0]}`, extraRoutes: [{ path: '/montar/pecas', element: <p>Bancada</p> }] })
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar na bancada' }))
+    expect(store.getState().slots.cpu).toBe(config.cpu.id)
+    expect(store.getState().owned).toEqual(['cpu'])
+    expect(store.getState().origin).toEqual({ type: 'manual' })
+  })
+
+  it('lista incompleta diz o que falta e oferece completar', async () => {
+    stubApi({ check: () => jsonResponse(makeCheck({ compatibility: 'confirmed', missing_component_types: ['cooler'] })) })
+    renderRoute(<PartsListPage />, { path: '/montar/lista', route: `/montar/lista?pecas=${ids[0]},${ids[1]},peca-que-saiu` })
+    expect(await screen.findByText('Falta escolher: cooler.')).toBeTruthy()
+    expect(screen.getByText('Uma peça desta lista saiu do catálogo')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Completar a montagem' }).getAttribute('href')).toBe(`/montar/orcamento?pecas=${encodeURIComponent(`${ids[0]},${ids[1]}`)}`)
+    expect(screen.queryByRole('article')).toBeNull()
+  })
+
+  it('link sem peças explica e oferece montar', async () => {
+    stubApi()
+    renderRoute(<PartsListPage />, { path: '/montar/lista' })
+    expect(await screen.findByRole('heading', { name: 'Esta lista está vazia' })).toBeTruthy()
   })
 })

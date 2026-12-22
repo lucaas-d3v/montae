@@ -7,7 +7,7 @@ import type {
   PowerValueBasis,
   PsuAdequacy,
   RecommendationStatus,
-} from '../api/dto'
+} from '../api/dto.ts'
 
 export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'error' | 'info'
 
@@ -85,7 +85,7 @@ export const PSU_LABELS: Record<PsuAdequacy, StatusLabel> = {
     tone: 'success',
     icon: 'estimate',
     description:
-      'A metodologia psu-v1 (valores publicados, allowances de modelo e margem de 30%) indica potência suficiente. É uma estimativa, não uma medição.',
+      'A metodologia psu-v2 (valores publicados, allowances de modelo, margem de 30% e a fonte mínima que a placa de vídeo pede) indica potência suficiente. É uma estimativa, não uma medição.',
   },
   confirmed: {
     label: 'Fonte confirmada',
@@ -165,7 +165,7 @@ export const CATALOG_STATE_LABELS: Record<CatalogState, StatusLabel> = {
     short: 'Indisponível',
     tone: 'error',
     icon: 'alert',
-    description: 'O arquivo de catálogo não foi encontrado pelo backend.',
+    description: 'A lista de peças não carregou.',
   },
 }
 
@@ -179,6 +179,8 @@ export const RULE_LABELS: Record<string, string> = {
   ram: 'Memória × placa-mãe',
   cooler: 'Cooler × processador',
   case: 'Gabinete × placa-mãe',
+  cooler_case: 'Cooler × gabinete',
+  gpu_case: 'Placa de vídeo × gabinete',
   gpu: 'Placa de vídeo',
   psu: 'Fonte',
 }
@@ -241,6 +243,7 @@ export const SPEC_LABELS: Record<string, string> = {
   read_mb_s: 'Leitura',
   write_mb_s: 'Escrita',
   power_draw_watts: 'Consumo',
+  recommended_psu_watts: 'Fonte mínima recomendada',
   cooling_capacity_watts: 'Capacidade térmica',
   includes_psu: 'Inclui fonte',
   capacity_gb: 'Capacidade',
@@ -250,6 +253,10 @@ export const SPEC_LABELS: Record<string, string> = {
   kit: 'Kit',
   modules: 'Módulos',
   thickness_mm: 'Espessura',
+  height_mm: 'Altura',
+  length_mm: 'Comprimento',
+  max_cooler_height_mm: 'Altura máxima do cooler',
+  max_gpu_length_mm: 'Comprimento máximo da placa de vídeo',
   type: 'Tipo',
 }
 
@@ -264,11 +271,16 @@ const SPEC_UNITS: Record<string, string> = {
   read_mb_s: ' MB/s',
   write_mb_s: ' MB/s',
   power_draw_watts: ' W',
+  recommended_psu_watts: ' W',
   cooling_capacity_watts: ' W',
   capacity_gb: ' GB',
   memory_gb: ' GB',
   fan_size_mm: ' mm',
   thickness_mm: ' mm',
+  height_mm: ' mm',
+  length_mm: ' mm',
+  max_cooler_height_mm: ' mm',
+  max_gpu_length_mm: ' mm',
   voltage: ' V',
 }
 
@@ -310,11 +322,11 @@ export const SPEC_GROUPS: ReadonlyArray<{ title: string; keys: readonly string[]
   },
   {
     title: 'Energia',
-    keys: ['tdp_watts', 'power_draw_watts', 'wattage', 'efficiency', 'pfc', 'standard', 'voltage', 'cooling_capacity_watts', 'includes_psu'],
+    keys: ['tdp_watts', 'power_draw_watts', 'recommended_psu_watts', 'wattage', 'efficiency', 'pfc', 'standard', 'voltage', 'cooling_capacity_watts', 'includes_psu'],
   },
   {
     title: 'Físico e conexões',
-    keys: ['form_factor', 'interface', 'pcie_version', 'sata_version', 'sata_ports', 'm2_slots', 'usb_version', 'fan_size_mm', 'thickness_mm', 'type'],
+    keys: ['form_factor', 'interface', 'pcie_version', 'sata_version', 'sata_ports', 'm2_slots', 'usb_version', 'height_mm', 'length_mm', 'max_cooler_height_mm', 'max_gpu_length_mm', 'fan_size_mm', 'thickness_mm', 'type'],
   },
 ]
 
@@ -336,9 +348,12 @@ export const HEADLINE_SPECS: Record<ComponentType, readonly string[]> = {
  * Código desconhecido cai no `reason` da API; o status vem sempre do motor.
  */
 export const CHECK_CODE_TEXT: Record<string, string> = {
-  socket_match: 'O socket do processador e o da placa-mãe são iguais.',
+  cpu_supported: 'O processador está na lista da placa-mãe.',
+  cpu_supported_min_bios: 'O processador está na lista da placa-mãe, a partir de uma versão da BIOS.',
+  cpu_beta_bios_only: 'A placa-mãe só aceita este processador com uma BIOS de teste (beta). Não recomendamos.',
+  cpu_not_listed: 'O encaixe é o mesmo, mas o fabricante não lista este processador para a placa-mãe.',
+  missing_cpu_support_data: 'O encaixe é o mesmo, mas não achamos uma lista que confirme este processador na placa-mãe.',
   socket_mismatch: 'O socket do processador e o da placa-mãe são diferentes.',
-  platform_match: 'Processador e placa-mãe pertencem à mesma plataforma.',
   platform_mismatch: 'Processador e placa-mãe pertencem a plataformas diferentes.',
   missing_socket_data: 'Faltam dados de socket ou de plataforma para comparar as duas peças.',
   ram_compatible: 'O tipo de memória coincide com o da placa, sem exceder os slots informados e sem impedimento de ECC.',
@@ -348,6 +363,7 @@ export const CHECK_CODE_TEXT: Record<string, string> = {
   missing_ram_type: 'O módulo não informa o tipo de memória.',
   missing_ecc_support: 'O módulo é ECC registrada e a placa não documenta se oferece suporte.',
   ecc_not_supported: 'A placa documenta que não aceita memória ECC registrada.',
+  cooler_included: 'O cooler vem na caixa do processador.',
   cooler_socket_match: 'O socket do processador está entre os documentados pelo cooler.',
   cooler_socket_mismatch: 'O socket do processador não está entre os documentados pelo cooler.',
   cooler_tdp_insufficient: 'A capacidade térmica do cooler é menor que o TDP do processador.',
@@ -355,6 +371,11 @@ export const CHECK_CODE_TEXT: Record<string, string> = {
   case_form_match: 'O gabinete aceita o formato da placa-mãe.',
   case_form_mismatch: 'O gabinete não aceita o formato da placa-mãe.',
   missing_case_form_factor_data: 'Faltam dados de formato da placa-mãe ou do gabinete.',
+  cooler_height_ok: 'A altura do cooler cabe no gabinete.',
+  cooler_too_tall: 'O cooler é mais alto do que o gabinete aceita.',
+  missing_cooler_height_data: 'Falta a altura do cooler ou o limite do gabinete.',
+  gpu_length_ok: 'O comprimento da placa de vídeo cabe no gabinete.',
+  gpu_too_long: 'A placa de vídeo é mais comprida do que o gabinete aceita.',
   gpu_interface_ok: 'A placa de vídeo documenta interface PCI Express.',
   missing_gpu_interface: 'A placa de vídeo não documenta a interface.',
   unsupported_gpu_interface: 'A interface documentada pela placa de vídeo não é PCI Express.',
@@ -362,4 +383,9 @@ export const CHECK_CODE_TEXT: Record<string, string> = {
 
 export function checkText(code: string, reason: string): string {
   return CHECK_CODE_TEXT[code] ?? reason
+}
+
+/** O nome da categoria no meio de uma frase: "memória RAM", "placa de vídeo". */
+export function inSentence(label: string): string {
+  return label.toLowerCase().replace(/\bram\b/, 'RAM')
 }

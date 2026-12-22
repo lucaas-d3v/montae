@@ -17,7 +17,7 @@ use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer};
 use tracing::Level;
 
-use super::bench::check;
+use super::bench::{check, options};
 use super::cors::{AllowedOrigins, cors};
 use super::dto::{CatalogResponse, HealthResponse, PriceHealthOut};
 use super::errors::{ApiError, json_response};
@@ -54,6 +54,7 @@ enum Route<'a> {
     Catalog,
     Recommend,
     Check,
+    Options,
     Compare,
     Offer(&'a str),
     OpenApi,
@@ -73,6 +74,7 @@ impl<'a> Route<'a> {
             "/api/v1/catalog/components" => Self::Catalog,
             "/api/v1/mount/recommend" => Self::Recommend,
             "/api/v1/mount/check" => Self::Check,
+            "/api/v1/mount/options" => Self::Options,
             "/api/v1/mount/compare" => Self::Compare,
             "/openapi.json" => Self::OpenApi,
             "/docs" => Self::Docs,
@@ -85,7 +87,7 @@ impl<'a> Route<'a> {
     fn allows(self, method: &Method) -> bool {
         match self {
             Self::Health | Self::Catalog | Self::Offer(_) => method == Method::GET,
-            Self::Recommend | Self::Check | Self::Compare => method == Method::POST,
+            Self::Recommend | Self::Check | Self::Options | Self::Compare => method == Method::POST,
             Self::OpenApi | Self::Docs | Self::Redoc | Self::OAuth2Redirect => {
                 method == Method::GET || method == Method::HEAD
             }
@@ -95,7 +97,7 @@ impl<'a> Route<'a> {
     const fn allow_header(self) -> &'static str {
         match self {
             Self::Health | Self::Catalog | Self::Offer(_) => "GET",
-            Self::Recommend | Self::Check | Self::Compare => "POST",
+            Self::Recommend | Self::Check | Self::Options | Self::Compare => "POST",
             Self::OpenApi | Self::Docs | Self::Redoc | Self::OAuth2Redirect => "GET, HEAD",
         }
     }
@@ -221,6 +223,9 @@ async fn dispatch(State(state): State<AppState>, request: Request<Body>) -> Resp
         Route::Check => check_handler(&state.catalog, request)
             .await
             .unwrap_or_else(IntoResponse::into_response),
+        Route::Options => options_handler(&state.catalog, request)
+            .await
+            .unwrap_or_else(IntoResponse::into_response),
         Route::Compare => ApiError::new(
             StatusCode::NOT_IMPLEMENTED,
             "NOT_IMPLEMENTED",
@@ -291,6 +296,13 @@ async fn check_handler(catalog: &Catalog, request: Request<Body>) -> Result<Resp
     let (parts, body) = request.into_parts();
     let body = read_body(body).await?;
     check(catalog, &parts.headers, &body).map(|body| json_response(StatusCode::OK, body))
+}
+
+/// Uma avaliação por peça da categoria: dezenas, não dezenas de milhares.
+async fn options_handler(catalog: &Catalog, request: Request<Body>) -> Result<Response, ApiError> {
+    let (parts, body) = request.into_parts();
+    let body = read_body(body).await?;
+    options(catalog, &parts.headers, &body).map(|body| json_response(StatusCode::OK, body))
 }
 
 async fn recommend_handler(state: AppState, request: Request<Body>) -> Result<Response, ApiError> {

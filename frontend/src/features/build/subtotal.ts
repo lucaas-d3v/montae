@@ -40,6 +40,22 @@ export function resolveSlots(slots: BuildSlots, byId: ReadonlyMap<string, Compon
   })
 }
 
+/** O que o processador da bancada já resolve num slot vazio: não falta comprar nada ali. */
+export interface Covered {
+  tag: string
+  text: string
+}
+
+export function coveredByCpu(resolved: readonly ResolvedSlot[]): Partial<Record<Slot, Covered>> {
+  const isEmpty = (slot: Slot) => !resolved.find((entry) => entry.slot === slot)?.componentId
+  const cpu = resolved.find((entry) => entry.slot === 'cpu')?.component
+  if (!cpu) return {}
+  const covered: Partial<Record<Slot, Covered>> = {}
+  if (cpu.included_cooler && isEmpty('cooler')) covered.cooler = { tag: 'Vem na caixa', text: `${cpu.included_cooler.name}, que vem com o processador` }
+  if (cpu.specs['integrated_graphics'] === 'yes' && isEmpty('gpu')) covered.gpu = { tag: 'Opcional', text: 'O processador tem vídeo integrado' }
+  return covered
+}
+
 export interface BuildSubtotal {
   /** Soma dos preços registrados em BRL das peças que faltam comprar, em centavos inteiros. */
   knownCents: number

@@ -176,3 +176,26 @@ code,
     padding-bottom: var(--bar-height);
   }
 }
+
+/* Imprimir ou salvar em PDF leva só a lista de compras, em papel branco. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: none;
+  }
+
+  body:has([data-print-root]) :not([data-print-root], [data-print-root] *, :has([data-print-root])) {
+    display: none;
+  }
+
+  body:has([data-print-root]) :has([data-print-root]) {
+    display: block;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+}

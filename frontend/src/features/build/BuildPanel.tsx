@@ -7,22 +7,22 @@ import { Button, ButtonLink } from '../../components/ui/Button'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { formatDateBR } from '../../lib/dates'
-import { CATEGORY_LABELS } from '../../lib/labels'
+import { CATEGORY_LABELS, inSentence } from '../../lib/labels'
 import { formatBRL, formatSignedBRL } from '../../lib/money'
-import { recommendPath } from '../../lib/url'
+import { listPath, recommendPath } from '../../lib/url'
 import { useCatalog } from '../catalog/catalogStore'
 import { formatMoney, importText, pixText, priceNotice } from '../catalog/price'
 import { BenchCheckResult } from './BenchCheckResult'
 import { benchOwnedIds, benchToBuyIds } from './buildReducer'
 import { benchVerdict } from './benchVerdict'
-import { computeSubtotal, resolveSlots, type ResolvedSlot } from './subtotal'
+import { computeSubtotal, coveredByCpu, resolveSlots, type Covered, type ResolvedSlot } from './subtotal'
 import { useBenchCheck } from './useBenchCheck'
 import { useBuildAnnouncement, useBuildBudget, useBuildDispatch, useBuildOrigin, useBuildOwned, useBuildSlots, useCanUndo } from './useBuild'
 import styles from './BuildPanel.module.css'
 
 const EMPTY_INDEX: ReadonlyMap<string, ComponentOut> = new Map()
 
-function SlotRow({ entry, catalogLoading }: { entry: ResolvedSlot; catalogLoading: boolean }) {
+function SlotRow({ entry, catalogLoading, covered }: { entry: ResolvedSlot; catalogLoading: boolean; covered: Covered | undefined }) {
   const dispatch = useBuildDispatch()
   const label = CATEGORY_LABELS[entry.slot]
   const { component } = entry
@@ -35,8 +35,8 @@ function SlotRow({ entry, catalogLoading }: { entry: ResolvedSlot; catalogLoadin
         </span>
         {entry.state === 'empty' ? (
           <>
-            <span className={styles.slotEmptyTag}>Vazio</span>
-            <Link className={styles.slotPick} to={`/montar/pecas?tipo=${entry.slot}`} aria-label={`Escolher ${label.toLowerCase()}`}>
+            <span className={styles.slotEmptyTag}>{covered?.tag ?? 'Vazio'}</span>
+            <Link className={styles.slotPick} to={`/montar/pecas?tipo=${entry.slot}`} aria-label={`Escolher ${inSentence(label)}`}>
               Escolher
             </Link>
           </>
@@ -47,14 +47,14 @@ function SlotRow({ entry, catalogLoading }: { entry: ResolvedSlot; catalogLoadin
         {entry.state === 'insufficient' && !catalogLoading ? <Badge tone="warning">Dados insuficientes</Badge> : null}
         {entry.state !== 'empty' ? (
           <span className={styles.slotActions}>
-            <Link className={styles.slotPick} to={`/montar/pecas?tipo=${entry.slot}`} aria-label={`Trocar ${label.toLowerCase()}`}>
+            <Link className={styles.slotPick} to={`/montar/pecas?tipo=${entry.slot}`} aria-label={`Trocar ${inSentence(label)}`}>
               Trocar
             </Link>
             <button
               type="button"
               className={styles.iconButton}
-              aria-label={`Remover ${label.toLowerCase()} da bancada`}
-              title={`Remover ${label.toLowerCase()}`}
+              aria-label={`Remover ${inSentence(label)} da bancada`}
+              title={`Remover ${inSentence(label)}`}
               onClick={() => dispatch({ type: 'removeSlot', slot: entry.slot, name: component?.short_name ?? label })}
             >
               <Icon name="close" size={16} />
@@ -62,7 +62,13 @@ function SlotRow({ entry, catalogLoading }: { entry: ResolvedSlot; catalogLoadin
           </span>
         ) : null}
       </div>
-      {entry.state === 'empty' ? null : (
+      {entry.state === 'empty' ? (
+        covered ? (
+          <div className={styles.slotBody}>
+            <span className={styles.slotMeta}>{covered.text}</span>
+          </div>
+        ) : null
+      ) : (
         <div className={styles.slotBody}>
           <div className={styles.slotInfo}>
             {component ? (
@@ -96,7 +102,7 @@ function SlotRow({ entry, catalogLoading }: { entry: ResolvedSlot; catalogLoadin
               type="button"
               className={styles.ownedToggle}
               data-owned={entry.owned}
-              aria-label={`${entry.owned ? 'Já tenho' : 'Vou comprar'}: marcar ${label.toLowerCase()} como ${entry.owned ? 'vou comprar' : 'já tenho'}`}
+              aria-label={`${entry.owned ? 'Já tenho' : 'Vou comprar'}: marcar ${inSentence(label)} como ${entry.owned ? 'vou comprar' : 'já tenho'}`}
               onClick={() => dispatch({ type: 'toggleOwned', slot: entry.slot, name: component?.short_name ?? label })}
             >
               {entry.owned ? 'Já tenho' : 'Vou comprar'}
@@ -129,6 +135,9 @@ export function BuildPanel() {
   const byId = catalog.status === 'ready' ? catalog.byId : EMPTY_INDEX
   const resolved = useMemo(() => resolveSlots(slots, byId, owned), [slots, byId, owned])
   const subtotal = useMemo(() => computeSubtotal(resolved), [resolved])
+  const covered = useMemo(() => coveredByCpu(resolved), [resolved])
+  // Só conta o que falta escolher: um PC com vídeo integrado e cooler da caixa fecha com seis peças.
+  const needed = resolved.length - Object.keys(covered).length
   const catalogLoading = catalog.status === 'idle' || catalog.status === 'loading'
   const hasParts = subtotal.filledCount > 0
   // Uma configuração do motor sem alterações já foi avaliada. Peça que saiu do catálogo não pode ser verificada.
@@ -182,7 +191,7 @@ export function BuildPanel() {
           <Icon name="bench" size={20} className={styles.barIcon} />
           <span className={styles.barText}>
             <span className={styles.barTitle}>
-              Bancada <span className="num">{subtotal.filledCount}/8</span>
+              Bancada <span className="num">{subtotal.filledCount}/{needed}</span>
             </span>
             <span className={`${styles.barValue} num`}>
               {hasParts ? `${subtotalText}${subtotal.complete ? '' : ' (incompleto)'}` : 'Nenhuma peça'}
@@ -203,7 +212,7 @@ export function BuildPanel() {
           <h2 className={styles.title}>
             <Icon name="bench" size={18} className={styles.titleIcon} /> Bancada
           </h2>
-          <span className={`${styles.counter} num`}>{subtotal.filledCount}/8 peças</span>
+          <span className={`${styles.counter} num`}>{subtotal.filledCount}/{needed} peças</span>
         </header>
 
         <dl className={styles.money}>
@@ -250,7 +259,7 @@ export function BuildPanel() {
 
         <ol className={styles.slots}>
           {resolved.map((entry) => (
-            <SlotRow key={entry.slot} entry={entry} catalogLoading={catalogLoading} />
+            <SlotRow key={entry.slot} entry={entry} catalogLoading={catalogLoading} covered={covered[entry.slot]} />
           ))}
         </ol>
 
@@ -261,13 +270,17 @@ export function BuildPanel() {
                 <Link to={`${recommendPath(origin.budgetCents, [], benchOwnedIds(slots, owned))}&config=${encodeURIComponent(origin.configId)}`}>Ver a avaliação</Link>. Trocar uma peça desfaz esse vínculo.
               </Alert>
             ) : (
-              <BenchCheckResult check={check} byId={byId} />
+              <BenchCheckResult check={check} byId={byId} parts={slots} owned={owned} />
             )
           ) : null}
         </div>
 
         <div className={styles.actions}>
-          {origin.type === 'manual' && hasParts ? (
+          {hasParts && subtotal.filledCount === needed ? (
+            <ButtonLink size="sm" to={listPath(benchToBuyIds(slots, owned), benchOwnedIds(slots, owned), budget)} iconEnd="arrow-right">
+              Ver a lista de compras
+            </ButtonLink>
+          ) : origin.type === 'manual' && hasParts ? (
             <ButtonLink size="sm" to={recommendPath(budget, benchToBuyIds(slots, owned), benchOwnedIds(slots, owned))} iconEnd="arrow-right">
               Completar a montagem
             </ButtonLink>

@@ -6,6 +6,7 @@ import {
   CATALOG_STATES,
   COMPAT_STATUSES,
   COMPONENT_TYPES,
+  CPU_SUPPORT_STATUSES,
   CURRENCIES,
   FINANCIAL_STATUSES,
   OFFER_ORIGINS,
@@ -15,14 +16,20 @@ import {
   PRICE_FRESHNESS,
   PSU_ADEQUACIES,
   RECOMMENDATION_STATUSES,
+  SUPPORT_SOURCES,
   type ApiErrorBody,
   type BuildConfigOut,
   type CatalogInfoOut,
   type CatalogResponse,
   type ComponentOut,
+  type ComponentType,
+  type CpuSupport,
   type HealthResponse,
+  type IncludedCooler,
   type MountCheckResponse,
   type MountRecommendResponse,
+  type NextUpgradeOut,
+  type PartOption,
   type PageInfoOut,
   type PickOut,
   type PowerAssessment,
@@ -31,6 +38,7 @@ import {
   type ReviewCandidateOut,
   type ReviewReasonOut,
   type RuleCheck,
+  type UnverifiedGpuLength,
 } from './dto'
 
 export class GuardError extends Error {
@@ -144,6 +152,8 @@ const optCurrency = optEnumOf(CURRENCIES)
 const compatStatus = enumOf(COMPAT_STATUSES)
 const optCompatStatus = optEnumOf(COMPAT_STATUSES)
 const psuAdequacy = enumOf(PSU_ADEQUACIES)
+const cpuSupportStatus = enumOf(CPU_SUPPORT_STATUSES)
+const supportSource = enumOf(SUPPORT_SOURCES)
 const recommendationStatus = enumOf(RECOMMENDATION_STATUSES)
 const pickKind = enumOf(PICK_KINDS)
 const financialStatus = enumOf(FINANCIAL_STATUSES)
@@ -201,7 +211,9 @@ export function parseComponent(value: unknown, path = 'component'): ComponentOut
     image_url: optStr(o, 'image_url', path),
     image_source_url: optStr(o, 'image_source_url', path),
     image_verified_at: optStr(o, 'image_verified_at', path),
+    included_cooler: parseIncludedCooler(o['included_cooler'], `${path}.included_cooler`),
     price_id: optStr(o, 'price_id', path),
+    pix_price_id: optStr(o, 'pix_price_id', path),
     price_cents: optNum(o, 'price_cents', path),
     pix_price_cents: optNum(o, 'pix_price_cents', path),
     import_tax_cents: optNum(o, 'import_tax_cents', path),
@@ -252,6 +264,39 @@ function parseRuleCheck(value: unknown, path: string): RuleCheck {
   }
 }
 
+/** Ausente em backend antigo vale `null`: sem dado, sem aviso. */
+function parseUnverifiedLength(value: unknown, path: string): UnverifiedGpuLength | null {
+  if (value === null || value === undefined) return null
+  const o = obj(value, path)
+  const limit = o['max_length_mm']
+  return { max_length_mm: limit === null || limit === undefined ? null : num(o, 'max_length_mm', path) }
+}
+
+function parseIncludedCooler(value: unknown, path: string): IncludedCooler | null {
+  if (value === null || value === undefined) return null
+  const o = obj(value, path)
+  return {
+    name: str(o, 'name', path),
+    height_mm: num(o, 'height_mm', path),
+    source_url: str(o, 'source_url', path),
+    height_source_url: str(o, 'height_source_url', path),
+    checked_at: str(o, 'checked_at', path),
+  }
+}
+
+function parseCpuSupport(value: unknown, path: string): CpuSupport | null {
+  if (value === null || value === undefined) return null
+  const o = obj(value, path)
+  return {
+    cpu_id: str(o, 'cpu_id', path),
+    status: cpuSupportStatus(o, 'status', path),
+    min_bios: optStr(o, 'min_bios', path),
+    source: supportSource(o, 'source', path),
+    source_url: str(o, 'source_url', path),
+    checked_at: str(o, 'checked_at', path),
+  }
+}
+
 function parseEstimate(value: unknown, path: string): PowerComponentEstimate {
   const o = obj(value, path)
   return {
@@ -278,10 +323,29 @@ function parsePowerAssessment(value: unknown, path: string): PowerAssessment {
     subtotal_watts: num(o, 'subtotal_watts', path),
     safety_margin_watts: num(o, 'safety_margin_watts', path),
     required_watts: num(o, 'required_watts', path),
+    gpu_recommended_psu_watts: optNum(o, 'gpu_recommended_psu_watts', path),
     power_data_complete: bool(o, 'power_data_complete', path),
     missing_component_ids: strArray(o, 'missing_component_ids', path),
     estimates: arr(o, 'estimates', path, parseEstimate),
   }
+}
+
+function componentTypes(o: Record<string, unknown>, key: string, path: string): ComponentType[] {
+  return arr(o, key, path, (entry, itemPath) => componentType({ entry }, 'entry', itemPath))
+}
+
+export function parseOptionsResponse(value: unknown): PartOption[] {
+  const path = 'options'
+  return arr(obj(value, path), 'options', path, (entry, itemPath) => {
+    const o = obj(entry, itemPath)
+    return {
+      component_id: str(o, 'component_id', itemPath),
+      fit: o['fit'] === null ? null : compatStatus(o, 'fit', itemPath),
+      problems: arr(o, 'problems', itemPath, parseRuleCheck),
+      // Backend antigo não informa; sem o dado, só falta o aviso.
+      missing_component_types: o['missing_component_types'] === undefined ? [] : componentTypes(o, 'missing_component_types', itemPath),
+    }
+  })
 }
 
 export function parseCheckResponse(value: unknown): MountCheckResponse {
@@ -291,7 +355,10 @@ export function parseCheckResponse(value: unknown): MountCheckResponse {
   return {
     compatibility: optCompatStatus(o, 'compatibility', path),
     compatibility_checks: arr(o, 'compatibility_checks', path, parseRuleCheck),
-    missing_component_types: arr(o, 'missing_component_types', path, (entry, itemPath) => componentType({ entry }, 'entry', itemPath)),
+    config: o['config'] === null || o['config'] === undefined ? null : parseBuildConfig(o['config'], `${path}.config`),
+    cpu_support: parseCpuSupport(o['cpu_support'], `${path}.cpu_support`),
+    gpu_length_unverified: parseUnverifiedLength(o['gpu_length_unverified'], `${path}.gpu_length_unverified`),
+    missing_component_types: componentTypes(o, 'missing_component_types', path),
     psu_assessment: psu === null || psu === undefined ? null : parsePowerAssessment(psu, `${path}.psu_assessment`),
     spec_conflict_component_ids: strArray(o, 'spec_conflict_component_ids', path),
   }
@@ -300,6 +367,7 @@ export function parseCheckResponse(value: unknown): MountCheckResponse {
 export function parseBuildConfig(value: unknown, path = 'config'): BuildConfigOut {
   const o = obj(value, path)
   const gpu = o['gpu']
+  const cooler = o['cooler']
   return {
     id: str(o, 'id', path),
     cpu: parseComponent(o['cpu'], `${path}.cpu`),
@@ -308,11 +376,13 @@ export function parseBuildConfig(value: unknown, path = 'config'): BuildConfigOu
     storage: arr(o, 'storage', path, parseComponent),
     gpu: gpu === null || gpu === undefined ? null : parseComponent(gpu, `${path}.gpu`),
     psu: parseComponent(o['psu'], `${path}.psu`),
-    cooler: parseComponent(o['cooler'], `${path}.cooler`),
+    cooler: cooler === null || cooler === undefined ? null : parseComponent(cooler, `${path}.cooler`),
     case: parseComponent(o['case'], `${path}.case`),
     compatibility: compatStatus(o, 'compatibility', path),
     compatibility_notes: strArray(o, 'compatibility_notes', path),
     compatibility_checks: arr(o, 'compatibility_checks', path, parseRuleCheck),
+    cpu_support: parseCpuSupport(o['cpu_support'], `${path}.cpu_support`),
+    gpu_length_unverified: parseUnverifiedLength(o['gpu_length_unverified'], `${path}.gpu_length_unverified`),
     psu_adequacy: psuAdequacy(o, 'psu_adequacy', path),
     psu_assessment: parsePowerAssessment(o['psu_assessment'], `${path}.psu_assessment`),
     recommendation_status: recommendationStatus(o, 'recommendation_status', path),
@@ -370,6 +440,16 @@ function parsePick(value: unknown, path: string): PickOut {
   return { kind: pickKind(o, 'kind', path), config: parseBuildConfig(o['config'], `${path}.config`) }
 }
 
+function parseNextUpgrade(value: unknown, path: string): NextUpgradeOut | null {
+  if (value === null || value === undefined) return null
+  const o = obj(value, path)
+  return {
+    config: parseBuildConfig(o['config'], `${path}.config`),
+    over_budget_cents: num(o, 'over_budget_cents', path),
+    improved: arr(o, 'improved', path, (entry, itemPath) => componentType({ entry }, 'entry', itemPath)),
+  }
+}
+
 export function parseRecommendResponse(value: unknown): MountRecommendResponse {
   const path = 'recommend'
   const o = obj(value, path)
@@ -377,10 +457,12 @@ export function parseRecommendResponse(value: unknown): MountRecommendResponse {
   return {
     picks: Array.isArray(o['picks']) ? arr(o, 'picks', path, parsePick) : [],
     cheapest_available: cheapest === null || cheapest === undefined ? null : parseBuildConfig(cheapest, `${path}.cheapest_available`),
+    next_upgrade: parseNextUpgrade(o['next_upgrade'], `${path}.next_upgrade`),
     configs: arr(o, 'configs', path, parseBuildConfig),
     configs_pagination: parsePageInfo(o['configs_pagination'], `${path}.configs_pagination`),
     review_candidates: arr(o, 'review_candidates', path, parseReviewCandidate),
     review_candidates_pagination: parsePageInfo(o['review_candidates_pagination'], `${path}.review_candidates_pagination`),
+    limit_reached: o['limit_reached'] === true,
     explanation: optStr(o, 'explanation', path),
   }
 }

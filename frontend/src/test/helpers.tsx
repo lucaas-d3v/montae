@@ -22,6 +22,7 @@ export interface ApiHandlers {
   recommend?: Handler
   health?: Handler
   check?: Handler
+  options?: Handler
 }
 
 /** Substitui `fetch` só neste teste; a aplicação em si não tem mock nenhum. */
@@ -34,6 +35,7 @@ export function stubApi(handlers: ApiHandlers = {}) {
       return handlers.recommend(url, init)
     }
     if (url.includes('/api/v1/mount/check')) return (handlers.check ?? (() => jsonResponse(makeCheck())))(url, init)
+    if (url.includes('/api/v1/mount/options')) return (handlers.options ?? (() => jsonResponse({ component_type: 'cpu', options: [] })))(url, init)
     if (url.includes('/health')) return (handlers.health ?? (() => jsonResponse({ status: 'ok' })))(url, init)
     throw new Error(`fetch não esperado: ${url}`)
   })

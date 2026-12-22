@@ -124,6 +124,79 @@ test.describe('Montagem por orçamento', () => {
     await expect(sheet(page)).toBeVisible()
   })
 
+  test('troca uma peça na folha e a lista nova tem link próprio, volta e vai para a bancada', async ({ page }) => {
+    await page.goto('/montar/orcamento?orcamento=300000')
+    const swap = sheet(page).getByRole('button', { name: 'Trocar armazenamento' })
+    await swap.click()
+    await sheet(page).getByRole('button', { name: /^SSD WD Green 480 GB.*a mais/ }).click()
+    await expect(page).toHaveURL(/\/montar\/lista\?orcamento=300000&pecas=/)
+    const list = page.getByRole('article', { name: 'Lista de compras' })
+    await expect(list.getByRole('link', { name: 'SSD WD Green 480 GB', exact: true })).toBeVisible()
+    await expect(list.getByText(/a mais do que os seus R\$\s3\.000/)).toBeVisible()
+    // Uma segunda troca fica na mesma página, com o foco na linha que mudou.
+    await list.getByRole('button', { name: 'Trocar fonte' }).click()
+    await list.getByRole('listitem').filter({ hasText: 'Fonte' }).getByRole('button', { name: /a mais|a menos/ }).first().click()
+    await expect(list.getByRole('button', { name: 'Trocar fonte' })).toBeFocused()
+    await expect(list.getByRole('status')).toContainText('Fonte:')
+    // O link sozinho refaz a lista.
+    const url = page.url()
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
+    const total = await list.locator('p > strong').innerText()
+    await page.goto('/')
+    await page.goto(url)
+    await expect(list.locator('p > strong')).toHaveText(total)
+    await list.getByRole('button', { name: 'Editar na bancada' }).click()
+    await expect(page).toHaveURL(/\/montar\/pecas$/)
+    await expect(page.getByText('8/8 peças')).toBeVisible()
+  })
+
+  test('no PIX, o total, as lojas e a troca usam o preço à vista', async ({ page, request }) => {
+    await page.goto('/montar/orcamento?orcamento=200000&opcao=cheapest')
+    const card = await sheet(page).locator('p > strong').innerText()
+    await page.getByRole('checkbox', { name: /^Vou pagar no PIX/ }).check()
+    await expect(page).toHaveURL(/pagar=pix/)
+    await page.getByRole('tab', { name: /Mais barato/ }).click()
+    await expect(sheet(page).getByText('Total no PIX')).toBeVisible()
+    const { components } = await realCatalog(request)
+    const response = await request.post('/api/v1/mount/recommend', { data: { budget_cents: 200_000, pay_with_pix: true } })
+    const config = (await response.json()).picks[0].config
+    await expect(sheet(page).locator('p > strong')).toContainText(brl(config.total_price_cents))
+    expect(card).not.toContain(brl(config.total_price_cents))
+    // A soma das linhas é o total, e a loja é a da oferta escolhida.
+    const psu = components.find((component) => component.id === config.psu.id)!
+    const offer = psu.prices.find((price) => price.id === psu.pix_price_id)!
+    const row = sheet(page).getByRole('listitem').filter({ hasText: 'Fonte' })
+    await expect(row).toContainText(brl(offer.pix_price_cents ?? offer.price_cents))
+    await expect(row.getByRole('link', { name: `Ver na ${offer.store}` })).toHaveAttribute('href', `/r/${offer.id}`)
+    // A troca leva a escolha de pagamento junto.
+    await sheet(page).getByRole('button', { name: 'Trocar armazenamento' }).click()
+    await sheet(page).getByRole('button', { name: /a mais/ }).first().click()
+    await expect(page).toHaveURL(/\/montar\/lista\?.*pagar=pix/)
+    await expect(page.getByRole('article', { name: 'Lista de compras' }).getByText('Total no PIX')).toBeVisible()
+  })
+
+  test('a lista diz o que fica fora da conta e leva ao guia de montagem', async ({ page }) => {
+    await page.goto('/montar/orcamento?orcamento=200000')
+    const extras = sheet(page).locator('section').filter({ has: page.getByRole('heading', { name: 'O que não entra nesta conta' }) })
+    for (const label of ['Frete:', 'Tela e acessórios:', 'Internet sem cabo:', 'Sistema:']) await expect(extras).toContainText(label)
+    await sheet(page).getByRole('link', { name: 'Veja como montar o PC' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Como montar um PC, passo a passo' })).toBeVisible()
+  })
+
+  test('imprimir leva só a lista de compras, em uma página', async ({ page }) => {
+    await page.goto('/montar/orcamento?orcamento=400000')
+    await expect(sheet(page)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Imprimir ou salvar PDF' })).toBeVisible()
+    await page.emulateMedia({ media: 'print' })
+    await expect(sheet(page).getByText('Total', { exact: true })).toBeVisible()
+    await expect(sheet(page).getByText(/^Lista do Montaê/)).toBeVisible()
+    await expect(page.getByRole('banner')).toBeHidden()
+    await expect(page.getByRole('contentinfo')).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Editar na bancada' })).toBeHidden()
+    const pdf = await page.pdf({ format: 'A4', preferCSSPageSize: false })
+    expect(pdf.toString('latin1').match(/\/Type \/Page\b/g)).toHaveLength(1)
+  })
+
   test('leva a configuração para a bancada, com desfazer', async ({ page, request }) => {
     const real = await realRecommend(request, 500_000)
     expect(real.configs.length, 'o catálogo de referência precisa de recomendação').toBeGreaterThan(0)
@@ -131,7 +204,8 @@ test.describe('Montagem por orçamento', () => {
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
     await showAll(page)
     await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).click()
-    await expect(bench.getByText('8/8 peças')).toBeVisible()
+    const expectedParts = real.configs[0]?.id.split('|').length
+    await expect(bench.getByText(`${expectedParts}/${expectedParts} peças`)).toBeVisible()
     await expect(bench.getByText('Montagem do Montaê, sem alterações')).toBeVisible()
     await expect(bench.getByRole('link', { name: real.configs[0]?.cpu.short_name })).toBeVisible()
     await bench.getByRole('button', { name: 'Desfazer' }).click()
@@ -140,6 +214,19 @@ test.describe('Montagem por orçamento', () => {
 })
 
 test.describe('Catálogo', () => {
+  test('a página do processador diz que placas-mãe servem e monta um PC com ele', async ({ page }) => {
+    await page.goto('/catalogo/cpu-amd-ryzen-3-3200g')
+    const boards = page.getByRole('region', { name: 'Placas-mãe que servem' })
+    await expect(boards.getByRole('link', { name: 'PCYes B450' })).toBeVisible()
+    // A MSI só cita o 3200G em BIOS beta: não é confirmado, então não aparece.
+    await expect(boards.getByRole('link', { name: 'Gigabyte A520M K V2' })).toBeVisible()
+    await expect(boards.getByRole('link')).toHaveCount(2)
+    await page.getByRole('link', { name: 'Montar um PC com esta peça' }).click()
+    await expect(page.getByText('Completando com 1 peça escolhida')).toBeVisible()
+    await page.getByRole('button', { name: 'R$ 3.000' }).click()
+    await expect(sheet(page).getByRole('link', { name: 'Ryzen 3 3200G', exact: true })).toBeVisible()
+  })
+
   test('pesquisa, abre detalhes e encontra a loja com a URL exata', async ({ page, request }) => {
     const errors = collectPageErrors(page)
     const { components, catalog } = await realCatalog(request)
@@ -246,7 +333,7 @@ test.describe('Bancada', () => {
     await page.getByRole('tab', { name: /Coolers/ }).click()
     await page.getByRole('button', { name: /^Adicionar à bancada: / }).first().click()
     await expect(bench.getByText('2/8 peças')).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Bancada 2/8: peças escolhidas' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Bancada: 2 peças escolhidas' })).toBeVisible()
 
     await page.reload()
     await expect(bench.getByText('2/8 peças')).toBeVisible()
@@ -273,7 +360,7 @@ test.describe('Bancada', () => {
     const chosen = (configs[0]?.id ?? '').split('|').map((id) => parts.get(id))
     const cpuSocket = chosen.find((component) => component?.component_type === 'cpu')?.socket
     const wrongBoard = components.find((component) => component.component_type === 'motherboard' && component.socket && component.socket !== cpuSocket)
-    if (!wrongBoard || chosen.length < 7) throw new Error('o catálogo de referência mudou: o teste precisa de uma placa incompatível e de uma recomendação')
+    if (!wrongBoard || chosen.length < 6) throw new Error('o catálogo de referência mudou: o teste precisa de uma placa incompatível e de uma recomendação')
     const slots = Object.fromEntries(chosen.map((component) => [component?.component_type, component?.id]))
     const store = (value: Record<string, unknown>) =>
       page.evaluate((stored) => window.sessionStorage.setItem('montae.build', JSON.stringify({ version: 1, budgetCents: null, origin: { type: 'manual' }, slots: stored })), value)
@@ -288,6 +375,22 @@ test.describe('Bancada', () => {
     await store(slots)
     await page.reload()
     await expect(bench.getByText('Peças compatíveis. Fonte adequada pela estimativa.')).toBeVisible()
+  })
+
+  test('a lista diz quais processadores servem na placa escolhida', async ({ page, request }) => {
+    const { components } = await realCatalog(request)
+    const board = components.find((component) => component.id === 'mb-pcyes-b450-pcyb450-rz564')
+    if (!board) throw new Error('o catálogo de referência mudou: o teste precisa da PCYes B450')
+    await page.goto('/montar/pecas?tipo=motherboard')
+    await page.getByLabel('Buscar').fill(board.short_name)
+    await page.getByRole('button', { name: `Adicionar à bancada: ${board.short_name}`, exact: true }).click()
+    await page.goto('/montar/pecas?tipo=cpu')
+    const row = (name: string) => page.getByRole('article').filter({ has: page.getByRole('link', { name, exact: true }) })
+    await expect(row('Ryzen 3 3200G').getByText('Serve na sua montagem')).toBeVisible()
+    await expect(row('Ryzen 5 7600').getByText('Não serve')).toBeVisible()
+    await page.getByRole('button', { name: /^Esconder \d+ que não servem$/ }).click()
+    await expect(row('Ryzen 5 7600')).toHaveCount(0)
+    await expect(row('Ryzen 3 3200G')).toBeVisible()
   })
 
   test('peça esgotada aparece como indisponível, e o subtotal avisa', async ({ page, request }) => {
@@ -346,33 +449,35 @@ test.describe('Bancada', () => {
 
     // No motor: as mesmas peças, pagas vs. já tenho — a diferença é exatamente a soma das três.
     const mine = await realRecommend(request, 500_000, 10, { mustUseExisting: mustIds, ownedComponentIds: ownedIds })
-    expect(mine.configs).toHaveLength(1)
     expect(mine.configs[0]?.id).toBe(first.id)
     expect(mine.configs[0]?.owned_component_ids).toEqual(expect.arrayContaining(ownedIds))
     expect(first.total_price_cents - (mine.configs[0]?.total_price_cents ?? 0)).toBe(ownedSum)
     const expectedTotal = mine.configs[0]?.total_price_cents ?? 0
 
-    // Na tela: leva a montagem para a bancada, marca as três peças e completa.
+    // Na tela: leva a montagem para a bancada, marca as três peças e abre a lista de compras.
     await page.goto('/montar/orcamento?orcamento=500000')
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
     await showAll(page)
     await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).click()
-    await expect(bench.getByText('8/8 peças')).toBeVisible()
+    await expect(bench.getByText(`${ids.length}/${ids.length} peças`)).toBeVisible()
     await bench.getByRole('button', { name: 'Vou comprar: marcar armazenamento como já tenho' }).click()
     await bench.getByRole('button', { name: 'Vou comprar: marcar gabinete como já tenho' }).click()
     await bench.getByRole('button', { name: 'Vou comprar: marcar fonte como já tenho' }).click()
     await expect(bench.getByText('Falta comprar')).toBeVisible()
     await expect(bench).toContainText(brl(expectedTotal))
-    await bench.getByRole('link', { name: /Completar a montagem/ }).click()
+    await bench.getByRole('link', { name: 'Ver a lista de compras' }).click()
 
+    await expect(page).toHaveURL(/\/montar\/lista\?/)
     const resultUrl = new URL(page.url())
     expect(resultUrl.searchParams.get('pecas')).toBe(mustIds.join(','))
     expect(resultUrl.searchParams.get('ja_tenho')).toBe(ownedIds.join(','))
-    await expect(sheet(page).getByText('Falta comprar')).toBeVisible()
-    await expect(sheet(page)).toContainText(brl(expectedTotal))
-    await expect(sheet(page).getByText('Você já tem')).toHaveCount(3)
-    await expect(sheet(page).getByRole('link', { name: /^Ver na / })).toHaveCount(ids.length - 3)
-    await expect(page.getByText('Com 3 peças que você já tem')).toBeVisible()
+    const list = page.getByRole('article', { name: 'Lista de compras' })
+    await expect(list.getByText('Falta comprar')).toBeVisible()
+    await expect(list).toContainText(brl(expectedTotal))
+    await expect(list.getByText('Você já tem')).toHaveCount(3)
+    await expect(list.getByRole('link', { name: /^Ver na / })).toHaveCount(ids.length - 3)
+    // Não se troca o que a pessoa já tem.
+    await expect(list.getByRole('button', { name: 'Trocar fonte' })).toHaveCount(0)
     expect(errors).toEqual([])
   })
 
@@ -438,11 +543,11 @@ test.describe('Rotas', () => {
 })
 
 test.describe('Páginas de busca', () => {
-  for (const budget of [400_000, 800_000]) {
+  for (const budget of [200_000, 300_000, 800_000]) {
     test(`o guia de ${budget / 100} reais mostra a montagem do motor e abre na consulta`, async ({ page, request }) => {
       const real = await realRecommend(request, budget)
       await page.goto('/')
-      await page.getByRole('contentinfo').getByRole('link', { name: `PC até R$ ${budget / 100_000}.000` }).click()
+      await page.getByRole('contentinfo').getByRole('link', { name: `PC até R$ ${(budget / 100).toLocaleString('pt-BR')}` }).click()
       await expect(page).toHaveURL(new RegExp(`/pc-ate-${budget / 100}-reais$`))
       await expect(page.getByText(`${count(real.configs_pagination.total)} montagens que cabem`)).toBeVisible()
       await expect(page.locator('.parts li').first()).toContainText(real.picks[real.picks.length - 1]?.config.cpu.short_name ?? 'sem recomendação')
@@ -453,7 +558,10 @@ test.describe('Páginas de busca', () => {
 
   test('robots.txt, sitemap e og:image usam a URL pública', async ({ request }) => {
     expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /r/')
-    expect(await (await request.get('/sitemap.xml')).text()).toContain('/pc-ate-4000-reais</loc>')
+    const sitemap = await (await request.get('/sitemap.xml')).text()
+    expect(sitemap).toContain('/pc-ate-2000-reais</loc>')
+    expect(sitemap).toContain('/pc-ate-3000-reais</loc>')
+    expect(sitemap).toContain('/pc-ate-4000-reais</loc>')
     expect(await (await request.get('/catalogo/cpu-amd-ryzen-5-5500')).text()).toContain('<title>Ryzen 5 5500: preço e ficha')
     expect((await request.get('/og.png')).headers()['content-type']).toBe('image/png')
     expect(await (await request.get('/')).text()).toMatch(/property="og:image" content="https:\/\/[^"]+\/og\.png"/)

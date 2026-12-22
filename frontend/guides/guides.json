@@ -1,32 +1,111 @@
 {
   "budgets": [
     {
-      "budgetCents": 400000,
-      "recommended": 208,
+      "budgetCents": 200000,
+      "recommended": 154,
       "build": {
-        "totalCents": 393133,
-        "requiredWatts": 390,
-        "psuWatts": 600,
+        "totalCents": 174169,
+        "requiredWatts": 150,
+        "gpuRecommendedPsuWatts": null,
+        "psuWatts": 400,
+        "boxedCooler": "AMD Wraith Stealth",
+        "gpuLengthUnverified": null,
+        "minBios": null,
         "parts": [
           {
-            "id": "cpu-amd-ryzen-5-5500",
+            "id": "cpu-amd-ryzen-3-3200g",
             "type": "cpu",
-            "name": "Ryzen 5 5500",
-            "priceId": "cpu-amd-ryzen-5-5500-kabum",
-            "priceCents": 70587,
-            "pixPriceCents": 59999,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:08Z"
+            "name": "Ryzen 3 3200G",
+            "priceId": "cpu-amd-ryzen-3-3200g-amazon-brasil",
+            "priceCents": 40757,
+            "pixPriceCents": null,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-22T04:00:14Z"
           },
           {
-            "id": "mb-msi-a520m-a-pro",
+            "id": "mb-pcyes-b450-pcyb450-rz564",
             "type": "motherboard",
-            "name": "MSI A520M-A Pro",
-            "priceId": "mb-msi-a520m-a-pro-kabum",
-            "priceCents": 42221,
-            "pixPriceCents": 37999,
+            "name": "PCYes B450",
+            "priceId": "mb-pcyes-b450-pcyb450-rz564-kabum",
+            "priceCents": 42990,
+            "pixPriceCents": null,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:19Z"
+            "observedAt": "2026-12-22T05:07:33Z"
+          },
+          {
+            "id": "ram-kingston-kvr32n22s8-8",
+            "type": "ram",
+            "name": "Kingston 8 GB DDR4 3200",
+            "priceId": "ram-kingston-kvr32n22s8-8-kabum-cavuca",
+            "priceCents": 44147,
+            "pixPriceCents": 44147,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T03:39:18Z"
+          },
+          {
+            "id": "ssd-spectrum-warp-240g",
+            "type": "storage",
+            "name": "SSD Spectrum Warp 240 GB",
+            "priceId": "ssd-spectrum-warp-240g-kabum",
+            "priceCents": 21499,
+            "pixPriceCents": 21499,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T02:18:00Z"
+          },
+          {
+            "id": "case-squad-vault-sgno100",
+            "type": "case",
+            "name": "Squad Vault",
+            "priceId": "case-squad-vault-sgno100-kabum",
+            "priceCents": 6999,
+            "pixPriceCents": 6299,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T06:49:00Z"
+          },
+          {
+            "id": "psu-squad-anchor-sfn400",
+            "type": "psu",
+            "name": "Squad Anchor 400 W",
+            "priceId": "psu-squad-anchor-sfn400-kabum",
+            "priceCents": 17777,
+            "pixPriceCents": 15999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T06:48:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "budgetCents": 250000,
+      "recommended": 1116,
+      "build": {
+        "totalCents": 240301,
+        "requiredWatts": 150,
+        "gpuRecommendedPsuWatts": null,
+        "psuWatts": 400,
+        "boxedCooler": "AMD Wraith Stealth",
+        "gpuLengthUnverified": null,
+        "minBios": null,
+        "parts": [
+          {
+            "id": "cpu-amd-ryzen-3-3200g",
+            "type": "cpu",
+            "name": "Ryzen 3 3200G",
+            "priceId": "cpu-amd-ryzen-3-3200g-amazon-brasil",
+            "priceCents": 40757,
+            "pixPriceCents": null,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-22T04:00:14Z"
+          },
+          {
+            "id": "mb-pcyes-b450-pcyb450-rz564",
+            "type": "motherboard",
+            "name": "PCYes B450",
+            "priceId": "mb-pcyes-b450-pcyb450-rz564-kabum",
+            "priceCents": 42990,
+            "pixPriceCents": null,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T05:07:33Z"
           },
           {
             "id": "ram-sgmax-sgm16gl2666cl21d",
@@ -39,24 +118,101 @@
             "observedAt": "2026-12-20T15:37:51Z"
           },
           {
-            "id": "ssd-wd-green-wds240g3g0a",
+            "id": "ssd-wd-green-480g",
             "type": "storage",
-            "name": "SSD WD Green 240 GB",
-            "priceId": "ssd-wd-green-wds240g3g0a-kabum",
-            "priceCents": 32390,
-            "pixPriceCents": 30770,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:38:14Z"
+            "name": "SSD WD Green 480 GB",
+            "priceId": "ssd-wd-green-480g-amazon-brasil",
+            "priceCents": 49800,
+            "pixPriceCents": 47310,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-22T04:00:31Z"
           },
           {
-            "id": "gpu-husky-alpha-rx580-8gb",
-            "type": "gpu",
-            "name": "RX 580 8 GB",
-            "priceId": "gpu-husky-alpha-rx580-8gb-kabum",
-            "priceCents": 129411,
-            "pixPriceCents": 109999,
+            "id": "case-squad-vault-sgno100",
+            "type": "case",
+            "name": "Squad Vault",
+            "priceId": "case-squad-vault-sgno100-kabum",
+            "priceCents": 6999,
+            "pixPriceCents": 6299,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:42Z"
+            "observedAt": "2026-12-22T06:49:00Z"
+          },
+          {
+            "id": "psu-squad-anchor-sfn400",
+            "type": "psu",
+            "name": "Squad Anchor 400 W",
+            "priceId": "psu-squad-anchor-sfn400-kabum",
+            "priceCents": 17777,
+            "pixPriceCents": 15999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T06:48:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "budgetCents": 300000,
+      "recommended": 3466,
+      "build": {
+        "totalCents": 298713,
+        "requiredWatts": 390,
+        "gpuRecommendedPsuWatts": 500,
+        "psuWatts": 600,
+        "boxedCooler": null,
+        "gpuLengthUnverified": {
+          "max_length_mm": 250
+        },
+        "minBios": "7C96v19",
+        "parts": [
+          {
+            "id": "cpu-amd-ryzen-5-5500",
+            "type": "cpu",
+            "name": "Ryzen 5 5500",
+            "priceId": "cpu-amd-ryzen-5-5500-amazon-brasil",
+            "priceCents": 61900,
+            "pixPriceCents": 59998,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-22T04:00:23Z"
+          },
+          {
+            "id": "mb-msi-a520m-a-pro",
+            "type": "motherboard",
+            "name": "MSI A520M-A Pro",
+            "priceId": "mb-msi-a520m-a-pro-amazon-brasil",
+            "priceCents": 40110,
+            "pixPriceCents": 38065,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-22T04:00:45Z"
+          },
+          {
+            "id": "ram-kingston-kvr32n22s8-8",
+            "type": "ram",
+            "name": "Kingston 8 GB DDR4 3200",
+            "priceId": "ram-kingston-kvr32n22s8-8-kabum-cavuca",
+            "priceCents": 44147,
+            "pixPriceCents": 44147,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T03:39:18Z"
+          },
+          {
+            "id": "ssd-s3-plus-s3ssdc120",
+            "type": "storage",
+            "name": "SSD S3+ 120 GB",
+            "priceId": "ssd-s3-plus-s3ssdc120-kabum",
+            "priceCents": 16900,
+            "pixPriceCents": 16900,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:39:31Z"
+          },
+          {
+            "id": "gpu-vinik-rx580-8gb",
+            "type": "gpu",
+            "name": "Vinik RX 580 8 GB",
+            "priceId": "gpu-vinik-rx580-8gb-amazon-brasil",
+            "priceCents": 99999,
+            "pixPriceCents": 94999,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-22T04:00:41Z"
           },
           {
             "id": "cooler-brazilpc-cl-823",
@@ -69,14 +225,14 @@
             "observedAt": "2026-12-20T15:47:01Z"
           },
           {
-            "id": "case-keytime-edge",
+            "id": "case-squad-vault-sgno100",
             "type": "case",
-            "name": "Keytime Edge",
-            "priceId": "case-keytime-edge-kabum",
-            "priceCents": 7888,
-            "pixPriceCents": 7099,
+            "name": "Squad Vault",
+            "priceId": "case-squad-vault-sgno100-kabum",
+            "priceCents": 6999,
+            "pixPriceCents": 6299,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:47:04Z"
+            "observedAt": "2026-12-22T06:49:00Z"
           },
           {
             "id": "psu-gamemax-gs600",
@@ -92,32 +248,38 @@
       }
     },
     {
-      "budgetCents": 500000,
-      "recommended": 1278,
+      "budgetCents": 400000,
+      "recommended": 12985,
       "build": {
-        "totalCents": 419452,
+        "totalCents": 369444,
         "requiredWatts": 390,
+        "gpuRecommendedPsuWatts": 500,
         "psuWatts": 600,
+        "boxedCooler": null,
+        "gpuLengthUnverified": {
+          "max_length_mm": 250
+        },
+        "minBios": "7C96v19",
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
             "type": "cpu",
             "name": "Ryzen 5 5500",
-            "priceId": "cpu-amd-ryzen-5-5500-kabum",
-            "priceCents": 70587,
-            "pixPriceCents": 59999,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:08Z"
+            "priceId": "cpu-amd-ryzen-5-5500-amazon-brasil",
+            "priceCents": 61900,
+            "pixPriceCents": 59998,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-22T04:00:23Z"
           },
           {
             "id": "mb-msi-a520m-a-pro",
             "type": "motherboard",
             "name": "MSI A520M-A Pro",
-            "priceId": "mb-msi-a520m-a-pro-kabum",
-            "priceCents": 42221,
-            "pixPriceCents": 37999,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:19Z"
+            "priceId": "mb-msi-a520m-a-pro-amazon-brasil",
+            "priceCents": 40110,
+            "pixPriceCents": 38065,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-22T04:00:45Z"
           },
           {
             "id": "ram-sgmax-sgm16gl2666cl21d",
@@ -130,24 +292,24 @@
             "observedAt": "2026-12-20T15:37:51Z"
           },
           {
-            "id": "ssd-wd-green-sn3000-500",
+            "id": "ssd-wd-green-480g",
             "type": "storage",
-            "name": "SSD WD Green SN3000 500 GB",
-            "priceId": "ssd-wd-green-sn3000-500-amazon-brasil",
-            "priceCents": 58709,
-            "pixPriceCents": null,
+            "name": "SSD WD Green 480 GB",
+            "priceId": "ssd-wd-green-480g-amazon-brasil",
+            "priceCents": 49800,
+            "pixPriceCents": 47310,
             "store": "Amazon Brasil",
-            "observedAt": "2026-12-20T15:39:06Z"
+            "observedAt": "2026-12-22T04:00:31Z"
           },
           {
-            "id": "gpu-husky-alpha-rx580-8gb",
+            "id": "gpu-vinik-rx580-8gb",
             "type": "gpu",
-            "name": "RX 580 8 GB",
-            "priceId": "gpu-husky-alpha-rx580-8gb-kabum",
-            "priceCents": 129411,
-            "pixPriceCents": 109999,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:42Z"
+            "name": "Vinik RX 580 8 GB",
+            "priceId": "gpu-vinik-rx580-8gb-amazon-brasil",
+            "priceCents": 99999,
+            "pixPriceCents": 94999,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-22T04:00:41Z"
           },
           {
             "id": "cooler-brazilpc-cl-823",
@@ -160,14 +322,14 @@
             "observedAt": "2026-12-20T15:47:01Z"
           },
           {
-            "id": "case-keytime-edge",
+            "id": "case-squad-vault-sgno100",
             "type": "case",
-            "name": "Keytime Edge",
-            "priceId": "case-keytime-edge-kabum",
-            "priceCents": 7888,
-            "pixPriceCents": 7099,
+            "name": "Squad Vault",
+            "priceId": "case-squad-vault-sgno100-kabum",
+            "priceCents": 6999,
+            "pixPriceCents": 6299,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:47:04Z"
+            "observedAt": "2026-12-22T06:49:00Z"
           },
           {
             "id": "psu-gamemax-gs600",
@@ -184,51 +346,55 @@
     },
     {
       "budgetCents": 600000,
-      "recommended": 1390,
+      "recommended": 16470,
       "build": {
-        "totalCents": 592424,
+        "totalCents": 596143,
         "requiredWatts": 299,
+        "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
+        "boxedCooler": null,
+        "gpuLengthUnverified": null,
+        "minBios": "7C96v19",
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
             "type": "cpu",
             "name": "Ryzen 5 5500",
-            "priceId": "cpu-amd-ryzen-5-5500-kabum",
-            "priceCents": 70587,
-            "pixPriceCents": 59999,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:08Z"
+            "priceId": "cpu-amd-ryzen-5-5500-amazon-brasil",
+            "priceCents": 61900,
+            "pixPriceCents": 59998,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-22T04:00:23Z"
           },
           {
             "id": "mb-msi-a520m-a-pro",
             "type": "motherboard",
             "name": "MSI A520M-A Pro",
-            "priceId": "mb-msi-a520m-a-pro-kabum",
-            "priceCents": 42221,
-            "pixPriceCents": 37999,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:19Z"
+            "priceId": "mb-msi-a520m-a-pro-amazon-brasil",
+            "priceCents": 40110,
+            "pixPriceCents": 38065,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-22T04:00:45Z"
           },
           {
-            "id": "ram-lexar-ld4au008g-b3200gsst",
+            "id": "ram-sgmax-sgm16gl2666cl21d",
             "type": "ram",
-            "name": "Lexar 8 GB DDR4 3200",
-            "priceId": "ram-lexar-ld4au008g-b3200gsst-kabum",
-            "priceCents": 55681,
-            "pixPriceCents": 48999,
+            "name": "SGMAX 16 GB DDR4 2666",
+            "priceId": "ram-sgmax-sgm16gl2666cl21d-kabum",
+            "priceCents": 81978,
+            "pixPriceCents": 69681,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:31Z"
+            "observedAt": "2026-12-20T15:37:51Z"
           },
           {
-            "id": "ssd-wd-green-wds240g3g0a",
+            "id": "ssd-spectrum-warp-240g",
             "type": "storage",
-            "name": "SSD WD Green 240 GB",
-            "priceId": "ssd-wd-green-wds240g3g0a-kabum",
-            "priceCents": 32390,
-            "pixPriceCents": 30770,
+            "name": "SSD Spectrum Warp 240 GB",
+            "priceId": "ssd-spectrum-warp-240g-kabum",
+            "priceCents": 21499,
+            "pixPriceCents": 21499,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:38:14Z"
+            "observedAt": "2026-12-22T02:18:00Z"
           },
           {
             "id": "gpu-pcyes-rtx4060-8gb",
@@ -251,14 +417,14 @@
             "observedAt": "2026-12-20T15:47:01Z"
           },
           {
-            "id": "case-keytime-edge",
+            "id": "case-squad-vault-sgno100",
             "type": "case",
-            "name": "Keytime Edge",
-            "priceId": "case-keytime-edge-kabum",
-            "priceCents": 7888,
-            "pixPriceCents": 7099,
+            "name": "Squad Vault",
+            "priceId": "case-squad-vault-sgno100-kabum",
+            "priceCents": 6999,
+            "pixPriceCents": 6299,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:47:04Z"
+            "observedAt": "2026-12-22T06:49:00Z"
           },
           {
             "id": "psu-gamemax-gs600",
@@ -275,31 +441,35 @@
     },
     {
       "budgetCents": 800000,
-      "recommended": 4023,
+      "recommended": 25344,
       "build": {
-        "totalCents": 645040,
-        "requiredWatts": 299,
+        "totalCents": 697679,
+        "requiredWatts": 338,
+        "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
+        "boxedCooler": null,
+        "gpuLengthUnverified": null,
+        "minBios": "7C96v19",
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
             "type": "cpu",
             "name": "Ryzen 5 5500",
-            "priceId": "cpu-amd-ryzen-5-5500-kabum",
-            "priceCents": 70587,
-            "pixPriceCents": 59999,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:08Z"
+            "priceId": "cpu-amd-ryzen-5-5500-amazon-brasil",
+            "priceCents": 61900,
+            "pixPriceCents": 59998,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-22T04:00:23Z"
           },
           {
             "id": "mb-msi-a520m-a-pro",
             "type": "motherboard",
             "name": "MSI A520M-A Pro",
-            "priceId": "mb-msi-a520m-a-pro-kabum",
-            "priceCents": 42221,
-            "pixPriceCents": 37999,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:19Z"
+            "priceId": "mb-msi-a520m-a-pro-amazon-brasil",
+            "priceCents": 40110,
+            "pixPriceCents": 38065,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-22T04:00:45Z"
           },
           {
             "id": "ram-sgmax-sgm16gl2666cl21d",
@@ -312,24 +482,24 @@
             "observedAt": "2026-12-20T15:37:51Z"
           },
           {
-            "id": "ssd-wd-green-sn3000-500",
+            "id": "ssd-wd-green-480g",
             "type": "storage",
-            "name": "SSD WD Green SN3000 500 GB",
-            "priceId": "ssd-wd-green-sn3000-500-amazon-brasil",
-            "priceCents": 58709,
-            "pixPriceCents": null,
+            "name": "SSD WD Green 480 GB",
+            "priceId": "ssd-wd-green-480g-amazon-brasil",
+            "priceCents": 49800,
+            "pixPriceCents": 47310,
             "store": "Amazon Brasil",
-            "observedAt": "2026-12-20T15:39:06Z"
+            "observedAt": "2026-12-22T04:00:31Z"
           },
           {
-            "id": "gpu-pcyes-rtx4060-8gb",
+            "id": "gpu-msi-rtx5060-ventus-2x-oc",
             "type": "gpu",
-            "name": "RTX 4060 8 GB",
-            "priceId": "gpu-pcyes-rtx4060-8gb-kabum",
-            "priceCents": 354999,
-            "pixPriceCents": 344349,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:50Z"
+            "name": "RTX 5060 8 GB",
+            "priceId": "gpu-msi-rtx5060-ventus-2x-oc-terabyte",
+            "priceCents": 428234,
+            "pixPriceCents": 363999,
+            "store": "Terabyte",
+            "observedAt": "2026-12-22T07:36:00Z"
           },
           {
             "id": "cooler-brazilpc-cl-823",
@@ -342,14 +512,14 @@
             "observedAt": "2026-12-20T15:47:01Z"
           },
           {
-            "id": "case-keytime-edge",
+            "id": "case-squad-vault-sgno100",
             "type": "case",
-            "name": "Keytime Edge",
-            "priceId": "case-keytime-edge-kabum",
-            "priceCents": 7888,
-            "pixPriceCents": 7099,
+            "name": "Squad Vault",
+            "priceId": "case-squad-vault-sgno100-kabum",
+            "priceCents": 6999,
+            "pixPriceCents": 6299,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:47:04Z"
+            "observedAt": "2026-12-22T06:49:00Z"
           },
           {
             "id": "psu-gamemax-gs600",
@@ -363,6 +533,221 @@
           }
         ]
       }
+    }
+  ],
+  "cpus": [
+    {
+      "id": "cpu-amd-ryzen-5-5500",
+      "name": "Ryzen 5 5500",
+      "socket": "AM4",
+      "boxedCooler": null,
+      "integratedGraphics": false,
+      "boards": [
+        {
+          "id": "mb-msi-a520m-a-pro",
+          "type": "motherboard",
+          "name": "MSI A520M-A Pro",
+          "priceId": "mb-msi-a520m-a-pro-amazon-brasil",
+          "priceCents": 40110,
+          "pixPriceCents": 38065,
+          "store": "Amazon Brasil",
+          "observedAt": "2026-12-22T04:00:45Z",
+          "memory": "DDR4",
+          "minBios": "7C96v19",
+          "source": "manufacturer",
+          "sourceUrl": "https://www.msi.com/Motherboard/A520M-A-PRO/support#cpu",
+          "checkedAt": "2026-12-22"
+        },
+        {
+          "id": "mb-pcyes-b450-pcyb450-rz564",
+          "type": "motherboard",
+          "name": "PCYes B450",
+          "priceId": "mb-pcyes-b450-pcyb450-rz564-kabum",
+          "priceCents": 42990,
+          "pixPriceCents": null,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-22T05:07:33Z",
+          "memory": "DDR4",
+          "minBios": null,
+          "source": "manufacturer",
+          "sourceUrl": "https://www.pcyes.com.br/placa-mae-pcyes-b450-am4-ddr4-m2-nvme-micro-atx-pcyb450rz564-270436",
+          "checkedAt": "2026-12-22"
+        },
+        {
+          "id": "mb-gigabyte-a520m-k-v2",
+          "type": "motherboard",
+          "name": "Gigabyte A520M K V2",
+          "priceId": "mb-gigabyte-a520m-k-v2-terabyte",
+          "priceCents": 47058,
+          "pixPriceCents": 39999,
+          "store": "Terabyte",
+          "observedAt": "2026-12-22T06:53:00Z",
+          "memory": "DDR4",
+          "minBios": null,
+          "source": "manufacturer",
+          "sourceUrl": "https://www.aorus.com/ph/motherboards/a520m-k-v2-rev-10/support/cpu-support",
+          "checkedAt": "2026-12-22"
+        },
+        {
+          "id": "mb-asus-prime-b550m-a",
+          "type": "motherboard",
+          "name": "ASUS Prime B550M-A",
+          "priceId": "mb-asus-prime-b550m-a-kabum",
+          "priceCents": 70209,
+          "pixPriceCents": 66699,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-20T15:46:23Z",
+          "memory": "DDR4",
+          "minBios": "2423",
+          "source": "manufacturer",
+          "sourceUrl": "https://www.asus.com/Motherboards-Components/Motherboards/All-series/PRIME-B550M-A/HelpDesk_CPU/",
+          "checkedAt": "2026-12-22"
+        }
+      ],
+      "rejected": []
+    },
+    {
+      "id": "cpu-amd-ryzen-5-7600",
+      "name": "Ryzen 5 7600",
+      "socket": "AM5",
+      "boxedCooler": "AMD Wraith Stealth",
+      "integratedGraphics": true,
+      "boards": [
+        {
+          "id": "mb-msi-pro-b650m-b",
+          "type": "motherboard",
+          "name": "MSI Pro B650M-B",
+          "priceId": "mb-msi-pro-b650m-b-kabum",
+          "priceCents": 77777,
+          "pixPriceCents": 69999,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-20T15:46:27Z",
+          "memory": "DDR5",
+          "minBios": "7E28vA0",
+          "source": "manufacturer",
+          "sourceUrl": "https://www.msi.com/Motherboard/PRO-B650M-B/support#cpu",
+          "checkedAt": "2026-12-22"
+        }
+      ],
+      "rejected": []
+    },
+    {
+      "id": "cpu-amd-ryzen-5-8500g",
+      "name": "Ryzen 5 8500G",
+      "socket": "AM5",
+      "boxedCooler": null,
+      "integratedGraphics": true,
+      "boards": [
+        {
+          "id": "mb-msi-pro-b650m-b",
+          "type": "motherboard",
+          "name": "MSI Pro B650M-B",
+          "priceId": "mb-msi-pro-b650m-b-kabum",
+          "priceCents": 77777,
+          "pixPriceCents": 69999,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-20T15:46:27Z",
+          "memory": "DDR5",
+          "minBios": "7E28vA6",
+          "source": "manufacturer",
+          "sourceUrl": "https://www.msi.com/Motherboard/PRO-B650M-B/support#cpu",
+          "checkedAt": "2026-12-22"
+        }
+      ],
+      "rejected": []
+    },
+    {
+      "id": "cpu-amd-ryzen-3-3200g",
+      "name": "Ryzen 3 3200G",
+      "socket": "AM4",
+      "boxedCooler": "AMD Wraith Stealth",
+      "integratedGraphics": true,
+      "boards": [
+        {
+          "id": "mb-pcyes-b450-pcyb450-rz564",
+          "type": "motherboard",
+          "name": "PCYes B450",
+          "priceId": "mb-pcyes-b450-pcyb450-rz564-kabum",
+          "priceCents": 42990,
+          "pixPriceCents": null,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-22T05:07:33Z",
+          "memory": "DDR4",
+          "minBios": null,
+          "source": "store",
+          "sourceUrl": "https://www.kabum.com.br/produto/1087532/-placa-mae-gamer-pcyes-b450-m-atx-amd-am4-ddr4-nvme-m-2-black",
+          "checkedAt": "2026-12-22"
+        },
+        {
+          "id": "mb-gigabyte-a520m-k-v2",
+          "type": "motherboard",
+          "name": "Gigabyte A520M K V2",
+          "priceId": "mb-gigabyte-a520m-k-v2-terabyte",
+          "priceCents": 47058,
+          "pixPriceCents": 39999,
+          "store": "Terabyte",
+          "observedAt": "2026-12-22T06:53:00Z",
+          "memory": "DDR4",
+          "minBios": null,
+          "source": "manufacturer",
+          "sourceUrl": "https://www.aorus.com/ph/motherboards/a520m-k-v2-rev-10/support/cpu-support",
+          "checkedAt": "2026-12-22"
+        }
+      ],
+      "rejected": [
+        {
+          "id": "mb-msi-a520m-a-pro",
+          "name": "MSI A520M-A Pro",
+          "code": "cpu_beta_bios_only",
+          "reason": "cpu is supported only by a beta bios"
+        },
+        {
+          "id": "mb-asus-prime-b550m-a",
+          "name": "ASUS Prime B550M-A",
+          "code": "cpu_not_listed",
+          "reason": "cpu is not in the board support list"
+        }
+      ]
+    },
+    {
+      "id": "cpu-intel-core-i3-12100",
+      "name": "Core i3-12100",
+      "socket": "LGA1700",
+      "boxedCooler": "Intel Laminar RM1",
+      "integratedGraphics": true,
+      "boards": [
+        {
+          "id": "mb-husky-nexus-h610",
+          "type": "motherboard",
+          "name": "Husky Nexus H610",
+          "priceId": "mb-husky-nexus-h610-kabum",
+          "priceCents": 44443,
+          "pixPriceCents": 39999,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-22T05:06:00Z",
+          "memory": "DDR4",
+          "minBios": null,
+          "source": "store",
+          "sourceUrl": "https://www.kabum.com.br/produto/692458/placa-mae-husky-nexus-h610-lga-1700-12-13-gen-m-2-nvme-sata-ddr4-3200mhz-micro-atx-hdmi-vga-hpm610",
+          "checkedAt": "2026-12-22"
+        },
+        {
+          "id": "mb-gigabyte-h610m-k-ddr4",
+          "type": "motherboard",
+          "name": "Gigabyte H610M K DDR4",
+          "priceId": "mb-gigabyte-h610m-k-ddr4-kabum",
+          "priceCents": 55554,
+          "pixPriceCents": 49999,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-22T05:06:00Z",
+          "memory": "DDR4",
+          "minBios": null,
+          "source": "manufacturer",
+          "sourceUrl": "https://www.gigabyte.com/Motherboard/H610M-K-DDR4-rev-10/sp",
+          "checkedAt": "2026-12-22"
+        }
+      ],
+      "rejected": []
     }
   ],
   "parts": [
@@ -553,6 +938,12 @@
       "fullName": "Fonte Gamemax GS600 600 W 80 Plus White"
     },
     {
+      "id": "psu-squad-anchor-sfn400",
+      "type": "psu",
+      "name": "Squad Anchor 400 W",
+      "fullName": "Fonte ATX SQUAD Anchor 400W, 80 Plus Bronze, PFC Ativo, Bivolt, Preto - SFN400"
+    },
+    {
       "id": "cooler-redragon-rind-cc-1054",
       "type": "cooler",
       "name": "Redragon Rind",
@@ -659,6 +1050,90 @@
       "type": "case",
       "name": "Squad QG200",
       "fullName": "Gabinete Gamer SQUAD QG200, Mini tower, Micro ATX e Mini ITX, Frontal e lateral em vidro, USB 3.0, Sem FANS - SGN200"
+    },
+    {
+      "id": "case-squad-vault-sgno100",
+      "type": "case",
+      "name": "Squad Vault",
+      "fullName": "Gabinete SQUAD Vault, Mini Tower, M-ATX, Lateral em Metal, Sem FANs, Preto - SGNO100"
+    },
+    {
+      "id": "cpu-amd-ryzen-3-3200g",
+      "type": "cpu",
+      "name": "Ryzen 3 3200G",
+      "fullName": "Processador AMD Ryzen 3 3200G, 3.6GHz (4GHz Max Turbo), Cache 4MB, 4 Núcleos, 4 Threads, AM4, Com Vídeo Integrado - YD3200C5FHBOX"
+    },
+    {
+      "id": "ssd-adata-su650-240g",
+      "type": "storage",
+      "name": "SSD ADATA SU650 240 GB",
+      "fullName": "SSD ADATA Ultimate SU650, 240GB, 2.5\", SATA III, Leitura 520 MB/s, Gravação 450 MB/s - ASU650SS-240GT-R"
+    },
+    {
+      "id": "ssd-wd-green-480g",
+      "type": "storage",
+      "name": "SSD WD Green 480 GB",
+      "fullName": "SSD Western Digital WD Green 480GB SATA III 2.5\" Leitura 545 MB/s"
+    },
+    {
+      "id": "ssd-spectrum-warp-240g",
+      "type": "storage",
+      "name": "SSD Spectrum Warp 240 GB",
+      "fullName": "SSD Spectrum Warp, 240GB, SATA III, Leitura 500MB/s e Gravação 400MB/s - ST-SD-WRS240G"
+    },
+    {
+      "id": "gpu-pcyes-rx550-4gb-edge",
+      "type": "gpu",
+      "name": "PCYES RX 550 4 GB",
+      "fullName": "Placa de Vídeo PCYES RX 550 4GB GDDR5 128 Bits Dual-Fan Projeto Edge - PVEX5504GBDF"
+    },
+    {
+      "id": "gpu-vinik-rx580-8gb",
+      "type": "gpu",
+      "name": "Vinik RX 580 8 GB",
+      "fullName": "Placa de Vídeo Vinik AMD Radeon RX 580, 8GB, GDDR5, 256 Bits, Dual Fan - GPUVK5808GB2F"
+    },
+    {
+      "id": "gpu-pcyes-rx7600-8gb-edge",
+      "type": "gpu",
+      "name": "RX 7600 8 GB",
+      "fullName": "Placa de Vídeo PCYES AMD Radeon RX 7600, 8GB, GDDR6, 128 Bits, Projeto Edge - PVR760008GBPEDFV02"
+    },
+    {
+      "id": "gpu-msi-rtx5060-ventus-2x-oc",
+      "type": "gpu",
+      "name": "RTX 5060 8 GB",
+      "fullName": "Placa de Vídeo MSI NVIDIA GeForce RTX 5060 Ventus 2X OC, 8GB, GDDR7, DLSS, Ray Tracing - 912-V537-002"
+    },
+    {
+      "id": "cpu-intel-core-i3-12100",
+      "type": "cpu",
+      "name": "Core i3-12100",
+      "fullName": "Processador Intel Core i3-12100, 3.3GHz (4.3GHz Max Turbo), Cache 12MB, 4 Núcleos, 8 Threads, LGA 1700, Com Vídeo Integrado - BX8071512100"
+    },
+    {
+      "id": "mb-husky-nexus-h610",
+      "type": "motherboard",
+      "name": "Husky Nexus H610",
+      "fullName": "Placa-Mãe Husky Nexus H610, LGA 1700, 12ª/13ª Gen, M.2 NVMe/SATA, DDR4 3200MHz, Micro-ATX, HDMI/VGA - HPM610"
+    },
+    {
+      "id": "mb-gigabyte-h610m-k-ddr4",
+      "type": "motherboard",
+      "name": "Gigabyte H610M K DDR4",
+      "fullName": "Placa-Mãe Gigabyte H610M K DDR4, Intel LGA 1700, Micro ATX, DDR4, HDMI, M.2 - 9MH610MK-00-20"
+    },
+    {
+      "id": "mb-pcyes-b450-pcyb450-rz564",
+      "type": "motherboard",
+      "name": "PCYes B450",
+      "fullName": "Placa Mãe PCyes B450, AMD AM4, 2x DDR4 (máx. 64GB), M.2 NVMe, 4x USB 3.0, Rede 1000, HDMI, VGA, M-ATX - PCYB450-RZ564"
+    },
+    {
+      "id": "mb-gigabyte-a520m-k-v2",
+      "type": "motherboard",
+      "name": "Gigabyte A520M K V2",
+      "fullName": "Placa-Mãe Gigabyte A520M K V2, Socket AMD AM4, Micro-ATX, DDR4, Chipset AMD A520 - A520M-K-V2"
     }
   ]
 }

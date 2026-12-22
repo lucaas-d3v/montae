@@ -13,20 +13,21 @@ use super::ranking::RankKey;
 use crate::catalog::Catalog;
 use crate::compatibility::power::{
     PowerContribution, PsuWattage, classify_adequacy, evaluate_psu_adequacy, power_contribution,
-    psu_wattage,
+    psu_wattage, recommended_psu_watts,
 };
 use crate::compatibility::rules::{
-    check_case, check_cooler, check_cpu_motherboard, check_gpu, check_ram,
-    cpu_has_integrated_graphics,
+    GpuCaseFit, check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu,
+    check_included_cooler, check_included_cooler_case, check_ram, cpu_has_integrated_graphics,
+    gpu_case_fit,
 };
 use crate::domain::compat::{CompatResult, RuleCheck};
-use crate::domain::component::Component;
+use crate::domain::component::{Component, UnverifiedGpuLength};
 use crate::domain::enums::{
     CompatStatus, ComponentType, Currency, FinancialStatus, PriceFreshness, PsuAdequacy,
     RecommendationStatus,
 };
 use crate::domain::mount::MountRequest;
-use crate::domain::power::{SAFETY_MARGIN_PERCENT, margin_watts};
+use crate::domain::power::{SAFETY_MARGIN_PERCENT, category_allowance_watts, margin_watts};
 use crate::domain::price::Money;
 use crate::py::datetime::now_utc_micros;
 
@@ -168,7 +169,8 @@ pub struct Selection<'a> {
     pub ram: &'a Component,
     pub storage: &'a Component,
     pub gpu: Option<&'a Component>,
-    pub cooler: &'a Component,
+    /// `None` quando vale o cooler que vem na caixa do processador.
+    pub cooler: Option<&'a Component>,
     pub case: &'a Component,
     pub psu: &'a Component,
 }
@@ -255,6 +257,8 @@ struct Part<'a> {
     component: &'a Component,
     watts: u64,
     power_missing: bool,
+    /// Só em placa de vídeo com a recomendação publicada.
+    recommended_psu_watts: Option<u64>,
     cents: u64,
     price_missing: bool,
     stale: bool,
@@ -274,6 +278,7 @@ impl<'a> Part<'a> {
         currency: Currency,
         now: i64,
         owned: bool,
+        pay_with_pix: bool,
     ) -> Self {
         let (watts, power_missing) = match power_contribution(component) {
             PowerContribution::Published { watts, .. } | PowerContribution::Allowance { watts } => {
@@ -281,7 +286,7 @@ impl<'a> Part<'a> {
             }
             PowerContribution::Missing => (0, true),
         };
-        let price = catalog.price_for(&component.id, currency, now);
+        let price = catalog.offer_for(&component.id, currency, pay_with_pix, now);
         let stale = price.and_then(|price| catalog.price_freshness(price, now))
             == Some(PriceFreshness::Stale);
         let unavailable = price.is_some_and(|price| price.in_stock == Some(false));
@@ -291,13 +296,14 @@ impl<'a> Part<'a> {
             component,
             watts,
             power_missing,
+            recommended_psu_watts: recommended_psu_watts(component),
             // Peça que a pessoa já tem custa zero e o preço dela não entra em nenhum critério:
             // sem preço, vencido ou sem estoque não impede a recomendação. O conflito de ficha
             // continua valendo, então segue fora das recomendáveis.
             cents: if owned {
                 0
             } else {
-                price.map_or(0, |price| price.price_cents)
+                price.map_or(0, |price| price.cents_when(pay_with_pix))
             },
             price_missing: !owned && price.is_none(),
             stale: !owned && stale,
@@ -322,6 +328,7 @@ fn parts_of<'a>(
     currency: Currency,
     now: i64,
     owned_ids: &HashSet<&str>,
+    pay_with_pix: bool,
 ) -> Vec<Part<'a>> {
     catalog
         .components_of_type(component_type)
@@ -332,6 +339,7 @@ fn parts_of<'a>(
                 currency,
                 now,
                 owned_ids.contains(component.id.as_str()),
+                pay_with_pix,
             )
         })
         .collect()
@@ -361,30 +369,66 @@ pub fn search<'a>(
     search_at(catalog, request, max_combos, now_utc_micros())
 }
 
-/// As duas passagens da busca. Juntas, visitam cada combinação e cada prefixo rejeitado uma única
-/// vez; sem limite, o resultado é o mesmo de uma enumeração única na ordem do arquivo.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// As passagens da busca, da combinação mais útil para a menos útil. Juntas, visitam cada combinação e
+/// cada prefixo rejeitado uma única vez; sem limite, o resultado é o mesmo de uma enumeração única na
+/// ordem do arquivo.
+///
+/// É essa ordem que impede o limite de combinações de esconder uma recomendação: um catálogo cheio de
+/// peças sem compatibilidade confirmada gastaria o limite inteiro antes de chegar às confirmadas.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Pass {
-    /// Só peças recomendáveis. Vem primeiro para que o limite de combinações nunca decida, pela
-    /// ordem do arquivo, quais CPUs e GPUs elegíveis entram na busca (C-12; A-01 e A-02).
+    /// Pode ser recomendada: peças recomendáveis, tudo confirmado e dentro do orçamento (C-12; A-01, A-02).
     Recommendable,
-    /// Todo o espaço, na ordem do arquivo. Combinações e rejeições formadas só por peças
-    /// recomendáveis já foram registradas na passagem anterior e não se repetem.
+    /// O mesmo, acima do orçamento: é daqui que sai o próximo upgrade.
+    OverBudget,
+    /// O resto: compatibilidade por confirmar, preço vencido, peça esgotada ou ficha em conflito.
     Remaining,
 }
 
 impl Pass {
+    /// Atalho para nem visitar a peça que só serve na última passagem.
     fn admits(self, part: &Part<'_>) -> bool {
         self == Self::Remaining || part.recommendable
     }
+}
 
-    /// Se esta passagem registra um prefixo. `outside` diz se ele tem alguma peça não recomendável.
-    fn owns(self, outside: bool) -> bool {
-        self == Self::Recommendable || outside
+/// O começo de uma combinação: a primeira passagem em que ela cabe e quanto já custa. Acrescentar peça
+/// nunca devolve o prefixo a uma passagem anterior.
+#[derive(Debug, Clone, Copy)]
+struct Prefix {
+    pass: Pass,
+    cents: u128,
+    budget_cents: u128,
+}
+
+impl Prefix {
+    fn new(budget_cents: u128) -> Self {
+        Self {
+            pass: Pass::Recommendable,
+            cents: 0,
+            budget_cents,
+        }
+    }
+
+    fn with(mut self, part: &Part<'_>) -> Self {
+        self.cents += u128::from(part.cents);
+        if !part.recommendable {
+            self.pass = Pass::Remaining;
+        } else if self.cents > self.budget_cents {
+            self.pass = self.pass.max(Pass::OverBudget);
+        }
+        self
+    }
+
+    fn checked(mut self, status: CompatStatus) -> Self {
+        if status == CompatStatus::Unknown {
+            self.pass = Pass::Remaining;
+        }
+        self
     }
 }
 
-/// Peças e verificações por par já calculadas; valem para as duas passagens.
+/// Peças e verificações por par já calculadas; valem para todas as passagens.
 struct Space<'a> {
     cpus: Vec<Part<'a>>,
     motherboards: Vec<Part<'a>>,
@@ -396,11 +440,26 @@ struct Space<'a> {
     psus: Vec<(Part<'a>, PsuWattage)>,
     ram_checks: Vec<Vec<CompatResult>>,
     case_checks: Vec<Vec<CompatResult>>,
+    /// Por placa de vídeo e, dentro dela, por gabinete.
+    gpu_case_fits: Vec<Vec<GpuCaseFit>>,
+    /// Por cooler e, dentro dele, por gabinete.
+    cooler_case_checks: Vec<Vec<CompatResult>>,
+    /// O cooler foi fixado: entra na montagem mesmo com CPU que traz um na caixa.
+    cooler_pinned: bool,
     /// A placa de vídeo foi fixada: entra na montagem mesmo com CPU que documenta iGPU.
     gpu_pinned: bool,
 }
 
-/// O que a busca acumula. `combos` soma as duas passagens: o limite vale para o total.
+/// Uma forma de refrigerar um processador, com as verificações já feitas.
+struct Cooling<'s, 'a> {
+    /// `None` para o cooler que vem na caixa.
+    part: Option<&'s Part<'a>>,
+    check: CompatResult,
+    /// Por gabinete.
+    fits: Cow<'s, [CompatResult]>,
+}
+
+/// O que a busca acumula. `combos` soma as passagens: o limite vale para o total.
 struct Collector<'a> {
     candidates: Vec<Candidate<'a>>,
     rejected: Vec<Rejection>,
@@ -416,8 +475,18 @@ impl<'a> Space<'a> {
         now: i64,
         pins: &[&Component],
         owned_ids: &HashSet<&str>,
+        pay_with_pix: bool,
     ) -> Self {
-        let parts = |component_type| parts_of(catalog, component_type, currency, now, owned_ids);
+        let parts = |component_type| {
+            parts_of(
+                catalog,
+                component_type,
+                currency,
+                now,
+                owned_ids,
+                pay_with_pix,
+            )
+        };
         let mut cpus = parts(ComponentType::Cpu);
         let mut motherboards = parts(ComponentType::Motherboard);
         let mut rams = parts(ComponentType::Ram);
@@ -439,6 +508,7 @@ impl<'a> Space<'a> {
             })
             .collect();
         let mut gpu_pinned = false;
+        let mut cooler_pinned = false;
         for pin in pins {
             match pin.component_type {
                 ComponentType::Cpu => cpus.retain(|part| part.component.id == pin.id),
@@ -451,7 +521,10 @@ impl<'a> Space<'a> {
                     gpu_pinned = true;
                     gpus.retain(|(part, _)| part.component.id == pin.id);
                 }
-                ComponentType::Cooler => coolers.retain(|part| part.component.id == pin.id),
+                ComponentType::Cooler => {
+                    cooler_pinned = true;
+                    coolers.retain(|part| part.component.id == pin.id);
+                }
                 ComponentType::Case => cases.retain(|part| part.component.id == pin.id),
                 ComponentType::Psu => psus.retain(|(part, _)| part.component.id == pin.id),
                 ComponentType::Other => {}
@@ -474,6 +547,24 @@ impl<'a> Space<'a> {
                     .collect()
             })
             .collect();
+        let gpu_case_fits = gpus
+            .iter()
+            .map(|(gpu, _)| {
+                cases
+                    .iter()
+                    .map(|case| gpu_case_fit(gpu.component, case.component))
+                    .collect()
+            })
+            .collect();
+        let cooler_case_checks = coolers
+            .iter()
+            .map(|cooler| {
+                cases
+                    .iter()
+                    .map(|case| check_cooler_case(Some(cooler.component), Some(case.component)))
+                    .collect()
+            })
+            .collect();
         Self {
             cpus,
             storages,
@@ -485,8 +576,38 @@ impl<'a> Space<'a> {
             cases,
             ram_checks,
             case_checks,
+            gpu_case_fits,
+            cooler_case_checks,
+            cooler_pinned,
             gpu_pinned,
         }
+    }
+
+    /// As opções de cooler de um processador. O que vem na caixa dispensa a compra; outro só entra se a
+    /// pessoa o fixou.
+    fn cooling_options<'s>(&'s self, cpu: &Component) -> Vec<Cooling<'s, 'a>> {
+        if let Some(included) = &cpu.included_cooler
+            && !self.cooler_pinned
+        {
+            return vec![Cooling {
+                part: None,
+                check: check_included_cooler(),
+                fits: self
+                    .cases
+                    .iter()
+                    .map(|case| check_included_cooler_case(included, case.component))
+                    .collect(),
+            }];
+        }
+        self.coolers
+            .iter()
+            .zip(&self.cooler_case_checks)
+            .map(|(cooler, fits)| Cooling {
+                part: Some(cooler),
+                check: check_cooler(Some(cpu), Some(cooler.component)),
+                fits: Cow::Borrowed(fits),
+            })
+            .collect()
     }
 
     /// O produto das listas limita o total, e o limite de combinações o corta.
@@ -496,7 +617,7 @@ impl<'a> Space<'a> {
             self.motherboards.len(),
             self.rams.len(),
             self.storages.len(),
-            self.coolers.len(),
+            self.coolers.len().max(1),
             self.cases.len(),
             self.psus.len(),
         ]
@@ -515,20 +636,24 @@ impl<'a> Space<'a> {
     #[allow(clippy::too_many_lines)]
     fn enumerate(&self, pass: Pass, budget_cents: u128, out: &mut Collector<'a>) -> bool {
         for cpu in self.cpus.iter().filter(|part| pass.admits(part)) {
-            let cpu_outside = !cpu.recommendable;
-            let gpu_options: Vec<Option<&(Part<'a>, CompatResult)>> =
+            let cpu_prefix = Prefix::new(budget_cents).with(cpu);
+            if cpu_prefix.pass > pass {
+                continue;
+            }
+            let gpu_options: Vec<Option<(usize, &(Part<'a>, CompatResult))>> =
                 if !self.gpu_pinned && cpu_has_integrated_graphics(cpu.component).0 == Some(true) {
                     // Com gráficos integrados, a placa dedicada é opcional: as duas formas entram.
                     std::iter::once(None)
                         .chain(
                             self.gpus
                                 .iter()
-                                .filter(|(part, _)| pass.admits(part))
+                                .enumerate()
+                                .filter(|(_, (part, _))| pass.admits(part))
                                 .map(Some),
                         )
                         .collect()
                 } else if self.gpus.is_empty() {
-                    if pass.owns(cpu_outside) {
+                    if pass == cpu_prefix.pass {
                         out.rejected.push(Rejection {
                             reason: "missing_required",
                             detail: Cow::Borrowed("gpu"),
@@ -540,27 +665,40 @@ impl<'a> Space<'a> {
                     // Todas as GPUs entram, e não só a primeira do arquivo.
                     self.gpus
                         .iter()
-                        .filter(|(part, _)| pass.admits(part))
+                        .enumerate()
+                        .filter(|(_, (part, _))| pass.admits(part))
                         .map(Some)
                         .collect()
                 };
-            let cooler_checks: Vec<CompatResult> = self
-                .coolers
-                .iter()
-                .map(|cooler| check_cooler(Some(cpu.component), Some(cooler.component)))
-                .collect();
+            let coolings = self.cooling_options(cpu.component);
+            if coolings.is_empty() {
+                if pass == cpu_prefix.pass {
+                    out.rejected.push(Rejection {
+                        reason: "missing_required",
+                        detail: Cow::Borrowed("cooler"),
+                    });
+                }
+                continue;
+            }
 
             for option in gpu_options {
-                let gpu = option.map(|(part, _)| part);
-                let gpu_check = option.map(|(_, check)| *check);
-                let gpu_outside = cpu_outside || gpu.is_some_and(|part| !part.recommendable);
+                let gpu = option.map(|(_, (part, _))| part);
+                let gpu_check = option.map(|(_, (_, check))| *check);
+                let gpu_fits = option.map(|(index, _)| &self.gpu_case_fits[index]);
+                let mut gpu_prefix = gpu.map_or(cpu_prefix, |part| cpu_prefix.with(part));
+                if gpu_prefix.pass > pass {
+                    continue;
+                }
                 if let Some(check) = gpu_check
                     && check.status == CompatStatus::Incompatible
                 {
-                    if pass.owns(gpu_outside) {
+                    if pass == gpu_prefix.pass {
                         out.rejected.push(incompatible(check.reason));
                     }
                     continue;
+                }
+                if let Some(check) = gpu_check {
+                    gpu_prefix = gpu_prefix.checked(check.status);
                 }
 
                 for (board_index, board) in self
@@ -569,65 +707,119 @@ impl<'a> Space<'a> {
                     .enumerate()
                     .filter(|(_, part)| pass.admits(part))
                 {
-                    let board_outside = gpu_outside || !board.recommendable;
+                    let board_prefix = gpu_prefix.with(board);
+                    if board_prefix.pass > pass {
+                        continue;
+                    }
                     let cpu_board =
                         check_cpu_motherboard(Some(cpu.component), Some(board.component));
                     if cpu_board.status == CompatStatus::Incompatible {
-                        if pass.owns(board_outside) {
+                        if pass == board_prefix.pass {
                             out.rejected.push(incompatible(cpu_board.reason));
                         }
                         continue;
                     }
+                    let board_prefix = board_prefix.checked(cpu_board.status);
                     for (ram, ram_check) in self
                         .rams
                         .iter()
                         .zip(&self.ram_checks[board_index])
                         .filter(|(part, _)| pass.admits(part))
                     {
-                        let ram_outside = board_outside || !ram.recommendable;
+                        let ram_prefix = board_prefix.with(ram);
+                        if ram_prefix.pass > pass {
+                            continue;
+                        }
                         if ram_check.status == CompatStatus::Incompatible {
-                            if pass.owns(ram_outside) {
+                            if pass == ram_prefix.pass {
                                 out.rejected.push(incompatible(ram_check.reason));
                             }
                             continue;
                         }
+                        let ram_prefix = ram_prefix.checked(ram_check.status);
                         for storage in self.storages.iter().filter(|part| pass.admits(part)) {
-                            let storage_outside = ram_outside || !storage.recommendable;
-                            for (cooler, cooler_check) in self
-                                .coolers
+                            let storage_prefix = ram_prefix.with(storage);
+                            if storage_prefix.pass > pass {
+                                continue;
+                            }
+                            for cooling in coolings
                                 .iter()
-                                .zip(&cooler_checks)
-                                .filter(|(part, _)| pass.admits(part))
+                                .filter(|cooling| cooling.part.is_none_or(|part| pass.admits(part)))
                             {
-                                let cooler_outside = storage_outside || !cooler.recommendable;
-                                if cooler_check.status == CompatStatus::Incompatible {
-                                    if pass.owns(cooler_outside) {
-                                        out.rejected.push(incompatible(cooler_check.reason));
+                                let cooler_prefix = cooling
+                                    .part
+                                    .map_or(storage_prefix, |part| storage_prefix.with(part));
+                                if cooler_prefix.pass > pass {
+                                    continue;
+                                }
+                                if cooling.check.status == CompatStatus::Incompatible {
+                                    if pass == cooler_prefix.pass {
+                                        out.rejected.push(incompatible(cooling.check.reason));
                                     }
                                     continue;
                                 }
-                                for (case, case_check) in self
+                                let cooler_prefix = cooler_prefix.checked(cooling.check.status);
+                                for (case_index, ((case, case_check), height_check)) in self
                                     .cases
                                     .iter()
                                     .zip(&self.case_checks[board_index])
-                                    .filter(|(part, _)| pass.admits(part))
+                                    .zip(cooling.fits.iter())
+                                    .enumerate()
+                                    .filter(|(_, ((part, _), _))| pass.admits(part))
                                 {
-                                    let case_outside = cooler_outside || !case.recommendable;
-                                    if case_check.status == CompatStatus::Incompatible {
-                                        if pass.owns(case_outside) {
-                                            out.rejected.push(incompatible(case_check.reason));
+                                    let length_check =
+                                        gpu_fits.and_then(|fits| match fits[case_index] {
+                                            GpuCaseFit::Checked(check) => Some(check),
+                                            GpuCaseFit::Unverified { .. } => None,
+                                        });
+                                    let case_prefix = cooler_prefix.with(case);
+                                    if case_prefix.pass > pass {
+                                        continue;
+                                    }
+                                    let case_checks = [
+                                        Some(case_check),
+                                        Some(height_check),
+                                        length_check.as_ref(),
+                                    ]
+                                    .into_iter()
+                                    .flatten();
+                                    if let Some(check) = case_checks
+                                        .clone()
+                                        .find(|check| check.status == CompatStatus::Incompatible)
+                                    {
+                                        if pass == case_prefix.pass {
+                                            out.rejected.push(incompatible(check.reason));
                                         }
                                         continue;
                                     }
 
-                                    let load = [cpu, board, ram, storage, cooler, case]
+                                    let mut case_prefix = case_checks
+                                        .fold(case_prefix, |prefix, check| {
+                                            prefix.checked(check.status)
+                                        });
+
+                                    let load = [cpu, board, ram, storage, case]
                                         .into_iter()
+                                        .chain(cooling.part)
                                         .chain(gpu);
-                                    let mut subtotal: u128 = 0;
+                                    let mut subtotal: u128 = if cooling.part.is_none() {
+                                        u128::from(
+                                            category_allowance_watts(ComponentType::Cooler)
+                                                .unwrap_or(0),
+                                        )
+                                    } else {
+                                        0
+                                    };
                                     let mut power_missing = false;
                                     for part in load {
                                         subtotal += u128::from(part.watts);
                                         power_missing |= part.power_missing;
+                                    }
+                                    if power_missing {
+                                        case_prefix.pass = Pass::Remaining;
+                                    }
+                                    if case_prefix.pass > pass {
+                                        continue;
                                     }
                                     let required =
                                         subtotal + margin_watts(subtotal, SAFETY_MARGIN_PERCENT);
@@ -635,9 +827,11 @@ impl<'a> Space<'a> {
                                     let checks = [
                                         Some(cpu_board.status),
                                         Some(ram_check.status),
-                                        Some(cooler_check.status),
+                                        Some(cooling.check.status),
                                         Some(case_check.status),
+                                        Some(height_check.status),
                                         gpu_check.map(|check| check.status),
+                                        length_check.map(|check| check.status),
                                     ];
                                     let unknown_checks = checks
                                         .iter()
@@ -653,8 +847,8 @@ impl<'a> Space<'a> {
                                     for (psu, wattage) in
                                         self.psus.iter().filter(|(part, _)| pass.admits(part))
                                     {
-                                        if !pass.owns(case_outside || !psu.recommendable) {
-                                            // Combinação só de peças recomendáveis: já contada.
+                                        if case_prefix.with(psu).pass != pass {
+                                            // De outra passagem: já contada ou ainda por vir.
                                             continue;
                                         }
                                         out.combos += 1;
@@ -668,12 +862,16 @@ impl<'a> Space<'a> {
                                             ram: ram.component,
                                             storage: storage.component,
                                             gpu: gpu.map(|part| part.component),
-                                            cooler: cooler.component,
+                                            cooler: cooling.part.map(|part| part.component),
                                             case: case.component,
                                             psu: psu.component,
                                         };
-                                        let psu_adequacy =
-                                            classify_adequacy(*wattage, required, power_missing);
+                                        let psu_adequacy = classify_adequacy(
+                                            *wattage,
+                                            required,
+                                            gpu.and_then(|part| part.recommended_psu_watts),
+                                            power_missing,
+                                        );
                                         if psu_adequacy == PsuAdequacy::Insufficient {
                                             // O texto só é montado no caminho raro em que será usado.
                                             let powered = powered_components(&selection);
@@ -697,8 +895,9 @@ impl<'a> Space<'a> {
                                         let mut has_unknown_availability = false;
                                         let mut has_incomparable_price = false;
                                         let mut has_spec_conflict = false;
-                                        for part in [cpu, board, ram, storage, cooler, case, psu]
+                                        for part in [cpu, board, ram, storage, case, psu]
                                             .into_iter()
+                                            .chain(cooling.part)
                                             .chain(gpu)
                                         {
                                             known_cents += u128::from(part.cents);
@@ -759,12 +958,13 @@ impl<'a> Space<'a> {
     }
 }
 
-/// Produto cartesiano com poda, em duas passagens; `max_combos == 0` significa ilimitado. Cada
+/// Produto cartesiano com poda, em três passagens; `max_combos == 0` significa ilimitado. Cada
 /// combinação incompatível gera uma rejeição, inclusive repetida: as contagens aparecem em
 /// `NO_CONFIG_MATCH`.
 ///
-/// A primeira passagem percorre só peças recomendáveis, e a segunda o restante, na ordem do arquivo.
-/// Assim o limite não corta recomendações possíveis por causa da posição de uma peça no catálogo.
+/// A primeira passagem percorre só o que pode ser recomendado, a segunda o que só passa do orçamento, e a
+/// terceira o restante, cada uma na ordem do arquivo. Assim o limite não corta recomendações possíveis por
+/// causa da posição de uma peça no catálogo.
 /// Sem limite, candidatos e rejeições são os de uma enumeração única; `tests/engine_coverage.rs`
 /// confere isso.
 ///
@@ -788,7 +988,13 @@ pub fn search_at<'a>(
         .iter()
         .map(String::as_str)
         .collect();
+    let has_included_cooler = catalog
+        .components_of_type(ComponentType::Cpu)
+        .any(|cpu| cpu.included_cooler.is_some());
     for required in REQUIRED_ORDER {
+        if required == ComponentType::Cooler && has_included_cooler {
+            continue;
+        }
         if catalog.components_of_type(required).next().is_none() {
             return Ok(Search {
                 rejected: vec![Rejection {
@@ -800,7 +1006,14 @@ pub fn search_at<'a>(
         }
     }
 
-    let space = Space::new(catalog, request.currency, now_utc_micros, &pins, &owned_ids);
+    let space = Space::new(
+        catalog,
+        request.currency,
+        now_utc_micros,
+        &pins,
+        &owned_ids,
+        request.pay_with_pix,
+    );
     // Reservar evita realocar e copiar a lista enquanto ela cresce.
     let mut out = Collector {
         candidates: Vec::with_capacity(space.capacity(max_combos)),
@@ -809,7 +1022,7 @@ pub fn search_at<'a>(
         max_combos,
         limit_reached: false,
     };
-    for pass in [Pass::Recommendable, Pass::Remaining] {
+    for pass in [Pass::Recommendable, Pass::OverBudget, Pass::Remaining] {
         if !space.enumerate(pass, request.budget_cents, &mut out) {
             break;
         }
@@ -836,7 +1049,8 @@ fn selected_components<'a>(selection: &Selection<'a>) -> Vec<&'a Component> {
         selection.storage,
     ];
     selected.extend(selection.gpu);
-    selected.extend([selection.cooler, selection.case, selection.psu]);
+    selected.extend(selection.cooler);
+    selected.extend([selection.case, selection.psu]);
     selected
 }
 
@@ -848,11 +1062,12 @@ fn powered_components<'a>(selection: &Selection<'a>) -> Vec<&'a Component> {
         selection.storage,
     ];
     powered.extend(selection.gpu);
-    powered.extend([selection.cooler, selection.case]);
+    powered.extend(selection.cooler);
+    powered.push(selection.case);
     powered
 }
 
-/// IDs de todos os componentes, na ordem CPU, placa-mãe, RAM, armazenamento, GPU, cooler, gabinete e
+/// IDs dos componentes escolhidos, na ordem CPU, placa-mãe, RAM, armazenamento, GPU, cooler, gabinete e
 /// fonte.
 fn build_id(selection: &Selection<'_>) -> String {
     let parts = [
@@ -861,7 +1076,7 @@ fn build_id(selection: &Selection<'_>) -> String {
         Some(selection.ram),
         Some(selection.storage),
         selection.gpu,
-        Some(selection.cooler),
+        selection.cooler,
         Some(selection.case),
         Some(selection.psu),
     ];
@@ -897,6 +1112,7 @@ fn calculate_costs<'a>(
     currency: Currency,
     now_utc_micros: i64,
     owned_ids: &HashSet<&str>,
+    pay_with_pix: bool,
 ) -> Costs<'a> {
     let mut subtotal = Money::new(0, currency);
     let mut missing = Vec::new();
@@ -912,7 +1128,8 @@ fn calculate_costs<'a>(
         if owned_ids.contains(component.id.as_str()) {
             continue;
         }
-        let Some(price) = catalog.price_for(&component.id, currency, now_utc_micros) else {
+        let Some(price) = catalog.offer_for(&component.id, currency, pay_with_pix, now_utc_micros)
+        else {
             missing.push(component.id.as_str());
             if catalog.has_price_in_other_currency(&component.id, currency) {
                 incomparable.push(component.id.as_str());
@@ -920,7 +1137,10 @@ fn calculate_costs<'a>(
             continue;
         };
         subtotal = subtotal
-            .checked_add(Money::new(u128::from(price.price_cents), currency))
+            .checked_add(Money::new(
+                u128::from(price.cents_when(pay_with_pix)),
+                currency,
+            ))
             .expect("o preço selecionado está na moeda do subtotal");
         let state = catalog.price_freshness(price, now_utc_micros);
         match state {
@@ -955,6 +1175,14 @@ fn calculate_costs<'a>(
     }
 }
 
+/// O aviso de comprimento não conferido, no formato das respostas.
+pub(super) fn unverified_length(fit: Option<GpuCaseFit>) -> Option<UnverifiedGpuLength> {
+    match fit? {
+        GpuCaseFit::Checked(_) => None,
+        GpuCaseFit::Unverified { max_length_mm } => Some(UnverifiedGpuLength { max_length_mm }),
+    }
+}
+
 /// Monta a configuração completa de um candidato com as regras originais.
 pub fn materialize<'a>(
     catalog: &'a Catalog,
@@ -965,6 +1193,12 @@ pub fn materialize<'a>(
     let selection = &candidate.selection;
     let psu_assessment = evaluate_psu_adequacy(Some(selection.psu), &powered_components(selection));
 
+    // Só vale o cooler da caixa quando nenhum outro foi escolhido.
+    let included = selection
+        .cpu
+        .included_cooler
+        .as_ref()
+        .filter(|_| selection.cooler.is_none());
     let mut checks = vec![
         RuleCheck::from_compat(
             "cpu_motherboard",
@@ -976,15 +1210,29 @@ pub fn materialize<'a>(
         ),
         RuleCheck::from_compat(
             "cooler",
-            check_cooler(Some(selection.cpu), Some(selection.cooler)),
+            included.map_or_else(
+                || check_cooler(Some(selection.cpu), selection.cooler),
+                |_| check_included_cooler(),
+            ),
         ),
         RuleCheck::from_compat(
             "case",
             check_case(Some(selection.motherboard), Some(selection.case)),
         ),
+        RuleCheck::from_compat(
+            "cooler_case",
+            included.map_or_else(
+                || check_cooler_case(selection.cooler, Some(selection.case)),
+                |cooler| check_included_cooler_case(cooler, selection.case),
+            ),
+        ),
     ];
     if selection.gpu.is_some() {
         checks.push(RuleCheck::from_compat("gpu", check_gpu(selection.gpu)));
+    }
+    let gpu_fit = selection.gpu.map(|gpu| gpu_case_fit(gpu, selection.case));
+    if let Some(GpuCaseFit::Checked(check)) = gpu_fit {
+        checks.push(RuleCheck::from_compat("gpu_case", check));
     }
     let is_unknown = |check: &&RuleCheck| check.status == CompatStatus::Unknown;
     let compatibility = if checks.iter().any(|check| is_unknown(&check)) {
@@ -1015,6 +1263,7 @@ pub fn materialize<'a>(
         request.currency,
         now_utc_micros,
         &owned_ids,
+        request.pay_with_pix,
     );
     let financial = financial_status(
         costs.total.map(|total| total.amount_cents),
@@ -1067,6 +1316,8 @@ pub fn materialize<'a>(
         incomparable_price_component_ids: costs.incomparable,
         spec_conflict_component_ids,
         owned_component_ids,
+        cpu_support: selection.motherboard.cpu_support_for(selection.cpu),
+        gpu_length_unverified: unverified_length(gpu_fit),
         recommendation_status,
     }
 }

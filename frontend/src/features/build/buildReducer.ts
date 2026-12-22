@@ -62,6 +62,7 @@ export type BuildAction =
   | { type: 'toggleOwned'; slot: Slot; name: string }
   | { type: 'setBudget'; budgetCents: number | null }
   | { type: 'applyConfig'; configId: string; budgetCents: number; slots: BuildSlots; label: string; owned?: readonly Slot[] }
+  | { type: 'loadParts'; slots: BuildSlots; owned: readonly Slot[]; label: string }
   | { type: 'clear' }
   | { type: 'undo' }
 
@@ -126,6 +127,15 @@ export function buildReducer(state: BuildState, action: BuildAction): BuildState
         slots: action.slots,
         owned: normalizeOwned(action.slots, action.owned),
         origin: { type: 'config', configId: action.configId, budgetCents: action.budgetCents },
+        undo: snapshotOf(state),
+        announcement: `${action.label} levada para a bancada.`,
+      }
+    case 'loadParts':
+      return {
+        ...state,
+        slots: action.slots,
+        owned: normalizeOwned(action.slots, action.owned),
+        origin: { type: 'manual' },
         undo: snapshotOf(state),
         announcement: `${action.label} levada para a bancada.`,
       }

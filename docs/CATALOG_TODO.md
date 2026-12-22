@@ -1,15 +1,18 @@
 # Catálogo — pendências de dados
 
-Estado em 2026-12-20, depois da curadoria da Fase 3 da missão de lançamento. Nada aqui foi inventado: o que não pôde
-ser conferido ficou fora do catálogo ativo.
+Estado em 2026-12-22, depois da rodada de peças de entrada (`feat/pc-barato`) sobre a curadoria de 2026-12-20. Nada aqui
+foi inventado: o que não pôde ser conferido ficou fora do catálogo ativo.
 
 ## Como os dados atuais foram obtidos
 
-- **Preços:** página de cada produto, observada entre 15:37 e 15:47 UTC de 2026-12-20. No KaBuM!, o preço regular,
-  o preço PIX, o vendedor, a disponibilidade e a campanha promocional vêm dos dados da própria página; na Amazon
-  Brasil, o preço do buybox e o texto de disponibilidade. O horário exato está em `observed_at`.
+- **Preços:** página de cada produto, observada em 2026-12-20 (lote original) e 2026-12-22 (peças e ofertas mais baratas
+  para montagens abaixo de R$ 3.000). No KaBuM!, o preço regular, o preço PIX, o vendedor, a disponibilidade e a campanha
+  promocional vêm dos dados da própria página; na Amazon Brasil, o preço parcelado/principal do buybox, o valor à vista no
+  PIX quando exibido, o vendedor e o texto de disponibilidade. O horário exato está em `observed_at`. Terabyte e Pichau
+  retornaram HTTP 403 com desafio Cloudflare em 2026-12-22 e foram puladas.
 - **Especificações:** ficha oficial da AMD (CPUs Ryzen e consumo das Radeon), da NVIDIA (consumo das GeForce), da
-  ASUS (PRIME B550M-A) e da Intel ARK (Xeon). O que veio só da ficha do anúncio está dito em `notes`.
+  ASUS (PRIME B550M-A), da Kingston (KVR32N22S8/8), da ADATA (SU650), da Western Digital / SanDisk (WD Green) e da Intel
+  ARK (Xeon). O que veio só da ficha do anúncio está dito em `notes`.
 
 ## Pendências, por prioridade
 
@@ -24,22 +27,37 @@ ser conferido ficou fora do catálogo ativo.
    foi conferida: TBP de 132 W, fonte mínima de 450 W, conector de 8 pinos.
 4. **Ryzen 5 5600:** não havia oferta do próprio KaBuM!, só de marketplace. A ficha oficial já foi conferida:
    AM4, 6 núcleos, 65 W, DDR4 e sem gráficos integrados. Entrou o Ryzen 5 5500, vendido pelo KaBuM!.
-5. **Fichas da MSI:** `mb-msi-a520m-a-pro` e `mb-msi-pro-b650m-b` usam a ficha do anúncio, porque msi.com respondeu
-   HTTP 403 ao acesso automático. A ficha da PRO B650M-B não informa o chipset, e ele ficou ausente.
+5. **Fichas da MSI:** `mb-msi-a520m-a-pro` e `mb-msi-pro-b650m-b` usam a ficha do anúncio. A lista de processadores e a
+   BIOS mínima (`cpu_support`) foram lidas em msi.com em 2026-12-22. O chipset da PRO B650M-B continua ausente da ficha.
 6. **AM5 e DDR5 ainda são escassos:** há uma placa AM5 e um módulo DDR5 (16 GB, R$ 2.659,99 na observação). Mais
    opções aumentam as recomendações com Ryzen 7600 e 8500G.
-7. **Intel LGA1700/LGA1851:** nenhuma peça no catálogo ativo.
+7. **Intel LGA1700:** só o Core i3-12100 e duas placas H610 com DDR4. As placas declaram a geração, não o modelo nem a
+   BIOS mínima. LGA1851 não tem peça.
 8. **Peças descartadas por falta de dado:** o cooler Husky Alisius 200 (a ficha diz "Todas as CPUs (exceto LGA2011)",
    sem lista de sockets) e o gabinete Fortrek GO12 (a ficha não informa os formatos de placa aceitos).
 9. **`psu-msi-mag-a650bn`:** em 2026-12-20 a Amazon não exibia oferta em destaque. O componente e o preço de
    2026-10-25 foram para o arquivo.
-10. **Cooler incluso na caixa:** o Wraith Stealth do Ryzen 5 5500/7600 não é modelado, e o motor sempre soma um cooler
-    à montagem. Mudar isso exige um campo novo no catálogo e regra no motor.
+10. **Cooler da caixa com altura de terceiros:** a AMD não publica a altura do Wraith Stealth. O valor de 54 mm vem da
+    medição do LanOC; outras medições vão de 51 a 60 mm, e o menor limite dos gabinetes ativos é 140 mm.
+11. **PCYes B450:** o fabricante declara as séries Ryzen 1000 a 5000. O Ryzen 3 3200G é citado pelo nome só em outro
+    anúncio da mesma placa. Se surgir uma lista por modelo, trocar a fonte.
 
 ## Arquivo
 
-`data/catalog-archive.json` guarda 129 componentes (103 CPUs, 6 SSDs, 5 placas-mãe, 5 memórias, 3 GPUs, 3 fontes,
-3 gabinetes e 1 cooler) e 3 preços históricos: a MSI A650BN (2026-10-25) e os dois itens exclusivos da `main`
-(`case-husky-dome-100` e `gpu-pcyes-rx550-4gb-edge`, observados em 2026-11-01). Para reativar uma peça, mova o componente para
-`data/catalog.json` com um preço verificado e rode `make test`: o teste de curadoria rejeita componente ativo sem
-preço e CPU ou placa-mãe com plataforma `unknown`.
+`data/catalog-archive.json` guarda 128 componentes (103 CPUs, 6 SSDs, 5 placas-mãe, 5 memórias, 2 GPUs, 3 fontes,
+3 gabinetes e 1 cooler) e 2 preços históricos: a MSI A650BN (2026-10-25) e `case-husky-dome-100` (observado em
+2026-11-01). `gpu-pcyes-rx550-4gb-edge` foi reativada em 2026-12-22 com oferta verificada na Amazon Brasil. Para
+reativar uma peça, mova o componente para `data/catalog.json` com um preço verificado e rode `make test`: o teste de
+curadoria rejeita componente ativo sem preço e CPU ou placa-mãe com plataforma `unknown`.
+
+## Lista de processadores da placa-mãe
+
+Toda placa-mãe nova precisa de `cpu_support` para entrar em recomendação: um item por processador do catálogo com o mesmo
+soquete, com `status`, `min_bios` quando a fonte exige, `source` (`manufacturer` ou `store`), `source_url` e `checked_at`.
+Toda placa de vídeo deve ter `length_mm`, da própria placa e não da caixa; sem ele, a montagem sai com aviso.
+Sem o item de `cpu_support`, o par fica "não confirmado". Todo cooler precisa de `height_mm`, e todo gabinete, de `max_cooler_height_mm`.
+
+## Cooler que vem na caixa
+
+Um processador só recebe `included_cooler` quando a página do produto lista o cooler no conteúdo da embalagem. A ficha do
+fabricante não basta: a KaBuM! vende o Ryzen 5 5500 sem cooler, e a AMD o lista com o Wraith Stealth.

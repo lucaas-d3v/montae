@@ -1,6 +1,11 @@
 /** Páginas estáticas de busca, geradas no build a partir de guides.json (capturado do motor). */
+import { assemblyPage } from './assembly.ts'
 import { normalizeApiBase, offerUrl } from '../src/api/offerUrl.ts'
+import { hitUrl } from '../src/lib/goatcounter.ts'
 import { AFFILIATE_DISCLOSURE } from '../src/features/catalog/affiliate.ts'
+import { notIncluded } from '../src/lib/extras.ts'
+import { checkText } from '../src/lib/labels.ts'
+import { biosNotice, lengthNotice } from '../src/lib/notices.ts'
 import { formatBRL } from '../src/lib/money.ts'
 
 export interface GuidePart {
@@ -17,7 +22,14 @@ export interface GuidePart {
 export interface GuideBuild {
   totalCents: number
   requiredWatts: number
+  gpuRecommendedPsuWatts: number | null
   psuWatts: number
+  /** Cooler que vem na caixa do processador; com ele, `parts` não tem cooler. */
+  boxedCooler: string | null
+  /** Placa de vídeo sem comprimento conferido, com o limite do gabinete. */
+  gpuLengthUnverified: { max_length_mm: number | null } | null
+  /** BIOS mínima que a placa-mãe exige para o processador. */
+  minBios: string | null
   parts: GuidePart[]
 }
 
@@ -28,8 +40,29 @@ export interface PartPage {
   fullName: string
 }
 
+/** Placa-mãe confirmada para um processador, com a fonte da confirmação. */
+export interface GuideBoard extends GuidePart {
+  memory: string
+  minBios: string | null
+  source: 'manufacturer' | 'store'
+  sourceUrl: string
+  checkedAt: string
+}
+
+export interface CpuGuide {
+  id: string
+  name: string
+  socket: string
+  boxedCooler: string | null
+  integratedGraphics: boolean
+  boards: GuideBoard[]
+  /** Mesmo soquete, mas sem confirmação. */
+  rejected: { id: string; name: string; code: string; reason: string }[]
+}
+
 export interface GuidesData {
   parts: PartPage[]
+  cpus: CpuGuide[]
   budgets: { budgetCents: number; recommended: number; build: GuideBuild }[]
 }
 
@@ -38,6 +71,8 @@ export interface GuideOptions {
   cssHref: string
   /** `VITE_API_BASE`. Vazia: os botões de loja usam `/r/` na própria origem. */
   apiBase?: string
+  /** Endereço de contagem, de `goatcounterUrl`. `null`: a página não conta visitas. */
+  countUrl?: string | null
 }
 
 export interface AppPage {
@@ -54,6 +89,17 @@ export interface GuidePage {
   intro: string
   build: GuideBuild
   budgetCents: number
+}
+
+/** O que uma página de busca precisa para existir, qualquer que seja o assunto. */
+export interface SearchPage {
+  slug: string
+  label: string
+  title: string
+  heading: string
+  description: string
+  updatedAt: string
+  body: (apiBase: string) => string
 }
 
 export const DEFAULT_SITE_URL = 'https://montae.onrender.com'
@@ -105,12 +151,95 @@ export function oldestObservation(build: GuideBuild): string {
   return build.parts.map((part) => part.observedAt).reduce((oldest, date) => (Date.parse(date) < Date.parse(oldest) ? date : oldest))
 }
 
-/** "Ryzen 5 5500 e RTX 4060 8 GB". */
+function hasCard(build: GuideBuild): boolean {
+  return build.parts.some((part) => part.type === 'gpu')
+}
+
+/** "Ryzen 5 5500 e RTX 4060 8 GB" ou "Ryzen 3 3200G com vídeo integrado". */
 function mainParts(build: GuideBuild): string {
-  return build.parts
-    .filter((part) => part.type === 'cpu' || part.type === 'gpu')
-    .map((part) => part.name)
-    .join(' e ')
+  const names = build.parts.filter((part) => part.type === 'cpu' || part.type === 'gpu').map((part) => part.name)
+  return hasCard(build) ? names.join(' e ') : `${names.join(' e ')} com vídeo integrado`
+}
+
+const COUNT_WORDS = ['', 'Uma', 'Duas', 'Três', 'Quatro', 'Cinco', 'Seis', 'Sete', 'Oito', 'Nove']
+
+function oldest(dates: readonly string[]): string {
+  return dates.reduce((first, date) => (Date.parse(date) < Date.parse(first) ? date : first))
+}
+
+function boardItem(board: GuideBoard, apiBase: string): string {
+  const name = escapeHtml(board.name)
+  const bios = board.minBios ? `Precisa da BIOS ${escapeHtml(board.minBios)} ou mais nova: pergunte ao vendedor. ` : board.source === 'store' ? 'O anúncio não fala em versão de BIOS: pergunte ao vendedor. ' : ''
+  const source = board.source === 'manufacturer' ? 'Lista do fabricante' : 'Anúncio da loja'
+  return `
+          <li>
+            <span class="type">${escapeHtml(board.memory)}</span>
+            <span class="name"><a href="/catalogo/${encodeURIComponent(board.id)}">${name}</a><span class="note">${bios}<a href="${escapeHtml(board.sourceUrl)}" target="_blank" rel="noopener">${source}<span class="sr-only"> da ${name} (abre em nova aba)</span></a></span></span>
+            <span class="price">${formatBRL(board.priceCents)}</span>
+            <a class="store" href="${escapeHtml(offerUrl(apiBase, board.priceId))}" target="_blank" rel="sponsored noopener">Ver na ${escapeHtml(board.store)}<span class="sr-only">: ${name} (abre em nova aba)</span></a>
+          </li>`
+}
+
+function boardsBody(cpu: CpuGuide, apiBase: string): string {
+  const name = escapeHtml(cpu.name)
+  const observed = oldest(cpu.boards.map((board) => board.observedAt))
+  const memories = [...new Set(cpu.boards.map((board) => board.memory))].join(' ou ')
+  return `
+      <p>${escapeHtml(boardsIntro(cpu))} Encaixar no soquete não basta: a placa-mãe precisa conhecer o processador, então conferimos cada uma na lista do fabricante ou no anúncio.</p>
+      <section class="sheet" aria-label="Placas-mãe que servem">
+        <h2>Placas-mãe para ${name}</h2>
+        <ul class="parts">${cpu.boards.map((board) => boardItem(board, apiBase)).join('')}
+        </ul>
+        <p class="date">Preços vistos a partir de <time datetime="${observed}">${dateBR(observed)}</time>. Podem ter mudado, sujeitos à disponibilidade de estoque.</p>
+        <p><a class="cta" href="/montar/orcamento?pecas=${encodeURIComponent(cpu.id)}">Montar um PC com ele</a></p>
+      </section>
+      <h2>O que mais vai com ele</h2>
+      <ul>
+        <li>Memória ${escapeHtml(memories)}, que é a que estas placas aceitam.</li>
+        <li>${cpu.boxedCooler ? `O cooler ${escapeHtml(cpu.boxedCooler)} vem na caixa, segundo o anúncio.` : 'Um cooler à parte: os anúncios que acompanhamos não incluem um.'}</li>
+        <li>${cpu.integratedGraphics ? 'Placa de vídeo só se quiser jogos mais pesados: ele tem vídeo integrado.' : 'Uma placa de vídeo: ele não tem vídeo integrado, e sem ela o PC não mostra imagem.'}</li>
+      </ul>${cpu.rejected.length > 0 ? `
+      <h2>Mesmo soquete, mas não recomendamos</h2>
+      <ul>${cpu.rejected.map((board) => `
+        <li><a href="/catalogo/${encodeURIComponent(board.id)}">${escapeHtml(board.name)}</a>: ${escapeHtml(checkText(board.code, board.reason))}</li>`).join('')}
+      </ul>` : ''}`
+}
+
+function boardsIntro({ boards }: CpuGuide): string {
+  const cheapest = boards[0]
+  if (!cheapest) throw new Error('processador sem placa-mãe confirmada')
+  const count = COUNT_WORDS[boards.length] ?? String(boards.length)
+  return boards.length === 1
+    ? `Uma placa-mãe do nosso catálogo serve: a ${cheapest.name}, por ${formatBRL(cheapest.priceCents)}.`
+    : `${count} placas-mãe do nosso catálogo servem. A mais barata é a ${cheapest.name}, por ${formatBRL(cheapest.priceCents)}.`
+}
+
+/** "Que placa-mãe serve no Ryzen 5 5500?", respondida só com o que o motor confirma. */
+export function boardPages(data: GuidesData): SearchPage[] {
+  return data.cpus.map((cpu) => ({
+    slug: `placa-mae-para-${cpu.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    label: `Placa-mãe para ${cpu.name}`,
+    title: `Que placa-mãe serve no ${cpu.name}?`,
+    heading: `Que placa-mãe serve no ${cpu.name}?`,
+    description: `${boardsIntro(cpu)} Conferimos cada uma na lista do fabricante ou no anúncio, com a BIOS que ela precisa.`,
+    updatedAt: cpu.boards.map((board) => board.observedAt).reduce((last, date) => (Date.parse(date) > Date.parse(last) ? date : last)),
+    body: (apiBase) => boardsBody(cpu, apiBase),
+  }))
+}
+
+/** Todas as páginas de busca: uma por orçamento, a de montagem e uma por processador. */
+export function searchPages(data: GuidesData): SearchPage[] {
+  const budgets = guidePages(data).map((page): SearchPage => ({
+    slug: page.slug,
+    label: page.label,
+    title: page.title,
+    heading: page.title,
+    description: page.description,
+    updatedAt: oldestObservation(page.build),
+    body: (apiBase) => `
+      <p>${escapeHtml(page.intro)}</p>${buildSection(page, apiBase)}`,
+  }))
+  return [...budgets, assemblyPage, ...boardPages(data)]
 }
 
 export function guidePages(data: GuidesData): GuidePage[] {
@@ -142,21 +271,37 @@ function partItem(part: GuidePart, apiBase: string): string {
           </li>`
 }
 
+function boxedCoolerItem(name: string): string {
+  return `
+          <li>
+            <span class="type">${TYPE_LABELS['cooler']}</span>
+            <span class="name">${escapeHtml(name)}</span>
+            <span class="price">Vem na caixa</span>
+          </li>`
+}
+
 function buildSection({ build, budgetCents }: GuidePage, apiBase: string): string {
   const observed = oldestObservation(build)
+  const named = (type: string) => build.parts.find((part) => part.type === type)?.name ?? ''
+  const notices = [biosNotice({ min_bios: build.minBios }), lengthNotice(build.gpuLengthUnverified, named('gpu'), named('case'))].filter((notice) => notice !== null)
   const pix = build.parts.reduce((sum, part) => sum + (part.pixPriceCents ?? part.priceCents), 0)
   return `
       <section class="sheet" aria-label="A montagem">
         <h2>${escapeHtml(mainParts(build))}</h2>
-        <ul class="parts">${build.parts.map((part) => partItem(part, apiBase)).join('')}
-        </ul>
+        <ul class="parts">${build.parts.map((part) => partItem(part, apiBase)).join('')}${build.boxedCooler ? boxedCoolerItem(build.boxedCooler) : ''}
+        </ul>${notices.map((notice) => `
+        <p class="notice">${escapeHtml(notice)}</p>`).join('')}
         <p class="total"><span>Total</span> <strong>${formatBRL(build.totalCents)}</strong></p>${pix < build.totalCents ? `
         <p class="pix"><span>Pagando no PIX</span> <span>${formatBRL(pix)}</span></p>` : ''}
-        <p class="date">Preços vistos em <time datetime="${observed}">${dateBR(observed)}</time>. Eles podem ter mudado.</p>
+        <p class="date">Preços vistos em <time datetime="${observed}">${dateBR(observed)}</time>. Podem ter mudado, sujeitos à disponibilidade de estoque.</p>
         <p><a class="cta" href="/montar/orcamento?orcamento=${budgetCents}">Ver com os preços de agora</a></p>
       </section>
       <h2>Por que esta</h2>
-      <p>Conferimos soquete, tipo de memória, cooler, formato da placa-mãe no gabinete e interface da placa de vídeo pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral. A nota é uma avaliação nossa, não um teste. O tamanho das peças a gente não confere: olhe na página da loja.</p>`
+      <p>Conferimos soquete, a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga${build.gpuRecommendedPsuWatts !== null ? `, e o fabricante da placa de vídeo pede ${build.gpuRecommendedPsuWatts} W` : ''}. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da fonte a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>
+      <h2>O que não entra nesta conta</h2>
+      <ul>${notIncluded().map((extra) => `
+        <li><strong>${escapeHtml(extra.label)}:</strong> ${escapeHtml(extra.text)}</li>`).join('')}
+      </ul>`
 }
 
 const TYPE_ARTICLES: Record<string, string> = { cpu: 'do processador', motherboard: 'da placa-mãe', ram: 'da memória', storage: 'do SSD', gpu: 'da placa de vídeo', cooler: 'do cooler', case: 'do gabinete', psu: 'da fonte' }
@@ -188,7 +333,7 @@ export function renderAppPage(indexHtml: string, page: AppPage, siteUrl: string)
   return replace(html, /<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${description}" />`)
 }
 
-export function renderGuide(page: GuidePage, all: GuidePage[], { siteUrl, cssHref, apiBase }: GuideOptions): string {
+export function renderGuide(page: SearchPage, all: SearchPage[], { siteUrl, cssHref, apiBase, countUrl = null }: GuideOptions): string {
   const url = `${siteUrl}/${page.slug}`
   const title = escapeHtml(page.title)
   const description = escapeHtml(page.description)
@@ -223,8 +368,7 @@ export function renderGuide(page: GuidePage, all: GuidePage[], { siteUrl, cssHre
       <a href="/montar/orcamento">Montar pelo meu valor</a>
     </header>
     <main>
-      <h1>${title}</h1>
-      <p>${escapeHtml(page.intro)}</p>${buildSection(page, normalizeApiBase(apiBase))}
+      <h1>${escapeHtml(page.heading)}</h1>${page.body(normalizeApiBase(apiBase))}
       <h2>Outros guias</h2>
       <nav aria-label="Outros guias">
         ${others}
@@ -232,16 +376,17 @@ export function renderGuide(page: GuidePage, all: GuidePage[], { siteUrl, cssHre
     </main>
     <footer>
       <p>${escapeHtml(AFFILIATE_DISCLOSURE)}</p>
-      <p><a href="/como-funciona">Como funciona</a> &nbsp; <a href="/afiliados">Aviso de afiliados</a> &nbsp; <a href="/privacidade">Privacidade</a></p>
+      <p><a href="/como-funciona">Como funciona</a> &nbsp; <a href="/afiliados">Aviso de afiliados</a> &nbsp; <a href="/privacidade">Privacidade</a></p>${countUrl === null ? '' : `
+      <img src="${escapeHtml(hitUrl(countUrl, { path: `/${page.slug}` }))}" alt="" width="1" height="1" referrerpolicy="no-referrer" />`}
     </footer>
   </body>
 </html>
 `
 }
 
-export function renderSitemap(pages: GuidePage[], apps: AppPage[], siteUrl: string): string {
+export function renderSitemap(pages: SearchPage[], apps: AppPage[], siteUrl: string): string {
   const app = ['/', ...apps.map((page) => page.path)].map((path) => `  <url><loc>${siteUrl}${path}</loc></url>`)
-  const guides = pages.map((page) => `  <url><loc>${siteUrl}/${page.slug}</loc><lastmod>${oldestObservation(page.build).slice(0, 10)}</lastmod></url>`)
+  const guides = pages.map((page) => `  <url><loc>${siteUrl}/${page.slug}</loc><lastmod>${page.updatedAt.slice(0, 10)}</lastmod></url>`)
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...app, ...guides].join('\n')}\n</urlset>\n`
 }
 

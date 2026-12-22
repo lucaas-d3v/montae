@@ -8,8 +8,8 @@ const data = parseCatalogResponse(catalogFixture)
 
 describe('CatalogFreshness', () => {
   it('diz quando os preços foram vistos, sem alerta enquanto os preços valem', () => {
-    render(<CatalogFreshness data={data} now={new Date('2026-12-21T12:00:00Z')} />)
-    expect(screen.getByText(/Preços vistos nas lojas em 20\/12\/2026/)).toBeTruthy()
+    render(<CatalogFreshness data={data} now={new Date('2026-12-22T12:00:00Z')} />)
+    expect(screen.getByText(/Preços vistos nas lojas entre 20\/12\/2026 e 22\/12\/2026/)).toBeTruthy()
     expect(screen.queryByText(/desatualizados/)).toBeNull()
   })
 

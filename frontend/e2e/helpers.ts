@@ -15,6 +15,7 @@ export interface RecommendSummary {
     total_price_cents: number | null
     owned_component_ids?: string[]
     cpu: { id: string; name: string; short_name: string }
+    gpu: { id: string; name: string; short_name: string } | null
     psu_assessment: { required_watts: number; psu_watts: number | null; method: string }
     compatibility_checks: Array<{ code: string; reason: string }>
   }>
@@ -52,7 +53,8 @@ export interface RealComponent {
   socket: string | null
   price_cents: number | null
   price_in_stock: boolean | null
-  prices: Array<{ id: string; store: string; url: string | null; price_cents: number; in_stock: boolean | null; origin: string | null }>
+  pix_price_id: string | null
+  prices: Array<{ id: string; store: string; url: string | null; price_cents: number; pix_price_cents: number | null; in_stock: boolean | null; origin: string | null }>
 }
 
 export async function realCatalog(request: APIRequestContext): Promise<{ components: RealComponent[]; catalog: { component_count: number; max_price_age_days: number } }> {

@@ -1,18 +1,21 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_SITE_URL, appPages, guidePages, renderAppPage, renderGuide, renderRobots, renderSitemap, resolveSiteUrl, type GuidesData } from '../guides/render.ts'
+import { DEFAULT_SITE_URL, appPages, guidePages, renderAppPage, renderGuide, renderRobots, renderSitemap, resolveSiteUrl, searchPages, type GuidesData } from '../guides/render.ts'
 
 const root = join(import.meta.dirname, '..')
 const read = <T>(path: string): T => JSON.parse(readFileSync(join(root, path), 'utf8')) as T
 const data = read<GuidesData>('guides/guides.json')
 const catalog = read<{ prices: { id: string; component_id: string; price_cents: number; pix_price_cents?: number | null; store: string; observed_at: string }[] }>('../data/catalog.json')
 const siteUrl = 'https://exemplo.test'
-const pages = guidePages(data)
+const guides = guidePages(data)
+const pages = searchPages(data)
+const boards = pages.filter((page) => page.slug.startsWith('placa-mae-para-'))
+const priced = pages.filter((page) => page.slug !== 'como-montar-pc')
 
 describe('páginas de busca', () => {
   it('existem só para valores com montagem própria', () => {
-    expect(pages.map((page) => page.slug)).toEqual(['pc-ate-4000-reais', 'pc-ate-5000-reais', 'pc-ate-6000-reais', 'pc-ate-8000-reais'])
+    expect(guides.map((page) => page.slug)).toEqual(['pc-ate-2000-reais', 'pc-ate-2500-reais', 'pc-ate-3000-reais', 'pc-ate-4000-reais', 'pc-ate-6000-reais', 'pc-ate-8000-reais'])
     const builds = data.budgets.map(({ build }) => build.parts.map((part) => part.id).join('|'))
     expect(new Set(builds).size).toBe(builds.length)
   })
@@ -31,7 +34,7 @@ describe('páginas de busca', () => {
     }
   })
 
-  it.each(pages)('$slug tem metadados na URL configurada, data e links patrocinados', (guide) => {
+  it.each(pages)('$slug tem metadados na URL configurada', (guide) => {
     const page = new DOMParser().parseFromString(renderGuide(guide, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
     const url = `${siteUrl}/${guide.slug}`
     expect(page.title).toContain('Montaê')
@@ -40,25 +43,60 @@ describe('páginas de busca', () => {
     expect(page.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(url)
     expect(page.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(`${siteUrl}/og.png`)
     expect(page.querySelectorAll('h1')).toHaveLength(1)
+    expect(page.querySelector('script')).toBeNull()
+  })
+
+  it.each(priced)('$slug tem data e links patrocinados', (guide) => {
+    const page = new DOMParser().parseFromString(renderGuide(guide, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
     expect(page.querySelector('time')?.textContent).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
-    expect(page.querySelector('a.cta')?.getAttribute('href')).toMatch(/^\/montar\/orcamento\?orcamento=\d+$/)
+    expect(page.querySelector('a.cta')?.getAttribute('href')).toMatch(/^\/montar\/orcamento\?(orcamento=\d+|pecas=[a-z0-9-]+)$/)
     const offers = [...page.querySelectorAll('.parts a.store')]
-    expect(offers).toHaveLength(guide.build.parts.length)
+    expect(offers.length).toBeGreaterThan(0)
     for (const offer of offers) {
       expect(offer.getAttribute('href')).toMatch(/^\/r\//)
       expect(offer.getAttribute('rel')).toBe('sponsored noopener')
     }
-    expect(page.querySelector('script')).toBeNull()
+  })
+
+  it('cada guia de orçamento tem um link de loja por peça', () => {
+    guides.forEach((guide, index) => {
+      const page = new DOMParser().parseFromString(renderGuide(pages[index]!, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
+      expect(page.querySelectorAll('.parts a.store')).toHaveLength(guide.build.parts.length)
+    })
+  })
+
+  // Falhou? O catálogo mudou: rode `bash scripts/capture-guides.sh`.
+  it('as páginas de placa-mãe só listam pares confirmados, com a fonte e a BIOS', () => {
+    const { components } = read<{ components: { id: string; cpu_support?: { cpu_id: string; status: string; min_bios?: string; source_url: string }[] }[] }>('../data/catalog.json')
+    expect(boards.map((page) => page.slug)).toContain('placa-mae-para-ryzen-5-5500')
+    data.cpus.forEach((cpu, index) => {
+      const page = new DOMParser().parseFromString(renderGuide(boards[index]!, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
+      expect(page.querySelector('h1')?.textContent).toBe(`Que placa-mãe serve no ${cpu.name}?`)
+      const rows = [...page.querySelectorAll('.parts li')]
+      expect(rows).toHaveLength(cpu.boards.length)
+      cpu.boards.forEach((board, row) => {
+        const support = components.find(({ id }) => id === board.id)?.cpu_support?.find(({ cpu_id }) => cpu_id === cpu.id)
+        expect(support?.status).toBe('supported')
+        expect(rows[row]?.querySelector('.note a')?.getAttribute('href')).toBe(support?.source_url)
+        expect(rows[row]?.textContent?.includes('ou mais nova')).toBe(Boolean(support?.min_bios))
+      })
+    })
   })
 
   it('com VITE_API_BASE, os botões de loja vão direto à API, inclusive com barra no final', () => {
-    const [guide] = pages
+    const [guide] = guides
     if (!guide) throw new Error('sem guias')
     for (const apiBase of ['https://api.exemplo.test', 'https://api.exemplo.test/']) {
-      const page = new DOMParser().parseFromString(renderGuide(guide, pages, { siteUrl, cssHref: '/assets/g.css', apiBase }), 'text/html')
+      const page = new DOMParser().parseFromString(renderGuide(pages[0]!, pages, { siteUrl, cssHref: '/assets/g.css', apiBase }), 'text/html')
       expect([...page.querySelectorAll('.parts a.store')].map((offer) => offer.getAttribute('href'))).toEqual(guide.build.parts.map((part) => `https://api.exemplo.test/r/${part.priceId}`))
       expect(page.querySelector('a.cta')?.getAttribute('href')).toMatch(/^\/montar\/orcamento/)
     }
+  })
+
+  it('só conta visitas quando há um endereço de contagem', () => {
+    const image = (countUrl: string | null) => new DOMParser().parseFromString(renderGuide(pages[0]!, pages, { siteUrl, cssHref: '/assets/g.css', countUrl }), 'text/html').querySelector('img')
+    expect(image(null)).toBeNull()
+    expect(image('https://montae.goatcounter.com/count')?.getAttribute('src')).toBe('https://montae.goatcounter.com/count?p=%2Fpc-ate-2000-reais')
   })
 
   it('sitemap lista as páginas e robots.txt bloqueia /r/', () => {

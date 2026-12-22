@@ -1,25 +1,37 @@
-import { useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { BuildConfigOut, ComponentOut } from '../../api/dto'
+import type { BuildConfigOut, ComponentOut, PsuAdequacy } from '../../api/dto'
 import { offerHref } from '../../api/client'
 import { Icon } from '../../components/ui/Icon'
 import { formatDateBR } from '../../lib/dates'
+import { notIncluded } from '../../lib/extras'
+import { inSentence } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { importText, priceNotice } from '../catalog/price'
-import { configSummary, listText, pixTotal, sheetRows, wholeReais, type SheetRow } from './pickSummary'
+import { psuText } from './psuReason'
+import { configNotices, configSummary, listText, pixTotal, sheetRows, storageGb, wholeReais, type SheetRow } from './pickSummary'
+import { configComponentIds } from './configHelpers'
+import { SwapOptions } from './SwapOptions'
 import styles from './PickSheet.module.css'
+
+const ENOUGH: readonly PsuAdequacy[] = ['adequate_by_model', 'confirmed']
 
 interface PickSheetProps {
   title: string
   config: BuildConfigOut
-  budgetCents: number
+  /** `null` na lista aberta sem um valor. */
+  budgetCents: number | null
   catalogById: ReadonlyMap<string, ComponentOut>
   /** Nível do título conforme a página. */
   headingLevel?: 2 | 3
   /** Versão de amostra da home: sem links de loja nem ações. */
   sample?: boolean
+  /** A montagem foi somada pelo preço no PIX, e `catalogById` também está nele. */
+  payWithPix?: boolean
   onEdit?: () => void
+  /** Troca uma peça e mantém as outras: recebe as que vão comprar e as que a pessoa já tem. */
+  onSwap?: (toBuy: string[], owned: string[]) => void
 }
 
 function article(category: string): string {
@@ -37,7 +49,7 @@ function PriceBar({ rows, totalCents }: { rows: readonly SheetRow[]; totalCents:
         ))}
       </div>
       <p className={styles.barText}>
-        De cada R$ 100, R$ {Math.round((largest.cents / totalCents) * 100)} vão {article(largest.category)} {largest.category.toLowerCase()}.
+        De cada R$ 100, R$ {Math.round((largest.cents / totalCents) * 100)} vão {article(largest.category)} {inSentence(largest.category)}.
       </p>
     </div>
   )
@@ -57,16 +69,89 @@ function oldestDate(rows: readonly SheetRow[]): string | null {
   return dates.length > 0 ? dates.reduce((a, b) => (a < b ? a : b)) : null
 }
 
+interface RowProps {
+  row: SheetRow
+  sample: boolean
+  cpuOwned: boolean
+  componentIds: readonly string[]
+  catalogById: ReadonlyMap<string, ComponentOut>
+  onSwap: ((component: ComponentOut) => void) | undefined
+}
+
+function Row({ row, sample, cpuOwned, componentIds, catalogById, onSwap }: RowProps) {
+  const [swapping, setSwapping] = useState(false)
+  const swapButton = useRef<HTMLButtonElement>(null)
+  const optionsId = useId()
+  const canSwap = onSwap !== undefined && !sample && !row.boxed && !row.owned
+  return (
+    <li className={styles.row}>
+      <span className={styles.category}>{row.category}</span>
+      <span className={styles.name}>
+        {sample || row.boxed ? row.name : <Link to={`/catalogo/${encodeURIComponent(row.id)}`}>{row.name}</Link>}
+        {row.boxed && cpuOwned && !sample ? <span className={styles.rowNote}>Se o seu processador veio sem cooler, some um à parte</span> : null}
+        {rowNotes(row.entry, row.owned).map((note) => (
+          <span key={note} className={styles.rowNote}>
+            {note}
+          </span>
+        ))}
+      </span>
+      <span className={`${styles.price} num`}>{row.boxed ? 'Vem na caixa' : row.owned ? 'Você já tem' : row.cents !== null ? formatBRL(row.cents) : 'Sem preço'}</span>
+      {sample ? null : (
+        <span className={styles.store}>
+          {canSwap ? (
+            <button ref={swapButton} type="button" className={styles.swapToggle} aria-expanded={swapping} aria-controls={optionsId} aria-label={`Trocar ${inSentence(row.category)}`} onClick={() => setSwapping(!swapping)}>
+              Trocar
+            </button>
+          ) : null}
+          {!row.owned && row.entry?.price_id && row.entry.price_url ? (
+            <a href={offerHref(row.entry.price_id)} target="_blank" rel="sponsored noopener">
+              Ver na {row.entry.price_store}
+              <span className="sr-only">
+                : {row.name} (abre em nova aba)
+              </span>
+            </a>
+          ) : null}
+        </span>
+      )}
+      {canSwap && swapping ? (
+        <SwapOptions
+          id={optionsId}
+          row={row}
+          componentIds={componentIds}
+          catalogById={catalogById}
+          onChoose={(component) => {
+            setSwapping(false)
+            // A opção clicada some; o foco volta para a linha que ela mudou.
+            swapButton.current?.focus()
+            onSwap(component)
+          }}
+        />
+      ) : null}
+    </li>
+  )
+}
+
 /** A montagem como um orçamento de loja impresso em formulário contínuo. */
-export function PickSheet({ title, config, budgetCents, catalogById, headingLevel = 2, sample = false, onEdit }: PickSheetProps) {
+export function PickSheet({ title, config, budgetCents, catalogById, headingLevel = 2, sample = false, payWithPix = false, onEdit, onSwap }: PickSheetProps) {
   const [copied, setCopied] = useState<string | null>(null)
   const rows = sheetRows(config, catalogById)
   const total = config.total_price_cents
   const pix = pixTotal(rows)
-  const left = total !== null ? budgetCents - total : null
+  const left = total !== null && budgetCents !== null ? budgetCents - total : null
   const seenAt = oldestDate(rows)
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
+  const Subheading = headingLevel === 2 ? 'h3' : 'h4'
   const power = config.psu_assessment
+  const notices = sample ? [] : configNotices(config)
+
+  const componentIds = configComponentIds(config)
+  const swap = (row: SheetRow, component: ComponentOut) => {
+    const toBuy = componentIds.filter((id) => !config.owned_component_ids.includes(id))
+    onSwap?.(toBuy.map((id) => (id === row.id ? component.id : id)), config.owned_component_ids)
+    setCopied(`${row.category}: ${row.name} trocado por ${component.short_name}.`)
+  }
+
+  const cpuOwned = config.owned_component_ids.includes(config.cpu.id)
 
   const copy = async (text: string, message: string) => {
     try {
@@ -86,7 +171,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
   }
 
   return (
-    <article className={styles.sheet} aria-label={title} data-sample={sample}>
+    <article className={styles.sheet} aria-label={title} data-sample={sample} data-print-root={sample ? undefined : ''}>
       <header className={styles.head}>
         <Heading className={styles.title}>{title}</Heading>
         <p className={styles.summary}>{configSummary(config)}</p>
@@ -96,74 +181,76 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
 
       <ul className={styles.rows}>
         {rows.map((row) => (
-          <li key={row.id} className={styles.row}>
-            <span className={styles.category}>{row.category}</span>
-            <span className={styles.name}>
-              {sample ? row.name : <Link to={`/catalogo/${encodeURIComponent(row.id)}`}>{row.name}</Link>}
-              {rowNotes(row.entry, row.owned).map((note) => (
-                <span key={note} className={styles.rowNote}>
-                  {note}
-                </span>
-              ))}
-            </span>
-            <span className={`${styles.price} num`}>{row.owned ? 'Você já tem' : row.cents !== null ? formatBRL(row.cents) : 'Sem preço'}</span>
-            {sample ? null : (
-              <span className={styles.store}>
-                {!row.owned && row.entry?.price_id && row.entry.price_url ? (
-                  <a href={offerHref(row.entry.price_id)} target="_blank" rel="sponsored noopener">
-                    Ver na {row.entry.price_store}
-                    <span className="sr-only">
-                      : {row.name} (abre em nova aba)
-                    </span>
-                  </a>
-                ) : null}
-              </span>
-            )}
-          </li>
+          <Row key={row.category} row={row} sample={sample} cpuOwned={cpuOwned} componentIds={componentIds} catalogById={catalogById} onSwap={onSwap ? (component) => swap(row, component) : undefined} />
         ))}
       </ul>
 
+      {notices.map((notice) => (
+        <p key={notice} className={styles.notice}>
+          <Icon name="alert" size={18} />
+          <span>{notice}</span>
+        </p>
+      ))}
+
       <div className={styles.totals}>
         <p className={styles.total}>
-          <span>{config.owned_component_ids.length > 0 ? 'Falta comprar' : 'Total'}</span>
+          <span>{config.owned_component_ids.length > 0 ? 'Falta comprar' : 'Total'}{payWithPix ? ' no PIX' : ''}</span>
           <strong className="num">{total !== null ? formatBRL(total) : 'Sem preço completo'}</strong>
         </p>
         {pix ? (
           <p className={styles.pix}>
-            <span>Pagando no PIX</span>
-            <span className="num">{formatBRL(pix.cents)}</span>
+            <span>{payWithPix ? 'No cartão' : 'Pagando no PIX'}</span>
+            <span className="num">{formatBRL(payWithPix ? pix.cardCents : pix.cents)}</span>
           </p>
         ) : null}
-        {left !== null && !sample ? <p className={`${styles.left} num`}>{left >= 0 ? `Sobram ${formatBRL(left)} dos seus ${wholeReais(budgetCents)}.` : `Passa ${formatBRL(-left)} dos seus ${wholeReais(budgetCents)}.`}</p> : null}
+        {left !== null && budgetCents !== null && !sample ? <p className={`${styles.left} num`}>{left >= 0 ? `Sobram ${formatBRL(left)} dos seus ${wholeReais(budgetCents)}.` : `São ${formatBRL(-left)} a mais do que os seus ${wholeReais(budgetCents)}.`}</p> : null}
       </div>
 
       {sample ? null : (
         <>
+          <section className={styles.extras}>
+            <Subheading>O que não entra nesta conta</Subheading>
+            <ul>
+              {notIncluded({ storageGb: storageGb(config), boardOwned: config.owned_component_ids.includes(config.motherboard.id) }).map((extra) => (
+                <li key={extra.label}>
+                  <strong>{extra.label}:</strong> {extra.text}
+                </li>
+              ))}
+            </ul>
+          </section>
           <p className={styles.checks}>
             {config.compatibility === 'confirmed' ? 'As fichas das peças confirmam que elas funcionam juntas. ' : null}
-            {power.psu_watts !== null && power.required_watts > 0 ? `A fonte tem ${power.psu_watts} W; estimamos que o PC precise de ${power.required_watts} W, já com folga.` : null}
+            {power.psu_watts !== null && power.required_watts > 0 && ENOUGH.includes(power.adequacy) ? psuText(power) : null}
           </p>
           <div className={styles.actions}>
             {onEdit ? (
               <button type="button" className={styles.primary} onClick={onEdit}>
-                Trocar peças
+                Editar na bancada
               </button>
             ) : null}
-            <button type="button" className={styles.secondary} onClick={() => void copy(listText(title, rows, total, window.location.href), 'Lista copiada.')}>
+            <button type="button" className={styles.secondary} onClick={() => void copy(listText(title, rows, total, window.location.href, notices, payWithPix), 'Lista copiada.')}>
               <Icon name="clipboard" size={16} /> Copiar lista
             </button>
             <button type="button" className={styles.secondary} onClick={() => void share()}>
               <Icon name="share" size={16} /> Compartilhar
             </button>
+            <button type="button" className={styles.secondary} onClick={() => window.print()}>
+              <Icon name="printer" size={16} /> Imprimir ou salvar PDF
+            </button>
             <span role="status" className={styles.feedback}>
               {copied}
             </span>
           </div>
+          <p className={styles.next}>
+            {/* Página estática, fora do React Router. */}
+            As peças chegaram? <a href="/como-montar-pc">Veja como montar o PC</a>
+          </p>
           <p className={styles.fine}>
-            {seenAt ? `Preços vistos nas lojas em ${formatDateBR(seenAt)}. Eles podem ter mudado. ` : ''}
+            {seenAt ? `Preços vistos nas lojas em ${formatDateBR(seenAt)}. Podem ter mudado, sujeitos à disponibilidade de estoque. ` : ''}
             {pix && pix.withoutPix.length > 0 ? `No PIX, entram pelo preço normal, porque a loja não informa outro: ${pix.withoutPix.join(', ')}. ` : ''}
             {AFFILIATE_DISCLOSURE}
           </p>
+          <p className={styles.printed}>Lista do Montaê. Preços e links atualizados: {window.location.href}</p>
         </>
       )}
     </article>

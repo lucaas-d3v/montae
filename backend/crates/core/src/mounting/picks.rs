@@ -8,12 +8,19 @@ use serde::Serialize;
 
 use super::generator::{Candidate, Selection};
 use crate::domain::component::Component;
+use crate::domain::enums::{CompatStatus, ComponentType, FinancialStatus, PsuAdequacy};
 
 const GPU_WEIGHT: u32 = 6;
 const CPU_WEIGHT: u32 = 2;
 const RAM_16_POINTS: u32 = 12;
 const STORAGE_480_POINTS: u32 = 8;
 const STORAGE_240_POINTS: u32 = 3;
+/// Ganho mínimo para sugerir gastar mais: o de uma classe de placa de vídeo.
+const UPGRADE_MIN_POINTS: u32 = 6;
+/// Rendimento mínimo: pontos ganhos a cada R$ 1.000 a mais. Abaixo disso não vale sugerir.
+const UPGRADE_MIN_POINTS_PER_1000_REAIS: u128 = 5;
+/// Acima disso a sugestão deixa de ser um passo e vira outro orçamento.
+const UPGRADE_MAX_OVER_PERCENT: u128 = 50;
 const BALANCED_MIN_RAM_GB: u32 = 16;
 const BALANCED_MIN_STORAGE_GB: u32 = 480;
 
@@ -123,4 +130,95 @@ pub fn choose<'c, 'a>(recommended: &[&'c Candidate<'a>]) -> Vec<Pick<'c, 'a>> {
         candidate: best,
     });
     picks
+}
+
+/// O próximo passo acima do orçamento.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Upgrade<'c, 'a> {
+    pub candidate: &'c Candidate<'a>,
+    /// Quanto o total passa do orçamento.
+    pub over_budget_cents: u128,
+    /// Categorias que melhoram em relação à melhor opção, na ordem do motor.
+    pub improved: Vec<ComponentType>,
+}
+
+/// CPU, RAM, SSD e placa de vídeo na mesma régua da nota.
+fn levels(selection: &Selection<'_>) -> Option<[(ComponentType, u32); 4]> {
+    let gpu = match selection.gpu {
+        // Uma placa da classe mais baixa ainda é melhor do que nenhuma.
+        Some(gpu) => u32::from(gpu.performance_tier?) + 1,
+        None => 0,
+    };
+    Some([
+        (
+            ComponentType::Cpu,
+            u32::from(selection.cpu.performance_tier?),
+        ),
+        (ComponentType::Ram, capacity_gb(selection.ram)),
+        (ComponentType::Storage, capacity_gb(selection.storage)),
+        (ComponentType::Gpu, gpu),
+    ])
+}
+
+/// A montagem acima do orçamento que mais rende por real a mais que a `best`, sem piorar processador, RAM,
+/// SSD nem placa de vídeo. Só entra a que seria recomendada se o orçamento coubesse.
+///
+/// A mais barata que melhora algo não serve: sugeriria uma placa fraca por quase o preço de uma boa.
+pub fn next_upgrade<'c, 'a>(
+    best: &Candidate<'a>,
+    others: &[&'c Candidate<'a>],
+    budget_cents: u128,
+) -> Option<Upgrade<'c, 'a>> {
+    let best_levels = levels(&best.selection)?;
+    let best_score = score(&best.selection)?;
+    let best_total = best.total_cents?;
+    let limit = budget_cents.saturating_add(budget_cents / 100 * UPGRADE_MAX_OVER_PERCENT);
+    let only_over_budget = |candidate: &Candidate<'_>| {
+        candidate.financial_status == FinancialStatus::OverBudget
+            && candidate.compatibility == CompatStatus::Confirmed
+            && matches!(
+                candidate.psu_adequacy,
+                PsuAdequacy::Confirmed | PsuAdequacy::AdequateByModel
+            )
+            && !candidate.has_stale_price
+            && !candidate.has_unavailable_offer
+            && !candidate.has_unknown_availability
+            && !candidate.has_incomparable_price
+            && !candidate.has_spec_conflict
+    };
+    let (_, _, candidate) = others
+        .iter()
+        .filter(|candidate| only_over_budget(candidate))
+        .filter_map(|&candidate| {
+            let total = candidate.total_cents.filter(|total| *total <= limit)?;
+            let extra = total.checked_sub(best_total).filter(|extra| *extra > 0)?;
+            let gain = score(&candidate.selection)?
+                .checked_sub(best_score)
+                .filter(|gain| *gain >= UPGRADE_MIN_POINTS)
+                .map(u128::from)?;
+            let pays_off = gain * 100_000 >= extra * UPGRADE_MIN_POINTS_PER_1000_REAIS;
+            let keeps_everything = levels(&candidate.selection)?
+                .iter()
+                .zip(&best_levels)
+                .all(|((_, new), (_, old))| new >= old);
+            (pays_off && keeps_everything).then_some((gain, extra, candidate))
+        })
+        // Rendimento comparado sem divisão; em empate, o menor gasto e depois o id.
+        .min_by(|left, right| {
+            (right.0 * left.1)
+                .cmp(&(left.0 * right.1))
+                .then_with(|| left.1.cmp(&right.1))
+                .then_with(|| left.2.id.cmp(&right.2.id))
+        })?;
+    let improved = levels(&candidate.selection)?
+        .iter()
+        .zip(&best_levels)
+        .filter(|((_, new), (_, old))| new > old)
+        .map(|((component_type, _), _)| *component_type)
+        .collect();
+    Some(Upgrade {
+        candidate,
+        over_budget_cents: candidate.total_cents?.saturating_sub(budget_cents),
+        improved,
+    })
 }

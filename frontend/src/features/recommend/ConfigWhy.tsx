@@ -6,12 +6,14 @@ import { Disclosure } from '../../components/ui/Disclosure'
 import { ExternalLink } from '../../components/ui/ExternalLink'
 import { Icon } from '../../components/ui/Icon'
 import { StatusPill } from '../../components/ui/StatusPill'
+import { formatDateBR } from '../../lib/dates'
 import { BASIS_LABELS, CATEGORY_LABELS, COMPAT_LABELS, FINANCIAL_LABELS, PSU_LABELS, checkText, reviewReasonLabel, ruleLabel } from '../../lib/labels'
 import { offerHref } from '../../api/client'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { componentPrice, formatMoney, importText, pixText } from '../catalog/price'
 import { provenanceInline } from '../catalog/provenance'
-import { configComponentIds } from './configHelpers'
+import { boxedCoolerName, configComponentIds } from './configHelpers'
+import { configNotices } from './pickSummary'
 import { plainPsuReason } from './psuReason'
 import styles from './ConfigWhy.module.css'
 
@@ -106,6 +108,7 @@ function CriteriaList({ config }: { config: BuildConfigOut }) {
 }
 
 function CompatChecks({ config }: { config: BuildConfigOut }) {
+  const notices = configNotices(config)
   return (
     <div className={styles.block}>
       <h4 className={styles.heading}>Verificações de compatibilidade</h4>
@@ -123,6 +126,23 @@ function CompatChecks({ config }: { config: BuildConfigOut }) {
           </li>
         ))}
       </ul>
+      {notices.map((notice) => (
+        <p key={notice} className={styles.checkText}>
+          {notice}
+        </p>
+      ))}
+      {config.cpu_support ? (
+        <p className={styles.note}>
+          Processador conferido em {formatDateBR(config.cpu_support.checked_at)} na{' '}
+          <ExternalLink href={config.cpu_support.source_url}>{config.cpu_support.source === 'manufacturer' ? 'lista do fabricante da placa-mãe' : 'página da loja'}</ExternalLink>.
+        </p>
+      ) : null}
+      {boxedCoolerName(config) !== null && config.cpu.included_cooler ? (
+        <p className={styles.note}>
+          O <ExternalLink href={config.cpu.included_cooler.source_url}>anúncio do processador</ExternalLink> diz que o cooler vem na caixa. A altura, de {config.cpu.included_cooler.height_mm} mm, é{' '}
+          <ExternalLink href={config.cpu.included_cooler.height_source_url}>desta página</ExternalLink>.
+        </p>
+      ) : null}
       {config.compatibility_notes.length > 0 ? (
         <p className={styles.note}>Notas: {config.compatibility_notes.join('; ')}</p>
       ) : null}
@@ -133,6 +153,7 @@ function CompatChecks({ config }: { config: BuildConfigOut }) {
 function PsuBreakdown({ config, catalogById }: { config: BuildConfigOut; catalogById: Index }) {
   const assessment = config.psu_assessment
   const psuWatts = assessment.psu_watts
+  const boxedCooler = boxedCoolerName(config)
   const percent = psuWatts && psuWatts > 0 ? Math.min(100, Math.round((assessment.required_watts / psuWatts) * 100)) : null
   return (
     <div className={styles.block}>
@@ -158,6 +179,7 @@ function PsuBreakdown({ config, catalogById }: { config: BuildConfigOut; catalog
         items={[
           { term: 'Nominal da fonte', value: psuWatts !== null ? `${psuWatts} W` : 'Não informada' },
           { term: 'Exigido (required)', value: `${assessment.required_watts} W` },
+          ...(assessment.gpu_recommended_psu_watts !== null ? [{ term: 'Mínimo da placa de vídeo', value: `${assessment.gpu_recommended_psu_watts} W` }] : []),
           { term: 'Valores publicados', value: `${assessment.published_watts} W` },
           { term: 'Allowances do modelo', value: `${assessment.allowance_watts} W` },
           { term: 'Subtotal', value: `${assessment.subtotal_watts} W` },
@@ -177,10 +199,10 @@ function PsuBreakdown({ config, catalogById }: { config: BuildConfigOut; catalog
         </thead>
         <tbody>
           {assessment.estimates.map((estimate) => (
-            <tr key={estimate.component_id}>
+            <tr key={`${estimate.component_type}-${estimate.component_id}`}>
               <td>
                 <span className={styles.estimateType}>{CATEGORY_LABELS[estimate.component_type]}</span>
-                <ComponentName id={estimate.component_id} catalogById={catalogById} />
+                {estimate.component_type === 'cooler' && boxedCooler !== null ? `${boxedCooler}, da caixa do processador` : <ComponentName id={estimate.component_id} catalogById={catalogById} />}
               </td>
               <td className={`${styles.right} num`}>{estimate.watts}</td>
               <td>
@@ -285,7 +307,7 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
         })}
       </ul>
       <p className={styles.note}>
-        Ao abrir a loja você sai do Montaê. O preço e a disponibilidade podem ter mudado desde a observação. {AFFILIATE_DISCLOSURE}
+        Ao abrir a loja você sai do Montaê. O preço pode ter mudado desde a observação e está sujeito à disponibilidade de estoque. {AFFILIATE_DISCLOSURE}
       </p>
     </div>
   )

@@ -119,7 +119,7 @@ export function describeFailure(failure: ApiFailure): FailureDescription {
     case 'network':
       return {
         title: 'Não conseguimos falar com o servidor do Montaê',
-        description: 'Verifique sua conexão ou se o backend está em execução e tente novamente.',
+        description: 'Veja se a sua internet está funcionando e tente de novo. Se ela estiver, o site pode ter saído do ar por um momento.',
         action: 'retry',
         fieldErrors: {},
         technical: null,
@@ -143,7 +143,7 @@ export function describeFailure(failure: ApiFailure): FailureDescription {
     case 'invalid_response':
       return {
         title: 'O servidor respondeu de forma inesperada',
-        description: 'A resposta não corresponde ao contrato da API. Tente novamente; se persistir, o backend pode estar em outra versão.',
+        description: 'O site pode ter sido atualizado agora há pouco. Recarregue a página e tente de novo.',
         action: 'retry',
         fieldErrors: {},
         technical: failure.detail,
@@ -186,23 +186,23 @@ function describeHttp(failure: Extract<ApiFailure, { kind: 'http' }>): FailureDe
     case 'NOT_IMPLEMENTED':
       return {
         title: 'Recurso ainda não disponível',
-        description: failure.message ?? 'Este recurso não existe nesta versão do backend.',
+        description: failure.message ?? 'Este recurso ainda não existe.',
         action: 'none',
         fieldErrors: {},
         technical,
       }
     case 'NOT_FOUND':
       return {
-        title: 'Rota não encontrada no backend',
-        description: 'O frontend chamou um endereço que o backend não conhece. Pode haver diferença de versão.',
+        title: 'O servidor não reconheceu o pedido',
+        description: 'O site pode ter sido atualizado agora há pouco. Recarregue a página e tente de novo.',
         action: 'retry',
         fieldErrors: {},
         technical,
       }
     case 'METHOD_NOT_ALLOWED':
       return {
-        title: 'Método não aceito pelo backend',
-        description: 'Pode haver diferença de versão entre frontend e backend.',
+        title: 'O servidor não aceitou o pedido',
+        description: 'O site pode ter sido atualizado agora há pouco. Recarregue a página e tente de novo.',
         action: 'retry',
         fieldErrors: {},
         technical,
@@ -226,7 +226,7 @@ function describeHttp(failure: Extract<ApiFailure, { kind: 'http' }>): FailureDe
     case 'PAYLOAD_TOO_LARGE':
       return {
         title: 'Pedido grande demais',
-        description: 'O backend recusou o tamanho da requisição.',
+        description: 'Tire algumas peças da montagem e tente de novo.',
         action: 'retry',
         fieldErrors: {},
         technical,
@@ -234,7 +234,7 @@ function describeHttp(failure: Extract<ApiFailure, { kind: 'http' }>): FailureDe
     case 'BAD_REQUEST':
       return {
         title: 'Pedido inválido',
-        description: 'O backend não conseguiu interpretar a requisição.',
+        description: 'O servidor não entendeu o pedido. Recarregue a página e tente de novo.',
         action: 'retry',
         fieldErrors: {},
         technical,
@@ -242,8 +242,8 @@ function describeHttp(failure: Extract<ApiFailure, { kind: 'http' }>): FailureDe
     default:
       if (failure.status === 408) {
         return {
-          title: 'O backend encerrou a espera',
-          description: 'O corpo do pedido não chegou a tempo. Tente novamente.',
+          title: 'O pedido demorou para chegar',
+          description: 'Sua conexão pode estar lenta. Tente de novo.',
           action: 'retry',
           fieldErrors: {},
           technical,

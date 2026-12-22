@@ -6,8 +6,8 @@ use axum::http::StatusCode;
 use serde_json::value::RawValue;
 
 use super::dto::{
-    BuildConfigOut, MountRecommendResponse, PageInfoOut, PickOut, ReviewCandidateOut,
-    ReviewReasonOut,
+    BuildConfigOut, MountRecommendResponse, NextUpgradeOut, PageInfoOut, PickOut,
+    ReviewCandidateOut, ReviewReasonOut,
 };
 use super::errors::ApiError;
 use super::validation::{PageNumber, Pagination, existing_parts_error};
@@ -146,6 +146,10 @@ pub fn review_reasons(config: &BuildConfig<'_>) -> Vec<ReviewReasonOut> {
             let component_ids = match check.rule {
                 "ram" => config.ram.iter().map(|c| c.id.clone()).collect(),
                 "cpu_motherboard" => vec![config.cpu.id.clone(), config.motherboard.id.clone()],
+                "cooler_case" => vec![
+                    config.cooler.unwrap_or(config.cpu).id.clone(),
+                    config.case.id.clone(),
+                ],
                 _ => Vec::new(),
             };
             push(
@@ -454,7 +458,15 @@ pub fn recommend_at(
         None
     };
 
-    let picked: Vec<_> = picks::choose(&recommended)
+    let chosen = picks::choose(&recommended);
+    let upgrade = chosen
+        .last()
+        .and_then(|best| picks::next_upgrade(best.candidate, &reviewed, request.budget_cents))
+        .map(|upgrade| {
+            let config = materialize(catalog, upgrade.candidate, request, now_utc_micros);
+            (upgrade, config)
+        });
+    let picked: Vec<_> = chosen
         .into_iter()
         .map(|pick| {
             let config = materialize(catalog, pick.candidate, request, now_utc_micros);
@@ -476,6 +488,11 @@ pub fn recommend_at(
             })
             .collect(),
         cheapest_available: cheapest.as_ref().map(BuildConfigOut::from),
+        next_upgrade: upgrade.as_ref().map(|(upgrade, config)| NextUpgradeOut {
+            config: BuildConfigOut::from(config),
+            over_budget_cents: upgrade.over_budget_cents,
+            improved: &upgrade.improved,
+        }),
         configs: recommended_configs
             .iter()
             .map(BuildConfigOut::from)
@@ -489,6 +506,7 @@ pub fn recommend_at(
             })
             .collect(),
         review_candidates_pagination,
+        limit_reached: found.limit_reached,
         explanation,
     };
     Ok(serde_json::to_vec(&response).expect("a resposta é sempre serializável"))

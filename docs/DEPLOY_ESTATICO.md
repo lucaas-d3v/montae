@@ -44,6 +44,9 @@ No site estático, em Environment, acrescente a variável e salve com **Save, re
 | --- | --- |
 | `VITE_SITE_URL` | `ENDERECO_DO_SITE` |
 
+Para contar visitas, crie antes um site em [goatcounter.com](https://www.goatcounter.com) e acrescente `VITE_GOATCOUNTER` com o
+código escolhido, como `montae`. É opcional: sem ela, nada é contado. O texto de `/privacidade` acompanha.
+
 As variáveis `VITE_` entram nos arquivos durante o build. Mudou uma, precisa de build novo.
 
 ### 3. A regra de rota
@@ -64,7 +67,7 @@ No site estático, em Headers. O caminho `/*` vale para todas as páginas, inclu
 
 | Path | Name | Value |
 | --- | --- | --- |
-| `/*` | `Content-Security-Policy` | `default-src 'self'; connect-src https://montae.onrender.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` |
+| `/*` | `Content-Security-Policy` | `default-src 'self'; connect-src https://montae.onrender.com; img-src 'self' data: https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` |
 | `/*` | `X-Content-Type-Options` | `nosniff` |
 | `/*` | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 
@@ -88,8 +91,8 @@ SITE=https://montae-site.onrender.com
 API=https://montae.onrender.com
 curl -s $SITE/robots.txt                                              # Disallow: /r/ e Sitemap com o endereço do site
 curl -s $SITE/sitemap.xml | grep -c "<loc>$SITE/"                     # maior que zero
-curl -s $SITE/pc-ate-5000-reais | grep -o '<title>[^<]*'              # PC até R$ 5.000: ...
-curl -s $SITE/pc-ate-5000-reais | grep -o "$API/r/[^\"]*" | head -1    # link de loja na API
+curl -s $SITE/pc-ate-4000-reais | grep -o '<title>[^<]*'              # PC até R$ 4.000: ...
+curl -s $SITE/pc-ate-4000-reais | grep -o "$API/r/[^\"]*" | head -1    # link de loja na API
 curl -s $SITE/catalogo/cpu-amd-ryzen-5-5500 | grep -o '<title>[^<]*'  # Ryzen 5 5500: preço e ficha
 curl -sI $SITE/ | grep -i content-security-policy
 curl -s -m 90 -o /dev/null -D - -H "Origin: $SITE" $API/health | grep -i access-control-allow-origin  # o endereço do site
@@ -112,6 +115,8 @@ regras **acima** da regra `/*`, porque vale a primeira que combina:
 | Source | Destination | Action |
 | --- | --- | --- |
 | `/pc-ate-*` | `/pc-ate-*.html` | Rewrite |
+| `/como-montar-pc` | `/como-montar-pc.html` | Rewrite |
+| `/placa-mae-para-*` | `/placa-mae-para-*.html` | Rewrite |
 | `/catalogo/*` | `/catalogo/*.html` | Rewrite |
 
 Com elas, o endereço de uma peça que não existe responde 404 do Render, e não a nossa página.

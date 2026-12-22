@@ -6,7 +6,7 @@ use serde_json::value::RawValue;
 use super::recommend::format_day_month_br;
 use crate::catalog::{Catalog, PriceReport, PriceState};
 use crate::domain::compat::RuleCheck;
-use crate::domain::component::{Component, Specs};
+use crate::domain::component::{Component, CpuSupport, IncludedCooler, Specs, UnverifiedGpuLength};
 use crate::domain::enums::{
     CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, OfferOrigin, Platform,
     PriceFreshness, PsuAdequacy, RecommendationStatus,
@@ -110,8 +110,12 @@ pub struct ComponentOut<'a> {
     image_url: Option<&'a str>,
     image_source_url: Option<&'a str>,
     image_verified_at: Option<&'a str>,
+    /// Cooler que vem na caixa; só processadores.
+    included_cooler: Option<&'a IncludedCooler>,
     /// Id da oferta em destaque, para `/r/{price_id}`.
     price_id: Option<&'a str>,
+    /// A oferta que o motor usa quando a pessoa paga no PIX; pode ser de outra loja.
+    pix_price_id: Option<&'a str>,
     price_cents: Option<u64>,
     pix_price_cents: Option<u64>,
     import_tax_cents: Option<u64>,
@@ -144,7 +148,9 @@ impl<'a> ComponentOut<'a> {
             image_url: component.image_url.as_deref(),
             image_source_url: component.image_source_url.as_deref(),
             image_verified_at: component.image_verified_at.as_deref(),
+            included_cooler: component.included_cooler.as_ref(),
             price_id: None,
+            pix_price_id: None,
             price_cents: None,
             pix_price_cents: None,
             import_tax_cents: None,
@@ -178,6 +184,9 @@ impl<'a> ComponentOut<'a> {
             .or_else(|| catalog.prices_of(&component.id).next());
         if let Some(price) = selected {
             out.price_id = Some(&price.id);
+            out.pix_price_id = catalog
+                .offer_for(&component.id, Currency::Brl, true, now_utc_micros)
+                .map(|offer| offer.id.as_str());
             out.price_cents = Some(price.price_cents);
             out.pix_price_cents = price.pix_price_cents;
             out.import_tax_cents = price.import_tax_cents;
@@ -250,11 +259,16 @@ pub struct BuildConfigOut<'a> {
     storage: Vec<ComponentOut<'a>>,
     gpu: Option<ComponentOut<'a>>,
     psu: ComponentOut<'a>,
-    cooler: ComponentOut<'a>,
+    /// `null` quando vale o cooler que vem na caixa do processador (`cpu.included_cooler`).
+    cooler: Option<ComponentOut<'a>>,
     case: ComponentOut<'a>,
     compatibility: CompatStatus,
     compatibility_notes: &'a [&'static str],
     compatibility_checks: &'a [RuleCheck],
+    /// O que a lista da placa-mãe diz do processador; `min_bios` precisa chegar a quem compra.
+    cpu_support: Option<&'a CpuSupport>,
+    /// Falta medida para conferir a placa de vídeo no gabinete; a interface precisa avisar.
+    gpu_length_unverified: Option<UnverifiedGpuLength>,
     psu_adequacy: PsuAdequacy,
     psu_assessment: &'a PowerAssessment<'a>,
     recommendation_status: RecommendationStatus,
@@ -295,11 +309,13 @@ impl<'a> From<&'a BuildConfig<'a>> for BuildConfigOut<'a> {
             storage: many(&config.storage),
             gpu: config.gpu.map(ComponentOut::without_prices),
             psu: ComponentOut::without_prices(config.psu),
-            cooler: ComponentOut::without_prices(config.cooler),
+            cooler: config.cooler.map(ComponentOut::without_prices),
             case: ComponentOut::without_prices(config.case),
             compatibility: config.compatibility,
             compatibility_notes: &config.compatibility_notes,
             compatibility_checks: &config.checks,
+            cpu_support: config.cpu_support,
+            gpu_length_unverified: config.gpu_length_unverified,
             psu_adequacy: config.psu_adequacy(),
             psu_assessment: &config.psu_assessment,
             recommendation_status: config.recommendation_status,
@@ -364,15 +380,29 @@ pub struct PickOut<'a> {
     pub config: BuildConfigOut<'a>,
 }
 
+/// Quanto falta para uma montagem melhor em tudo ou igual à melhor opção.
+#[derive(Serialize)]
+pub struct NextUpgradeOut<'a> {
+    pub config: BuildConfigOut<'a>,
+    pub over_budget_cents: u128,
+    /// O que melhora: `cpu`, `ram`, `storage` ou `gpu`.
+    pub improved: &'a [ComponentType],
+}
+
 #[derive(Serialize)]
 pub struct MountRecommendResponse<'a> {
     /// Até três opções em destaque, da mais barata para a mais cara.
     pub picks: Vec<PickOut<'a>>,
     /// Só quando nada cabe no orçamento: a montagem recomendável mais barata do catálogo.
     pub cheapest_available: Option<BuildConfigOut<'a>>,
+    /// O passo seguinte à melhor opção, quando existe um perto do orçamento.
+    pub next_upgrade: Option<NextUpgradeOut<'a>>,
     pub configs: Vec<BuildConfigOut<'a>>,
     pub configs_pagination: PageInfoOut,
     pub review_candidates: Vec<ReviewCandidateOut<'a>>,
     pub review_candidates_pagination: PageInfoOut,
+    /// A busca parou no limite de combinações: `review_candidates` pode estar incompleta. As
+    /// recomendadas são percorridas primeiro.
+    pub limit_reached: bool,
     pub explanation: Option<String>,
 }

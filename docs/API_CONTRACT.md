@@ -121,8 +121,10 @@ estados estejam confirmados.
 O endpoint expõe os registros individuais de preço em `prices` e os campos do preço em destaque
 (`price_id`, `price_cents`, `pix_price_cents`, `import_tax_cents`, `price_currency`, `price_store`, `price_source`, `price_url`,
 `price_updated_at`, `price_freshness`, `price_in_stock`, `price_note`, `price_origin`). `pix_price_cents`
-é opcional (em centavos, `> 0` e `<= price_cents`) e apenas informativo: orçamento, subtotal, status
-financeiro e ordenação continuam usando sempre `price_cents`.
+é opcional (em centavos, `> 0` e `<= price_cents`). Orçamento, subtotal, status financeiro e ordenação usam
+`price_cents`, salvo se o pedido traz `pay_with_pix: true`: aí vale o preço no PIX nas ofertas que o informam e o normal
+nas demais, tanto para somar quanto para escolher a oferta. `pix_price_id` é a oferta escolhida nesse caso; pode ser de
+outra loja, e está em `prices`.
 
 Quando uma peça tem várias ofertas, o destaque e o motor usam a mais barata entre as que estão em estoque e dentro da
 validade; sem nenhuma assim, a mais barata das restantes. `price_id` identifica essa oferta em `/r/{price_id}`.
@@ -130,8 +132,8 @@ validade; sem nenhuma assim, a mais barata das restantes. `price_id` identifica 
 `price_cents` (ver `docs/process/OFERTAS.md`). `origin` é `manual` (página da loja) ou `api` (API oficial de afiliados).
 O endpoint não tem paginação.
 
-O snapshot embarcado possui **49 componentes e 50 preços**: 6 CPUs, 11 placas-mãe, 9 memórias, 8 SSDs, 5 fontes,
-4 GPUs, 3 coolers e 3 gabinetes, com 40 preços da KaBuM! e 10 da Amazon Brasil. O teste de integração exige
+O snapshot embarcado possui **64 componentes e 74 preços**: 8 CPUs, 15 placas-mãe, 9 memórias, 11 SSDs, 6 fontes,
+8 GPUs, 3 coolers e 4 gabinetes, com 54 preços da KaBuM!, 18 da Amazon Brasil e 2 da Terabyte. O teste de integração exige
 pelo menos 49 componentes e confere a integridade referencial.
 
 ## GET /r/{price_id}
@@ -164,6 +166,7 @@ Campos:
 - `currency` (opcional): `BRL` (padrão), `USD` ou `EUR`. Não há conversão.
 - `must_use_existing` (opcional): lista de IDs do catálogo (no máximo um por categoria de montagem) que devem estar presentes em toda configuração gerada; o motor completa as demais peças com as mesmas regras. IDs inexistentes, repetidos, categoria repetida ou peça que não participa da montagem retornam `422 VALIDATION_ERROR`. Quando nenhuma montagem compatível combina todas as peças fixadas, retorna `422 NO_CONFIG_MATCH`.
 - `owned_component_ids` (opcional): lista de IDs do catálogo (no máximo um por categoria de montagem) das peças que a pessoa já tem. Elas também ficam fixas em toda configuração gerada, mas **custam zero**: `total_price_cents`, `financial_status`, a ordenação, `picks`, `cheapest_available` e a paginação consideram só o que falta comprar, e o orçamento vale só para esse restante. Falta de preço, preço vencido, preço em outra moeda ou falta de estoque **da peça já tenho** não impedem a recomendação nem entram nas listas de preço; compatibilidade, adequação da fonte e conflito de especificação continuam valendo para ela. As mesmas validações de `must_use_existing` valem (ID existente, um por categoria — contando as duas listas juntas — e peça que participa da montagem), e um ID presente nas duas listas retorna `422 VALIDATION_ERROR`. A peça nunca aparece com preço zero de loja: cada configuração traz `owned_component_ids` com os IDs dela (omitido quando a lista do pedido é vazia ou ausente, caso em que a resposta é idêntica à anterior a este campo).
+- `pay_with_pix` (opcional): booleano, padrão `false`. Orçamento, totais e escolha de oferta pelo preço no PIX.
 - `prefer_lower_price` (opcional): booleano, padrão `true`. Preservado para a
   ordenação/score; não altera os critérios de elegibilidade.
 - Campos desconhecidos são rejeitados com `422 VALIDATION_ERROR`.
@@ -173,6 +176,12 @@ A resposta traz, além das listas completas:
 - `picks`: até três opções em destaque, da mais barata para a mais cara. `kind` é `cheapest`, `balanced` ou `best`, e
   `config` tem o mesmo formato de um item de `configs`. Critérios em `docs/DESEMPENHO.md`. Vazia quando nada é recomendado.
 - `cheapest_available`: só quando nada cabe no orçamento, a montagem recomendável mais barata do catálogo; senão, `null`.
+- `next_upgrade`: a montagem acima do orçamento que mais rende por real a mais que a melhor opção, ou `null`. `config` tem
+  o formato de um item de `configs`, com `financial_status: "over_budget"`; `over_budget_cents` é quanto o total passa do
+  orçamento; `improved` lista o que melhora (`cpu`, `ram`, `storage`, `gpu`). Nada dessa lista piora, e fora o preço a
+  montagem atende a todos os critérios de recomendação. Regras em `docs/DESEMPENHO.md`.
+- `limit_reached`: a busca parou em 50.000 combinações. `review_candidates` pode estar incompleta; as recomendadas são
+  percorridas primeiro (`tests/engine_coverage.rs`). A soma dos dois `total` é o número de montagens geradas.
 
 Todo componente tem `short_name`, o nome curto para listas. Sem um no catálogo, repete `name`.
 
@@ -200,7 +209,11 @@ interface PCI Express documentada. Uma CPU com gráficos integrados aparece em m
 também com cada GPU do catálogo. Sem caminho de vídeo confirmado, a geração é
 rejeitada (`missing_required:gpu`). O `id` concatena os IDs de todos os
 componentes selecionados na ordem CPU, placa-mãe, RAM, armazenamento, GPU (quando
-presente), cooler, gabinete e fonte.
+presente), cooler (quando comprado à parte), gabinete e fonte.
+
+Quando a CPU tem `included_cooler`, a montagem usa o cooler que vem na caixa: `cooler` é `null`, nada entra no total e o
+nome fica em `cpu.included_cooler`. Um cooler do catálogo só entra com essa CPU se estiver em `must_use_existing` ou em
+`owned_component_ids`.
 
 Uma configuração entra em `configs` somente quando **todos** os critérios
 abaixo são verdadeiros:
@@ -259,8 +272,8 @@ Exemplo de configuração recomendada:
         {
           "rule": "cpu_motherboard",
           "status": "confirmed",
-          "reason": "socket match",
-          "code": "socket_match"
+          "reason": "cpu is supported from a minimum bios version",
+          "code": "cpu_supported_min_bios"
         },
         {
           "rule": "ram",
@@ -279,8 +292,22 @@ Exemplo de configuração recomendada:
           "status": "confirmed",
           "reason": "case form factor compatible",
           "code": "case_form_match"
+        },
+        {
+          "rule": "cooler_case",
+          "status": "confirmed",
+          "reason": "cooler fits the case height",
+          "code": "cooler_height_ok"
         }
       ],
+      "cpu_support": {
+        "cpu_id": "cpu1",
+        "status": "supported",
+        "min_bios": "7C96v19",
+        "source": "manufacturer",
+        "source_url": "https://fabricante.exemplo/lista-de-cpus",
+        "checked_at": "2026-12-22"
+      },
       "psu_adequacy": "adequate_by_model",
       "psu_assessment": {
         "psu_component_id": "psu1",
@@ -288,13 +315,14 @@ Exemplo de configuração recomendada:
         "adequacy": "adequate_by_model",
         "reason": "psu wattage 500 W meets the required 241 W (185 W estimate + 30% headroom)",
         "code": "psu_wattage_sufficient",
-        "method": "psu-v1",
+        "method": "psu-v2",
         "safety_margin_percent": 30,
         "published_watts": 135,
         "allowance_watts": 50,
         "subtotal_watts": 185,
         "safety_margin_watts": 56,
         "required_watts": 241,
+        "gpu_recommended_psu_watts": null,
         "power_data_complete": true,
         "missing_component_ids": [],
         "estimates": [
@@ -482,9 +510,9 @@ não apaga uma compatibilidade de socket/memória confirmada.
 
 - `adequate_by_model`: a estimativa documentada — valores publicados, allowances
   de modelo e margem de 30% — indica potência suficiente. Este é o estado
-  positivo produzido pela metodologia `psu-v1` atual.
+  positivo produzido pela metodologia `psu-v2` atual.
 - `confirmed`: reservado a evidência direta do consumo real ou do comportamento
-  elétrico da fonte. `psu-v1` não coleta esse tipo de evidência e, portanto, não
+  elétrico da fonte. `psu-v2` não coleta esse tipo de evidência e, portanto, não
   emite `confirmed`; ele nunca deve ser usado para mascarar uma estimativa.
 - `unknown`: faltam dados essenciais (por exemplo, consumo de CPU/GPU ou potência
   nominal da fonte) para concluir.
@@ -494,7 +522,7 @@ não apaga uma compatibilidade de socket/memória confirmada.
 As contagens de diagnóstico do motor separam esses quatro estados; um resultado
 estimado não é contabilizado como `confirmed` nem como `unknown`.
 
-`psu_assessment` expõe a metodologia `psu-v1`:
+`psu_assessment` expõe a metodologia `psu-v2`:
 
 - `psu_component_id` e `psu_watts`: fonte escolhida e potência nominal publicada;
 - `published_watts`: soma dos valores publicados de CPU/GPU e demais
@@ -502,13 +530,17 @@ estimado não é contabilizado como `confirmed` nem como `unknown`.
 - `allowance_watts`: soma das allowances de modelo (não são specs do produto);
 - `subtotal_watts`, `safety_margin_percent`, `safety_margin_watts` e
   `required_watts`: estimativa, margem de 30% e total exigido;
+- `gpu_recommended_psu_watts`: potência mínima de fonte publicada pelo fabricante da placa de vídeo
+  (`recommended_psu_watts` no catálogo), ou `null`. A fonte precisa atingir as duas; abaixo só desta, a avaliação é
+  `insufficient` com `code: "psu_below_gpu_recommendation"`;
 - `power_data_complete` e `missing_component_ids`: dados críticos ausentes;
 - `estimates`: por componente, `watts`, `basis` (`published` ou
   `model_estimate`) e `source`.
 
 Allowances de modelo: placa-mãe 30 W, cada RAM 5 W, cada armazenamento 5 W,
 cooler 5 W, gabinete/ventoinhas 5 W e outros 5 W. CPU e GPU não têm allowance
-padrão: sem valor publicado, a adequação fica `unknown`, salvo se o limite
+padrão. O cooler da caixa conta como um cooler: aparece em `estimates` com `component_type: "cooler"` e o
+`component_id` da CPU. Sem valor publicado de CPU ou GPU, a adequação fica `unknown`, salvo se o limite
 inferior já exceder a fonte (`insufficient`). A comparação usa a potência
 nominal, sem inventar eficiência ou picos transitórios.
 
@@ -557,6 +589,34 @@ Cada oferta em `prices` expõe `freshness`, cada componente em destaque expõe `
 configuração expõe `price_freshness` (o pior estado entre as peças selecionadas),
 `oldest_price_observed_at`, `price_notice` e `aging_price_component_ids`.
 
+### Formato de `cpu_support`
+
+O que a placa-mãe diz do processador da montagem; `null` quando não há dado. `min_bios` é a versão mínima da BIOS, e a
+interface precisa mostrá-la: com uma versão anterior, o PC pode não ligar. `source` é `manufacturer` ou `store`.
+
+### Formato de `gpu_length_unverified`
+
+`null` sem placa de vídeo ou com o comprimento conferido (regra `gpu_case`). Quando falta a medida da placa ou a do
+gabinete, é `{"max_length_mm": 260}`, com o limite do gabinete, ou `{"max_length_mm": null}`. Não rebaixa a montagem para
+revisão, porque muitas lojas não publicam o comprimento; em troca, a interface precisa mostrar o aviso.
+
+### Formato de `included_cooler`
+
+Só em processadores: `null` quando o cooler precisa ser comprado. Vale o que a página do produto diz, porque há loja que
+vende sem cooler um processador que o fabricante lista com ele.
+
+```json
+{
+  "name": "Intel Laminar RM1",
+  "height_mm": 47,
+  "source_url": "https://loja.exemplo/processador",
+  "height_source_url": "https://fabricante.exemplo/cooler",
+  "checked_at": "2026-12-22"
+}
+```
+
+`source_url` é a página que diz que o cooler vem na caixa; `height_source_url`, a origem da altura.
+
 ### Formato de `compatibility_checks`
 
 Cada verificação tem:
@@ -570,24 +630,30 @@ Cada verificação tem:
 }
 ```
 
-`rule` pode ser `cpu_motherboard`, `ram`, `cooler`, `case` ou `gpu`. PSU não é
+`rule` pode ser `cpu_motherboard`, `ram`, `cooler`, `case`, `cooler_case`, `gpu` ou `gpu_case`. PSU não é
 uma verificação de compatibilidade de componente: sua adequação fica em
 `psu_assessment`. Os campos `reason` e `code` são diagnósticos; não substituem o
 status.
 
 ## Regras de compatibilidade
 
-- CPU × motherboard: compara socket quando ambos existem. Se não houver socket
-  em ambos, usa plataforma somente quando as duas são conhecidas. Sem dados
-  suficientes, retorna `unknown`.
+- CPU × motherboard: primeiro compara o socket quando ambos existem ou, sem ele,
+  a plataforma quando as duas são conhecidas. Diferença é `incompatible`.
+  Encaixar não confirma: quem confirma é o `cpu_support` da placa, a lista de
+  processadores que ela aceita, com fonte e data.
+  - `supported` é `confirmed` (`cpu_supported`, ou `cpu_supported_min_bios`
+    quando a fonte exige uma versão da BIOS);
+  - `beta_bios_only` é `unknown` (`cpu_beta_bios_only`), então não é recomendado;
+  - `not_listed` é `incompatible` (`cpu_not_listed`);
+  - processador ausente da lista é `unknown` (`missing_cpu_support_data`).
 - RAM × motherboard: compara `ram_type`/`memory_type` quando ambos existem
   (case-insensitive). Verifica `ram_slots`/`memory_slots` quando presentes.
   Para módulos `ecc_type: "registered"`/RDIMM, exige suporte explícito
   `ecc_support` na motherboard; sem esse dado, retorna `unknown`. Se a placa
   documentar que não suporta ECC registrada, retorna `incompatible`.
 - PSU: não é uma checagem de compatibilidade de componente. A adequação usa
-  `psu-v1` (valores publicados de CPU/GPU, allowances documentadas, margem de
-  30% e comparação com a potência nominal). Se o limite inferior conhecido já
+  `psu-v2` (valores publicados de CPU/GPU, allowances documentadas, margem de
+  30%, mínimo pedido pelo fabricante da placa de vídeo e comparação com a potência nominal). Se o limite inferior conhecido já
   exceder a fonte, a montagem é rejeitada como `psu_insufficient`; se faltar
   consumo crítico, a adequação fica `unknown` sem inventar TDP.
 - GPU: exigida quando a CPU não documenta gráficos integrados. A interface deve
@@ -596,9 +662,13 @@ status.
   total e no `id`.
 - Cooler × CPU: sockets normalizados; ausência de dados é `unknown`. Quando ambos
   publicam TDP/capacidade térmica, capacidade abaixo do TDP da CPU é
-  `incompatible`.
+  `incompatible`. O cooler da caixa serve na própria CPU: `confirmed` (`cooler_included`).
 - Gabinete × placa-mãe: form factors normalizados com hierarquia ATX > Micro-ATX
   > Mini-ITX. Um gabinete ATX aceita placas menores; o inverso não é presumido.
+- Cooler × gabinete (`cooler_case`): `height_mm` do cooler não pode passar de
+  `max_cooler_height_mm` do gabinete, inclusive o da caixa da CPU. Sem uma das medidas, `unknown`.
+- Placa de vídeo × gabinete (`gpu_case`): `length_mm` da placa não pode passar de `max_gpu_length_mm` do gabinete. A regra
+  só aparece com as duas medidas; sem uma delas, vale o aviso `gpu_length_unverified`.
 - `incompatible` nunca aparece em `configs` nem em `review_candidates`; gera uma
   rejeição interna. Dados ausentes rebaixam para revisão, não viram
   incompatibilidade.
@@ -629,15 +699,17 @@ inexistente, repetido, categoria repetida (contando as duas listas), peça fora 
 ## POST /api/v1/mount/check
 
 Avalia as peças escolhidas à mão com as mesmas regras do motor, mesmo com a montagem incompleta. Não gera
-combinações, não completa a montagem e não olha preço nem orçamento.
+combinações nem completa a montagem. Preço só aparece em `config`, e não muda a avaliação.
 
 Request:
 
 ```json
-{ "component_ids": ["cpu1", "mb1"] }
+{ "component_ids": ["cpu1", "mb1"], "owned_component_ids": [] }
 ```
 
-`component_ids` tem de 1 a 8 IDs do catálogo, no máximo um por categoria. Campos desconhecidos são rejeitados.
+`component_ids` tem de 1 a 8 IDs do catálogo, no máximo um por categoria. `owned_component_ids` é opcional e diz quais
+delas a pessoa já tem: todas precisam estar em `component_ids`. `pay_with_pix` (opcional, padrão `false`) soma `config`
+pelo preço no PIX. Campos desconhecidos são rejeitados.
 
 Response `200`:
 
@@ -645,8 +717,11 @@ Response `200`:
 {
   "compatibility": "confirmed",
   "compatibility_checks": [
-    { "rule": "cpu_motherboard", "status": "confirmed", "reason": "socket match", "code": "socket_match" }
+    { "rule": "cpu_motherboard", "status": "confirmed", "reason": "cpu is in the board support list", "code": "cpu_supported" }
   ],
+  "config": null,
+  "cpu_support": { "cpu_id": "cpu1", "status": "supported", "min_bios": null, "source": "manufacturer", "source_url": "https://fabricante.exemplo/lista-de-cpus", "checked_at": "2026-12-22" },
+  "gpu_length_unverified": null,
   "missing_component_types": ["ram", "storage", "cooler", "case", "psu"],
   "psu_assessment": null,
   "spec_conflict_component_ids": []
@@ -658,15 +733,60 @@ Response `200`:
 - `compatibility`: resumo das verificações feitas. Uma `incompatible` prevalece sobre `unknown`, que prevalece sobre
   `confirmed`. É `null` quando nenhuma verificação foi possível. Com peças faltando, `confirmed` vale só para os pares
   presentes.
+- `config`: a montagem com exatamente estas peças, no formato de `recommend`, com o total do que falta comprar. É `null`
+  se falta peça ou se alguma é incompatível. Como não há orçamento no pedido, `financial_status` nunca é `over_budget`.
 - `missing_component_types`: o que falta para uma montagem completa. `gpu` só entra quando há uma CPU que não
-  documenta gráficos integrados.
+  documenta gráficos integrados, e `cooler` não entra quando a CPU traz um na caixa.
 - `psu_assessment`: mesmo formato de `recommend`. É `null` até a montagem estar completa, salvo se a fonte já for
   `insufficient`: uma peça a mais só acrescenta carga.
 - Para uma montagem completa, `compatibility_checks` e `psu_assessment` são iguais aos de `recommend`
   (`backend/tests/bench_check.rs`).
 
-Lista vazia, com mais de 8 itens, com ID fora do catálogo ou com categoria repetida: `422 VALIDATION_ERROR`, com o
+Lista vazia, com mais de 8 itens, com ID fora do catálogo, com categoria repetida ou com peça que a pessoa já tem fora de
+`component_ids`: `422 VALIDATION_ERROR`, com o
 motivo em texto em `details`.
+
+## POST /api/v1/mount/options
+
+Diz quais peças de uma categoria combinam com as da bancada, pelas mesmas regras de `/mount/check`. Avalia cada peça do
+catálogo no lugar da que estiver na bancada. Não olha preço, estoque nem orçamento.
+
+Request:
+
+```json
+{ "component_ids": ["mb1", "case1"], "component_type": "cpu" }
+```
+
+`component_ids` tem até 8 IDs, no máximo um por categoria, e pode ser vazia. `component_type` é uma categoria de montagem.
+
+Response `200`:
+
+```json
+{
+  "component_type": "cpu",
+  "options": [
+    { "component_id": "cpu1", "fit": "confirmed", "missing_component_types": ["ram", "storage", "psu"], "problems": [] },
+    {
+      "component_id": "cpu2",
+      "fit": "incompatible",
+      "missing_component_types": ["ram", "storage", "cooler", "psu"],
+      "problems": [
+        { "rule": "cpu_motherboard", "status": "incompatible", "reason": "socket mismatch", "code": "socket_mismatch" }
+      ]
+    }
+  ]
+}
+```
+
+- `fit`: resumo das regras que comparam esta peça com outra da bancada. É `null` quando não há o que comparar, como num
+  SSD ou com a bancada vazia. Um problema entre duas outras peças não aparece aqui.
+- `missing_component_types`: o que ainda faltaria escolher com esta peça no lugar da atual. Um processador sem cooler na
+  caixa, por exemplo, pede um.
+- `problems`: as verificações da peça que não foram confirmadas. A fonte aparece com `rule: "psu"` quando não dá conta das
+  peças presentes.
+- A lista vem na ordem do catálogo e traz todas as peças da categoria.
+
+Erros: os mesmos de `/mount/check`, e `component_type` fora da montagem.
 
 ## POST /api/v1/mount/compare
 

@@ -77,7 +77,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr) auto 9rem;
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto 13rem;
   align-items: center;
   gap: 0 var(--space-4);
   min-height: 48px;
@@ -125,8 +125,70 @@
 }
 
 .store {
-  text-align: right;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-4);
   font-size: var(--text-sm);
+}
+
+.swapToggle {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.swapToggle:hover {
+  text-decoration-thickness: 2px;
+}
+
+.swap {
+  grid-column: 1 / -1;
+  padding-block: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.swapList {
+  border-top: 1px solid var(--ink);
+}
+
+.swapOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-1) 0;
+  border: 0;
+  border-bottom: 1px solid var(--paper-line);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.swapOption > :last-child {
+  flex: none;
+}
+
+.swapName {
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.swapOption:hover .swapName {
+  text-decoration: underline;
+}
+
+.swapList + p {
+  margin-top: var(--space-2);
 }
 
 .store a {
@@ -139,6 +201,21 @@
 
 .store a:hover {
   text-decoration-thickness: 2px;
+}
+
+.notice {
+  display: flex;
+  gap: var(--space-3);
+  max-width: 70ch;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--ink-warning);
+  font-size: var(--text-sm);
+}
+
+.notice svg {
+  flex: none;
+  margin-top: 0.15em;
+  color: var(--ink-warning);
 }
 
 .totals {
@@ -173,6 +250,36 @@
 
 .left {
   color: var(--ink-soft);
+}
+
+.extras {
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--paper-line);
+  font-size: var(--text-sm);
+}
+
+.extras :is(h3, h4) {
+  font-size: var(--text-base);
+}
+
+.extras ul {
+  max-width: 70ch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.next {
+  font-size: var(--text-sm);
+}
+
+.next a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--ink);
+  text-underline-offset: 3px;
 }
 
 .checks {
@@ -241,12 +348,14 @@
   }
 
   .row {
-    grid-template-columns: minmax(0, 1fr) auto;
+    /* O nome não divide a coluna com os links, senão quebra à toa. */
+    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      'name price'
-      'category store';
+      'name name price'
+      'category store store'
+      'swap swap swap';
     gap: 0 var(--space-3);
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-3) 0;
   }
 
   .sheet[data-sample='true'] .row {
@@ -275,8 +384,12 @@
     grid-area: store;
   }
 
-  .store a {
-    min-height: 28px;
+  .swap {
+    grid-area: swap;
+  }
+
+  .store :is(a, .swapToggle) {
+    min-height: var(--touch-target);
   }
 
   .primary {
@@ -286,5 +399,73 @@
   .secondary {
     flex: 1 1 0;
     white-space: nowrap;
+  }
+}
+
+.printed {
+  display: none;
+}
+
+@media print {
+  .sheet {
+    gap: 4mm;
+    padding: 0;
+    background: none;
+  }
+
+  .sheet::before,
+  .sheet::after,
+  .bar,
+  .barText,
+  .left,
+  .swap,
+  .swapToggle,
+  .next,
+  .actions {
+    display: none;
+  }
+
+  .store a {
+    min-height: 0;
+  }
+
+  /* Em texto corrido, para a lista continuar em uma página. */
+  .extras {
+    padding-top: 2mm;
+    font-size: var(--text-xs);
+  }
+
+  .extras ul {
+    display: block;
+    max-width: none;
+    margin-top: 0;
+  }
+
+  .extras li {
+    display: inline;
+  }
+
+  .rows {
+    margin-inline: 0;
+  }
+
+  .row {
+    grid-template-columns: 8.5rem minmax(0, 1fr) auto 9rem;
+    /* No papel ninguém toca na linha: mais baixa, a lista inteira cabe em uma página. */
+    min-height: 34px;
+    padding-block: 0;
+    break-inside: avoid;
+    border-bottom: 1px solid var(--paper-line);
+  }
+
+  .notice {
+    break-inside: avoid;
+    max-width: none;
+  }
+
+  .printed {
+    display: block;
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
   }
 }

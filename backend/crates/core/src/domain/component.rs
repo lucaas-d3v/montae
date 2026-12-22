@@ -1,7 +1,7 @@
 use serde::Serialize;
 use serde::ser::{SerializeMap, Serializer};
 
-use super::enums::{ComponentType, Platform};
+use super::enums::{ComponentType, CpuSupportStatus, Platform, SupportSource};
 use crate::py::text::is_blank;
 
 /// Especificações em ordem de declaração no catálogo; a ordem aparece nas respostas JSON.
@@ -49,6 +49,44 @@ impl Serialize for Specs {
 
 pub const MAX_PERFORMANCE_TIER: u8 = 10;
 
+/// O que a lista de processadores da placa-mãe diz sobre um processador do catálogo.
+///
+/// Soquete igual não basta: a placa também precisa reconhecer o processador, às vezes só a partir de
+/// uma versão da BIOS.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct CpuSupport {
+    pub cpu_id: String,
+    pub status: CpuSupportStatus,
+    /// Versão mínima da BIOS. `None` quando a fonte não exige uma.
+    pub min_bios: Option<String>,
+    pub source: SupportSource,
+    pub source_url: String,
+    /// Dia em que a fonte foi lida (`AAAA-MM-DD`).
+    pub checked_at: String,
+}
+
+/// Cooler que vem na caixa do processador, quando a página do produto diz isso.
+///
+/// A ficha do fabricante não basta: há loja que vende o mesmo processador sem o cooler.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct IncludedCooler {
+    pub name: String,
+    pub height_mm: u32,
+    /// Página que diz que o cooler vem na caixa.
+    pub source_url: String,
+    /// De onde veio a altura.
+    pub height_source_url: String,
+    /// Dia em que as fontes foram lidas (`AAAA-MM-DD`).
+    pub checked_at: String,
+}
+
+/// Placa de vídeo cujo comprimento não deu para conferir no gabinete da montagem.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct UnverifiedGpuLength {
+    /// Limite do gabinete, quando a ficha dele informa.
+    pub max_length_mm: Option<u64>,
+}
+
 /// Componente do catálogo. Informação desconhecida é `None` (ou `Platform::Unknown`), nunca um
 /// valor inventado.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -71,6 +109,10 @@ pub struct Component {
     pub performance_tier: Option<u8>,
     /// Em que a classificação se baseia. Obrigatória quando há classificação.
     pub performance_basis: Option<String>,
+    /// Só para placa-mãe. Um processador ausente daqui é desconhecido, nunca confirmado.
+    pub cpu_support: Vec<CpuSupport>,
+    /// Só para processador. `None` quer dizer que o cooler precisa ser comprado.
+    pub included_cooler: Option<IncludedCooler>,
 }
 
 impl Component {
@@ -95,7 +137,13 @@ impl Component {
             image_verified_at: None,
             performance_tier: None,
             performance_basis: None,
+            cpu_support: Vec::new(),
+            included_cooler: None,
         }
+    }
+
+    pub fn cpu_support_for(&self, cpu: &Component) -> Option<&CpuSupport> {
+        self.cpu_support.iter().find(|entry| entry.cpu_id == cpu.id)
     }
 
     pub fn display_name(&self) -> &str {
@@ -136,6 +184,28 @@ impl Component {
             }
             if self.spec_conflicts[..index].contains(conflict) {
                 return Err(format!("duplicate spec conflict: {conflict}"));
+            }
+        }
+        if !self.cpu_support.is_empty() && self.component_type != ComponentType::Motherboard {
+            return Err("cpu_support only applies to motherboards".to_owned());
+        }
+        if let Some(cooler) = &self.included_cooler {
+            if self.component_type != ComponentType::Cpu {
+                return Err("included_cooler only applies to cpus".to_owned());
+            }
+            if cooler.height_mm == 0 {
+                return Err("included_cooler height_mm must be positive".to_owned());
+            }
+        }
+        for (index, entry) in self.cpu_support.iter().enumerate() {
+            if self.cpu_support[..index]
+                .iter()
+                .any(|other| other.cpu_id == entry.cpu_id)
+            {
+                return Err(format!("duplicate cpu_support for {}", entry.cpu_id));
+            }
+            if entry.min_bios.is_some() && entry.status != CpuSupportStatus::Supported {
+                return Err("min_bios only applies to a supported cpu".to_owned());
             }
         }
         for (field, value) in [

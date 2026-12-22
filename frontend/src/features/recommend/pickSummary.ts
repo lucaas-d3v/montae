@@ -1,8 +1,10 @@
-import type { BuildConfigOut, ComponentOut, PickKind } from '../../api/dto'
-import { CATEGORY_LABELS } from '../../lib/labels'
+import type { BuildConfigOut, ComponentOut, ComponentType, NextUpgradeOut, PickKind } from '../../api/dto'
+import { CATEGORY_LABELS, inSentence } from '../../lib/labels'
+import type { Slot } from '../../lib/ids'
 import { formatBRL } from '../../lib/money'
+import { biosNotice, lengthNotice } from '../../lib/notices'
 import { componentPrice } from '../catalog/price'
-import { configSlotRows } from './configHelpers'
+import { boxedCoolerName, configSlotRows } from './configHelpers'
 
 export const PICK_LABELS: Record<PickKind, string> = {
   cheapest: 'Mais barato',
@@ -22,6 +24,7 @@ export function pickTitle(kind: PickKind, budgetCents: number): string {
 
 export interface SheetRow {
   id: string
+  slot: Slot
   category: string
   name: string
   /** Oferta que o motor somou; `null` enquanto o catálogo não carrega. */
@@ -29,29 +32,39 @@ export interface SheetRow {
   cents: number | null
   /** A pessoa já tem esta peça: sem preço nem loja na folha. */
   owned: boolean
+  /** Vem na caixa do processador: sem página, preço nem loja próprios. */
+  boxed: boolean
 }
 
 export function sheetRows(config: BuildConfigOut, catalogById: ReadonlyMap<string, ComponentOut>): SheetRow[] {
   const owned = new Set(config.owned_component_ids)
-  return configSlotRows(config).flatMap((row) =>
-    row.components.map((component) => {
+  const boxed = boxedCoolerName(config)
+  return configSlotRows(config).flatMap((row): SheetRow[] => {
+    if (row.slot === 'cooler' && boxed !== null) {
+      return [{ id: 'cooler-da-caixa', slot: row.slot, category: CATEGORY_LABELS.cooler, name: boxed, entry: null, cents: null, owned: false, boxed: true }]
+    }
+    return row.components.map((component) => {
       const entry = catalogById.get(component.id) ?? null
       const isOwned = owned.has(component.id)
       const price = entry && !isOwned ? componentPrice(entry) : null
       return {
         id: component.id,
+        slot: row.slot,
         category: CATEGORY_LABELS[row.slot],
         name: component.short_name,
         entry,
         cents: price?.currency === 'BRL' ? price.cents : null,
         owned: isOwned,
+        boxed: false,
       }
-    }),
-  )
+    })
+  })
 }
 
 export interface PixTotal {
   cents: number
+  /** As mesmas ofertas, pelo preço normal. */
+  cardCents: number
   /** Categorias em que a loja não informa valor no PIX e o preço normal foi usado. */
   withoutPix: string[]
 }
@@ -59,22 +72,46 @@ export interface PixTotal {
 /** Soma informativa: PIX onde a loja informa, preço normal no resto. Não entra em nenhuma decisão. */
 export function pixTotal(rows: readonly SheetRow[]): PixTotal | null {
   let cents = 0
+  let cardCents = 0
   let hasPix = false
   const withoutPix: string[] = []
   for (const row of rows) {
-    if (row.owned) continue
+    if (row.owned || row.boxed) continue
     if (row.cents === null) return null
     const pix = row.entry?.pix_price_cents ?? null
-    if (pix === null) withoutPix.push(row.category.toLowerCase())
+    if (pix === null) withoutPix.push(inSentence(row.category))
     else hasPix = true
-    cents += pix ?? row.cents
+    // No modo PIX, `row.cents` já é o preço no PIX: o normal vem da própria oferta.
+    const card = row.entry?.prices.find((offer) => offer.id === row.entry?.price_id)?.price_cents ?? row.cents
+    cents += pix ?? card
+    cardCents += card
   }
-  return hasPix ? { cents, withoutPix } : null
+  return hasPix ? { cents, cardCents, withoutPix } : null
 }
 
 function capacity(components: readonly ComponentOut[]): string | null {
   const value = components[0]?.specs['capacity_gb']
   return value ? `${value} GB` : null
+}
+
+/** Só SSD novo conta: o que a pessoa já tem, ela conhece. */
+export function storageGb(config: BuildConfigOut): number | null {
+  const owned = new Set(config.owned_component_ids)
+  const value = Number(config.storage.find((component) => !owned.has(component.id))?.specs['capacity_gb'])
+  return Number.isFinite(value) ? value : null
+}
+
+const AND_LIST = new Intl.ListFormat('pt-BR', { style: 'long', type: 'conjunction' })
+
+/** O que o próximo passo compra: "16 GB de RAM" ou "RX 580 8 GB e Ryzen 5 5500", do que mais pesa ao que menos pesa. */
+export function upgradeGains({ config, improved }: NextUpgradeOut): string {
+  const names: Partial<Record<ComponentType, string | null>> = {
+    gpu: config.gpu?.short_name ?? null,
+    cpu: config.cpu.short_name,
+    ram: `${capacity(config.ram)} de RAM`,
+    storage: `SSD de ${capacity(config.storage)}`,
+  }
+  return AND_LIST.format((['gpu', 'cpu', 'ram', 'storage'] as const).flatMap((type) => (improved.includes(type) && names[type] ? [names[type]] : [])))
 }
 
 /** "Ryzen 5 5500, RX 580 8 GB, 16 GB de RAM e SSD de 500 GB". */
@@ -85,13 +122,24 @@ export function configSummary(config: BuildConfigOut): string {
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} e ${parts[parts.length - 1]}` : (parts[0] ?? '')
 }
 
+/** O que a pessoa precisa conferir antes de comprar esta montagem. */
+export function configNotices(config: BuildConfigOut): string[] {
+  const owned = new Set(config.owned_component_ids)
+  return [
+    biosNotice(config.cpu_support, owned.has(config.motherboard.id)),
+    config.gpu ? lengthNotice(config.gpu_length_unverified, config.gpu.short_name, config.case.short_name, owned.has(config.gpu.id)) : null,
+  ].filter((notice): notice is string => notice !== null)
+}
+
 /** Texto simples para colar em conversa. */
-export function listText(title: string, rows: readonly SheetRow[], totalCents: number | null, url: string): string {
+export function listText(title: string, rows: readonly SheetRow[], totalCents: number | null, url: string, notices: readonly string[] = [], payWithPix = false): string {
   const lines = rows.map((row) =>
-    row.owned
+    row.boxed
+      ? `${row.category}: ${row.name}, vem na caixa do processador`
+      : row.owned
       ? `${row.category}: ${row.name}, você já tem`
       : `${row.category}: ${row.name}${row.cents !== null ? `, ${formatBRL(row.cents)}${row.entry?.price_store ? ` na ${row.entry.price_store}` : ''}` : ''}`,
   )
-  const totalLabel = rows.some((row) => row.owned) ? 'Falta comprar' : 'Total'
-  return [title, ...lines, totalCents !== null ? `${totalLabel}: ${formatBRL(totalCents)}` : null, url].filter(Boolean).join('\n')
+  const totalLabel = `${rows.some((row) => row.owned) ? 'Falta comprar' : 'Total'}${payWithPix ? ' no PIX' : ''}`
+  return [title, ...lines, totalCents !== null ? `${totalLabel}: ${formatBRL(totalCents)}` : null, ...notices, url].filter(Boolean).join('\n')
 }

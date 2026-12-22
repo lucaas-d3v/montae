@@ -42,10 +42,14 @@ export function SiteFooter() {
           <Link to="/catalogo">Peças e preços</Link>
           <Link to="/como-funciona">Como funciona</Link>
           {/* Páginas estáticas geradas no build, fora do React Router. */}
+          <a href="/como-montar-pc">Como montar o PC</a>
+          <a href="/pc-ate-2000-reais">PC até R$ 2.000</a>
+          <a href="/pc-ate-2500-reais">PC até R$ 2.500</a>
+          <a href="/pc-ate-3000-reais">PC até R$ 3.000</a>
           <a href="/pc-ate-4000-reais">PC até R$ 4.000</a>
-          <a href="/pc-ate-5000-reais">PC até R$ 5.000</a>
           <a href="/pc-ate-6000-reais">PC até R$ 6.000</a>
           <a href="/pc-ate-8000-reais">PC até R$ 8.000</a>
+          <a href="/placa-mae-para-ryzen-5-5500">Placa-mãe para Ryzen 5 5500</a>
           <Link to="/contato">Contato</Link>
           <Link to="/privacidade">Privacidade</Link>
           <Link to="/afiliados">Aviso de afiliados</Link>

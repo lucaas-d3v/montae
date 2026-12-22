@@ -128,3 +128,33 @@ export function summarizePrices(response: CatalogResponse, now: Date = new Date(
 export function importText(taxCents: number | null, currency: Currency): string | null {
   return taxCents === null ? null : `Importado: inclui cerca de ${formatMoney(taxCents, currency)} de imposto`
 }
+
+/**
+ * O catálogo como quem paga no PIX o vê: em destaque fica a oferta que o motor escolhe para isso
+ * (`pix_price_id`), pelo preço no PIX quando a loja o informa.
+ */
+export function catalogWithPix(byId: ReadonlyMap<string, ComponentOut>): ReadonlyMap<string, ComponentOut> {
+  return new Map(
+    [...byId].map(([id, component]) => {
+      const offer = component.prices.find((price) => price.id === component.pix_price_id)
+      if (!offer) return [id, component]
+      const priced: ComponentOut = {
+        ...component,
+        price_id: offer.id,
+        price_cents: offer.pix_price_cents ?? offer.price_cents,
+        pix_price_cents: offer.pix_price_cents,
+        import_tax_cents: offer.import_tax_cents,
+        price_currency: offer.currency,
+        price_store: offer.store,
+        price_source: offer.source,
+        price_url: offer.url,
+        price_updated_at: offer.last_updated_iso8601,
+        price_freshness: offer.freshness,
+        price_in_stock: offer.in_stock,
+        price_note: offer.note,
+        price_origin: offer.origin,
+      }
+      return [id, priced]
+    }),
+  )
+}

@@ -63,6 +63,15 @@ export interface PriceOut {
   origin: OfferOrigin | null
 }
 
+/** Cooler que vem na caixa do processador, quando a página do produto diz isso. */
+export interface IncludedCooler {
+  name: string
+  height_mm: number
+  source_url: string
+  height_source_url: string
+  checked_at: string
+}
+
 export interface ComponentOut {
   id: string
   component_type: ComponentType
@@ -78,8 +87,12 @@ export interface ComponentOut {
   image_url: string | null
   image_source_url: string | null
   image_verified_at: string | null
+  /** Só processadores. */
+  included_cooler: IncludedCooler | null
   /** Oferta em destaque, a mesma que o motor soma. `null` dentro de montagens. */
   price_id: string | null
+  /** A oferta usada quando a pessoa paga no PIX; pode ser de outra loja. */
+  pix_price_id: string | null
   price_cents: number | null
   pix_price_cents: number | null
   /** Imposto estimado já somado em `price_cents`; `null` em oferta nacional. */
@@ -120,6 +133,22 @@ export interface RuleCheck {
   code: string
 }
 
+export const CPU_SUPPORT_STATUSES = ['supported', 'beta_bios_only', 'not_listed'] as const
+export type CpuSupportStatus = (typeof CPU_SUPPORT_STATUSES)[number]
+export const SUPPORT_SOURCES = ['manufacturer', 'store'] as const
+export type SupportSource = (typeof SUPPORT_SOURCES)[number]
+
+/** O que a lista da placa-mãe diz do processador. */
+export interface CpuSupport {
+  cpu_id: string
+  status: CpuSupportStatus
+  /** Versão mínima da BIOS; `null` quando a lista não exige uma. */
+  min_bios: string | null
+  source: SupportSource
+  source_url: string
+  checked_at: string
+}
+
 export interface PowerComponentEstimate {
   component_id: string
   component_type: ComponentType
@@ -141,6 +170,8 @@ export interface PowerAssessment {
   subtotal_watts: number
   safety_margin_watts: number
   required_watts: number
+  /** O mínimo que o fabricante da placa de vídeo pede para a fonte, quando publicado. */
+  gpu_recommended_psu_watts: number | null
   power_data_complete: boolean
   missing_component_ids: string[]
   estimates: PowerComponentEstimate[]
@@ -154,11 +185,15 @@ export interface BuildConfigOut {
   storage: ComponentOut[]
   gpu: ComponentOut | null
   psu: ComponentOut
-  cooler: ComponentOut
+  /** `null` quando vale o cooler que vem na caixa do processador (`cpu.included_cooler`). */
+  cooler: ComponentOut | null
   case: ComponentOut
   compatibility: CompatStatus
   compatibility_notes: string[]
   compatibility_checks: RuleCheck[]
+  /** `null` sem dado para o par processador e placa-mãe, ou em backend antigo. */
+  cpu_support: CpuSupport | null
+  gpu_length_unverified: UnverifiedGpuLength | null
   psu_adequacy: PsuAdequacy
   psu_assessment: PowerAssessment
   recommendation_status: RecommendationStatus
@@ -209,15 +244,41 @@ export interface PickOut {
   config: BuildConfigOut
 }
 
+/** Falta medida para conferir a placa de vídeo no gabinete. */
+export interface UnverifiedGpuLength {
+  max_length_mm: number | null
+}
+
+/** `POST /api/v1/mount/options`: como uma peça combina com as da bancada. */
+export interface PartOption {
+  component_id: string
+  /** `null` quando não há o que comparar. */
+  fit: CompatStatus | null
+  problems: RuleCheck[]
+  /** O que ainda faltaria escolher com esta peça. */
+  missing_component_types: ComponentType[]
+}
+
+export interface NextUpgradeOut {
+  config: BuildConfigOut
+  over_budget_cents: number
+  /** O que melhora em relação à melhor opção; nada piora. */
+  improved: ComponentType[]
+}
+
 export interface MountRecommendResponse {
   /** Até três opções em destaque, da mais barata para a mais cara. */
   picks: PickOut[]
   /** Só quando nada cabe no orçamento: a montagem recomendável mais barata. */
   cheapest_available: BuildConfigOut | null
+  /** O passo seguinte à melhor opção, acima do orçamento. */
+  next_upgrade: NextUpgradeOut | null
   configs: BuildConfigOut[]
   configs_pagination: PageInfoOut
   review_candidates: ReviewCandidateOut[]
   review_candidates_pagination: PageInfoOut
+  /** A busca parou no limite: `review_candidates` pode estar incompleta. */
+  limit_reached: boolean
   explanation: string | null
 }
 
@@ -227,6 +288,8 @@ export interface MountRecommendRequest {
   must_use_existing?: string[]
   /** Peças que a pessoa já tem: fixas, mas custando zero no total. */
   owned_component_ids?: string[]
+  /** Soma e escolhe ofertas pelo preço no PIX. */
+  pay_with_pix?: boolean
 }
 
 /** `POST /api/v1/mount/check`: avaliação das peças escolhidas à mão, mesmo com a montagem incompleta. */
@@ -234,6 +297,11 @@ export interface MountCheckResponse {
   /** `null` quando as peças presentes ainda não permitem nenhuma verificação. */
   compatibility: CompatStatus | null
   compatibility_checks: RuleCheck[]
+  /** A montagem completa, avaliada e somada; `null` se falta peça ou há incompatibilidade. */
+  config: BuildConfigOut | null
+  /** `null` sem dado para o par processador e placa-mãe, ou em backend antigo. */
+  cpu_support: CpuSupport | null
+  gpu_length_unverified: UnverifiedGpuLength | null
   missing_component_types: ComponentType[]
   /** Só vem com a montagem completa ou quando a fonte já é insuficiente. */
   psu_assessment: PowerAssessment | null

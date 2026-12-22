@@ -2,13 +2,13 @@
 
 mod common;
 
-use common::{make_component, with_socket, with_specs};
+use common::{make_component, support, with_socket, with_specs};
 use montador_backend::compatibility::rules::{
-    check_case, check_cooler, check_cpu_motherboard, check_gpu, check_ram,
-    cpu_has_integrated_graphics, parse_non_negative_int,
+    GpuCaseFit, check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu,
+    check_ram, cpu_has_integrated_graphics, gpu_case_fit, parse_non_negative_int,
 };
 use montador_backend::domain::component::Component;
-use montador_backend::domain::enums::{CompatStatus, ComponentType, Platform};
+use montador_backend::domain::enums::{CompatStatus, ComponentType, CpuSupportStatus, Platform};
 
 use ComponentType::{Case, Cooler, Cpu, Gpu, Motherboard, Ram, Storage};
 
@@ -32,12 +32,94 @@ fn platform_only(id: &str, component_type: ComponentType, platform: Platform) ->
 }
 
 #[test]
-fn cpu_motherboard_socket_match_is_confirmed() {
+fn cpu_motherboard_same_socket_without_support_data_is_unknown() {
     let cpu = on_platform("cpu1", Cpu, "AM5", Platform::AmdAm5);
     let board = on_platform("mb1", Motherboard, "AM5", Platform::AmdAm5);
     let result = check_cpu_motherboard(Some(&cpu), Some(&board));
-    assert_eq!(result.status, CompatStatus::Confirmed);
-    assert_eq!(result.reason, "socket match");
+    assert_eq!(result.status, CompatStatus::Unknown);
+    assert_eq!(result.code, "missing_cpu_support_data");
+
+    // Uma lista que só fala de outro processador também não confirma este.
+    let other = Component {
+        cpu_support: vec![support("cpu2", CpuSupportStatus::Supported, None)],
+        ..board
+    };
+    let result = check_cpu_motherboard(Some(&cpu), Some(&other));
+    assert_eq!(result.code, "missing_cpu_support_data");
+}
+
+#[test]
+fn cpu_motherboard_follows_the_board_support_list() {
+    let cpu = on_platform("cpu1", Cpu, "AM4", Platform::AmdAm4);
+    for (status, min_bios, expected, code) in [
+        (
+            CpuSupportStatus::Supported,
+            None,
+            CompatStatus::Confirmed,
+            "cpu_supported",
+        ),
+        (
+            CpuSupportStatus::Supported,
+            Some("F10"),
+            CompatStatus::Confirmed,
+            "cpu_supported_min_bios",
+        ),
+        (
+            CpuSupportStatus::BetaBiosOnly,
+            None,
+            CompatStatus::Unknown,
+            "cpu_beta_bios_only",
+        ),
+        (
+            CpuSupportStatus::NotListed,
+            None,
+            CompatStatus::Incompatible,
+            "cpu_not_listed",
+        ),
+    ] {
+        let board = Component {
+            cpu_support: vec![support("cpu1", status, min_bios)],
+            ..on_platform("mb1", Motherboard, "AM4", Platform::AmdAm4)
+        };
+        let result = check_cpu_motherboard(Some(&cpu), Some(&board));
+        assert_eq!((result.status, result.code), (expected, code));
+    }
+}
+
+#[test]
+fn a_support_entry_never_overrides_a_different_socket() {
+    let cpu = on_platform("cpu1", Cpu, "AM4", Platform::AmdAm4);
+    let board = Component {
+        cpu_support: vec![support("cpu1", CpuSupportStatus::Supported, None)],
+        ..on_platform("mb1", Motherboard, "AM5", Platform::AmdAm5)
+    };
+    assert_eq!(
+        check_cpu_motherboard(Some(&cpu), Some(&board)).code,
+        "socket_mismatch"
+    );
+}
+
+#[test]
+fn cooler_height_is_compared_with_the_case_limit() {
+    let cooler = |height| with_specs("cooler1", Cooler, &[("height_mm", height)]);
+    let case = with_specs("case1", Case, &[("max_cooler_height_mm", "140")]);
+    let check = |cooler: &Component, case: &Component| {
+        let result = check_cooler_case(Some(cooler), Some(case));
+        (result.status, result.code)
+    };
+    let fits = (CompatStatus::Confirmed, "cooler_height_ok");
+    assert_eq!(check(&cooler("45"), &case), fits);
+    assert_eq!(check(&cooler("140"), &case), fits);
+    assert_eq!(
+        check(&cooler("141"), &case),
+        (CompatStatus::Incompatible, "cooler_too_tall")
+    );
+    let missing = (CompatStatus::Unknown, "missing_cooler_height_data");
+    assert_eq!(check(&make_component("cooler1", Cooler), &case), missing);
+    assert_eq!(
+        check(&cooler("45"), &make_component("case1", Case)),
+        missing
+    );
 }
 
 #[test]
@@ -62,10 +144,13 @@ fn cpu_motherboard_socket_comparison_is_case_sensitive_like_legacy() {
 #[test]
 fn cpu_motherboard_platform_fallback_match() {
     let cpu = platform_only("cpu1", Cpu, Platform::IntelLga1700);
-    let board = platform_only("mb1", Motherboard, Platform::IntelLga1700);
+    let board = Component {
+        cpu_support: vec![support("cpu1", CpuSupportStatus::Supported, None)],
+        ..platform_only("mb1", Motherboard, Platform::IntelLga1700)
+    };
     let result = check_cpu_motherboard(Some(&cpu), Some(&board));
     assert_eq!(result.status, CompatStatus::Confirmed);
-    assert_eq!(result.reason, "platform match");
+    assert_eq!(result.code, "cpu_supported");
 }
 
 #[test]
@@ -290,6 +375,7 @@ fn missing_power_specs_do_not_erase_component_compatibility() {
     let cpu = on_platform("cpu1", Cpu, "LGA2011-3", Platform::IntelXeonLga2011_3);
     let board = Component {
         platform: Platform::IntelX99,
+        cpu_support: vec![support("cpu1", CpuSupportStatus::Supported, None)],
         ..with_socket(
             "mb1",
             Motherboard,
@@ -435,4 +521,35 @@ fn integrated_graphics_uses_explicit_spec() {
 fn integrated_graphics_is_unknown_without_explicit_spec() {
     let cpu = Component::new("cpu1", Cpu, "CPU with Radeon Graphics");
     assert_eq!(cpu_has_integrated_graphics(&cpu), (None, "unknown"));
+}
+
+#[test]
+fn a_card_longer_than_the_case_is_rejected_and_a_missing_length_is_only_flagged() {
+    let gpu = |specs: &[(&str, &str)]| with_specs("gpu", ComponentType::Gpu, specs);
+    let case = |specs: &[(&str, &str)]| with_specs("case", ComponentType::Case, specs);
+    let limit = case(&[("max_gpu_length_mm", "260")]);
+    let code = |gpu: &Component| match gpu_case_fit(gpu, &limit) {
+        GpuCaseFit::Checked(check) => (check.code, check.status),
+        GpuCaseFit::Unverified { .. } => panic!("as duas medidas existem"),
+    };
+    assert_eq!(
+        code(&gpu(&[("length_mm", "260")])),
+        ("gpu_length_ok", CompatStatus::Confirmed)
+    );
+    assert_eq!(
+        code(&gpu(&[("length_mm", "261")])),
+        ("gpu_too_long", CompatStatus::Incompatible)
+    );
+    for (card, chassis, expected) in [
+        (gpu(&[]), &limit, Some(260)),
+        (gpu(&[("length_mm", "26 cm")]), &limit, Some(260)),
+        (gpu(&[("length_mm", "220")]), &case(&[]), None),
+    ] {
+        assert_eq!(
+            gpu_case_fit(&card, chassis),
+            GpuCaseFit::Unverified {
+                max_length_mm: expected
+            }
+        );
+    }
 }

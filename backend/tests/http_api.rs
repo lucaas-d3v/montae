@@ -195,7 +195,7 @@ async fn recommend_returns_ranked_eligible_config() {
     assert_eq!(config["compatibility_notes"], json!([]));
     assert_eq!(config["psu_adequacy"], "adequate_by_model");
     assert_eq!(config["psu_assessment"]["adequacy"], "adequate_by_model");
-    assert_eq!(config["psu_assessment"]["method"], "psu-v1");
+    assert_eq!(config["psu_assessment"]["method"], "psu-v2");
     assert_eq!(config["recommendation_status"], "recommended");
     assert_eq!(config["financial_status"], "within_budget");
     assert_eq!(config["known_subtotal_cents"], 280_000);
@@ -214,7 +214,10 @@ async fn recommend_returns_ranked_eligible_config() {
         .iter()
         .map(|check| check["rule"].as_str().unwrap())
         .collect();
-    assert_eq!(rules, ["cpu_motherboard", "ram", "cooler", "case"]);
+    assert_eq!(
+        rules,
+        ["cpu_motherboard", "ram", "cooler", "case", "cooler_case"]
+    );
     assert!(config["gpu"].is_null());
     assert_eq!(config["cpu"]["id"], "cpu1");
     assert_eq!(config["ram"][0]["id"], "ram1");
@@ -271,7 +274,17 @@ async fn recommend_serializes_complete_gpu_cooler_and_case_build() {
         .iter()
         .map(|check| check["rule"].as_str().unwrap())
         .collect();
-    assert_eq!(rules, ["cpu_motherboard", "ram", "cooler", "case", "gpu"]);
+    assert_eq!(
+        rules,
+        [
+            "cpu_motherboard",
+            "ram",
+            "cooler",
+            "case",
+            "cooler_case",
+            "gpu"
+        ]
+    );
 }
 
 #[tokio::test]
@@ -538,6 +551,7 @@ async fn openapi_matches_the_routes_actually_served() {
             ("GET", "/r/{price_id}"),
             ("POST", "/api/v1/mount/check"),
             ("POST", "/api/v1/mount/compare"),
+            ("POST", "/api/v1/mount/options"),
             ("POST", "/api/v1/mount/recommend"),
         ]
         .map(|(method, path)| (method.to_owned(), path.to_owned()))
@@ -581,6 +595,7 @@ async fn openapi_matches_the_routes_actually_served() {
             "currency",
             "must_use_existing",
             "owned_component_ids",
+            "pay_with_pix",
             "prefer_lower_price"
         ]
     );

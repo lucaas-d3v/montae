@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from './fixtures.ts'
-import { appPages, guidePages, type GuidesData } from '../guides/render.ts'
+import { appPages, searchPages, type GuidesData } from '../guides/render.ts'
 import { collectPageErrors, realCatalog, realRecommend, sheet } from './helpers.ts'
 import { API_GATEWAY, SITE_ORIGIN, SLEEPY_SITE_ORIGIN, WAKE_MS } from './static-host.ts'
 
@@ -9,6 +9,16 @@ const data = JSON.parse(readFileSync(join(import.meta.dirname, '../guides/guides
 
 // O clique na loja é real até a porta da loja: nada além desta máquina resolve, então nenhum anúncio é visitado.
 test.use({ launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost'] } })
+
+/** O contador não é visitado: a resposta é forjada aqui, e só chega se a CSP do guia deixar a imagem carregar. */
+const counted: URL[] = []
+test.beforeEach(async ({ context }) => {
+  counted.length = 0
+  await context.route('https://montae-e2e.goatcounter.com/**', async (route) => {
+    counted.push(new URL(route.request().url()))
+    await route.fulfill({ contentType: 'image/gif', body: Buffer.from('R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==', 'base64') })
+  })
+})
 
 test.describe('Site estático em outra origem, com a CSP do guia', () => {
   test.use({ baseURL: SITE_ORIGIN })
@@ -44,7 +54,7 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
   })
 
   test('todo guia e toda página do app abrem sem .html, com o próprio título e endereço', async ({ request }) => {
-    const guides = guidePages(data)
+    const guides = searchPages(data)
     const expected = [...guides.map((guide) => ({ path: `/${guide.slug}`, title: guide.title })), ...appPages(data)]
     expect(expected.length).toBeGreaterThan(20)
     await Promise.all(
@@ -60,10 +70,10 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
 
   test('guia: abre com a CSP, os botões vão à API e os links voltam ao app', async ({ page, request }) => {
     const errors = collectPageErrors(page)
-    await page.goto('/pc-ate-5000-reais')
-    await expect(page.getByRole('heading', { level: 1, name: /^PC até R\$ 5\.000/ })).toBeVisible()
+    await page.goto('/pc-ate-4000-reais')
+    await expect(page.getByRole('heading', { level: 1, name: /^PC até R\$ 4\.000/ })).toBeVisible()
     const stores = page.getByRole('link', { name: /^Ver na / })
-    await expect(stores).toHaveCount(data.budgets.find((budget) => budget.budgetCents === 500_000)?.build.parts.length ?? 0)
+    await expect(stores).toHaveCount(data.budgets.find((budget) => budget.budgetCents === 400_000)?.build.parts.length ?? 0)
     for (const store of await stores.all()) {
       const href = (await store.getAttribute('href')) ?? ''
       expect(href).toMatch(new RegExp(`^${API_GATEWAY}/r/`))
@@ -71,6 +81,24 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
     }
     await page.locator('.parts .name a').first().click()
     await expect(page.getByRole('heading', { name: 'Onde comprar' })).toBeVisible()
+    expect(errors).toEqual([])
+  })
+
+  test('conta visitas, montagem e ida à loja sem levar orçamento nem peças', async ({ page }) => {
+    const errors = collectPageErrors(page)
+    await page.goto('/montar/orcamento?orcamento=300000&utm_source=tiktok&utm_campaign=pc-barato')
+    const store = sheet(page).getByRole('link', { name: /^Ver na / }).first()
+    await store.click()
+    const paths = () => counted.map((url) => url.searchParams.get('p'))
+    await expect.poll(paths).toEqual(['/montar/orcamento', 'montagem', 'ir-para-loja'])
+    expect(counted[0]?.searchParams.get('q')).toBe('utm_source=tiktok&utm_campaign=pc-barato')
+    expect(counted.map(String).join()).not.toContain('300000')
+
+    await page.goto('/privacidade')
+    await expect(page.getByRole('heading', { name: 'Como contamos as visitas' })).toBeVisible()
+    counted.length = 0
+    await page.goto('/pc-ate-3000-reais')
+    await expect.poll(paths).toEqual(['/pc-ate-3000-reais'])
     expect(errors).toEqual([])
   })
 
@@ -83,7 +111,7 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
     expect(await (await request.get('/robots.txt')).text()).toBe(`User-agent: *\nDisallow: /r/\nDisallow: /api/\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`)
     const sitemap = await (await request.get('/sitemap.xml')).text()
     const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1] ?? '')
-    expect(urls.length).toBe(1 + guidePages(data).length + appPages(data).length)
+    expect(urls.length).toBe(1 + searchPages(data).length + appPages(data).length)
     for (const url of urls) expect(url.startsWith(`${SITE_ORIGIN}/`), url).toBe(true)
   })
 })

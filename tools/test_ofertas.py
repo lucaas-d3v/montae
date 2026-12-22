@@ -100,6 +100,30 @@ class Ofertas(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.run_cli(*base, *bad)
 
+    def test_search_only_cheaper_than_the_catalog(self):
+        self.run_cli("buscar", "--peca", XEON, "--pausa", 0, "--arquivo", self.dir / "todas.json")
+        everything = ofertas.load(self.dir / "todas.json")
+        cheapest = min(offer["price_cents"] for offer in everything)
+        catalog = ofertas.load(self.catalog)
+        for price in catalog["prices"]:
+            if price["component_id"] == XEON:
+                price["price_cents"] = cheapest + 1
+        self.catalog.write_text(json.dumps(catalog))
+        out = self.run_cli("buscar", "--peca", XEON, "--pausa", 0, "--mais-baratas", "--arquivo", self.dir / "baratas.json")
+        self.assertEqual({offer["price_cents"] for offer in ofertas.load(self.dir / "baratas.json")}, {cheapest})
+        self.assertIn(f"hoje: {ofertas.brl(cheapest + 1)}", out)
+
+    def test_searches_match_the_catalog_name_and_refuse_neighbours(self):
+        searches = {s["component_id"]: s for s in ofertas.load(ofertas.SEARCHES)["searches"]}
+        for component, right, wrong in [
+            ("cpu-amd-ryzen-3-3200g", "Processador AMD Ryzen 3 3200G AM4", "Processador AMD Ryzen 3 3200GE"),
+            ("gpu-msi-rtx5060-ventus-2x-oc", "Placa MSI RTX 5060 Ventus 2X OC", "Placa MSI RTX 5060 Ti Ventus 2X OC"),
+            ("ram-sgmax-sgm8gl2666l21d", "Memória SGMAX 8GB DDR4 2666", "Memória SGMAX 128GB DDR4 2666"),
+            ("mb-gigabyte-a520m-k-v2", "Placa mãe Gigabyte A520M K V2", "Placa mãe Gigabyte A520M DS3H V2"),
+        ]:
+            self.assertTrue(ofertas.matches(right, searches[component]), component)
+            self.assertFalse(ofertas.matches(wrong, searches[component]), component)
+
     def test_every_search_points_to_a_catalog_part(self):
         ids = {c["id"] for c in json.loads(self.catalog.read_text())["components"]}
         for search in ofertas.load(ofertas.SEARCHES)["searches"]:

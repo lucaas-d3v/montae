@@ -6,8 +6,10 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use super::{Catalog, CatalogParts};
-use crate::domain::component::{Component, Specs};
-use crate::domain::enums::{CatalogState, ComponentType, Currency, OfferOrigin, Platform};
+use crate::domain::component::{Component, CpuSupport, IncludedCooler, Specs};
+use crate::domain::enums::{
+    CatalogState, ComponentType, CpuSupportStatus, Currency, OfferOrigin, Platform, SupportSource,
+};
 use crate::domain::price::{MAX_PRICE_ID_LEN, PriceRecord, is_valid_price_id, parse_utc_micros};
 use crate::py::datetime::{from_iso_format, is_canonical_date};
 use crate::py::json::{JsonError, PyValue, loads_str};
@@ -35,6 +37,23 @@ const COMPONENT_KEYS: &[&str] = &[
     "image_verified_at",
     "performance_tier",
     "performance_basis",
+    "cpu_support",
+    "included_cooler",
+];
+const INCLUDED_COOLER_KEYS: &[&str] = &[
+    "name",
+    "height_mm",
+    "source_url",
+    "height_source_url",
+    "checked_at",
+];
+const CPU_SUPPORT_KEYS: &[&str] = &[
+    "cpu_id",
+    "status",
+    "min_bios",
+    "source",
+    "source_url",
+    "checked_at",
 ];
 const PRICE_KEYS_V1: &[&str] = &[
     "component_id",
@@ -211,6 +230,76 @@ fn allowed_values<T: Copy>(values: &[T], as_str: fn(T) -> &'static str) -> Strin
         .join(", ")
 }
 
+fn parse_cpu_support(raw: &PyValue, context: &str) -> Result<CpuSupport, CatalogLoadError> {
+    let data = require_mapping(raw, context)?;
+    reject_unknown_keys(data, CPU_SUPPORT_KEYS, context)?;
+    let cpu_id = require_string(data, "cpu_id", context)?;
+    let status = require_string(data, "status", context)?;
+    let Some(status) = CpuSupportStatus::parse(&status) else {
+        return fail(format!(
+            "{context}.status must be one of: {}",
+            allowed_values(CpuSupportStatus::ALL, CpuSupportStatus::as_str)
+        ));
+    };
+    let source = require_string(data, "source", context)?;
+    let Some(source) = SupportSource::parse(&source) else {
+        return fail(format!(
+            "{context}.source must be one of: {}",
+            allowed_values(SupportSource::ALL, SupportSource::as_str)
+        ));
+    };
+    let min_bios = optional_string(data, "min_bios", context)?;
+    let source_url = require_string(data, "source_url", context)?;
+    validate_url(Some(&source_url), &format!("{context}.source_url"))?;
+    let checked_at = require_string(data, "checked_at", context)?;
+    if !is_canonical_date(&checked_at) {
+        return fail(format!(
+            "{context}.checked_at must be an ISO 8601 date (YYYY-MM-DD)"
+        ));
+    }
+    Ok(CpuSupport {
+        cpu_id,
+        status,
+        min_bios,
+        source,
+        source_url,
+        checked_at,
+    })
+}
+
+fn parse_included_cooler(raw: &PyValue, context: &str) -> Result<IncludedCooler, CatalogLoadError> {
+    let data = require_mapping(raw, context)?;
+    reject_unknown_keys(data, INCLUDED_COOLER_KEYS, context)?;
+    let name = require_string(data, "name", context)?;
+    let height_mm = match lookup(data, "height_mm") {
+        Some(PyValue::Int(digits)) => digits.parse::<u32>().ok(),
+        _ => None,
+    };
+    let Some(height_mm) = height_mm else {
+        return fail(format!("{context}.height_mm must be a positive integer"));
+    };
+    let source_url = require_string(data, "source_url", context)?;
+    validate_url(Some(&source_url), &format!("{context}.source_url"))?;
+    let height_source_url = require_string(data, "height_source_url", context)?;
+    validate_url(
+        Some(&height_source_url),
+        &format!("{context}.height_source_url"),
+    )?;
+    let checked_at = require_string(data, "checked_at", context)?;
+    if !is_canonical_date(&checked_at) {
+        return fail(format!(
+            "{context}.checked_at must be an ISO 8601 date (YYYY-MM-DD)"
+        ));
+    }
+    Ok(IncludedCooler {
+        name,
+        height_mm,
+        source_url,
+        height_source_url,
+        checked_at,
+    })
+}
+
 fn parse_component(raw: &PyValue, context: &str) -> Result<Component, CatalogLoadError> {
     let data = require_mapping(raw, context)?;
     reject_unknown_keys(data, COMPONENT_KEYS, context)?;
@@ -309,6 +398,25 @@ fn parse_component(raw: &PyValue, context: &str) -> Result<Component, CatalogLoa
     };
     let performance_basis = optional_string(data, "performance_basis", context)?;
 
+    let cpu_support = match lookup(data, "cpu_support") {
+        None => Vec::new(),
+        Some(PyValue::Array(items)) => items
+            .iter()
+            .enumerate()
+            .map(|(index, item)| {
+                parse_cpu_support(item, &format!("{context}.cpu_support[{index}]"))
+            })
+            .collect::<Result<_, _>>()?,
+        Some(_) => return fail(format!("{context}.cpu_support must be an array")),
+    };
+    let included_cooler = match lookup(data, "included_cooler") {
+        None | Some(PyValue::Null) => None,
+        Some(item) => Some(parse_included_cooler(
+            item,
+            &format!("{context}.included_cooler"),
+        )?),
+    };
+
     let component = Component {
         id,
         component_type,
@@ -325,6 +433,8 @@ fn parse_component(raw: &PyValue, context: &str) -> Result<Component, CatalogLoa
         image_verified_at,
         performance_tier,
         performance_basis,
+        cpu_support,
+        included_cooler,
     };
     if let Err(error) = component.validate() {
         return fail(format!("{context} is invalid: {error}"));
@@ -353,6 +463,20 @@ fn parse_components(raw: &PyValue, path: &str) -> Result<Vec<Component>, Catalog
             ));
         }
         components.push(parse_component(item, &item_context)?);
+    }
+    // Um id errado aqui viraria "desconhecido" em silêncio.
+    for (index, component) in components.iter().enumerate() {
+        for entry in &component.cpu_support {
+            let is_cpu = components.iter().any(|other| {
+                other.id == entry.cpu_id && other.component_type == ComponentType::Cpu
+            });
+            if !is_cpu {
+                return fail(format!(
+                    "{context}[{index}].cpu_support references unknown cpu {}",
+                    str_repr(&entry.cpu_id)
+                ));
+            }
+        }
     }
     Ok(components)
 }

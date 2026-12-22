@@ -47,6 +47,16 @@
   font-size: var(--text-xs);
 }
 
+.fit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
 .conflict {
   margin-top: var(--space-2);
 }

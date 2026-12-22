@@ -110,7 +110,7 @@ fn requests() -> Vec<MountRequest> {
 fn real_catalog_paths_agree() {
     let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
     let mut request = MountRequest::new(300_000);
-    assert!(assert_equivalent(&catalog, &request, 5_000) > 4_000);
+    assert!(assert_equivalent(&catalog, &request, 5_000) > 3_000);
     request.budget_cents = 100_000;
     assert_equivalent(&catalog, &request, 5_000);
 }
@@ -145,6 +145,13 @@ fn varied_catalog() -> Catalog {
                 "cpu-enorme",
                 &[("tdp_watts", "900"), ("integrated_graphics", "yes")],
             ),
+            montador_backend::domain::component::Component {
+                included_cooler: Some(common::included_cooler(60)),
+                ..am5(
+                    "cpu-com-cooler",
+                    &[("tdp_watts", "65"), ("integrated_graphics", "yes")],
+                )
+            },
             with_specs("ram-sem-tipo", ComponentType::Ram, &[]),
             with_specs(
                 "ram-ecc",

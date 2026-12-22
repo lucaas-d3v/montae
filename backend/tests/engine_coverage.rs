@@ -5,18 +5,19 @@ mod common;
 
 use std::collections::BTreeMap;
 
-use common::{Standard, make_catalog, make_price, with_specs};
+use common::{Standard, included_cooler, make_catalog, make_price, support, with_specs};
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::catalog::{Catalog, CatalogParts};
 use montador_backend::compatibility::power::evaluate_psu_adequacy;
 use montador_backend::compatibility::rules::{
-    check_case, check_cooler, check_cpu_motherboard, check_gpu, check_ram,
-    cpu_has_integrated_graphics,
+    GpuCaseFit, check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu,
+    check_included_cooler_case, check_ram, cpu_has_integrated_graphics, gpu_case_fit,
 };
 use montador_backend::config::default_catalog_path;
 use montador_backend::domain::component::Component;
 use montador_backend::domain::enums::{
-    CompatStatus, ComponentType, Currency, Platform, PsuAdequacy, RecommendationStatus,
+    CompatStatus, ComponentType, CpuSupportStatus, Currency, Platform, PsuAdequacy,
+    RecommendationStatus,
 };
 use montador_backend::domain::mount::MountRequest;
 use montador_backend::domain::price::{PriceRecord, parse_utc_micros};
@@ -230,11 +231,16 @@ fn generated_catalog(seed: u64) -> Catalog {
             specs.push(("integrated_graphics", "yes"));
         }
         let socket = sockets[rng.below(4) as usize];
+        // Alguns processadores trazem cooler na caixa, e nem todo gabinete o comporta.
+        let boxed = rng
+            .chance(30)
+            .then(|| included_cooler(if rng.chance(70) { 60 } else { 150 }));
         add(
             &mut rng,
             Component {
                 socket: Some(socket.to_owned()),
                 platform: Platform::Unknown,
+                included_cooler: boxed,
                 ..with_specs(&format!("cpu{index}"), ComponentType::Cpu, &specs)
             },
         );
@@ -281,35 +287,46 @@ fn generated_catalog(seed: u64) -> Catalog {
         } else {
             "AGP 8x"
         };
+        // Uma placa sem medida, uma que cabe e uma longa demais para o gabinete menor.
+        let mut specs = vec![("interface", interface), ("power_draw_watts", "150")];
+        match rng.below(3) {
+            0 => {}
+            1 => specs.push(("length_mm", "220")),
+            _ => specs.push(("length_mm", "300")),
+        }
         add(
             &mut rng,
-            with_specs(
-                &format!("gpu{index}"),
-                ComponentType::Gpu,
-                &[("interface", interface), ("power_draw_watts", "150")],
-            ),
+            with_specs(&format!("gpu{index}"), ComponentType::Gpu, &specs),
         );
     }
     for index in 0..1 + rng.below(2) {
         let socket = sockets[rng.below(4) as usize];
+        let height = if rng.chance(75) { "100" } else { "155" };
         add(
             &mut rng,
             with_specs(
                 &format!("cooler{index}"),
                 ComponentType::Cooler,
-                &[("socket", socket), ("cooling_capacity_watts", "150")],
+                &[
+                    ("socket", socket),
+                    ("cooling_capacity_watts", "150"),
+                    ("height_mm", height),
+                ],
             ),
         );
     }
     for index in 0..1 + rng.below(2) {
         let form = if rng.chance(85) { "ATX" } else { "Mini-ITX" };
+        let limit = if rng.chance(60) { "160" } else { "140" };
+        let mut case_specs = vec![("form_factor", form), ("max_cooler_height_mm", limit)];
+        match rng.below(3) {
+            0 => {}
+            1 => case_specs.push(("max_gpu_length_mm", "260")),
+            _ => case_specs.push(("max_gpu_length_mm", "320")),
+        }
         add(
             &mut rng,
-            with_specs(
-                &format!("case{index}"),
-                ComponentType::Case,
-                &[("form_factor", form)],
-            ),
+            with_specs(&format!("case{index}"), ComponentType::Case, &case_specs),
         );
     }
     for index in 0..1 + rng.below(2) {
@@ -322,6 +339,26 @@ fn generated_catalog(seed: u64) -> Catalog {
                 &[("wattage", wattage)],
             ),
         );
+    }
+
+    let cpus: Vec<String> = components
+        .iter()
+        .filter(|c| c.component_type == ComponentType::Cpu)
+        .map(|c| c.id.clone())
+        .collect();
+    for board in components
+        .iter_mut()
+        .filter(|c| c.component_type == ComponentType::Motherboard)
+    {
+        for cpu in &cpus {
+            let status = match rng.below(20) {
+                0 => continue,
+                1 => CpuSupportStatus::NotListed,
+                2 => CpuSupportStatus::BetaBiosOnly,
+                _ => CpuSupportStatus::Supported,
+            };
+            board.cpu_support.push(support(cpu, status, None));
+        }
     }
 
     Catalog::new(CatalogParts {
@@ -387,11 +424,19 @@ fn reference(catalog: &Catalog) -> (Vec<String>, BTreeMap<String, u64>) {
                         continue;
                     }
                     for storage in &storages {
-                        for cooler in &coolers {
-                            let check = check_cooler(Some(cpu), Some(cooler));
-                            if incompatible(check.status) {
-                                reject(format!("incompatible:{}", check.reason));
-                                continue;
+                        // O cooler da caixa dispensa a compra de outro.
+                        let options: Vec<Option<&Component>> = if cpu.included_cooler.is_some() {
+                            vec![None]
+                        } else {
+                            coolers.iter().map(|cooler| Some(*cooler)).collect()
+                        };
+                        for cooler in options {
+                            if let Some(cooler) = cooler {
+                                let check = check_cooler(Some(cpu), Some(cooler));
+                                if incompatible(check.status) {
+                                    reject(format!("incompatible:{}", check.reason));
+                                    continue;
+                                }
                             }
                             for case in &cases {
                                 let check = check_case(Some(board), Some(case));
@@ -399,10 +444,26 @@ fn reference(catalog: &Catalog) -> (Vec<String>, BTreeMap<String, u64>) {
                                     reject(format!("incompatible:{}", check.reason));
                                     continue;
                                 }
+                                let check = match (&cpu.included_cooler, cooler) {
+                                    (Some(boxed), None) => check_included_cooler_case(boxed, case),
+                                    _ => check_cooler_case(cooler, Some(case)),
+                                };
+                                if incompatible(check.status) {
+                                    reject(format!("incompatible:{}", check.reason));
+                                    continue;
+                                }
+                                if let Some(gpu) = gpu
+                                    && let GpuCaseFit::Checked(check) = gpu_case_fit(gpu, case)
+                                    && incompatible(check.status)
+                                {
+                                    reject(format!("incompatible:{}", check.reason));
+                                    continue;
+                                }
                                 for psu in &psus {
                                     let mut powered = vec![*cpu, *board, *ram, *storage];
                                     powered.extend(gpu);
-                                    powered.extend([*cooler, *case]);
+                                    powered.extend(cooler);
+                                    powered.push(case);
                                     let assessment = evaluate_psu_adequacy(Some(psu), &powered);
                                     if assessment.adequacy == PsuAdequacy::Insufficient {
                                         reject(format!("psu_insufficient:{}", assessment.reason));
@@ -410,7 +471,8 @@ fn reference(catalog: &Catalog) -> (Vec<String>, BTreeMap<String, u64>) {
                                     }
                                     let mut parts = vec![*cpu, *board, *ram, *storage];
                                     parts.extend(gpu);
-                                    parts.extend([*cooler, *case, *psu]);
+                                    parts.extend(cooler);
+                                    parts.extend([*case, *psu]);
                                     ids.push(
                                         parts
                                             .iter()
@@ -457,4 +519,39 @@ fn unlimited_search_matches_a_single_pass_enumeration() {
     // O gerador precisa exercitar os dois lados: catálogos com e sem recomendação.
     assert!(recommended_somewhere > 30, "{recommended_somewhere}");
     assert!(recommended_somewhere < 290, "{recommended_somewhere}");
+}
+
+/// Um catálogo cheio de peças sem compatibilidade confirmada não pode gastar o limite de combinações
+/// antes de a busca chegar às que podem ser recomendadas.
+#[test]
+fn unconfirmed_parts_never_starve_the_recommendations() {
+    let (mut components, mut prices) = Standard::default().parts();
+    // Processadores sem lista de suporte, antes de todo mundo no arquivo: encaixam, mas ficam por confirmar.
+    for index in 0..20 {
+        let mut unlisted = components[0].clone();
+        unlisted.id = format!("cpu-sem-lista-{index}");
+        prices.push(PriceRecord::new(
+            &unlisted.id,
+            "loja-teste",
+            1_000,
+            Currency::Brl,
+            FRESH,
+            "teste",
+        ));
+        prices.last_mut().unwrap().in_stock = Some(true);
+        components.insert(0, unlisted);
+    }
+    let catalog = make_catalog(components, prices);
+    let found = search_at(&catalog, &MountRequest::new(10_000_000), 3, now()).unwrap();
+    assert!(found.limit_reached);
+    assert_eq!(found.candidates.len(), 3);
+    assert_eq!(recommended_ids(&found).len(), 1);
+    // Sem dinheiro para ela, a combinação confirmada continua vindo antes das incertas.
+    let found = search_at(&catalog, &MountRequest::new(1), 3, now()).unwrap();
+    assert!(
+        found
+            .candidates
+            .iter()
+            .any(|candidate| candidate.id.starts_with("cpu1|"))
+    );
 }

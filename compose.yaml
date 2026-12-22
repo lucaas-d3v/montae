@@ -42,6 +42,7 @@ services:
       context: ./frontend
       args:
         VITE_SITE_URL: ${VITE_SITE_URL:-}
+        VITE_GOATCOUNTER: ${VITE_GOATCOUNTER:-}
     depends_on:
       montae-api:
         condition: service_healthy

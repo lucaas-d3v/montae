@@ -9,13 +9,14 @@ import { BuildPanel } from './BuildPanel'
 const CATALOG: CatalogResponse = {
   components: [
     makeComponent({ id: 'cpu-a', name: 'CPU Alfa', price_cents: 69_999, pix_price_cents: 59_499, price_currency: 'BRL', price_store: 'KaBuM!', price_updated_at: '2026-10-25T16:47:22Z', price_in_stock: true, price_origin: 'manual' }),
+    makeComponent({ id: 'cpu-completa', name: 'CPU Completa', price_cents: 40_000, price_currency: 'BRL', specs: { integrated_graphics: 'yes' }, included_cooler: { name: 'Cooler da Caixa', height_mm: 54, source_url: 'https://loja.test/cpu', height_source_url: 'https://loja.test/cooler', checked_at: '2026-12-22' } }),
     makeComponent({ id: 'ram-a', component_type: 'ram', name: 'RAM Sem Preço', specs: { ram_type: 'DDR4' } }),
     makeComponent({ id: 'mb-a', component_type: 'motherboard', name: 'Placa Conflito', price_cents: 31_200, price_currency: 'BRL', spec_conflicts: ['Título diverge.'] }),
     makeComponent({ id: 'psu-a', component_type: 'psu', name: 'Fonte Alfa', price_cents: 19_711, price_currency: 'BRL' }),
     makeComponent({ id: 'gpu-esgotada', component_type: 'gpu', name: 'GPU Esgotada', price_cents: 62_111, price_currency: 'BRL', price_store: 'KaBuM!', price_in_stock: false, price_origin: 'manual', price_updated_at: '2026-10-25T16:47:22Z' }),
     makeComponent({ id: 'case-sem-estoque', component_type: 'case', name: 'Gabinete Sem Estoque', price_cents: 15_554, price_currency: 'BRL', price_store: 'KaBuM!', price_in_stock: null, price_origin: 'manual', price_updated_at: '2026-10-25T16:47:22Z' }),
   ],
-  catalog: { state: 'loaded', format_version: 1, updated_at: null, component_count: 6, price_count: 5, fresh_price_days: 7, max_price_age_days: 36_500, explanation: null },
+  catalog: { state: 'loaded', format_version: 1, updated_at: null, component_count: 7, price_count: 6, fresh_price_days: 7, max_price_age_days: 36_500, explanation: null },
   explanation: null,
 }
 
@@ -48,6 +49,21 @@ describe('BuildPanel', () => {
     expect(screen.getByText('Sobra no orçamento')).toBeTruthy()
     expect(screen.getByText('+R$ 102,90')).toBeTruthy()
     expect(screen.getByText(/Confira antes de comprar/)).toBeTruthy()
+  })
+
+  it('cooler da caixa e vídeo integrado não contam como peça faltando', async () => {
+    renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-completa' } } })
+    expect(await screen.findByText('Cooler da Caixa, que vem com o processador')).toBeTruthy()
+    expect(screen.getByText('Vem na caixa')).toBeTruthy()
+    expect(screen.getByText('O processador tem vídeo integrado')).toBeTruthy()
+    expect(screen.getByText('Opcional')).toBeTruthy()
+    expect(screen.getByText('1/6 peças')).toBeTruthy()
+  })
+
+  it('escolher uma placa de vídeo volta a contá-la', async () => {
+    renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-completa', gpu: 'gpu-esgotada' } } })
+    expect(await screen.findByText('2/7 peças')).toBeTruthy()
+    expect(screen.queryByText('Opcional')).toBeNull()
   })
 
   it('marcar como já tenho tira a peça do total e separa as listas no link', async () => {

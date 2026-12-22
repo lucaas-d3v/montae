@@ -2713,24 +2713,6 @@
       "image_url": null,
       "image_source_url": null,
       "image_verified_at": null
-    },
-    {
-      "id": "gpu-pcyes-rx550-4gb-edge",
-      "component_type": "gpu",
-      "name": "Placa de Vídeo PCYES RX 550 4GB GDDR5 128 Bits Projeto Edge - PVEX5504GBDF",
-      "brand": "PCYES",
-      "platform": "unknown",
-      "socket": null,
-      "specs": {
-        "interface": "PCIe 3.0 x8",
-        "memory_gb": "4",
-        "memory_type": "GDDR5",
-        "power_draw_watts": "50"
-      },
-      "notes": "Barramento, memória, alimentação típica de 50 W e fonte recomendada de 400 W conforme a ficha da página do produto. Fonte técnica: https://www.kabum.com.br/produto/538966/placa-de-video-gpu-rx-550-4gb-gddr5-128-bits-projeto-edge-pvex5504gbdf",
-      "image_url": null,
-      "image_source_url": null,
-      "image_verified_at": null
     }
   ],
   "prices": [
@@ -2760,20 +2742,6 @@
       "origin": "manual",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 139,99."
-    },
-    {
-      "id": "gpu-pcyes-rx550-4gb-edge-kabum",
-      "component_id": "gpu-pcyes-rx550-4gb-edge",
-      "store": "KaBuM!",
-      "price_cents": 62111,
-      "pix_price_cents": 55900,
-      "currency": "BRL",
-      "url": "https://www.kabum.com.br/produto/538966/placa-de-video-gpu-rx-550-4gb-gddr5-128-bits-projeto-edge-pvex5504gbdf",
-      "in_stock": true,
-      "observed_at": "2026-11-01T13:52:45Z",
-      "origin": "manual",
-      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 559,00; vendedor no marketplace: HD Store Oficial."
     }
   ]
 }

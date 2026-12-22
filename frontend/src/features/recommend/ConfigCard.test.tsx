@@ -7,12 +7,16 @@ import { parseCatalogResponse, parseRecommendResponse } from '../../api/guards'
 import catalogFixture from '../../test/fixtures/catalog.json'
 import recommendFixture from '../../test/fixtures/recommend-500000.json'
 import reviewFixture from '../../test/fixtures/recommend-100000-review-only.json'
+import { formatBRL } from '../../lib/money'
 import { CompareView } from './CompareView'
 import { ConfigCard } from './ConfigCard'
 
 const catalog = parseCatalogResponse(catalogFixture)
 const byId = new Map<string, ComponentOut>(catalog.components.map((component) => [component.id, component]))
 const recommended = parseRecommendResponse(recommendFixture).configs[0] as BuildConfigOut
+const withBios = parseRecommendResponse(recommendFixture).picks.find((pick) => pick.config.cpu_support?.min_bios)?.config as BuildConfigOut
+// O preço muda a cada coleta do catálogo: o teste compara com a resposta do motor, e não com um número fixo.
+const TOTAL = formatBRL(recommended.total_price_cents ?? 0)
 const second = parseRecommendResponse(recommendFixture).configs[1] as BuildConfigOut
 const candidate = parseRecommendResponse(reviewFixture).review_candidates[0] as ReviewCandidateOut
 
@@ -56,8 +60,8 @@ describe('ConfigCard', () => {
     setup(recommended)
     expect(screen.getByRole('article', { name: 'Opção 1' })).toBeTruthy()
     expect(screen.getByText('OPÇÃO 01')).toBeTruthy()
-    expect(screen.getByText('R$ 3.513,46')).toBeTruthy()
-    expect(screen.getByText('Sobram R$ 1.486,54 do orçamento')).toBeTruthy()
+    expect(screen.getByText(TOTAL)).toBeTruthy()
+    expect(screen.getByText(`Sobram ${formatBRL(500_000 - (recommended.total_price_cents ?? 0))} do orçamento`)).toBeTruthy()
   })
 
   it('mostra os oito slots e os três estados independentes', () => {
@@ -72,8 +76,8 @@ describe('ConfigCard', () => {
 
   it('o preço de cada peça vem do catálogo e fica ausente sem ele', () => {
     setup(recommended, { catalogById: new Map() })
-    expect(screen.queryByText(/KaBuM!/)).toBeNull()
-    expect(screen.getByText('R$ 3.513,46')).toBeTruthy()
+    expect(screen.queryByText(/KaBuM!|Amazon Brasil/)).toBeNull()
+    expect(screen.getByText(TOTAL)).toBeTruthy()
   })
 
   it('cada peça diz se estava indisponível ou sem estoque informado', () => {
@@ -96,7 +100,7 @@ describe('ConfigCard', () => {
     setup({ ...recommended, total_price_cents: null, known_subtotal_cents: 120_000, financial_status: 'indeterminate' })
     expect(screen.getAllByText('Custo indeterminado').length).toBeGreaterThan(0)
     expect(screen.getByText('Subtotal conhecido: R$ 1.200,00')).toBeTruthy()
-    expect(screen.queryByText('R$ 3.513,46')).toBeNull()
+    expect(screen.queryByText(TOTAL)).toBeNull()
   })
 
   it('sem GPU, explica que o processador tem vídeo integrado', () => {
@@ -133,7 +137,7 @@ describe('ConfigCard', () => {
     expect(screen.getAllByText('Você já tem').length).toBeGreaterThan(0)
     await userEvent.click(screen.getByRole('button', { name: 'Onde comprar' }))
     expect(screen.queryByRole('link', { name: new RegExp(`Ver na loja.*${recommended.psu.short_name}`) })).toBeNull()
-    expect(screen.getByRole('link', { name: `Ver na loja KaBuM!: ${recommended.cpu.short_name}` })).toBeTruthy()
+    expect(screen.getByRole('link', { name: `Ver na loja ${byId.get(recommended.cpu.id)?.price_store}: ${recommended.cpu.short_name}` })).toBeTruthy()
   })
 
   it('dispara as ações', async () => {
@@ -162,15 +166,28 @@ describe('Por que essas peças?', () => {
     expect(screen.getByText(assessment.method)).toBeTruthy()
     expect(screen.getByText(`${assessment.code}: ${assessment.reason}`)).toBeTruthy()
     expect(screen.getByText(`${assessment.required_watts} W exigidos de ${assessment.psu_watts} W nominais`)).toBeTruthy()
-    expect(screen.getByText(`${assessment.published_watts} W`)).toBeTruthy()
-    expect(screen.getByText(`${assessment.allowance_watts} W`)).toBeTruthy()
+    for (const watts of [assessment.published_watts, assessment.allowance_watts]) expect(screen.getAllByText(`${watts} W`).length).toBeGreaterThan(0)
     expect(screen.getAllByText('estimativa do modelo').length).toBeGreaterThan(0)
     expect(screen.getAllByText('valor publicado').length).toBeGreaterThan(0)
   })
 
   it('explica cada verificação em português', () => {
+    setup(withBios, { expanded: true })
+    expect(screen.getByText('O processador está na lista da placa-mãe, a partir de uma versão da BIOS.')).toBeTruthy()
+  })
+
+  it('mostra a BIOS mínima e a fonte da conferência do processador', () => {
+    setup(withBios, { expanded: true })
+    expect(screen.getByText(new RegExp(`BIOS ${withBios.cpu_support?.min_bios} ou mais nova`))).toBeTruthy()
+    expect(screen.getByRole('link', { name: /lista do fabricante da placa-mãe/ }).getAttribute('href')).toBe(withBios.cpu_support?.source_url)
+  })
+
+  it('diz de onde veio o cooler da caixa e conta o consumo dele', () => {
     setup(recommended, { expanded: true })
-    expect(screen.getByText('O socket do processador e o da placa-mãe são iguais.')).toBeTruthy()
+    expect(recommended.cooler).toBeNull()
+    expect(screen.getByText('AMD Wraith Stealth: vem na caixa do processador.')).toBeTruthy()
+    expect(screen.getByRole('link', { name: /anúncio do processador/ }).getAttribute('href')).toBe(recommended.cpu.included_cooler?.source_url)
+    expect(screen.getByText(/AMD Wraith Stealth, da caixa do processador/)).toBeTruthy()
   })
 
   it('código desconhecido cai no texto da API', () => {
@@ -182,8 +199,9 @@ describe('Por que essas peças?', () => {
   it('oferece as lojas com a URL exata', async () => {
     setup(recommended, { expanded: true })
     await userEvent.click(screen.getByRole('button', { name: 'Onde comprar' }))
-    const link = screen.getByRole('link', { name: `Ver na loja KaBuM!: ${recommended.cpu.short_name}` })
-    expect(link.getAttribute('href')).toBe(`/r/${byId.get(recommended.cpu.id)?.prices[0]?.id}`)
+    const cpu = byId.get(recommended.cpu.id)
+    const link = screen.getByRole('link', { name: `Ver na loja ${cpu?.price_store}: ${recommended.cpu.short_name}` })
+    expect(link.getAttribute('href')).toBe(`/r/${cpu?.price_id}`)
     expect(link.getAttribute('rel')).toBe('sponsored noopener')
   })
 
@@ -205,7 +223,7 @@ describe('Por que essas peças?', () => {
     const toggle = screen.getByRole('button', { name: 'Onde comprar' })
     await userEvent.click(toggle)
     const offers = document.getElementById(toggle.getAttribute('aria-controls') ?? '') as HTMLElement
-    expect(within(offers).getByText(/KaBuM! · visto na loja em 01\/11\/2026/)).toBeTruthy()
+    expect(within(offers).getByText(/Amazon Brasil · visto na loja em 01\/11\/2026/)).toBeTruthy()
   })
 })
 
@@ -227,7 +245,7 @@ describe('CompareView', () => {
     expect(screen.getByText('Duas configurações lado a lado')).toBeTruthy()
     expect(screen.getByText('OPÇÃO 01')).toBeTruthy()
     expect(screen.getByText('OPÇÃO 02')).toBeTruthy()
-    expect(screen.getByText('R$ 3.513,46')).toBeTruthy()
+    expect(screen.getByText(TOTAL)).toBeTruthy()
     for (const title of ['Preço total', 'Em relação ao orçamento', 'Compatibilidade', 'Adequação da fonte', 'Estado financeiro', 'Processador', 'Placa-mãe', 'Memória RAM', 'Armazenamento', 'Placa de vídeo', 'Cooler', 'Gabinete', 'Fonte']) {
       expect(screen.getByRole('columnheader', { name: new RegExp(`^${title}`) })).toBeTruthy()
     }

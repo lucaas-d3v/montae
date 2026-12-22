@@ -23,6 +23,7 @@ export type IconName =
   | 'storage'
   | 'gpu'
   | 'cooler'
+  | 'printer'
   | 'case'
   | 'psu'
   | 'other'
@@ -52,6 +53,7 @@ const PATHS: Record<IconName, string> = {
   ram: 'M3 8h18v8H3zM7 8v8m4-8v8m4-8v8M6 16v3m4-3v3m4-3v3m4-3v3',
   storage: 'M4 6h16v12H4zM8 15h.01M4 12h16',
   gpu: 'M2 7h17v9H2zM19 9h3v5h-3M4 16v3h4v-3M10 11.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0',
+  printer: 'M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z',
   cooler: 'M12 12m-2.5 0a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M12 9.5V4m0 16v-5.5M9.5 12H4m16 0h-5.5M3 3h18v18H3z',
   case: 'M6 2h12v20H6zM9 6h6M9 9h6M12 16h.01',
   psu: 'M3 6h18v12H3zM12 12m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 8h3v2h-3',

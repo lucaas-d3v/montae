@@ -11,6 +11,8 @@ pub struct MountRequest {
     /// Peças que a pessoa já tem: fixas como as de `must_use_existing`, mas custando zero; o
     /// orçamento vale só para o que falta comprar. Um ID não pode estar nas duas listas.
     pub owned_component_ids: Vec<String>,
+    /// Soma e escolhe ofertas pelo preço no PIX, quando a loja o informa.
+    pub pay_with_pix: bool,
     /// Preservado no contrato. Como o preço é sempre o desempate, não altera a ordem observável.
     pub prefer_lower_price: bool,
 }
@@ -22,6 +24,7 @@ impl MountRequest {
             currency: Currency::Brl,
             must_use_existing: Vec::new(),
             owned_component_ids: Vec::new(),
+            pay_with_pix: false,
             prefer_lower_price: true,
         }
     }

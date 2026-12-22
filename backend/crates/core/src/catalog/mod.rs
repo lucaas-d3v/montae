@@ -247,12 +247,23 @@ impl Catalog {
         currency: Currency,
         now_utc_micros: i64,
     ) -> Option<&PriceRecord> {
+        self.offer_for(component_id, currency, false, now_utc_micros)
+    }
+
+    /// `price_for` com a forma de pagamento: no PIX, a loja mais barata pode ser outra.
+    pub fn offer_for(
+        &self,
+        component_id: &str,
+        currency: Currency,
+        pay_with_pix: bool,
+        now_utc_micros: i64,
+    ) -> Option<&PriceRecord> {
         self.prices_of(component_id)
             .filter(|price| price.currency == currency)
             .min_by_key(|price| {
                 let usable = price.in_stock == Some(true)
                     && self.price_freshness(price, now_utc_micros) != Some(PriceFreshness::Stale);
-                (!usable, price.price_cents)
+                (!usable, price.cents_when(pay_with_pix))
             })
     }
 

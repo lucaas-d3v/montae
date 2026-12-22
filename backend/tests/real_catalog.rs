@@ -13,8 +13,8 @@ use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::config::default_catalog_path;
 use montador_backend::domain::enums::{
-    CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, OfferOrigin, Platform,
-    PsuAdequacy, RecommendationStatus,
+    CatalogState, CompatStatus, ComponentType, CpuSupportStatus, Currency, FinancialStatus,
+    OfferOrigin, Platform, PsuAdequacy, RecommendationStatus,
 };
 use montador_backend::domain::mount::MountRequest;
 use montador_backend::domain::price::{is_valid_price_id, parse_utc_micros};
@@ -96,14 +96,12 @@ fn archive_uses_the_strict_loader_and_never_overlaps_the_active_catalog() {
     let archive = archived();
     assert_eq!(archive.state, CatalogState::Loaded);
     assert_eq!(archive.format_version, Some(2));
-    assert!(archive.components.len() >= 129);
-    assert_eq!(archive.prices.len(), 3);
-    for id in ["case-husky-dome-100", "gpu-pcyes-rx550-4gb-edge"] {
-        assert!(
-            archive.component_by_id(id).is_some(),
-            "{id} deve estar arquivado"
-        );
-    }
+    assert!(archive.components.len() >= 128);
+    assert_eq!(archive.prices.len(), 2);
+    assert!(
+        archive.component_by_id("case-husky-dome-100").is_some(),
+        "case-husky-dome-100 deve estar arquivado"
+    );
     for price in &archive.prices {
         assert!(is_valid_price_id(&price.id));
         assert_eq!(archive.price_by_id(&price.id), Some(price));
@@ -183,7 +181,7 @@ fn shipped_catalog_recommends_real_configs_at_5000() {
     for config in recommended {
         assert_eq!(config.compatibility, CompatStatus::Confirmed);
         assert_eq!(config.psu_adequacy(), PsuAdequacy::AdequateByModel);
-        assert_eq!(config.psu_assessment.method, "psu-v1");
+        assert_eq!(config.psu_assessment.method, "psu-v2");
         assert_eq!(config.psu_assessment.code, "psu_wattage_sufficient");
         assert_eq!(config.financial_status, FinancialStatus::WithinBudget);
         assert!(config.missing_price_component_ids.is_empty());
@@ -303,6 +301,103 @@ fn shipped_catalog_counts_at_2026_12_21_match_expected_4000_and_5000() {
         .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
         .count()
     };
-    assert_eq!(rec_count(400_000), 208);
-    assert_eq!(rec_count(500_000), 1278);
+    assert_eq!(rec_count(400_000), 81);
+    assert_eq!(rec_count(500_000), 431);
+}
+
+#[test]
+fn shipped_catalog_recommends_under_2000_at_2026_12_22() {
+    let catalog = shipped();
+    let now = parse_utc_micros("2026-12-22T12:00:00-03:00").unwrap();
+    let rec_count = |budget| {
+        generate_at(
+            &catalog,
+            &MountRequest::new(budget),
+            DEFAULT_MAX_COMBOS,
+            now,
+        )
+        .unwrap()
+        .configs
+        .iter()
+        .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+        .count()
+    };
+    assert_eq!(rec_count(169_000), 0);
+    assert_eq!(rec_count(175_000), 5);
+    assert_eq!(rec_count(180_000), 15);
+    assert_eq!(rec_count(200_000), 154);
+    assert_eq!(rec_count(300_000), 3466);
+    assert_eq!(rec_count(400_000), 12985);
+    assert_eq!(rec_count(500_000), 14760);
+}
+
+/// Encaixar não basta: toda recomendação tem processador na lista da placa e cooler que cabe.
+#[test]
+fn shipped_recommendations_only_use_supported_cpus_and_coolers_that_fit() {
+    let catalog = shipped();
+    let result = generate_at(
+        &catalog,
+        &MountRequest::new(1_500_000),
+        DEFAULT_MAX_COMBOS,
+        observed_at(&catalog),
+    )
+    .unwrap();
+    let recommended: Vec<_> = result
+        .configs
+        .iter()
+        .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+        .collect();
+    assert!(recommended.len() > 3_000);
+    let millimeters = |value: Option<&str>| value.unwrap().parse::<u32>().unwrap();
+    for config in recommended {
+        let support = config.cpu_support.expect("sem dado não há recomendação");
+        assert_eq!(support.status, CpuSupportStatus::Supported, "{}", config.id);
+        assert_eq!(support.cpu_id, config.cpu.id);
+        let height = match config.cooler {
+            Some(cooler) => millimeters(cooler.specs.get("height_mm")),
+            None => config.cpu.included_cooler.as_ref().unwrap().height_mm,
+        };
+        assert!(
+            height <= millimeters(config.case.specs.get("max_cooler_height_mm")),
+            "{}",
+            config.id
+        );
+        // Placa sem medida pode ser recomendada, mas nunca em silêncio.
+        if let Some(gpu) = config.gpu {
+            match gpu.specs.get("length_mm") {
+                Some(length) => {
+                    assert!(
+                        millimeters(Some(length))
+                            <= millimeters(config.case.specs.get("max_gpu_length_mm"))
+                    );
+                    assert!(config.gpu_length_unverified.is_none());
+                }
+                None => assert!(config.gpu_length_unverified.is_some(), "{}", config.id),
+            }
+        }
+        // A MSI só cita o 3200G em BIOS beta e a ASUS não o lista: ele só vale na PCYes e na Gigabyte.
+        if config.cpu.id == "cpu-amd-ryzen-3-3200g" {
+            assert!(
+                ["mb-pcyes-b450-pcyb450-rz564", "mb-gigabyte-a520m-k-v2"]
+                    .contains(&config.motherboard.id.as_str())
+            );
+        }
+        assert_ne!(config.cpu.socket.as_deref(), Some("LGA2011-3"));
+    }
+}
+
+/// O limite de combinações não pode ser o que decide: as recomendações vêm da primeira passagem.
+#[test]
+fn shipped_recommendations_do_not_depend_on_the_search_limit() {
+    let catalog = shipped();
+    let now = observed_at(&catalog);
+    let count = |limit| {
+        generate_at(&catalog, &MountRequest::new(1_500_000), limit, now)
+            .unwrap()
+            .configs
+            .iter()
+            .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+            .count()
+    };
+    assert_eq!(count(DEFAULT_MAX_COMBOS), count(400_000));
 }

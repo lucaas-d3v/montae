@@ -33,6 +33,29 @@
   color: var(--color-text-secondary);
 }
 
+.pix {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.pix input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.pixHint {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
 @media (max-width: 480px) {
   .submit {
     flex: 1 1 100%;

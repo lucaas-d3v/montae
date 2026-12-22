@@ -59,8 +59,8 @@ test.describe('Celular (360 px)', () => {
     await showAll(page)
     await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).tap()
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
-    const toggle = page.getByRole('button', { name: /Bancada 8\/8/ })
-    await expect(toggle).toContainText('Bancada 8/8')
+    const toggle = page.getByRole('button', { name: new RegExp(`Bancada ${ids.length}/${ids.length}`) })
+    await expect(toggle).toContainText(`Bancada ${ids.length}/${ids.length}`)
     await toggle.tap()
     await expect(toggle).toHaveAttribute('aria-expanded', 'true')
     await bench.getByRole('button', { name: 'Vou comprar: marcar armazenamento como já tenho' }).tap()
@@ -69,15 +69,18 @@ test.describe('Celular (360 px)', () => {
     await expect(bench.getByText('Falta comprar')).toBeVisible()
     await expect(bench).toContainText(brl(expectedTotal))
     await expectNoHorizontalOverflow(page)
-    await bench.getByRole('link', { name: /Completar a montagem/ }).tap()
+    await bench.getByRole('link', { name: 'Ver a lista de compras' }).tap()
 
+    await expect(page).toHaveURL(/\/montar\/lista\?/)
     const resultUrl = new URL(page.url())
     expect(resultUrl.searchParams.get('pecas')).toBe(mustIds.join(','))
     expect(resultUrl.searchParams.get('ja_tenho')).toBe(ownedIds.join(','))
-    await expect(sheet(page).getByText('Falta comprar')).toBeVisible()
-    await expect(sheet(page)).toContainText(brl(expectedTotal))
-    await expect(sheet(page).getByText('Você já tem')).toHaveCount(3)
-    await expect(sheet(page).getByRole('link', { name: /^Ver na / })).toHaveCount(ids.length - 3)
+    const list = page.getByRole('article', { name: 'Lista de compras' })
+    await expect(list.getByText('Falta comprar')).toBeVisible()
+    await expect(list).toContainText(brl(expectedTotal))
+    await expect(list.getByText('Você já tem')).toHaveCount(3)
+    await expect(list.getByRole('link', { name: /^Ver na / })).toHaveCount(ids.length - 3)
+    await list.getByRole('button', { name: 'Trocar processador' }).tap()
     await expectNoHorizontalOverflow(page)
   })
 
@@ -107,7 +110,11 @@ test.describe('Celular (360 px)', () => {
     const small = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('main button, main input, main select, header a, aside button')]
         .filter((element) => element.offsetParent !== null)
-        .map((element) => ({ label: element.getAttribute('aria-label') ?? element.textContent ?? element.tagName, height: element.getBoundingClientRect().height }))
+        .map((element) => ({
+          label: element.getAttribute('aria-label') ?? element.textContent ?? element.tagName,
+          // O toque numa caixa de seleção vale no rótulo inteiro.
+          height: (element.closest('label') ?? element).getBoundingClientRect().height,
+        }))
         .filter((item) => item.height < 44),
     )
     expect(small).toEqual([])

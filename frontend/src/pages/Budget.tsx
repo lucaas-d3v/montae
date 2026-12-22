@@ -17,7 +17,7 @@ import { configLabel, configToBuildSlots, configToOwnedSlots } from '../features
 import { RecommendResults } from '../features/recommend/RecommendResults'
 import { useRecommend } from '../features/recommend/useRecommend'
 import { isPlausibleBudget } from '../lib/money'
-import { readIds, readInt, readPage, withParams } from '../lib/url'
+import { listPath, readIds, readInt, readPage, withParams } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './Budget.module.css'
 
@@ -205,6 +205,7 @@ export function Component() {
             pick={pick}
             onPick={(kind) => setParams((current) => withParams(current, { opcao: kind }), { replace: true, preventScrollReset: true })}
             onEdit={editConfig}
+            onSwap={(toBuy, owned) => void navigate(listPath(toBuy, owned, budgetCents))}
             isFetching={result.isFetching}
             onExpand={(id) => setParams((current) => withParams(current, { config: id }), { replace: true, preventScrollReset: true })}
             onConfigPage={(page) => setParams((current) => withParams(current, { config_page: page, config: null }))}

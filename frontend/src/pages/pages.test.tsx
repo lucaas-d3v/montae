@@ -14,6 +14,7 @@ import errorValidation from '../test/fixtures/error-validation.json'
 import recommendFixture from '../test/fixtures/recommend-500000.json'
 import reviewFixture from '../test/fixtures/recommend-100000-review-only.json'
 import { formatBRL } from '../lib/money'
+import { makeCheck } from '../test/factories'
 import { jsonResponse, renderRoute, resetStores, stubApi } from '../test/helpers'
 import { Component as BudgetPage } from './Budget'
 import { Component as CatalogPage } from './Catalog'
@@ -21,6 +22,7 @@ import { Component as ComponentDetailPage } from './ComponentDetail'
 import { Component as HomePage } from './Home'
 import { Component as MethodPage } from './Method'
 import { Component as PartsPage } from './Parts'
+import { Component as PartsListPage } from './PartsList'
 import { Component as PrivacyPage } from './Privacy'
 import { Component as ContactPage } from './Contact'
 import { Component as AffiliatesPage } from './Affiliates'
@@ -195,10 +197,10 @@ describe('Montagem por orçamento', () => {
     expect(screen.getByRole('article', { name: 'O PC mais barato' })).toBeTruthy()
   })
 
-  it('"Trocar peças" leva a montagem para a bancada', async () => {
+  it('"Editar na bancada" leva a montagem para a bancada', async () => {
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
     const { store } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000', extraRoutes: [{ path: '/montar/pecas', element: <PartsPage /> }] })
-    await userEvent.click(await screen.findByRole('button', { name: 'Trocar peças' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar na bancada' }))
     expect(await screen.findByRole('heading', { name: 'Montar por peças' })).toBeTruthy()
     expect(store.getState().slots.gpu).toBe(recommendFixture.picks[recommendFixture.picks.length - 1]?.config.gpu?.id)
   })
@@ -753,5 +755,61 @@ describe('Páginas institucionais', () => {
     expect(screen.getByRole('heading', { level: 1, name: title })).toBeTruthy()
     expect(document.title).toContain(title)
     expect(screen.getAllByRole('link', { name: CONTACT_EMAIL })[0]?.getAttribute('href')).toBe(`mailto:${CONTACT_EMAIL}`)
+  })
+})
+
+describe('Trocar peça e lista de compras', () => {
+  const config = recommendFixture.picks[0]!.config
+  const ids = [config.cpu, config.motherboard, ...config.ram, ...config.storage, config.gpu, config.cooler, config.case, config.psu].flatMap((part) => (part ? [part.id] : []))
+  const current = config.storage[0]!
+  const others = catalogFixture.components.filter((c) => c.component_type === 'storage' && c.id !== current.id && c.price_in_stock === true && c.price_currency === 'BRL' && c.spec_conflicts.length === 0)
+  const listRoute = { path: '/montar/lista', element: <PartsListPage /> }
+  const option = (id: string, extra = {}) => ({ component_id: id, fit: null, problems: [], missing_component_types: [], ...extra })
+  const ready = makeCheck({ compatibility: 'confirmed', missing_component_types: [], psu_assessment: config.psu_assessment as never, config: config as never })
+
+  it('mostra o que serve com a diferença de preço e abre a lista com a troca', async () => {
+    const [first, second, third] = others
+    stubApi({
+      recommend: () => jsonResponse(recommendFixture),
+      options: () =>
+        jsonResponse({
+          component_type: 'storage',
+          options: [option(current.id), option(first!.id), option(second!.id, { missing_component_types: ['cooler'] }), option(third!.id, { fit: 'incompatible' })],
+        }),
+      check: () => jsonResponse(ready),
+    })
+    const { router } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=cheapest', extraRoutes: [listRoute] })
+    await userEvent.click(await screen.findByRole('button', { name: 'Trocar armazenamento' }))
+    const choice = await screen.findByRole('button', { name: new RegExp(`^${first!.short_name}.*(a mais|a menos|Mesmo preço)`) })
+    expect(screen.getByRole('button', { name: /Vai precisar de cooler à parte/ })).toBeTruthy()
+    // A incompatível e a atual não são sugeridas.
+    expect(choice.closest('ul')!.children).toHaveLength(2)
+    await userEvent.click(choice)
+    expect(router.state.location.pathname + router.state.location.search).toBe(`/montar/lista?orcamento=500000&pecas=${encodeURIComponent(ids.map((id) => (id === current.id ? first!.id : id)).join(','))}`)
+    expect(await screen.findByRole('article', { name: 'Lista de compras' })).toBeTruthy()
+  })
+
+  it('a lista leva as peças para a bancada, sem fingir que o motor as escolheu', async () => {
+    stubApi({ check: () => jsonResponse(ready) })
+    const { store } = renderRoute(<PartsListPage />, { path: '/montar/lista', route: `/montar/lista?pecas=${ids.slice(1).join(',')}&ja_tenho=${ids[0]}`, extraRoutes: [{ path: '/montar/pecas', element: <p>Bancada</p> }] })
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar na bancada' }))
+    expect(store.getState().slots.cpu).toBe(config.cpu.id)
+    expect(store.getState().owned).toEqual(['cpu'])
+    expect(store.getState().origin).toEqual({ type: 'manual' })
+  })
+
+  it('lista incompleta diz o que falta e oferece completar', async () => {
+    stubApi({ check: () => jsonResponse(makeCheck({ compatibility: 'confirmed', missing_component_types: ['cooler'] })) })
+    renderRoute(<PartsListPage />, { path: '/montar/lista', route: `/montar/lista?pecas=${ids[0]},${ids[1]},peca-que-saiu` })
+    expect(await screen.findByText('Falta escolher: cooler.')).toBeTruthy()
+    expect(screen.getByText('Uma peça desta lista saiu do catálogo')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Completar a montagem' }).getAttribute('href')).toBe(`/montar/orcamento?pecas=${encodeURIComponent(`${ids[0]},${ids[1]}`)}`)
+    expect(screen.queryByRole('article')).toBeNull()
+  })
+
+  it('link sem peças explica e oferece montar', async () => {
+    stubApi()
+    renderRoute(<PartsListPage />, { path: '/montar/lista' })
+    expect(await screen.findByRole('heading', { name: 'Esta lista está vazia' })).toBeTruthy()
   })
 })

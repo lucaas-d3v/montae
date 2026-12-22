@@ -9,7 +9,7 @@ import { Skeleton } from '../../components/ui/Skeleton'
 import { formatDateBR } from '../../lib/dates'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { formatBRL, formatSignedBRL } from '../../lib/money'
-import { recommendPath } from '../../lib/url'
+import { listPath, recommendPath } from '../../lib/url'
 import { useCatalog } from '../catalog/catalogStore'
 import { formatMoney, importText, pixText, priceNotice } from '../catalog/price'
 import { BenchCheckResult } from './BenchCheckResult'
@@ -276,7 +276,11 @@ export function BuildPanel() {
         </div>
 
         <div className={styles.actions}>
-          {origin.type === 'manual' && hasParts ? (
+          {hasParts && subtotal.filledCount === needed ? (
+            <ButtonLink size="sm" to={listPath(benchToBuyIds(slots, owned), benchOwnedIds(slots, owned), budget)} iconEnd="arrow-right">
+              Ver a lista de compras
+            </ButtonLink>
+          ) : origin.type === 'manual' && hasParts ? (
             <ButtonLink size="sm" to={recommendPath(budget, benchToBuyIds(slots, owned), benchOwnedIds(slots, owned))} iconEnd="arrow-right">
               Completar a montagem
             </ButtonLink>

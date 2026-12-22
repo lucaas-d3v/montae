@@ -13,10 +13,11 @@ interface PicksProps {
   catalogById: ReadonlyMap<string, ComponentOut>
   onSelect: (kind: PickKind) => void
   onEdit: (config: BuildConfigOut) => void
+  onSwap: (toBuy: string[], owned: string[]) => void
 }
 
 /** As opções em destaque: abas presas à folha, uma montagem por vez. Sem escolha na URL, abre a melhor. */
-export function Picks({ picks, selected, budgetCents, catalogById, onSelect, onEdit }: PicksProps) {
+export function Picks({ picks, selected, budgetCents, catalogById, onSelect, onEdit, onSwap }: PicksProps) {
   const id = useId()
   const list = useRef<HTMLDivElement>(null)
   const current = picks.find((pick) => pick.kind === selected) ?? picks[picks.length - 1]
@@ -49,7 +50,7 @@ export function Picks({ picks, selected, budgetCents, catalogById, onSelect, onE
         </div>
       ) : null}
       <div id={`${id}-panel`} role={picks.length > 1 ? 'tabpanel' : undefined} aria-labelledby={picks.length > 1 ? `${id}-${current.kind}` : undefined}>
-        <PickSheet key={current.config.id} title={pickTitle(current.kind, budgetCents)} config={current.config} budgetCents={budgetCents} catalogById={catalogById} onEdit={() => onEdit(current.config)} />
+        <PickSheet key={current.config.id} title={pickTitle(current.kind, budgetCents)} config={current.config} budgetCents={budgetCents} catalogById={catalogById} onEdit={() => onEdit(current.config)} onSwap={onSwap} />
       </div>
       <Disclosure summary="Por que essas peças?" className={styles.why}>
         <ConfigWhy config={current.config} catalogById={catalogById} />

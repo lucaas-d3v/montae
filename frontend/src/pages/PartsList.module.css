@@ -1,0 +1,7 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  /* Mesma largura da folha na montagem por orçamento, que divide a tela com a bancada. */
+  max-width: 60rem;
+}

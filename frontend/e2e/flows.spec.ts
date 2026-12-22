@@ -124,6 +124,32 @@ test.describe('Montagem por orçamento', () => {
     await expect(sheet(page)).toBeVisible()
   })
 
+  test('troca uma peça na folha e a lista nova tem link próprio, volta e vai para a bancada', async ({ page }) => {
+    await page.goto('/montar/orcamento?orcamento=300000')
+    const swap = sheet(page).getByRole('button', { name: 'Trocar armazenamento' })
+    await swap.click()
+    await sheet(page).getByRole('button', { name: /^SSD WD Green 480 GB.*a mais/ }).click()
+    await expect(page).toHaveURL(/\/montar\/lista\?orcamento=300000&pecas=/)
+    const list = page.getByRole('article', { name: 'Lista de compras' })
+    await expect(list.getByRole('link', { name: 'SSD WD Green 480 GB', exact: true })).toBeVisible()
+    await expect(list.getByText(/a mais do que os seus R\$\s3\.000/)).toBeVisible()
+    // Uma segunda troca fica na mesma página, com o foco na linha que mudou.
+    await list.getByRole('button', { name: 'Trocar fonte' }).click()
+    await list.getByRole('listitem').filter({ hasText: 'Fonte' }).getByRole('button', { name: /a mais|a menos/ }).first().click()
+    await expect(list.getByRole('button', { name: 'Trocar fonte' })).toBeFocused()
+    await expect(list.getByRole('status')).toContainText('Fonte:')
+    // O link sozinho refaz a lista.
+    const url = page.url()
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
+    const total = await list.locator('strong').innerText()
+    await page.goto('/')
+    await page.goto(url)
+    await expect(list.locator('strong')).toHaveText(total)
+    await list.getByRole('button', { name: 'Editar na bancada' }).click()
+    await expect(page).toHaveURL(/\/montar\/pecas$/)
+    await expect(page.getByText('8/8 peças')).toBeVisible()
+  })
+
   test('imprimir leva só a lista de compras, em uma página', async ({ page }) => {
     await page.goto('/montar/orcamento?orcamento=400000')
     await expect(sheet(page)).toBeVisible()
@@ -133,7 +159,7 @@ test.describe('Montagem por orçamento', () => {
     await expect(sheet(page).getByText(/^Lista do Montaê/)).toBeVisible()
     await expect(page.getByRole('banner')).toBeHidden()
     await expect(page.getByRole('contentinfo')).toBeHidden()
-    await expect(page.getByRole('button', { name: 'Trocar peças' })).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Editar na bancada' })).toBeHidden()
     const pdf = await page.pdf({ format: 'A4', preferCSSPageSize: false })
     expect(pdf.toString('latin1').match(/\/Type \/Page\b/g)).toHaveLength(1)
   })
@@ -394,7 +420,7 @@ test.describe('Bancada', () => {
     expect(first.total_price_cents - (mine.configs[0]?.total_price_cents ?? 0)).toBe(ownedSum)
     const expectedTotal = mine.configs[0]?.total_price_cents ?? 0
 
-    // Na tela: leva a montagem para a bancada, marca as três peças e completa.
+    // Na tela: leva a montagem para a bancada, marca as três peças e abre a lista de compras.
     await page.goto('/montar/orcamento?orcamento=500000')
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
     await showAll(page)
@@ -405,18 +431,19 @@ test.describe('Bancada', () => {
     await bench.getByRole('button', { name: 'Vou comprar: marcar fonte como já tenho' }).click()
     await expect(bench.getByText('Falta comprar')).toBeVisible()
     await expect(bench).toContainText(brl(expectedTotal))
-    await bench.getByRole('link', { name: /Completar a montagem/ }).click()
+    await bench.getByRole('link', { name: 'Ver a lista de compras' }).click()
 
+    await expect(page).toHaveURL(/\/montar\/lista\?/)
     const resultUrl = new URL(page.url())
     expect(resultUrl.searchParams.get('pecas')).toBe(mustIds.join(','))
     expect(resultUrl.searchParams.get('ja_tenho')).toBe(ownedIds.join(','))
-    // Sem placa de vídeo fixada, a melhor opção sugere uma; a mais barata é a mesma montagem.
-    await page.getByRole('tab', { name: /Mais barato/ }).click()
-    await expect(sheet(page).getByText('Falta comprar')).toBeVisible()
-    await expect(sheet(page)).toContainText(brl(expectedTotal))
-    await expect(sheet(page).getByText('Você já tem')).toHaveCount(3)
-    await expect(sheet(page).getByRole('link', { name: /^Ver na / })).toHaveCount(ids.length - 3)
-    await expect(page.getByText('Com 3 peças que você já tem')).toBeVisible()
+    const list = page.getByRole('article', { name: 'Lista de compras' })
+    await expect(list.getByText('Falta comprar')).toBeVisible()
+    await expect(list).toContainText(brl(expectedTotal))
+    await expect(list.getByText('Você já tem')).toHaveCount(3)
+    await expect(list.getByRole('link', { name: /^Ver na / })).toHaveCount(ids.length - 3)
+    // Não se troca o que a pessoa já tem.
+    await expect(list.getByRole('button', { name: 'Trocar fonte' })).toHaveCount(0)
     expect(errors).toEqual([])
   })
 

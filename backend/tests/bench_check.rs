@@ -10,7 +10,7 @@ use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::config::default_catalog_path;
 use montador_backend::domain::enums::{CompatStatus, ComponentType, PsuAdequacy};
 use montador_backend::domain::mount::MountRequest;
-use montador_backend::mounting::bench::{BenchError, assess, options};
+use montador_backend::mounting::bench::{BenchError, assess, exact_build, options};
 use montador_backend::mounting::generator::{materialize, search_at};
 use serde_json::json;
 
@@ -53,6 +53,11 @@ fn complete_builds_get_the_same_answer_as_the_engine() {
         assert_eq!(bench.gpu_length_unverified, config.gpu_length_unverified);
         assert_eq!(bench.psu_assessment.as_ref(), Some(&config.psu_assessment));
         assert!(bench.missing_component_types.is_empty());
+        let mut exact = exact_build(&catalog, &chosen, &[], now).unwrap().unwrap();
+        // Sem orçamento, nada passa dele; o resto é igual ao do motor.
+        exact.financial_status = config.financial_status;
+        exact.recommendation_status = config.recommendation_status;
+        assert_eq!(exact, config);
         assert_eq!(
             bench.spec_conflict_component_ids.is_empty(),
             config.spec_conflict_component_ids.is_empty()
@@ -201,6 +206,7 @@ async fn endpoint_answers_in_the_documented_shape() {
                 "code": "cpu_supported"
             }],
             "gpu_length_unverified": null,
+            "config": null,
             "cpu_support": {
                 "cpu_id": "cpu1",
                 "status": "supported",
@@ -421,7 +427,12 @@ async fn options_endpoint_answers_and_refuses_in_the_contract_shape() {
         reply.json(),
         json!({
             "component_type": "cpu",
-            "options": [{"component_id": "cpu1", "fit": "confirmed", "problems": []}],
+            "options": [{
+                "component_id": "cpu1",
+                "fit": "confirmed",
+                "missing_component_types": ["ram", "storage", "cooler", "case", "psu"],
+                "problems": [],
+            }],
         })
     );
     for body in [
@@ -437,4 +448,71 @@ async fn options_endpoint_answers_and_refuses_in_the_contract_shape() {
         common::assert_error_shape(&reply.json(), "VALIDATION_ERROR");
     }
     assert_eq!(get(&app, OPTIONS).await.status, 405);
+}
+
+#[test]
+fn exact_build_only_exists_for_a_complete_and_possible_list() {
+    let catalog = standard();
+    let now = 0;
+    let all = ids(&["cpu1", "mb1", "ram1", "st1", "cooler1", "case1", "psu1"]);
+    let build = |list: &[String], owned: &[&str]| exact_build(&catalog, list, &ids(owned), now);
+    let config = build(&all, &[]).unwrap().unwrap();
+    assert_eq!(config.selected_components().len(), all.len());
+    // A peça que a pessoa já tem fica na montagem, mas fora do total.
+    let owned = build(&all, &["cpu1"]).unwrap().unwrap();
+    assert_eq!(owned.owned_component_ids, ["cpu1"]);
+    assert!(owned.known_subtotal.amount_cents < config.known_subtotal.amount_cents);
+    // Faltando uma peça, não há montagem para somar.
+    assert_eq!(build(&all[1..], &[]).unwrap(), None);
+    assert_eq!(
+        build(&all[1..], &["cpu1"]).unwrap_err(),
+        BenchError::OwnedNotChosen("cpu1".to_owned())
+    );
+    let catalog = Standard {
+        extra_components: vec![with_socket(
+            "cpu-am4",
+            ComponentType::Cpu,
+            "AM4",
+            &[("integrated_graphics", "true")],
+        )],
+        ..Standard::default()
+    }
+    .build();
+    let mut mismatched = all.clone();
+    mismatched[0] = "cpu-am4".to_owned();
+    let bench = assess(&catalog, &mismatched).unwrap();
+    assert_eq!(bench.compatibility, Some(CompatStatus::Incompatible));
+    assert!(bench.missing_component_types.is_empty());
+    assert_eq!(exact_build(&catalog, &mismatched, &[], now).unwrap(), None);
+}
+
+#[tokio::test]
+async fn check_endpoint_returns_the_complete_build_with_the_owned_parts_free() {
+    let app = build_app(standard());
+    let parts = ["cpu1", "mb1", "ram1", "st1", "cooler1", "case1", "psu1"];
+    let total = |body: serde_json::Value| {
+        let app = app.clone();
+        async move {
+            let reply = post_json(&app, CHECK, body).await;
+            assert_eq!(reply.status, 200);
+            reply.json()["config"]["known_subtotal_cents"].clone()
+        }
+    };
+    assert_eq!(total(json!({"component_ids": parts})).await, 280_000);
+    assert_eq!(
+        total(json!({"component_ids": parts, "owned_component_ids": ["cpu1"]})).await,
+        180_000
+    );
+    assert_eq!(
+        total(json!({"component_ids": ["cpu1", "mb1"]})).await,
+        serde_json::Value::Null
+    );
+    let reply = post_json(
+        &app,
+        CHECK,
+        json!({"component_ids": ["cpu1"], "owned_component_ids": ["mb1"]}),
+    )
+    .await;
+    assert_eq!(reply.status, 422);
+    common::assert_error_shape(&reply.json(), "VALIDATION_ERROR");
 }

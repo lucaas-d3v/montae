@@ -28,6 +28,7 @@ export interface RecommendResultsProps {
   isFetching: boolean
   onPick: (kind: PickKind) => void
   onEdit: (config: BuildConfigOut) => void
+  onSwap: (toBuy: string[], owned: string[]) => void
   onExpand: (id: string | null) => void
   onConfigPage: (page: number) => void
   onReviewPage: (page: number) => void
@@ -65,6 +66,7 @@ export function RecommendResults({
   isFetching,
   onPick,
   onEdit,
+  onSwap,
   onExpand,
   onConfigPage,
   onReviewPage,
@@ -119,7 +121,7 @@ export function RecommendResults({
         {hasRecommended ? `${plural(recommendedTotal, 'montagem cabe', 'montagens cabem')} em ${formatBRL(budgetCents)}.` : `Nenhuma montagem cabe em ${formatBRL(budgetCents)}.`}
       </p>
 
-      {data.picks.length > 0 ? <Picks picks={data.picks} selected={pick} budgetCents={budgetCents} catalogById={catalogById} onSelect={onPick} onEdit={onEdit} /> : null}
+      {data.picks.length > 0 ? <Picks picks={data.picks} selected={pick} budgetCents={budgetCents} catalogById={catalogById} onSelect={onPick} onEdit={onEdit} onSwap={onSwap} /> : null}
       {data.next_upgrade ? <NextUpgrade upgrade={data.next_upgrade} budgetCents={budgetCents} onSuggest={onSuggest} /> : null}
       {spare !== null ? (
         <p className={styles.spare}>
@@ -135,7 +137,7 @@ export function RecommendResults({
               {cheapest.owned_component_ids.length > 0 ? 'Com o que você já tem, completar o PC custa pelo menos' : 'O PC completo mais barato que conseguimos confirmar custa'} {formatBRL(cheapest.total_price_cents)}. Faltam {formatBRL(cheapest.total_price_cents - budgetCents)}.
             </p>
           </div>
-          <PickSheet title="O PC mais barato" headingLevel={3} config={cheapest} budgetCents={budgetCents} catalogById={catalogById} onEdit={() => onEdit(cheapest)} />
+          <PickSheet title="O PC mais barato" headingLevel={3} config={cheapest} budgetCents={budgetCents} catalogById={catalogById} onEdit={() => onEdit(cheapest)} onSwap={onSwap} />
         </section>
       ) : null}
 

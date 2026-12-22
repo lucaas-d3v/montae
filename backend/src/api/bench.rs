@@ -4,6 +4,7 @@
 use axum::http::{HeaderMap, header};
 use serde::{Deserialize, Serialize};
 
+use super::dto::BuildConfigOut;
 use super::errors::ApiError;
 use super::validation::is_json_content_type;
 use crate::catalog::Catalog;
@@ -11,7 +12,8 @@ use crate::domain::compat::RuleCheck;
 use crate::domain::component::{CpuSupport, UnverifiedGpuLength};
 use crate::domain::enums::{CompatStatus, ComponentType};
 use crate::domain::power::PowerAssessment;
-use crate::mounting::bench::{BenchError, assess, options as part_options};
+use crate::mounting::bench::{BenchError, assess, exact_build, options as part_options};
+use crate::py::datetime::now_utc_micros;
 
 /// Uma peça por categoria da bancada.
 const MAX_COMPONENTS: usize = 8;
@@ -20,12 +22,17 @@ const MAX_COMPONENTS: usize = 8;
 #[serde(deny_unknown_fields)]
 struct CheckRequest {
     component_ids: Vec<String>,
+    /// Quais das peças escolhidas a pessoa já tem: ficam fora do total de `config`.
+    #[serde(default)]
+    owned_component_ids: Vec<String>,
 }
 
 #[derive(Serialize)]
 struct CheckResponse<'a> {
     compatibility: Option<CompatStatus>,
     compatibility_checks: Vec<RuleCheck>,
+    /// A montagem completa, no formato de `recommend`; `null` se falta peça ou há incompatibilidade.
+    config: Option<BuildConfigOut<'a>>,
     cpu_support: Option<&'a CpuSupport>,
     gpu_length_unverified: Option<UnverifiedGpuLength>,
     missing_component_types: Vec<ComponentType>,
@@ -56,6 +63,9 @@ fn bench_error(error: BenchError) -> ApiError {
         BenchError::UnsupportedType(id) => {
             format!("A categoria do componente não faz parte de uma montagem: {id}.")
         }
+        BenchError::OwnedNotChosen(id) => {
+            format!("owned_component_ids só aceita peças de component_ids: {id}.")
+        }
     })
 }
 
@@ -67,9 +77,17 @@ pub fn check(catalog: &Catalog, headers: &HeaderMap, body: &[u8]) -> Result<Vec<
         )));
     }
     let assessment = assess(catalog, &request.component_ids).map_err(bench_error)?;
+    let config = exact_build(
+        catalog,
+        &request.component_ids,
+        &request.owned_component_ids,
+        now_utc_micros(),
+    )
+    .map_err(bench_error)?;
     Ok(serde_json::to_vec(&CheckResponse {
         compatibility: assessment.compatibility,
         compatibility_checks: assessment.checks,
+        config: config.as_ref().map(BuildConfigOut::from),
         cpu_support: assessment.cpu_support,
         gpu_length_unverified: assessment.gpu_length_unverified,
         missing_component_types: assessment.missing_component_types,
@@ -90,6 +108,7 @@ struct OptionsRequest {
 struct OptionOut<'a> {
     component_id: &'a str,
     fit: Option<CompatStatus>,
+    missing_component_types: Vec<ComponentType>,
     problems: Vec<RuleCheck>,
 }
 
@@ -123,6 +142,7 @@ pub fn options(catalog: &Catalog, headers: &HeaderMap, body: &[u8]) -> Result<Ve
             .map(|option| OptionOut {
                 component_id: option.component_id,
                 fit: option.fit,
+                missing_component_types: option.missing_component_types,
                 problems: option.problems,
             })
             .collect(),

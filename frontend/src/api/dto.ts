@@ -251,6 +251,8 @@ export interface PartOption {
   /** `null` quando não há o que comparar. */
   fit: CompatStatus | null
   problems: RuleCheck[]
+  /** O que ainda faltaria escolher com esta peça. */
+  missing_component_types: ComponentType[]
 }
 
 export interface NextUpgradeOut {
@@ -289,6 +291,8 @@ export interface MountCheckResponse {
   /** `null` quando as peças presentes ainda não permitem nenhuma verificação. */
   compatibility: CompatStatus | null
   compatibility_checks: RuleCheck[]
+  /** A montagem completa, avaliada e somada; `null` se falta peça ou há incompatibilidade. */
+  config: BuildConfigOut | null
   /** `null` sem dado para o par processador e placa-mãe, ou em backend antigo. */
   cpu_support: CpuSupport | null
   gpu_length_unverified: UnverifiedGpuLength | null

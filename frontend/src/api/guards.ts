@@ -22,6 +22,7 @@ import {
   type CatalogInfoOut,
   type CatalogResponse,
   type ComponentOut,
+  type ComponentType,
   type CpuSupport,
   type HealthResponse,
   type IncludedCooler,
@@ -327,6 +328,10 @@ function parsePowerAssessment(value: unknown, path: string): PowerAssessment {
   }
 }
 
+function componentTypes(o: Record<string, unknown>, key: string, path: string): ComponentType[] {
+  return arr(o, key, path, (entry, itemPath) => componentType({ entry }, 'entry', itemPath))
+}
+
 export function parseOptionsResponse(value: unknown): PartOption[] {
   const path = 'options'
   return arr(obj(value, path), 'options', path, (entry, itemPath) => {
@@ -335,6 +340,8 @@ export function parseOptionsResponse(value: unknown): PartOption[] {
       component_id: str(o, 'component_id', itemPath),
       fit: o['fit'] === null ? null : compatStatus(o, 'fit', itemPath),
       problems: arr(o, 'problems', itemPath, parseRuleCheck),
+      // Backend antigo não informa; sem o dado, só falta o aviso.
+      missing_component_types: o['missing_component_types'] === undefined ? [] : componentTypes(o, 'missing_component_types', itemPath),
     }
   })
 }
@@ -346,9 +353,10 @@ export function parseCheckResponse(value: unknown): MountCheckResponse {
   return {
     compatibility: optCompatStatus(o, 'compatibility', path),
     compatibility_checks: arr(o, 'compatibility_checks', path, parseRuleCheck),
+    config: o['config'] === null || o['config'] === undefined ? null : parseBuildConfig(o['config'], `${path}.config`),
     cpu_support: parseCpuSupport(o['cpu_support'], `${path}.cpu_support`),
     gpu_length_unverified: parseUnverifiedLength(o['gpu_length_unverified'], `${path}.gpu_length_unverified`),
-    missing_component_types: arr(o, 'missing_component_types', path, (entry, itemPath) => componentType({ entry }, 'entry', itemPath)),
+    missing_component_types: componentTypes(o, 'missing_component_types', path),
     psu_assessment: psu === null || psu === undefined ? null : parsePowerAssessment(psu, `${path}.psu_assessment`),
     spec_conflict_component_ids: strArray(o, 'spec_conflict_component_ids', path),
   }

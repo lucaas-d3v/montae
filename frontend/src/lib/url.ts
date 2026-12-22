@@ -33,6 +33,11 @@ export function recommendPath(budgetCents: number | null, mustUseExisting: reado
   return `/montar/orcamento${qs ? `?${qs}` : ''}`
 }
 
+/** Caminho da lista com exatamente estas peças: `pecas` a comprar e `ja_tenho` as que a pessoa já tem. */
+export function listPath(toBuy: readonly string[], ownedComponentIds: readonly string[] = [], budgetCents: number | null = null): string {
+  return recommendPath(budgetCents, toBuy, ownedComponentIds).replace('/montar/orcamento', '/montar/lista')
+}
+
 export type ParamUpdates = Record<string, string | number | null | undefined>
 
 /** Aplica alterações a uma cópia dos parâmetros; `null`/`undefined`/'' removem a chave. */

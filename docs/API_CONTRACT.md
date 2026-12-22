@@ -692,15 +692,16 @@ inexistente, repetido, categoria repetida (contando as duas listas), peça fora 
 ## POST /api/v1/mount/check
 
 Avalia as peças escolhidas à mão com as mesmas regras do motor, mesmo com a montagem incompleta. Não gera
-combinações, não completa a montagem e não olha preço nem orçamento.
+combinações nem completa a montagem. Preço só aparece em `config`, e não muda a avaliação.
 
 Request:
 
 ```json
-{ "component_ids": ["cpu1", "mb1"] }
+{ "component_ids": ["cpu1", "mb1"], "owned_component_ids": [] }
 ```
 
-`component_ids` tem de 1 a 8 IDs do catálogo, no máximo um por categoria. Campos desconhecidos são rejeitados.
+`component_ids` tem de 1 a 8 IDs do catálogo, no máximo um por categoria. `owned_component_ids` é opcional e diz quais
+delas a pessoa já tem: todas precisam estar em `component_ids`. Campos desconhecidos são rejeitados.
 
 Response `200`:
 
@@ -710,6 +711,7 @@ Response `200`:
   "compatibility_checks": [
     { "rule": "cpu_motherboard", "status": "confirmed", "reason": "cpu is in the board support list", "code": "cpu_supported" }
   ],
+  "config": null,
   "cpu_support": { "cpu_id": "cpu1", "status": "supported", "min_bios": null, "source": "manufacturer", "source_url": "https://fabricante.exemplo/lista-de-cpus", "checked_at": "2026-12-22" },
   "gpu_length_unverified": null,
   "missing_component_types": ["ram", "storage", "cooler", "case", "psu"],
@@ -723,6 +725,8 @@ Response `200`:
 - `compatibility`: resumo das verificações feitas. Uma `incompatible` prevalece sobre `unknown`, que prevalece sobre
   `confirmed`. É `null` quando nenhuma verificação foi possível. Com peças faltando, `confirmed` vale só para os pares
   presentes.
+- `config`: a montagem com exatamente estas peças, no formato de `recommend`, com o total do que falta comprar. É `null`
+  se falta peça ou se alguma é incompatível. Como não há orçamento no pedido, `financial_status` nunca é `over_budget`.
 - `missing_component_types`: o que falta para uma montagem completa. `gpu` só entra quando há uma CPU que não
   documenta gráficos integrados, e `cooler` não entra quando a CPU traz um na caixa.
 - `psu_assessment`: mesmo formato de `recommend`. É `null` até a montagem estar completa, salvo se a fonte já for
@@ -730,7 +734,8 @@ Response `200`:
 - Para uma montagem completa, `compatibility_checks` e `psu_assessment` são iguais aos de `recommend`
   (`backend/tests/bench_check.rs`).
 
-Lista vazia, com mais de 8 itens, com ID fora do catálogo ou com categoria repetida: `422 VALIDATION_ERROR`, com o
+Lista vazia, com mais de 8 itens, com ID fora do catálogo, com categoria repetida ou com peça que a pessoa já tem fora de
+`component_ids`: `422 VALIDATION_ERROR`, com o
 motivo em texto em `details`.
 
 ## POST /api/v1/mount/options
@@ -752,10 +757,11 @@ Response `200`:
 {
   "component_type": "cpu",
   "options": [
-    { "component_id": "cpu1", "fit": "confirmed", "problems": [] },
+    { "component_id": "cpu1", "fit": "confirmed", "missing_component_types": ["ram", "storage", "psu"], "problems": [] },
     {
       "component_id": "cpu2",
       "fit": "incompatible",
+      "missing_component_types": ["ram", "storage", "cooler", "psu"],
       "problems": [
         { "rule": "cpu_motherboard", "status": "incompatible", "reason": "socket mismatch", "code": "socket_mismatch" }
       ]
@@ -766,6 +772,8 @@ Response `200`:
 
 - `fit`: resumo das regras que comparam esta peça com outra da bancada. É `null` quando não há o que comparar, como num
   SSD ou com a bancada vazia. Um problema entre duas outras peças não aparece aqui.
+- `missing_component_types`: o que ainda faltaria escolher com esta peça no lugar da atual. Um processador sem cooler na
+  caixa, por exemplo, pede um.
 - `problems`: as verificações da peça que não foram confirmadas. A fonte aparece com `rule: "psu"` quando não dá conta das
   peças presentes.
 - A lista vem na ordem do catálogo e traz todas as peças da categoria.

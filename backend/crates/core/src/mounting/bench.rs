@@ -3,7 +3,10 @@
 //! Usa as mesmas regras do motor, mas não gera combinações: só verifica os pares presentes. O que falta
 //! aparece em `missing_component_types`, e nunca como peça compatível.
 
-use super::generator::unverified_length;
+use std::collections::BTreeSet;
+
+use super::build::BuildConfig;
+use super::generator::{materialize, search_at, unverified_length};
 use crate::catalog::Catalog;
 use crate::compatibility::power::evaluate_psu_adequacy;
 use crate::compatibility::rules::{
@@ -14,6 +17,7 @@ use crate::compatibility::rules::{
 use crate::domain::compat::RuleCheck;
 use crate::domain::component::{Component, CpuSupport, IncludedCooler, UnverifiedGpuLength};
 use crate::domain::enums::{CompatStatus, ComponentType, PsuAdequacy};
+use crate::domain::mount::MountRequest;
 use crate::domain::power::PowerAssessment;
 
 /// Por que a lista de peças não pode ser avaliada.
@@ -24,6 +28,8 @@ pub enum BenchError {
     DuplicateType(ComponentType),
     /// Categoria sem lugar numa montagem.
     UnsupportedType(String),
+    /// Peça marcada como "já tenho" que não está entre as escolhidas.
+    OwnedNotChosen(String),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -236,6 +242,50 @@ pub fn assess<'a>(
     })
 }
 
+/// A montagem feita exatamente das peças escolhidas, avaliada e somada pelo motor. `None` quando falta peça
+/// ou quando alguma é comprovadamente incompatível, como o motor faz com as próprias combinações.
+pub fn exact_build<'a>(
+    catalog: &'a Catalog,
+    component_ids: &[String],
+    owned_component_ids: &[String],
+    now_utc_micros: i64,
+) -> Result<Option<BuildConfig<'a>>, BenchError> {
+    let bench = Bench::new(catalog, component_ids)?;
+    if let Some(id) = owned_component_ids
+        .iter()
+        .find(|id| !component_ids.contains(id))
+    {
+        return Err(BenchError::OwnedNotChosen(id.clone()));
+    }
+    if !bench.missing().is_empty() {
+        return Ok(None);
+    }
+    let owned: BTreeSet<&String> = owned_component_ids.iter().collect();
+    // Sem orçamento: aqui a pessoa já escolheu as peças, e o total só informa.
+    let request = MountRequest {
+        must_use_existing: component_ids
+            .iter()
+            .filter(|id| !owned.contains(id))
+            .cloned()
+            .collect(),
+        owned_component_ids: owned.iter().map(|&id| id.clone()).collect(),
+        ..MountRequest::new(u128::MAX)
+    };
+    let found = search_at(catalog, &request, 0, now_utc_micros)
+        .expect("a bancada já validou as peças fixadas");
+    let chosen: BTreeSet<&str> = component_ids.iter().map(String::as_str).collect();
+    // Placa de vídeo e cooler não escolhidos ficam livres na busca: só vale a montagem sem peça a mais.
+    Ok(found
+        .candidates
+        .iter()
+        .map(|candidate| materialize(catalog, candidate, &request, now_utc_micros))
+        .find(|config| {
+            let parts = config.selected_components();
+            parts.len() == chosen.len()
+                && parts.iter().all(|part| chosen.contains(part.id.as_str()))
+        }))
+}
+
 /// Como uma peça do catálogo combina com as que já estão na bancada.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PartOption<'a> {
@@ -244,6 +294,8 @@ pub struct PartOption<'a> {
     pub fit: Option<CompatStatus>,
     /// As verificações desta peça que não foram confirmadas.
     pub problems: Vec<RuleCheck>,
+    /// O que ainda faltaria para a montagem com esta peça: um processador sem cooler na caixa pede um.
+    pub missing_component_types: Vec<ComponentType>,
 }
 
 /// As categorias que cada regra compara. `gpu` fica de fora: olha só a própria placa.
@@ -331,6 +383,7 @@ pub fn options<'a>(
             Ok(PartOption {
                 component_id: &candidate.id,
                 fit: summarize(&checks),
+                missing_component_types: assessment.missing_component_types,
                 problems: checks
                     .into_iter()
                     .filter(|check| check.status != CompatStatus::Confirmed)

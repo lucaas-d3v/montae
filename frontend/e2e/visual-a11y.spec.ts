@@ -26,6 +26,7 @@ const SCREENS: Screen[] = [
   { name: 'guia-2000', url: '/pc-ate-2000-reais', ready: (page) => heading(page, /^PC até R\$ 2\.000/) },
   { name: 'guia-3000', url: '/pc-ate-3000-reais', ready: (page) => heading(page, /^PC até R\$ 3\.000/) },
   { name: 'guia-4000', url: '/pc-ate-4000-reais', ready: (page) => heading(page, /^PC até R\$ 4\.000/) },
+  { name: 'lista', url: '/montar/lista?orcamento=200000&pecas=cpu-amd-ryzen-3-3200g,mb-pcyes-b450-pcyb450-rz564,ram-kingston-kvr32n22s8-8,case-keytime-edge,psu-gamemax-gs600,ssd-wd-green-wds240g3g0a', ready: (page) => heading(page, 'Lista de compras') },
   { name: 'pecas', url: '/montar/pecas?tipo=motherboard', ready: (page) => heading(page, 'Montar por peças') },
   { name: 'catalogo', url: '/catalogo?tipo=cpu', ready: async (page) => { await expect(page.getByRole('article').first()).toBeVisible() } },
   { name: 'catalogo-sem-resultado', url: '/catalogo?q=nao-existe-xyz', ready: (page) => heading(page, 'Nenhum componente com esses filtros') },

@@ -21,9 +21,10 @@ export function getCatalog(signal?: AbortSignal): Promise<CatalogResponse> {
   return request(PATHS.catalog, parseCatalogResponse, { signal, timeoutMs: WAKE_TIMEOUT_MS })
 }
 
-/** Avalia só as peças enviadas, uma por categoria. */
-export function postCheck(componentIds: readonly string[], signal?: AbortSignal): Promise<MountCheckResponse> {
-  return request(PATHS.check, parseCheckResponse, { method: 'POST', body: { component_ids: componentIds }, signal, timeoutMs: 15_000 })
+/** Avalia só as peças enviadas, uma por categoria. As que a pessoa já tem ficam fora do total. */
+export function postCheck(componentIds: readonly string[], ownedIds: readonly string[], signal?: AbortSignal): Promise<MountCheckResponse> {
+  const body = { component_ids: componentIds, ...(ownedIds.length > 0 ? { owned_component_ids: ownedIds } : {}) }
+  return request(PATHS.check, parseCheckResponse, { method: 'POST', body, signal, timeoutMs: 15_000 })
 }
 
 /** Como cada peça da categoria combina com as da bancada. */

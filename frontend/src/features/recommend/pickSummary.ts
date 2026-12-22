@@ -1,5 +1,6 @@
 import type { BuildConfigOut, ComponentOut, ComponentType, NextUpgradeOut, PickKind } from '../../api/dto'
 import { CATEGORY_LABELS } from '../../lib/labels'
+import type { Slot } from '../../lib/ids'
 import { formatBRL } from '../../lib/money'
 import { biosNotice, lengthNotice } from '../../lib/notices'
 import { componentPrice } from '../catalog/price'
@@ -23,6 +24,7 @@ export function pickTitle(kind: PickKind, budgetCents: number): string {
 
 export interface SheetRow {
   id: string
+  slot: Slot
   category: string
   name: string
   /** Oferta que o motor somou; `null` enquanto o catálogo não carrega. */
@@ -39,7 +41,7 @@ export function sheetRows(config: BuildConfigOut, catalogById: ReadonlyMap<strin
   const boxed = boxedCoolerName(config)
   return configSlotRows(config).flatMap((row): SheetRow[] => {
     if (row.slot === 'cooler' && boxed !== null) {
-      return [{ id: 'cooler-da-caixa', category: CATEGORY_LABELS.cooler, name: boxed, entry: null, cents: null, owned: false, boxed: true }]
+      return [{ id: 'cooler-da-caixa', slot: row.slot, category: CATEGORY_LABELS.cooler, name: boxed, entry: null, cents: null, owned: false, boxed: true }]
     }
     return row.components.map((component) => {
       const entry = catalogById.get(component.id) ?? null
@@ -47,6 +49,7 @@ export function sheetRows(config: BuildConfigOut, catalogById: ReadonlyMap<strin
       const price = entry && !isOwned ? componentPrice(entry) : null
       return {
         id: component.id,
+        slot: row.slot,
         category: CATEGORY_LABELS[row.slot],
         name: component.short_name,
         entry,

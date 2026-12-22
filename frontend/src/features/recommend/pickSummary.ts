@@ -2,12 +2,12 @@ import type { BuildConfigOut, ComponentOut, ComponentType, NextUpgradeOut, PickK
 import { CATEGORY_LABELS, inSentence } from '../../lib/labels'
 import type { Slot } from '../../lib/ids'
 import { formatBRL } from '../../lib/money'
-import { biosNotice, lengthNotice, pairNotice, pairingNotice, ramNotice, storageNotice } from '../../lib/notices'
+import { biosNotice, lengthNotice, noCardNotice, pairNotice, pairingNotice, ramNotice, storageNotice } from '../../lib/notices'
 import { comparablePriceCents, componentPrice, withOffer } from '../catalog/price'
 import { boxedCoolerName, configSlotRows } from './configHelpers'
 
 export const PICK_LABELS: Record<PickKind, string> = {
-  cheapest: 'Mais barato',
+  cheapest: 'Mais em conta',
   balanced: 'Equilibrado',
   best: 'Melhor',
 }
@@ -17,7 +17,7 @@ export function wholeReais(cents: number): string {
 }
 
 export function pickTitle(kind: PickKind, budgetCents: number): string {
-  if (kind === 'cheapest') return 'O PC mais barato'
+  if (kind === 'cheapest') return 'O PC mais em conta'
   if (kind === 'balanced') return 'O PC equilibrado'
   return `O melhor PC até ${wholeReais(budgetCents)}`
 }
@@ -176,10 +176,17 @@ export function configSummary(config: BuildConfigOut): string {
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} e ${parts[parts.length - 1]}` : (parts[0] ?? '')
 }
 
+/** O risco do kit em uma frase, para onde o preço aparece sem a folha inteira. Vem sempre antes do valor. */
+export function riskText(config: BuildConfigOut): string | null {
+  if (!config.kit || config.kit.risks.length === 0) return null
+  return `Tem risco: ${config.kit.risk_summary ?? 'veja quais antes de comprar'}.`
+}
+
 /** O que a pessoa precisa conferir antes de comprar esta montagem. */
-export function configNotices(config: BuildConfigOut): string[] {
+export function configNotices(config: BuildConfigOut, work = false): string[] {
   const owned = new Set(config.owned_component_ids)
   return [
+    noCardNotice(config.gpu !== null, work),
     biosNotice(config.cpu_support, owned.has(config.motherboard.id)),
     config.gpu ? pairingNotice(config.gpu_outpaces_cpu, config.gpu.short_name, config.cpu.short_name, owned.has(config.gpu.id)) : null,
     pairNotice(config.ram.some((component) => component.pair_of !== null), config.ram.every((component) => owned.has(component.id))),

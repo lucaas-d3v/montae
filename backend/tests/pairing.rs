@@ -161,8 +161,8 @@ fn assert_each_step_pays_off(picks: &[Pick<'_, '_>], usage: Usage, context: &str
         let pick = picks.iter().find(|pick| pick.kind == kind)?;
         Some(points_and_thousands(pick, usage))
     };
-    let cheapest = of(PickKind::Cheapest).unwrap();
-    let Some(best) = of(PickKind::Best) else {
+    // Uma opção só pode ser a mais em conta, quando nada rende mais, ou a melhor, quando nada mais barato serve.
+    let (Some(cheapest), Some(best)) = (of(PickKind::Cheapest), of(PickKind::Best)) else {
         assert_eq!(picks.len(), 1, "{context}");
         return;
     };

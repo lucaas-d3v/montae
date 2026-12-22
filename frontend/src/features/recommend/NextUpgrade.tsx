@@ -1,7 +1,7 @@
 import type { NextUpgradeOut } from '../../api/dto'
 import { Button } from '../../components/ui/Button'
 import { formatBRL } from '../../lib/money'
-import { upgradeGains, wholeReais } from './pickSummary'
+import { riskText, upgradeGains, wholeReais } from './pickSummary'
 import styles from './NextUpgrade.module.css'
 
 interface NextUpgradeProps {
@@ -18,6 +18,7 @@ function roundUpToReal(cents: number): number {
 export function NextUpgrade({ upgrade, budgetCents, onSuggest }: NextUpgradeProps) {
   const total = budgetCents + upgrade.over_budget_cents
   const target = roundUpToReal(total)
+  const risk = riskText(upgrade.config)
   return (
     <section className={styles.step} aria-labelledby="titulo-proximo-passo">
       <div>
@@ -25,6 +26,7 @@ export function NextUpgrade({ upgrade, budgetCents, onSuggest }: NextUpgradeProp
           Com mais {formatBRL(upgrade.over_budget_cents)}, dá para levar {upgradeGains(upgrade)}
         </h2>
         <p className={styles.text}>
+          {risk ? `${risk} ` : null}
           {upgrade.config.owned_component_ids.length > 0 ? 'Faltaria comprar' : 'O PC completo sairia por'} {formatBRL(total)}. O resto fica igual ou melhor.
         </p>
       </div>

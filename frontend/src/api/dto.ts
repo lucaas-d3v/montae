@@ -150,6 +150,8 @@ interface Kit {
   component_ids: string[]
   /** O que saber antes de comprar. Com algum, o kit só entra fora do modo seguro. */
   risks: string[]
+  /** Os mesmos avisos em poucas palavras, para lugar sem espaço; `null` sem risco. */
+  risk_summary: string | null
 }
 
 /** Peças vendidas juntas, num anúncio só. */
@@ -330,6 +332,8 @@ export interface MountRecommendResponse {
   picks: PickOut[]
   /** Só quando nada cabe no orçamento: a montagem recomendável mais barata. */
   cheapest_available: BuildConfigOut | null
+  /** A montagem mais barata que cabe, quando ela não está em `picks`. */
+  cheapest_within_budget: BuildConfigOut | null
   /** O passo seguinte à melhor opção, acima do orçamento. */
   next_upgrade: NextUpgradeOut | null
   configs: BuildConfigOut[]

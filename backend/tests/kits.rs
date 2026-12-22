@@ -54,6 +54,7 @@ fn catalog(kit_cents: u64, loose_cpu: bool) -> Catalog {
             name: "Kit".to_owned(),
             component_ids: vec![board, cpu],
             risks: Vec::new(),
+            risk_summary: None,
             accepts: Vec::new(),
         }],
         prices,
@@ -144,6 +145,7 @@ fn a_kit_needs_a_cpu_and_a_motherboard_once_each() {
         name: "Kit".to_owned(),
         component_ids,
         risks: Vec::new(),
+        risk_summary: None,
         accepts: Vec::new(),
     };
     assert!(kit(vec![ids[0].clone()]).validate(&components).is_err());
@@ -168,6 +170,7 @@ fn risky(catalog: Catalog, accepts: &[&str]) -> Catalog {
     }
     let mut kits = catalog.kits.clone();
     kits[0].risks = vec!["Pergunte o tamanho da placa.".to_owned()];
+    kits[0].risk_summary = Some("tamanho da placa não informado".to_owned());
     kits[0].accepts = accepts.iter().map(|&code| code.to_owned()).collect();
     let mut prices = catalog.prices.clone();
     for price in &mut prices {
@@ -220,6 +223,7 @@ fn only_missing_data_can_be_accepted_and_only_with_the_risk_written() {
     let kit = |accepts: &[&str], risks: &[&str]| Kit {
         risks: risks.iter().map(|&text| text.to_owned()).collect(),
         accepts: accepts.iter().map(|&code| code.to_owned()).collect(),
+        risk_summary: (!risks.is_empty()).then(|| "aviso".to_owned()),
         ..base.kits[0].clone()
     };
     let valid = |kit: Kit| kit.validate(&base.components).is_ok();
@@ -227,6 +231,27 @@ fn only_missing_data_can_be_accepted_and_only_with_the_risk_written() {
     assert!(!valid(kit(&["cpu_beta_bios_only"], &[])));
     assert!(!valid(kit(&["socket_mismatch"], &["Aviso."])));
     assert!(!valid(kit(&[], &[" "])));
+}
+
+/// Aba, linha e próximo passo mostram o preço com o resumo do risco: sem ele, o preço sairia sozinho.
+#[test]
+fn a_risk_always_comes_with_a_short_version() {
+    let base = catalog(1, true);
+    let valid = |risks: &[&str], summary: Option<&str>| {
+        Kit {
+            risks: risks.iter().map(|&text| text.to_owned()).collect(),
+            risk_summary: summary.map(str::to_owned),
+            ..base.kits[0].clone()
+        }
+        .validate(&base.components)
+        .is_ok()
+    };
+    assert!(valid(&["Aviso."], Some("aviso")));
+    assert!(valid(&[], None));
+    assert!(!valid(&["Aviso."], None));
+    assert!(!valid(&["Aviso."], Some(" ")));
+    assert!(!valid(&["Aviso."], Some(&"a".repeat(81))));
+    assert!(!valid(&[], Some("aviso")));
 }
 
 /// Os kits do catálogo só entram com o risco escrito, e o modo seguro continua sem nada por confirmar.

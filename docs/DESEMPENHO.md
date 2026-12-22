@@ -70,13 +70,25 @@ O que ficou de fora, de propósito:
 
 ## Opções
 
-- **Mais barato:** o menor total entre as recomendadas que respeitam o mínimo de SSD.
+- **Mais em conta** (`cheapest`): o menor preço que respeita o mínimo de SSD e ainda serve para o mesmo que o melhor:
+  - tem pelo menos 60% da nota dele, ou fica a menos de 6 pontos;
+  - em jogos, tem placa de vídeo se o melhor tem uma (vale também para o equilibrado);
+  - custa pelo menos 10% a menos, a não ser que seja o PC mais barato de todos;
+  - não traz mais avisos de risco que o melhor. Só se nada assim servir entra um com mais avisos.
+
+  A regra anterior era o menor total entre as recomendadas. No modo Econômico, dava o mesmo PC de R$ 846, com processador de
+  2012 e vendedor nota 2,7, para quem tinha R$ 900 e para quem tinha R$ 20.000. Os números são editoriais: com 60%, quem tem
+  R$ 10.000 vê o PC de R$ 3.494 com RX 580, 16 GB e 480 GB; com 50%, veria um com SSD de 120 GB. O catálogo não guarda a nota
+  dos vendedores em campo próprio, só no texto do risco dos kits, então o que conta é o número de avisos.
 - **Melhor até R$ X:** a maior nota dentro do orçamento, desde que cada ponto a mais custe até R$ 1.000; em empate, o menor
   preço. Sem esse teto, a R$ 10.000 o melhor trocava a RTX 5060 por uma RTX 4060 em um PC R$ 2.972 mais caro, por 2 pontos.
 - **Equilibrado:** o que rende mais pelo que custa entre os dois, com 16 GB de RAM e 480 GB de SSD. Numa reta de preço e
-  nota entre o mais barato e o melhor, é o PC que fica mais acima dela. Abaixo da reta, ir direto ao melhor seria melhor
+  nota entre o mais em conta e o melhor, é o PC que fica mais acima dela. Abaixo da reta, ir direto ao melhor seria melhor
   negócio, então não há equilibrado. A regra anterior, a maior nota até a metade do caminho, escolhia um PC para jogos de
   R$ 3.055 com RX 550 quando outro, de R$ 3.510, tinha RX 580.
+
+O PC mais barato de todos não some: quando não é opção, sai em `cheapest_within_budget`, e o site o mostra em uma linha, com o
+risco, o preço e o link.
 
 Só entram montagens recomendadas, o que no modo Econômico inclui as de kit com risco avisado (`docs/API_CONTRACT.md`). Uma opção só aparece se a nota for maior que a da anterior, então pode haver uma ou duas.
 

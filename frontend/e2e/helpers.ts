@@ -9,6 +9,7 @@ export interface PageInfo {
 
 export interface RecommendSummary {
   picks: Array<{ kind: string; config: { id: string; total_price_cents: number | null; owned_component_ids?: string[]; cpu: { id: string; short_name: string }; kit: { component_ids: string[]; risks: string[] } | null } }>
+  cheapest_within_budget: { id: string; total_price_cents: number | null; kit: { risks: string[] } | null } | null
   cheapest_available: { total_price_cents: number | null; owned_component_ids?: string[] } | null
   configs: Array<{
     id: string
@@ -86,7 +87,7 @@ export function collectPageErrors(page: Page): string[] {
 
 /** A folha da opção aberta (ou do PC mais barato, quando nada cabe no valor). */
 export function sheet(page: Page) {
-  return page.getByRole('article', { name: /^O (melhor PC|PC mais barato|PC equilibrado)/ })
+  return page.getByRole('article', { name: /^O (melhor PC|PC mais barato|PC mais em conta|PC equilibrado)/ })
 }
 
 /** Abre a lista completa, que fica recolhida abaixo das opções. */

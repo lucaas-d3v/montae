@@ -42,7 +42,14 @@ const COMPONENT_KEYS: &[&str] = &[
     "cpu_support",
     "included_cooler",
 ];
-const KIT_KEYS: &[&str] = &["id", "name", "component_ids", "risks", "accepts"];
+const KIT_KEYS: &[&str] = &[
+    "id",
+    "name",
+    "component_ids",
+    "risks",
+    "risk_summary",
+    "accepts",
+];
 const PAIR_KEYS: &[&str] = &["id", "pair_of"];
 /// Final do id de preço de dois pentes: `/r/{id}` leva ao mesmo anúncio.
 const PAIR_PRICE_SUFFIX: &str = "-x2";
@@ -581,6 +588,7 @@ fn parse_kits(
                 name: require_string(data, "name", &context)?,
                 component_ids: strings("component_ids", true)?,
                 risks: strings("risks", false)?,
+                risk_summary: optional_string(data, "risk_summary", &context)?,
                 accepts: strings("accepts", false)?,
             };
             kit.validate(components)

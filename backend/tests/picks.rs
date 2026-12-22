@@ -2,17 +2,22 @@
 
 mod common;
 
-use common::without_risky_kits;
+use common::{RECOMMEND, post_json, without_risky_kits};
+use montador_backend::api::app::build_app_with_clock;
+use montador_backend::api::cors::AllowedOrigins;
+use montador_backend::api::limits::SearchLimiter;
 use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
+use montador_backend::clock::Clock;
 use montador_backend::config::default_catalog_path;
 use montador_backend::domain::enums::{CompatStatus, ComponentType, RecommendationStatus, Usage};
 use montador_backend::domain::mount::MountRequest;
 use montador_backend::domain::price::parse_utc_micros;
 use montador_backend::mounting::generator::{Candidate, DEFAULT_MAX_COMBOS, search_at};
 use montador_backend::mounting::picks::{
-    Pick, PickKind, choose, next_upgrade, score, without_risk,
+    Pick, PickKind, cheapest, cheapest_left_out, choose, next_upgrade, score, without_risk,
 };
+use serde_json::json;
 
 fn shipped() -> Catalog {
     load_catalog_or_unavailable(&default_catalog_path()).unwrap()
@@ -81,9 +86,8 @@ fn larger_budgets_reach_a_better_graphics_card() {
             .2
             .contains("gpu-msi-rtx5060-ventus-2x-oc")
     );
-    // O mais barato fica no vídeo integrado e no cooler da caixa.
-    assert!(options[0].2.contains("cpu-amd-ryzen-3-3200g"));
-    assert!(!options[0].2.contains("gpu-") && !options[0].2.contains("cooler-"));
+    // O mais em conta também é um PC para jogos: o de vídeo integrado, mais barato de todos, fica fora das opções.
+    assert!(options.iter().all(|option| option.2.contains("gpu-")));
 }
 
 #[test]
@@ -245,8 +249,6 @@ fn for_work_a_card_only_comes_with_a_cpu_that_needs_one() {
             .collect();
         let work = choose(&recommended, Usage::Work);
         let games = choose(&recommended, Usage::Games);
-        // O mais barato é o mesmo: o uso só muda o que conta como melhor.
-        assert_eq!(work[0].candidate.id, games[0].candidate.id);
         let best = |picks: &[Pick<'_, '_>], usage| {
             score(&picks.last().unwrap().candidate.selection, usage).unwrap()
         };
@@ -331,4 +333,152 @@ fn the_part_of_the_card_the_cpu_holds_back_scores_nothing() {
         points("cpu-amd-ryzen-5-5500", "gpu-msi-rtx5060-ventus-2x-oc"),
         10 * 6 + 6 * 2 + 20
     );
+}
+
+/// Conta feita à parte da de `choose`: cada opção serve para o que a pessoa pediu, e o PC mais barato que cabe
+/// nunca some da resposta.
+#[test]
+fn every_option_is_useful_and_the_cheapest_pc_is_never_hidden() {
+    let catalog = shipped();
+    let now = parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap();
+    let risks = |c: &Candidate<'_>| c.kit.map_or(0, |kit| kit.risks.len());
+    let (mut left_out, mut alone) = (0, 0);
+    for store_sold_only in [false, true] {
+        for pay_with_pix in [false, true] {
+            let request = MountRequest {
+                store_sold_only,
+                pay_with_pix,
+                ..MountRequest::new(2_000_000)
+            };
+            // Uma busca só: as que cabem em cada valor são o começo desta lista.
+            let found = search_at(&catalog, &request, DEFAULT_MAX_COMBOS, now).unwrap();
+            let all: Vec<&Candidate<'_>> = found
+                .candidates
+                .iter()
+                .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+                .collect();
+            for budget in (80_000..=1_200_000).step_by(20_000).chain([2_000_000]) {
+                let fits = &all[..all.partition_point(|c| c.total_cents.unwrap() <= budget)];
+                let Some(floor) = cheapest(fits) else {
+                    continue;
+                };
+                for usage in [Usage::Games, Usage::Work] {
+                    let context = format!("{store_sold_only} {pay_with_pix} {usage:?} {budget}");
+                    let picks = choose(fits, usage);
+                    let shown = picks.iter().any(|pick| pick.candidate.id == floor.id);
+                    let rest = cheapest_left_out(fits, &picks);
+                    assert_eq!(
+                        rest.map(|c| &c.id),
+                        (!shown).then_some(&floor.id),
+                        "{context}"
+                    );
+                    left_out += u32::from(!shown);
+
+                    let best = picks.last().unwrap().candidate;
+                    let points = |c: &Candidate<'_>| score(&c.selection, usage).unwrap();
+                    let useful = |c: &Candidate<'_>| {
+                        (points(c) * 10 >= points(best) * 6 || points(best) - points(c) < 6)
+                            && (usage == Usage::Work
+                                || best.selection.gpu.is_none()
+                                || c.selection.gpu.is_some())
+                    };
+                    for pick in &picks {
+                        assert!(useful(pick.candidate), "{context}: {}", pick.candidate.id);
+                    }
+                    let outpaced = |c: &Candidate<'_>| {
+                        c.selection.gpu.is_some_and(|gpu| {
+                            gpu.performance_tier > c.selection.cpu.performance_tier.map(|t| t + 4)
+                        })
+                    };
+                    let saves = |c: &Candidate<'_>| {
+                        c.total_cents.unwrap() * 10 <= best.total_cents.unwrap() * 9
+                    };
+                    let mut others = fits
+                        .iter()
+                        .filter(|c| !outpaced(c) && saves(c) && points(c) < points(best))
+                        .filter(|c| useful(c));
+                    let low = &picks[0];
+                    if low.kind != PickKind::Cheapest {
+                        assert_eq!(picks.len(), 1, "{context}");
+                        assert!(others.next().is_none(), "{context}");
+                        alone += 1;
+                        continue;
+                    }
+                    if picks.len() == 1 {
+                        continue;
+                    }
+                    let low = low.candidate;
+                    assert!(saves(low) || low.id == floor.id, "{context}");
+                    // Mais avisos de risco que a melhor, só se nada com menos servir.
+                    let calmer = others.find(|c| risks(c) <= risks(best));
+                    assert!(
+                        risks(low) <= risks(best) || calmer.is_none(),
+                        "{context}: {}",
+                        low.id
+                    );
+                    if let Some(calmer) = calmer {
+                        assert!(low.total_cents <= calmer.total_cents, "{context}");
+                    }
+                }
+            }
+        }
+    }
+    assert!(left_out > 100 && alone > 0, "{left_out} {alone}");
+}
+
+/// O caso que motivou a regra: o kit de 2012 aparecia em destaque para quem tinha R$ 20.000.
+#[test]
+fn the_cheapest_pc_is_only_an_option_for_who_has_little_money() {
+    let catalog = shipped();
+    let now = parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap();
+    let cheapest_is_an_option = |budget, usage| {
+        let found = search_at(
+            &catalog,
+            &MountRequest::new(budget),
+            DEFAULT_MAX_COMBOS,
+            now,
+        );
+        let found = found.unwrap();
+        let recommended: Vec<&Candidate<'_>> = found
+            .candidates
+            .iter()
+            .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+            .collect();
+        cheapest_left_out(&recommended, &choose(&recommended, usage)).is_none()
+    };
+    for usage in [Usage::Games, Usage::Work] {
+        assert!(cheapest_is_an_option(90_000, usage));
+        for budget in [400_000, 600_000, 1_000_000, 2_000_000] {
+            assert!(!cheapest_is_an_option(budget, usage), "{usage:?} {budget}");
+        }
+    }
+}
+
+/// A resposta traz o PC mais barato fora das opções, com o risco curto e o longo; quando ele é opção, `null`.
+#[tokio::test]
+async fn the_answer_carries_the_cheapest_pc_apart_from_the_options() {
+    let catalog = shipped();
+    let now = parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap();
+    let app = build_app_with_clock(
+        catalog,
+        AllowedOrigins::default(),
+        SearchLimiter::default(),
+        Clock::Fixed(now),
+    );
+    let rich = post_json(&app, RECOMMEND, json!({"budget_cents": 1_000_000})).await;
+    let rich = rich.json();
+    let apart = &rich["cheapest_within_budget"];
+    let total = |config: &serde_json::Value| config["total_price_cents"].as_u64().unwrap();
+    for pick in rich["picks"].as_array().unwrap() {
+        assert_ne!(pick["config"]["id"], apart["id"]);
+        assert!(total(&pick["config"]) > total(apart));
+    }
+    assert_eq!(total(apart), total(&rich["configs"][0]));
+    assert!(!apart["kit"]["risks"].as_array().unwrap().is_empty());
+    assert!(apart["kit"]["risk_summary"].is_string());
+
+    let tight = post_json(&app, RECOMMEND, json!({"budget_cents": 90_000})).await;
+    let tight = tight.json();
+    assert!(tight["cheapest_within_budget"].is_null());
+    assert_eq!(tight["picks"][0]["config"]["id"], apart["id"]);
 }

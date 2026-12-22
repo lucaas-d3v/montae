@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { BuildConfigOut, ComponentOut, MountRecommendResponse, PageInfoOut, PickKind } from '../../api/dto'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
@@ -8,12 +9,12 @@ import { formatBRL } from '../../lib/money'
 import type { BuildSlots } from '../build/buildReducer'
 import { CompareView, type CompareEntry } from './CompareView'
 import { ConfigCard } from './ConfigCard'
-import { suggestBudget } from './configHelpers'
+import { configComponentIds, suggestBudget } from './configHelpers'
 import { NextUpgrade } from './NextUpgrade'
 import { Picks } from './Picks'
 import { PickSheet } from './PickSheet'
-import { wholeReais } from './pickSummary'
-import type { Buying } from '../../lib/url'
+import { riskText, wholeReais } from './pickSummary'
+import { listPath, type Buying } from '../../lib/url'
 import styles from './RecommendResults.module.css'
 
 const MAX_COMPARE = 2
@@ -45,6 +46,19 @@ function offset(info: PageInfoOut): number {
 
 function plural(count: number, one: string, many: string): string {
   return `${count.toLocaleString('pt-BR')} ${count === 1 ? one : many}`
+}
+
+/** O PC mais barato que cabe, quando ele não serve de opção: existe, tem preço e tem link, mas não é destaque. */
+function CheapestLine({ config, budgetCents, buying }: { config: BuildConfigOut; budgetCents: number; buying: Buying }) {
+  if (config.total_price_cents === null) return null
+  const owned = config.owned_component_ids
+  const toBuy = configComponentIds(config).filter((id) => !owned.includes(id))
+  return (
+    <p className={styles.spare}>
+      Quer só o mais barato? {config.cpu.short_name} {config.gpu ? `com ${config.gpu.short_name}` : 'sem placa de vídeo'}. {riskText(config)} {owned.length > 0 ? 'Falta comprar' : 'Sai por'}{' '}
+      <span className="num">{formatBRL(config.total_price_cents)}</span>. <Link to={listPath(toBuy, owned, budgetCents, buying)}>Ver o PC mais barato</Link>
+    </p>
+  )
 }
 
 /** Sobra de pelo menos 10% sem próximo passo que compense; `null` nos demais casos. */
@@ -126,6 +140,7 @@ export function RecommendResults({
       </p>
 
       {data.picks.length > 0 ? <Picks picks={data.picks} selected={pick} budgetCents={budgetCents} catalogById={catalogById} buying={buying} onSelect={onPick} onEdit={onEdit} onSwap={onSwap} /> : null}
+      {data.cheapest_within_budget ? <CheapestLine config={data.cheapest_within_budget} budgetCents={budgetCents} buying={buying} /> : null}
       {data.next_upgrade ? <NextUpgrade upgrade={data.next_upgrade} budgetCents={budgetCents} onSuggest={onSuggest} /> : null}
       {spare !== null ? (
         <p className={styles.spare}>
@@ -138,7 +153,8 @@ export function RecommendResults({
           <div className={styles.sectionHead}>
             <h2 id="titulo-minimo">Com {wholeReais(budgetCents)} ainda não dá</h2>
             <p className={styles.sectionHint}>
-              {cheapest.owned_component_ids.length > 0 ? 'Com o que você já tem, completar o PC custa pelo menos' : 'O PC completo mais barato que conseguimos confirmar custa'} {formatBRL(cheapest.total_price_cents)}. Faltam {formatBRL(cheapest.total_price_cents - budgetCents)}.
+              {riskText(cheapest) ? `O mais barato leva um kit. ${riskText(cheapest)} ` : null}
+              {cheapest.owned_component_ids.length > 0 ? 'Com o que você já tem, completar o PC custa pelo menos' : riskText(cheapest) ? 'O PC completo custa' : 'O PC completo mais barato que conseguimos confirmar custa'} {formatBRL(cheapest.total_price_cents)}. Faltam {formatBRL(cheapest.total_price_cents - budgetCents)}.
             </p>
           </div>
           <PickSheet title="O PC mais barato" headingLevel={3} config={cheapest} budgetCents={budgetCents} catalogById={catalogById} buying={buying} onEdit={() => onEdit(cheapest)} onSwap={onSwap} />

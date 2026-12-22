@@ -1,4 +1,4 @@
-//! As opções em destaque: a mais barata, a equilibrada e a melhor dentro do orçamento.
+//! As opções em destaque: a mais em conta, a equilibrada e a melhor dentro do orçamento.
 //!
 //! Só montagens recomendadas entram aqui, então compatibilidade, fonte, estoque e validade já foram
 //! conferidas. A nota compara montagens entre si e nunca aparece como medição de desempenho: usa a
@@ -50,6 +50,12 @@ const UPGRADE_MAX_OVER_PERCENT: u128 = 50;
 /// Quanto cada ponto a mais pode custar na `Best`. Sem esse teto, a R$ 10.000 ela trocava uma montagem por
 /// outra R$ 2.972 mais cara e com placa de vídeo pior, por 2 pontos.
 const MAX_CENTS_PER_POINT: i128 = 100_000;
+/// Quanto da nota da `Best` a `Cheapest` precisa entregar. Sem esse piso, quem tinha R$ 20.000 via em destaque um
+/// PC de R$ 846 que não serve para o que ela pediu. Menos de `UPGRADE_MIN_POINTS` de diferença também passa: entre
+/// PCs simples, uma troca de SSD já pesa mais do que isso na proporção.
+const CHEAPEST_MIN_SCORE_PERCENT: i128 = 60;
+/// Quanto a `Cheapest` precisa custar a menos que a `Best`. Por menos que isso, não é outra opção.
+const CHEAPEST_MIN_SAVING_PERCENT: i128 = 10;
 const BALANCED_MIN_RAM_GB: u32 = 16;
 const BALANCED_MIN_STORAGE_GB: u32 = 480;
 
@@ -163,77 +169,122 @@ pub fn cheapest<'c, 'a>(candidates: &[&'c Candidate<'a>]) -> Option<&'c Candidat
         .copied()
 }
 
+/// Quantos avisos de risco a pessoa aceita ao comprar esta montagem.
+fn risks(candidate: &Candidate<'_>) -> usize {
+    candidate.kit.map_or(0, |kit| kit.risks.len())
+}
+
 /// Escolhe até três montagens, da mais barata para a mais cara. `recommended` vem em ordem crescente de
 /// total; por isso, em empate, a primeira encontrada é a mais barata.
 ///
-/// - `Cheapest`: o menor total.
 /// - `Best`: a maior nota, desde que cada ponto a mais custe até `MAX_CENTS_PER_POINT`.
+/// - `Cheapest`: a mais em conta que ainda serve para o mesmo que a `Best`: pelo menos
+///   `CHEAPEST_MIN_SCORE_PERCENT` da nota dela, ou quase a mesma nota, e, em jogos, com placa de vídeo se ela tem uma. Precisa custar
+///   `CHEAPEST_MIN_SAVING_PERCENT` a menos, a não ser que seja a montagem mais barata de todas. Entre as que
+///   servem, passa na frente a que não traz mais avisos de risco que a `Best`.
 /// - `Balanced`: com pelo menos 16 GB de RAM e 480 GB de SSD, a que mais passa da nota que o mesmo gasto daria
-///   no caminho reto entre a mais barata e a melhor. Abaixo dessa reta, seria pior negócio que a melhor.
+///   no caminho reto entre as outras duas. Abaixo dessa reta, seria pior negócio que a melhor.
+///
+/// A montagem mais barata de todas, quando não serve de destaque, sai em [`cheapest_left_out`].
 ///
 /// Montagem com placa de vídeo além do processador só entra se não houver outra: é o caso de quem já tem ou
 /// fixou essas peças. Uma opção só aparece se a nota for maior que a da anterior: pagar mais sem ganhar nada
 /// não é opção.
 pub fn choose<'c, 'a>(recommended: &[&'c Candidate<'a>], usage: Usage) -> Vec<Pick<'c, 'a>> {
     let recommended = enough_storage(recommended, usage);
-    let Some(cheapest) = cheapest(&recommended) else {
+    let Some(floor) = cheapest(&recommended) else {
         return Vec::new();
     };
-    let mut picks = vec![Pick {
+    let only_floor = vec![Pick {
         kind: PickKind::Cheapest,
-        candidate: cheapest,
+        candidate: floor,
     }];
     let measure = |candidate: &'c Candidate<'a>| {
         let points = i128::from(score(&candidate.selection, usage)?);
         let cents = i128::try_from(candidate.total_cents?).ok()?;
         Some((points, cents, candidate))
     };
-    let Some((floor, low, _)) = measure(cheapest) else {
-        return picks;
+    let Some((floor_points, floor_cents, _)) = measure(floor) else {
+        return only_floor;
     };
-    let none_keeps_up = outpaced(cheapest);
+    let none_keeps_up = outpaced(floor);
     let options: Vec<(i128, i128, &'c Candidate<'a>)> = recommended
         .iter()
         .filter(|candidate| none_keeps_up || !outpaced(candidate))
         .filter_map(|&candidate| measure(candidate))
-        .filter(|(points, _, _)| *points > floor)
         .collect();
     // O primeiro dos maiores: `max_by_key` ficaria com o último, o mais caro.
     let top = |value: &dyn Fn(i128, i128) -> i128,
-               accepts: &dyn Fn(i128, &Selection<'_>) -> bool| {
+               accepts: &dyn Fn(i128, i128, &Selection<'_>) -> bool| {
         options
             .iter()
-            .filter(|(points, _, candidate)| accepts(*points, &candidate.selection))
+            .filter(|(points, cents, candidate)| accepts(*points, *cents, &candidate.selection))
             .min_by_key(|(points, cents, _)| std::cmp::Reverse(value(*points, *cents)))
             .copied()
     };
     let worth = |points: i128, cents: i128| points * MAX_CENTS_PER_POINT - cents;
-    let Some((best_points, best_cents, best)) = top(&worth, &|_, _| true)
-        .filter(|(points, cents, _)| worth(*points, *cents) > worth(floor, low))
+    let Some((best_points, best_cents, best)) = top(&worth, &|points, _, _| points > floor_points)
+        .filter(|(points, cents, _)| worth(*points, *cents) > worth(floor_points, floor_cents))
     else {
-        return picks;
+        return only_floor;
     };
-    let above_the_line = |points: i128, cents: i128| {
-        (points - floor) * (best_cents - low) - (best_points - floor) * (cents - low)
+
+    let same_job = |selection: &Selection<'_>| {
+        usage != Usage::Games || best.selection.gpu.is_none() || selection.gpu.is_some()
     };
-    let roomy = |points: i128, selection: &Selection<'_>| {
-        points < best_points
-            && capacity_gb(selection.ram) >= BALANCED_MIN_RAM_GB
-            && capacity_gb(selection.storage) >= BALANCED_MIN_STORAGE_GB
-    };
-    if let Some((points, cents, balanced)) = top(&above_the_line, &roomy)
-        && above_the_line(points, cents) > 0
-    {
+    let mut cheaper = options.iter().filter(|(points, cents, candidate)| {
+        let saves = cents * 100 <= best_cents * (100 - CHEAPEST_MIN_SAVING_PERCENT)
+            || (std::ptr::eq(*candidate, floor) && *cents < best_cents);
+        saves
+            && (points * 100 >= best_points * CHEAPEST_MIN_SCORE_PERCENT
+                || best_points - points < i128::from(UPGRADE_MIN_POINTS))
+            && same_job(&candidate.selection)
+    });
+    let any = cheaper.clone().next();
+    let low = cheaper
+        .find(|(_, _, candidate)| risks(candidate) <= risks(best))
+        .or(any);
+
+    let mut picks = Vec::with_capacity(3);
+    if let Some(&(low_points, low_cents, cheapest)) = low {
         picks.push(Pick {
-            kind: PickKind::Balanced,
-            candidate: balanced,
+            kind: PickKind::Cheapest,
+            candidate: cheapest,
         });
+        let above_the_line = |points: i128, cents: i128| {
+            (points - low_points) * (best_cents - low_cents)
+                - (best_points - low_points) * (cents - low_cents)
+        };
+        let roomy = |points: i128, cents: i128, selection: &Selection<'_>| {
+            (low_points + 1..best_points).contains(&points)
+                && cents > low_cents
+                && same_job(selection)
+                && capacity_gb(selection.ram) >= BALANCED_MIN_RAM_GB
+                && capacity_gb(selection.storage) >= BALANCED_MIN_STORAGE_GB
+        };
+        if let Some((points, cents, balanced)) = top(&above_the_line, &roomy)
+            && above_the_line(points, cents) > 0
+        {
+            picks.push(Pick {
+                kind: PickKind::Balanced,
+                candidate: balanced,
+            });
+        }
     }
     picks.push(Pick {
         kind: PickKind::Best,
         candidate: best,
     });
     picks
+}
+
+/// A montagem mais barata, quando ela não está entre as opções em destaque: a resposta não pode esconder que
+/// dá para gastar menos.
+pub fn cheapest_left_out<'c, 'a>(
+    recommended: &[&'c Candidate<'a>],
+    picks: &[Pick<'c, 'a>],
+) -> Option<&'c Candidate<'a>> {
+    cheapest(recommended).filter(|floor| !picks.iter().any(|pick| pick.candidate.id == floor.id))
 }
 
 /// O próximo passo acima do orçamento.

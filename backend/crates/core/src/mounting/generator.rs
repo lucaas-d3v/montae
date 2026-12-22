@@ -278,6 +278,7 @@ impl<'a> Part<'a> {
         currency: Currency,
         now: i64,
         owned: bool,
+        pay_with_pix: bool,
     ) -> Self {
         let (watts, power_missing) = match power_contribution(component) {
             PowerContribution::Published { watts, .. } | PowerContribution::Allowance { watts } => {
@@ -285,7 +286,7 @@ impl<'a> Part<'a> {
             }
             PowerContribution::Missing => (0, true),
         };
-        let price = catalog.price_for(&component.id, currency, now);
+        let price = catalog.offer_for(&component.id, currency, pay_with_pix, now);
         let stale = price.and_then(|price| catalog.price_freshness(price, now))
             == Some(PriceFreshness::Stale);
         let unavailable = price.is_some_and(|price| price.in_stock == Some(false));
@@ -302,7 +303,7 @@ impl<'a> Part<'a> {
             cents: if owned {
                 0
             } else {
-                price.map_or(0, |price| price.price_cents)
+                price.map_or(0, |price| price.cents_when(pay_with_pix))
             },
             price_missing: !owned && price.is_none(),
             stale: !owned && stale,
@@ -327,6 +328,7 @@ fn parts_of<'a>(
     currency: Currency,
     now: i64,
     owned_ids: &HashSet<&str>,
+    pay_with_pix: bool,
 ) -> Vec<Part<'a>> {
     catalog
         .components_of_type(component_type)
@@ -337,6 +339,7 @@ fn parts_of<'a>(
                 currency,
                 now,
                 owned_ids.contains(component.id.as_str()),
+                pay_with_pix,
             )
         })
         .collect()
@@ -472,8 +475,18 @@ impl<'a> Space<'a> {
         now: i64,
         pins: &[&Component],
         owned_ids: &HashSet<&str>,
+        pay_with_pix: bool,
     ) -> Self {
-        let parts = |component_type| parts_of(catalog, component_type, currency, now, owned_ids);
+        let parts = |component_type| {
+            parts_of(
+                catalog,
+                component_type,
+                currency,
+                now,
+                owned_ids,
+                pay_with_pix,
+            )
+        };
         let mut cpus = parts(ComponentType::Cpu);
         let mut motherboards = parts(ComponentType::Motherboard);
         let mut rams = parts(ComponentType::Ram);
@@ -993,7 +1006,14 @@ pub fn search_at<'a>(
         }
     }
 
-    let space = Space::new(catalog, request.currency, now_utc_micros, &pins, &owned_ids);
+    let space = Space::new(
+        catalog,
+        request.currency,
+        now_utc_micros,
+        &pins,
+        &owned_ids,
+        request.pay_with_pix,
+    );
     // Reservar evita realocar e copiar a lista enquanto ela cresce.
     let mut out = Collector {
         candidates: Vec::with_capacity(space.capacity(max_combos)),
@@ -1092,6 +1112,7 @@ fn calculate_costs<'a>(
     currency: Currency,
     now_utc_micros: i64,
     owned_ids: &HashSet<&str>,
+    pay_with_pix: bool,
 ) -> Costs<'a> {
     let mut subtotal = Money::new(0, currency);
     let mut missing = Vec::new();
@@ -1107,7 +1128,8 @@ fn calculate_costs<'a>(
         if owned_ids.contains(component.id.as_str()) {
             continue;
         }
-        let Some(price) = catalog.price_for(&component.id, currency, now_utc_micros) else {
+        let Some(price) = catalog.offer_for(&component.id, currency, pay_with_pix, now_utc_micros)
+        else {
             missing.push(component.id.as_str());
             if catalog.has_price_in_other_currency(&component.id, currency) {
                 incomparable.push(component.id.as_str());
@@ -1115,7 +1137,10 @@ fn calculate_costs<'a>(
             continue;
         };
         subtotal = subtotal
-            .checked_add(Money::new(u128::from(price.price_cents), currency))
+            .checked_add(Money::new(
+                u128::from(price.cents_when(pay_with_pix)),
+                currency,
+            ))
             .expect("o preço selecionado está na moeda do subtotal");
         let state = catalog.price_freshness(price, now_utc_micros);
         match state {
@@ -1238,6 +1263,7 @@ pub fn materialize<'a>(
         request.currency,
         now_utc_micros,
         &owned_ids,
+        request.pay_with_pix,
     );
     let financial = financial_status(
         costs.total.map(|total| total.amount_cents),

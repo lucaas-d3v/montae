@@ -4,6 +4,7 @@ import type { BuildConfigOut, ComponentOut, PsuAdequacy } from '../../api/dto'
 import { offerHref } from '../../api/client'
 import { Icon } from '../../components/ui/Icon'
 import { formatDateBR } from '../../lib/dates'
+import { inSentence } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { importText, priceNotice } from '../catalog/price'
@@ -25,6 +26,8 @@ interface PickSheetProps {
   headingLevel?: 2 | 3
   /** Versão de amostra da home: sem links de loja nem ações. */
   sample?: boolean
+  /** A montagem foi somada pelo preço no PIX, e `catalogById` também está nele. */
+  payWithPix?: boolean
   onEdit?: () => void
   /** Troca uma peça e mantém as outras: recebe as que vão comprar e as que a pessoa já tem. */
   onSwap?: (toBuy: string[], owned: string[]) => void
@@ -45,7 +48,7 @@ function PriceBar({ rows, totalCents }: { rows: readonly SheetRow[]; totalCents:
         ))}
       </div>
       <p className={styles.barText}>
-        De cada R$ 100, R$ {Math.round((largest.cents / totalCents) * 100)} vão {article(largest.category)} {largest.category.toLowerCase()}.
+        De cada R$ 100, R$ {Math.round((largest.cents / totalCents) * 100)} vão {article(largest.category)} {inSentence(largest.category)}.
       </p>
     </div>
   )
@@ -95,7 +98,7 @@ function Row({ row, sample, cpuOwned, componentIds, catalogById, onSwap }: RowPr
       {sample ? null : (
         <span className={styles.store}>
           {canSwap ? (
-            <button ref={swapButton} type="button" className={styles.swapToggle} aria-expanded={swapping} aria-controls={optionsId} aria-label={`Trocar ${row.category.toLowerCase()}`} onClick={() => setSwapping(!swapping)}>
+            <button ref={swapButton} type="button" className={styles.swapToggle} aria-expanded={swapping} aria-controls={optionsId} aria-label={`Trocar ${inSentence(row.category)}`} onClick={() => setSwapping(!swapping)}>
               Trocar
             </button>
           ) : null}
@@ -128,7 +131,7 @@ function Row({ row, sample, cpuOwned, componentIds, catalogById, onSwap }: RowPr
 }
 
 /** A montagem como um orçamento de loja impresso em formulário contínuo. */
-export function PickSheet({ title, config, budgetCents, catalogById, headingLevel = 2, sample = false, onEdit, onSwap }: PickSheetProps) {
+export function PickSheet({ title, config, budgetCents, catalogById, headingLevel = 2, sample = false, payWithPix = false, onEdit, onSwap }: PickSheetProps) {
   const [copied, setCopied] = useState<string | null>(null)
   const rows = sheetRows(config, catalogById)
   const total = config.total_price_cents
@@ -189,13 +192,13 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
 
       <div className={styles.totals}>
         <p className={styles.total}>
-          <span>{config.owned_component_ids.length > 0 ? 'Falta comprar' : 'Total'}</span>
+          <span>{config.owned_component_ids.length > 0 ? 'Falta comprar' : 'Total'}{payWithPix ? ' no PIX' : ''}</span>
           <strong className="num">{total !== null ? formatBRL(total) : 'Sem preço completo'}</strong>
         </p>
         {pix ? (
           <p className={styles.pix}>
-            <span>Pagando no PIX</span>
-            <span className="num">{formatBRL(pix.cents)}</span>
+            <span>{payWithPix ? 'No cartão' : 'Pagando no PIX'}</span>
+            <span className="num">{formatBRL(payWithPix ? pix.cardCents : pix.cents)}</span>
           </p>
         ) : null}
         {left !== null && budgetCents !== null && !sample ? <p className={`${styles.left} num`}>{left >= 0 ? `Sobram ${formatBRL(left)} dos seus ${wholeReais(budgetCents)}.` : `São ${formatBRL(-left)} a mais do que os seus ${wholeReais(budgetCents)}.`}</p> : null}
@@ -213,7 +216,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
                 Editar na bancada
               </button>
             ) : null}
-            <button type="button" className={styles.secondary} onClick={() => void copy(listText(title, rows, total, window.location.href, notices), 'Lista copiada.')}>
+            <button type="button" className={styles.secondary} onClick={() => void copy(listText(title, rows, total, window.location.href, notices, payWithPix), 'Lista copiada.')}>
               <Icon name="clipboard" size={16} /> Copiar lista
             </button>
             <button type="button" className={styles.secondary} onClick={() => void share()}>

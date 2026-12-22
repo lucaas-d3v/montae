@@ -53,7 +53,7 @@ export function Component() {
         <h2 id="precos">Preços</h2>
         <p>Cada preço foi lido na página da loja ou informado por ela, na data indicada. Não é cotação em tempo real.</p>
         <p>Até {freshText}, o preço aparece sem aviso. Entre {freshText} e {windowText}, aparece com o aviso "Preço visto em DD/MM, confira na loja". Depois de {windowText}, a peça sai das recomendações.</p>
-        <p>O total usa o preço normal, e o valor no PIX aparece à parte. Em peça importada, o total já inclui o imposto estimado; o valor final aparece no pagamento da loja.</p>
+        <p>O total usa o preço normal, e o valor no PIX aparece à parte. Se você marcar que vai pagar no PIX, a conta e a escolha da loja passam a usar esse valor; a peça cuja loja não informa um entra pelo preço normal. Em peça importada, o total já inclui o imposto estimado; o valor final aparece no pagamento da loja.</p>
 
         <h2 id="lojas">Lojas e comissão</h2>
         <p>O Montaê não vende peças, não tem estoque e não recebe pagamentos. Os links passam por <code>/r/</code>, que conta o clique sem guardar IP nem dado pessoal e abre o anúncio.</p>

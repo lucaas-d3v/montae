@@ -53,7 +53,8 @@ export interface RealComponent {
   socket: string | null
   price_cents: number | null
   price_in_stock: boolean | null
-  prices: Array<{ id: string; store: string; url: string | null; price_cents: number; in_stock: boolean | null; origin: string | null }>
+  pix_price_id: string | null
+  prices: Array<{ id: string; store: string; url: string | null; price_cents: number; pix_price_cents: number | null; in_stock: boolean | null; origin: string | null }>
 }
 
 export async function realCatalog(request: APIRequestContext): Promise<{ components: RealComponent[]; catalog: { component_count: number; max_price_age_days: number } }> {

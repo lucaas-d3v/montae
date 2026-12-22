@@ -25,6 +25,9 @@ struct CheckRequest {
     /// Quais das peças escolhidas a pessoa já tem: ficam fora do total de `config`.
     #[serde(default)]
     owned_component_ids: Vec<String>,
+    /// O total de `config` pelo preço no PIX.
+    #[serde(default)]
+    pay_with_pix: bool,
 }
 
 #[derive(Serialize)]
@@ -81,6 +84,7 @@ pub fn check(catalog: &Catalog, headers: &HeaderMap, body: &[u8]) -> Result<Vec<
         catalog,
         &request.component_ids,
         &request.owned_component_ids,
+        request.pay_with_pix,
         now_utc_micros(),
     )
     .map_err(bench_error)?;

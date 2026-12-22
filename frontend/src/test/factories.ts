@@ -18,6 +18,7 @@ export function makeComponent(given: Partial<ComponentOut> = {}): ComponentOut {
     image_verified_at: null,
     included_cooler: null,
     price_id: null,
+    pix_price_id: null,
     price_cents: null,
     pix_price_cents: null,
     import_tax_cents: null,

@@ -7,6 +7,7 @@ import { resetStores, jsonResponse } from '../../test/helpers'
 import recommendFixture from '../../test/fixtures/recommend-500000.json'
 import reviewFixture from '../../test/fixtures/recommend-100000-review-only.json'
 import { configEyebrow, configLabel, configSlotRows, configToBuildSlots, configToOwnedSlots, countBenchMatches, suggestBudget } from './configHelpers'
+import { catalogWithPix } from '../catalog/price'
 import { listText, pixTotal, sheetRows } from './pickSummary'
 import { parseBuildConfig, parseCatalogResponse } from '../../api/guards'
 import catalogFixture from '../../test/fixtures/catalog.json'
@@ -69,6 +70,19 @@ describe('peças já tenho no resultado', () => {
       const paidCents = rows.filter((row) => !row.owned).reduce((sum, row) => sum + (row.cents ?? 0), 0)
       expect(pix.cents).toBeLessThanOrEqual(paidCents)
     }
+  })
+
+  it('no modo PIX, a folha usa a oferta do PIX e ainda sabe o total no cartão', () => {
+    const catalog = parseCatalogResponse(catalogFixture)
+    const byId = new Map(catalog.components.map((component) => [component.id, component]))
+    const rows = sheetRows(firstConfig, catalogWithPix(byId))
+    const sum = rows.reduce((total, row) => total + (row.cents ?? 0), 0)
+    const pix = pixTotal(rows)
+    expect(pix?.cents).toBe(sum)
+    expect(pix?.cardCents).toBeGreaterThan(sum)
+    // A loja mostrada é a da oferta escolhida para o PIX, que pode não ser a mais barata no cartão.
+    for (const row of rows) if (row.entry) expect(row.entry.price_id).toBe(byId.get(row.id)?.pix_price_id)
+    expect(listText('Título', rows, sum, 'https://exemplo.test/x', [], true)).toContain('Total no PIX: ')
   })
 
   it('resposta antiga sem owned_component_ids vale lista vazia', () => {

@@ -53,7 +53,9 @@ fn complete_builds_get_the_same_answer_as_the_engine() {
         assert_eq!(bench.gpu_length_unverified, config.gpu_length_unverified);
         assert_eq!(bench.psu_assessment.as_ref(), Some(&config.psu_assessment));
         assert!(bench.missing_component_types.is_empty());
-        let mut exact = exact_build(&catalog, &chosen, &[], now).unwrap().unwrap();
+        let mut exact = exact_build(&catalog, &chosen, &[], false, now)
+            .unwrap()
+            .unwrap();
         // Sem orçamento, nada passa dele; o resto é igual ao do motor.
         exact.financial_status = config.financial_status;
         exact.recommendation_status = config.recommendation_status;
@@ -455,7 +457,8 @@ fn exact_build_only_exists_for_a_complete_and_possible_list() {
     let catalog = standard();
     let now = 0;
     let all = ids(&["cpu1", "mb1", "ram1", "st1", "cooler1", "case1", "psu1"]);
-    let build = |list: &[String], owned: &[&str]| exact_build(&catalog, list, &ids(owned), now);
+    let build =
+        |list: &[String], owned: &[&str]| exact_build(&catalog, list, &ids(owned), false, now);
     let config = build(&all, &[]).unwrap().unwrap();
     assert_eq!(config.selected_components().len(), all.len());
     // A peça que a pessoa já tem fica na montagem, mas fora do total.
@@ -483,7 +486,10 @@ fn exact_build_only_exists_for_a_complete_and_possible_list() {
     let bench = assess(&catalog, &mismatched).unwrap();
     assert_eq!(bench.compatibility, Some(CompatStatus::Incompatible));
     assert!(bench.missing_component_types.is_empty());
-    assert_eq!(exact_build(&catalog, &mismatched, &[], now).unwrap(), None);
+    assert_eq!(
+        exact_build(&catalog, &mismatched, &[], false, now).unwrap(),
+        None
+    );
 }
 
 #[tokio::test]
@@ -506,6 +512,11 @@ async fn check_endpoint_returns_the_complete_build_with_the_owned_parts_free() {
     assert_eq!(
         total(json!({"component_ids": ["cpu1", "mb1"]})).await,
         serde_json::Value::Null
+    );
+    // Sem loja informando PIX, pagar no PIX não muda nada.
+    assert_eq!(
+        total(json!({"component_ids": parts, "pay_with_pix": true})).await,
+        280_000
     );
     let reply = post_json(
         &app,

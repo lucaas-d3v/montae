@@ -213,6 +213,7 @@ export function parseComponent(value: unknown, path = 'component'): ComponentOut
     image_verified_at: optStr(o, 'image_verified_at', path),
     included_cooler: parseIncludedCooler(o['included_cooler'], `${path}.included_cooler`),
     price_id: optStr(o, 'price_id', path),
+    pix_price_id: optStr(o, 'pix_price_id', path),
     price_cents: optNum(o, 'price_cents', path),
     pix_price_cents: optNum(o, 'pix_price_cents', path),
     import_tax_cents: optNum(o, 'import_tax_cents', path),

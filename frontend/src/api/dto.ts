@@ -91,6 +91,8 @@ export interface ComponentOut {
   included_cooler: IncludedCooler | null
   /** Oferta em destaque, a mesma que o motor soma. `null` dentro de montagens. */
   price_id: string | null
+  /** A oferta usada quando a pessoa paga no PIX; pode ser de outra loja. */
+  pix_price_id: string | null
   price_cents: number | null
   pix_price_cents: number | null
   /** Imposto estimado já somado em `price_cents`; `null` em oferta nacional. */
@@ -286,6 +288,8 @@ export interface MountRecommendRequest {
   must_use_existing?: string[]
   /** Peças que a pessoa já tem: fixas, mas custando zero no total. */
   owned_component_ids?: string[]
+  /** Soma e escolhe ofertas pelo preço no PIX. */
+  pay_with_pix?: boolean
 }
 
 /** `POST /api/v1/mount/check`: avaliação das peças escolhidas à mão, mesmo com a montagem incompleta. */

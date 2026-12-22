@@ -1,5 +1,5 @@
 import type { ComponentOut, ComponentType, PartOption } from '../../api/dto'
-import { CATEGORY_LABELS } from '../../lib/labels'
+import { CATEGORY_LABELS, inSentence } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
 import { usePartOptionsState } from '../build/usePartOptions'
 import { comparablePriceCents } from '../catalog/price'
@@ -62,7 +62,7 @@ export function SwapOptions({ id, row, componentIds, catalogById, onChoose }: Sw
               <button type="button" className={styles.swapOption} onClick={() => onChoose(component)}>
                 <span className={styles.swapName}>
                   {component.short_name}
-                  {missing.length > 0 ? <span className={styles.rowNote}>Vai precisar de {LIST.format(missing.map((type) => CATEGORY_LABELS[type].toLowerCase()))} à parte</span> : null}
+                  {missing.length > 0 ? <span className={styles.rowNote}>Vai precisar de {LIST.format(missing.map((type) => inSentence(CATEGORY_LABELS[type])))} à parte</span> : null}
                 </span>
                 <span className="num">{row.cents === null ? formatBRL(cents) : differenceText(cents - row.cents)}</span>
               </button>

@@ -121,8 +121,10 @@ estados estejam confirmados.
 O endpoint expõe os registros individuais de preço em `prices` e os campos do preço em destaque
 (`price_id`, `price_cents`, `pix_price_cents`, `import_tax_cents`, `price_currency`, `price_store`, `price_source`, `price_url`,
 `price_updated_at`, `price_freshness`, `price_in_stock`, `price_note`, `price_origin`). `pix_price_cents`
-é opcional (em centavos, `> 0` e `<= price_cents`) e apenas informativo: orçamento, subtotal, status
-financeiro e ordenação continuam usando sempre `price_cents`.
+é opcional (em centavos, `> 0` e `<= price_cents`). Orçamento, subtotal, status financeiro e ordenação usam
+`price_cents`, salvo se o pedido traz `pay_with_pix: true`: aí vale o preço no PIX nas ofertas que o informam e o normal
+nas demais, tanto para somar quanto para escolher a oferta. `pix_price_id` é a oferta escolhida nesse caso; pode ser de
+outra loja, e está em `prices`.
 
 Quando uma peça tem várias ofertas, o destaque e o motor usam a mais barata entre as que estão em estoque e dentro da
 validade; sem nenhuma assim, a mais barata das restantes. `price_id` identifica essa oferta em `/r/{price_id}`.
@@ -164,6 +166,7 @@ Campos:
 - `currency` (opcional): `BRL` (padrão), `USD` ou `EUR`. Não há conversão.
 - `must_use_existing` (opcional): lista de IDs do catálogo (no máximo um por categoria de montagem) que devem estar presentes em toda configuração gerada; o motor completa as demais peças com as mesmas regras. IDs inexistentes, repetidos, categoria repetida ou peça que não participa da montagem retornam `422 VALIDATION_ERROR`. Quando nenhuma montagem compatível combina todas as peças fixadas, retorna `422 NO_CONFIG_MATCH`.
 - `owned_component_ids` (opcional): lista de IDs do catálogo (no máximo um por categoria de montagem) das peças que a pessoa já tem. Elas também ficam fixas em toda configuração gerada, mas **custam zero**: `total_price_cents`, `financial_status`, a ordenação, `picks`, `cheapest_available` e a paginação consideram só o que falta comprar, e o orçamento vale só para esse restante. Falta de preço, preço vencido, preço em outra moeda ou falta de estoque **da peça já tenho** não impedem a recomendação nem entram nas listas de preço; compatibilidade, adequação da fonte e conflito de especificação continuam valendo para ela. As mesmas validações de `must_use_existing` valem (ID existente, um por categoria — contando as duas listas juntas — e peça que participa da montagem), e um ID presente nas duas listas retorna `422 VALIDATION_ERROR`. A peça nunca aparece com preço zero de loja: cada configuração traz `owned_component_ids` com os IDs dela (omitido quando a lista do pedido é vazia ou ausente, caso em que a resposta é idêntica à anterior a este campo).
+- `pay_with_pix` (opcional): booleano, padrão `false`. Orçamento, totais e escolha de oferta pelo preço no PIX.
 - `prefer_lower_price` (opcional): booleano, padrão `true`. Preservado para a
   ordenação/score; não altera os critérios de elegibilidade.
 - Campos desconhecidos são rejeitados com `422 VALIDATION_ERROR`.
@@ -705,7 +708,8 @@ Request:
 ```
 
 `component_ids` tem de 1 a 8 IDs do catálogo, no máximo um por categoria. `owned_component_ids` é opcional e diz quais
-delas a pessoa já tem: todas precisam estar em `component_ids`. Campos desconhecidos são rejeitados.
+delas a pessoa já tem: todas precisam estar em `component_ids`. `pay_with_pix` (opcional, padrão `false`) soma `config`
+pelo preço no PIX. Campos desconhecidos são rejeitados.
 
 Response `200`:
 

@@ -7,7 +7,7 @@ import { Button, ButtonLink } from '../../components/ui/Button'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { formatDateBR } from '../../lib/dates'
-import { CATEGORY_LABELS } from '../../lib/labels'
+import { CATEGORY_LABELS, inSentence } from '../../lib/labels'
 import { formatBRL, formatSignedBRL } from '../../lib/money'
 import { listPath, recommendPath } from '../../lib/url'
 import { useCatalog } from '../catalog/catalogStore'
@@ -36,7 +36,7 @@ function SlotRow({ entry, catalogLoading, covered }: { entry: ResolvedSlot; cata
         {entry.state === 'empty' ? (
           <>
             <span className={styles.slotEmptyTag}>{covered?.tag ?? 'Vazio'}</span>
-            <Link className={styles.slotPick} to={`/montar/pecas?tipo=${entry.slot}`} aria-label={`Escolher ${label.toLowerCase()}`}>
+            <Link className={styles.slotPick} to={`/montar/pecas?tipo=${entry.slot}`} aria-label={`Escolher ${inSentence(label)}`}>
               Escolher
             </Link>
           </>
@@ -47,14 +47,14 @@ function SlotRow({ entry, catalogLoading, covered }: { entry: ResolvedSlot; cata
         {entry.state === 'insufficient' && !catalogLoading ? <Badge tone="warning">Dados insuficientes</Badge> : null}
         {entry.state !== 'empty' ? (
           <span className={styles.slotActions}>
-            <Link className={styles.slotPick} to={`/montar/pecas?tipo=${entry.slot}`} aria-label={`Trocar ${label.toLowerCase()}`}>
+            <Link className={styles.slotPick} to={`/montar/pecas?tipo=${entry.slot}`} aria-label={`Trocar ${inSentence(label)}`}>
               Trocar
             </Link>
             <button
               type="button"
               className={styles.iconButton}
-              aria-label={`Remover ${label.toLowerCase()} da bancada`}
-              title={`Remover ${label.toLowerCase()}`}
+              aria-label={`Remover ${inSentence(label)} da bancada`}
+              title={`Remover ${inSentence(label)}`}
               onClick={() => dispatch({ type: 'removeSlot', slot: entry.slot, name: component?.short_name ?? label })}
             >
               <Icon name="close" size={16} />
@@ -102,7 +102,7 @@ function SlotRow({ entry, catalogLoading, covered }: { entry: ResolvedSlot; cata
               type="button"
               className={styles.ownedToggle}
               data-owned={entry.owned}
-              aria-label={`${entry.owned ? 'Já tenho' : 'Vou comprar'}: marcar ${label.toLowerCase()} como ${entry.owned ? 'vou comprar' : 'já tenho'}`}
+              aria-label={`${entry.owned ? 'Já tenho' : 'Vou comprar'}: marcar ${inSentence(label)} como ${entry.owned ? 'vou comprar' : 'já tenho'}`}
               onClick={() => dispatch({ type: 'toggleOwned', slot: entry.slot, name: component?.short_name ?? label })}
             >
               {entry.owned ? 'Já tenho' : 'Vou comprar'}

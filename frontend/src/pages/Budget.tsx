@@ -17,7 +17,8 @@ import { configLabel, configToBuildSlots, configToOwnedSlots } from '../features
 import { RecommendResults } from '../features/recommend/RecommendResults'
 import { useRecommend } from '../features/recommend/useRecommend'
 import { isPlausibleBudget } from '../lib/money'
-import { listPath, readIds, readInt, readPage, withParams } from '../lib/url'
+import { catalogWithPix } from '../features/catalog/price'
+import { listPath, readIds, readInt, readPage, readPix, withParams } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './Budget.module.css'
 
@@ -52,6 +53,7 @@ export function Component() {
   const pick = PICK_KINDS.find((kind) => kind === params.get('opcao')) ?? null
   const pins = useMemo(() => readIds(params, 'pecas'), [params])
   const ownedIds = useMemo(() => readIds(params, 'ja_tenho'), [params])
+  const payWithPix = readPix(params)
 
   const query: RecommendParams | null = useMemo(
     () =>
@@ -65,11 +67,13 @@ export function Component() {
             reviewPageSize: PAGE_SIZE,
             ...(pins.length > 0 ? { mustUseExisting: pins } : {}),
             ...(ownedIds.length > 0 ? { ownedComponentIds: ownedIds } : {}),
+            ...(payWithPix ? { payWithPix } : {}),
           },
-    [budgetCents, configPage, reviewPage, pins, ownedIds],
+    [budgetCents, configPage, reviewPage, pins, ownedIds, payWithPix],
   )
   const result = useRecommend(query)
-  const catalogById = useCatalogIndex()
+  const catalogIndex = useCatalogIndex()
+  const catalogById = useMemo(() => (payWithPix ? catalogWithPix(catalogIndex) : catalogIndex), [catalogIndex, payWithPix])
   const bench = useBuildSlots()
   const benchOwned = useBuildOwned()
   const origin = useBuildOrigin()
@@ -149,7 +153,7 @@ export function Component() {
       </header>
 
       <Panel as="section" aria-label="Orçamento">
-        <BudgetForm budgetCents={brokenLink ? null : (budgetCents ?? benchBudget)} onSubmit={submitBudget} busy={result.isFetching} serverError={serverFieldError ?? (brokenLink ? 'O valor que veio no link não é válido. Digite quanto você quer gastar.' : null)} />
+        <BudgetForm budgetCents={brokenLink ? null : (budgetCents ?? benchBudget)} onSubmit={submitBudget} payWithPix={payWithPix} onPayWithPix={(pix) => setParams((current) => withParams(current, { pagar: pix ? 'pix' : null, opcao: null, config_page: null, review_page: null, config: null }), { preventScrollReset: true })} busy={result.isFetching} serverError={serverFieldError ?? (brokenLink ? 'O valor que veio no link não é válido. Digite quanto você quer gastar.' : null)} />
       </Panel>
 
       {pins.length > 0 ? (
@@ -196,7 +200,7 @@ export function Component() {
         ) : null}
         {result.data && budgetCents !== null ? (
           <RecommendResults
-            key={`${budgetCents}|${pinKey(pins)}|${pinKey(ownedIds)}`}
+            key={`${budgetCents}|${pinKey(pins)}|${pinKey(ownedIds)}|${payWithPix}`}
             data={result.data}
             budgetCents={budgetCents}
             catalogById={catalogById}
@@ -205,8 +209,9 @@ export function Component() {
             pick={pick}
             onPick={(kind) => setParams((current) => withParams(current, { opcao: kind }), { replace: true, preventScrollReset: true })}
             onEdit={editConfig}
-            onSwap={(toBuy, owned) => void navigate(listPath(toBuy, owned, budgetCents))}
+            onSwap={(toBuy, owned) => void navigate(listPath(toBuy, owned, budgetCents, payWithPix))}
             isFetching={result.isFetching}
+            payWithPix={payWithPix}
             onExpand={(id) => setParams((current) => withParams(current, { config: id }), { replace: true, preventScrollReset: true })}
             onConfigPage={(page) => setParams((current) => withParams(current, { config_page: page, config: null }))}
             onReviewPage={(page) => setParams((current) => withParams(current, { review_page: page, config: null }))}

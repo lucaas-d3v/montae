@@ -248,6 +248,7 @@ pub fn exact_build<'a>(
     catalog: &'a Catalog,
     component_ids: &[String],
     owned_component_ids: &[String],
+    pay_with_pix: bool,
     now_utc_micros: i64,
 ) -> Result<Option<BuildConfig<'a>>, BenchError> {
     let bench = Bench::new(catalog, component_ids)?;
@@ -269,6 +270,7 @@ pub fn exact_build<'a>(
             .cloned()
             .collect(),
         owned_component_ids: owned.iter().map(|&id| id.clone()).collect(),
+        pay_with_pix,
         ..MountRequest::new(u128::MAX)
     };
     let found = search_at(catalog, &request, 0, now_utc_micros)

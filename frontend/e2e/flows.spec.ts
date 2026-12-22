@@ -150,6 +150,31 @@ test.describe('Montagem por orçamento', () => {
     await expect(page.getByText('8/8 peças')).toBeVisible()
   })
 
+  test('no PIX, o total, as lojas e a troca usam o preço à vista', async ({ page, request }) => {
+    await page.goto('/montar/orcamento?orcamento=200000&opcao=cheapest')
+    const card = await sheet(page).locator('strong').innerText()
+    await page.getByRole('checkbox', { name: /^Vou pagar no PIX/ }).check()
+    await expect(page).toHaveURL(/pagar=pix/)
+    await page.getByRole('tab', { name: /Mais barato/ }).click()
+    await expect(sheet(page).getByText('Total no PIX')).toBeVisible()
+    const { components } = await realCatalog(request)
+    const response = await request.post('/api/v1/mount/recommend', { data: { budget_cents: 200_000, pay_with_pix: true } })
+    const config = (await response.json()).picks[0].config
+    await expect(sheet(page).locator('strong')).toContainText(brl(config.total_price_cents))
+    expect(card).not.toContain(brl(config.total_price_cents))
+    // A soma das linhas é o total, e a loja é a da oferta escolhida.
+    const psu = components.find((component) => component.id === config.psu.id)!
+    const offer = psu.prices.find((price) => price.id === psu.pix_price_id)!
+    const row = sheet(page).getByRole('listitem').filter({ hasText: 'Fonte' })
+    await expect(row).toContainText(brl(offer.pix_price_cents ?? offer.price_cents))
+    await expect(row.getByRole('link', { name: `Ver na ${offer.store}` })).toHaveAttribute('href', `/r/${offer.id}`)
+    // A troca leva a escolha de pagamento junto.
+    await sheet(page).getByRole('button', { name: 'Trocar armazenamento' }).click()
+    await sheet(page).getByRole('button', { name: /a mais/ }).first().click()
+    await expect(page).toHaveURL(/\/montar\/lista\?.*pagar=pix/)
+    await expect(page.getByRole('article', { name: 'Lista de compras' }).getByText('Total no PIX')).toBeVisible()
+  })
+
   test('imprimir leva só a lista de compras, em uma página', async ({ page }) => {
     await page.goto('/montar/orcamento?orcamento=400000')
     await expect(sheet(page)).toBeVisible()

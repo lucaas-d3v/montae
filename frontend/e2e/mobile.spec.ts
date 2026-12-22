@@ -110,7 +110,11 @@ test.describe('Celular (360 px)', () => {
     const small = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('main button, main input, main select, header a, aside button')]
         .filter((element) => element.offsetParent !== null)
-        .map((element) => ({ label: element.getAttribute('aria-label') ?? element.textContent ?? element.tagName, height: element.getBoundingClientRect().height }))
+        .map((element) => ({
+          label: element.getAttribute('aria-label') ?? element.textContent ?? element.tagName,
+          // O toque numa caixa de seleção vale no rótulo inteiro.
+          height: (element.closest('label') ?? element).getBoundingClientRect().height,
+        }))
         .filter((item) => item.height < 44),
     )
     expect(small).toEqual([])

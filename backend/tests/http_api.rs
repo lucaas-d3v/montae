@@ -595,6 +595,7 @@ async fn openapi_matches_the_routes_actually_served() {
             "currency",
             "must_use_existing",
             "owned_component_ids",
+            "pay_with_pix",
             "prefer_lower_price"
         ]
     );

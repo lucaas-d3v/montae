@@ -101,6 +101,14 @@ impl PriceRecord {
         }
     }
 
+    /// Quanto se paga por esta oferta. No PIX, vale o preço com desconto quando a loja o informa.
+    pub const fn cents_when(&self, pay_with_pix: bool) -> u64 {
+        match self.pix_price_cents {
+            Some(pix) if pay_with_pix => pix,
+            _ => self.price_cents,
+        }
+    }
+
     pub const fn observed_utc_micros(&self) -> Option<i64> {
         self.observed_utc_micros
     }

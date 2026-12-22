@@ -1,5 +1,5 @@
 import type { BuildConfigOut, ComponentOut, ComponentType, NextUpgradeOut, PickKind } from '../../api/dto'
-import { CATEGORY_LABELS } from '../../lib/labels'
+import { CATEGORY_LABELS, inSentence } from '../../lib/labels'
 import type { Slot } from '../../lib/ids'
 import { formatBRL } from '../../lib/money'
 import { biosNotice, lengthNotice } from '../../lib/notices'
@@ -63,6 +63,8 @@ export function sheetRows(config: BuildConfigOut, catalogById: ReadonlyMap<strin
 
 export interface PixTotal {
   cents: number
+  /** As mesmas ofertas, pelo preço normal. */
+  cardCents: number
   /** Categorias em que a loja não informa valor no PIX e o preço normal foi usado. */
   withoutPix: string[]
 }
@@ -70,17 +72,21 @@ export interface PixTotal {
 /** Soma informativa: PIX onde a loja informa, preço normal no resto. Não entra em nenhuma decisão. */
 export function pixTotal(rows: readonly SheetRow[]): PixTotal | null {
   let cents = 0
+  let cardCents = 0
   let hasPix = false
   const withoutPix: string[] = []
   for (const row of rows) {
     if (row.owned || row.boxed) continue
     if (row.cents === null) return null
     const pix = row.entry?.pix_price_cents ?? null
-    if (pix === null) withoutPix.push(row.category.toLowerCase())
+    if (pix === null) withoutPix.push(inSentence(row.category))
     else hasPix = true
-    cents += pix ?? row.cents
+    // No modo PIX, `row.cents` já é o preço no PIX: o normal vem da própria oferta.
+    const card = row.entry?.prices.find((offer) => offer.id === row.entry?.price_id)?.price_cents ?? row.cents
+    cents += pix ?? card
+    cardCents += card
   }
-  return hasPix ? { cents, withoutPix } : null
+  return hasPix ? { cents, cardCents, withoutPix } : null
 }
 
 function capacity(components: readonly ComponentOut[]): string | null {
@@ -119,7 +125,7 @@ export function configNotices(config: BuildConfigOut): string[] {
 }
 
 /** Texto simples para colar em conversa. */
-export function listText(title: string, rows: readonly SheetRow[], totalCents: number | null, url: string, notices: readonly string[] = []): string {
+export function listText(title: string, rows: readonly SheetRow[], totalCents: number | null, url: string, notices: readonly string[] = [], payWithPix = false): string {
   const lines = rows.map((row) =>
     row.boxed
       ? `${row.category}: ${row.name}, vem na caixa do processador`
@@ -127,6 +133,6 @@ export function listText(title: string, rows: readonly SheetRow[], totalCents: n
       ? `${row.category}: ${row.name}, você já tem`
       : `${row.category}: ${row.name}${row.cents !== null ? `, ${formatBRL(row.cents)}${row.entry?.price_store ? ` na ${row.entry.price_store}` : ''}` : ''}`,
   )
-  const totalLabel = rows.some((row) => row.owned) ? 'Falta comprar' : 'Total'
+  const totalLabel = `${rows.some((row) => row.owned) ? 'Falta comprar' : 'Total'}${payWithPix ? ' no PIX' : ''}`
   return [title, ...lines, totalCents !== null ? `${totalLabel}: ${formatBRL(totalCents)}` : null, ...notices, url].filter(Boolean).join('\n')
 }

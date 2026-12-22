@@ -114,6 +114,8 @@ pub struct ComponentOut<'a> {
     included_cooler: Option<&'a IncludedCooler>,
     /// Id da oferta em destaque, para `/r/{price_id}`.
     price_id: Option<&'a str>,
+    /// A oferta que o motor usa quando a pessoa paga no PIX; pode ser de outra loja.
+    pix_price_id: Option<&'a str>,
     price_cents: Option<u64>,
     pix_price_cents: Option<u64>,
     import_tax_cents: Option<u64>,
@@ -148,6 +150,7 @@ impl<'a> ComponentOut<'a> {
             image_verified_at: component.image_verified_at.as_deref(),
             included_cooler: component.included_cooler.as_ref(),
             price_id: None,
+            pix_price_id: None,
             price_cents: None,
             pix_price_cents: None,
             import_tax_cents: None,
@@ -181,6 +184,9 @@ impl<'a> ComponentOut<'a> {
             .or_else(|| catalog.prices_of(&component.id).next());
         if let Some(price) = selected {
             out.price_id = Some(&price.id);
+            out.pix_price_id = catalog
+                .offer_for(&component.id, Currency::Brl, true, now_utc_micros)
+                .map(|offer| offer.id.as_str());
             out.price_cents = Some(price.price_cents);
             out.pix_price_cents = price.pix_price_cents;
             out.import_tax_cents = price.import_tax_cents;

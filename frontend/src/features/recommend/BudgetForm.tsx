@@ -18,9 +18,12 @@ interface BudgetFormProps {
   /** Erro do backend associado ao campo. */
   serverError?: string | null
   submitLabel?: string
+  payWithPix?: boolean
+  /** Sem ele, a escolha de pagamento não aparece. */
+  onPayWithPix?: (pix: boolean) => void
 }
 
-export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = null, submitLabel = 'Montar meu PC' }: BudgetFormProps) {
+export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = null, submitLabel = 'Montar meu PC', payWithPix = false, onPayWithPix }: BudgetFormProps) {
   const [text, setText] = useState(() => centsToInput(budgetCents))
   const [localError, setLocalError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -31,6 +34,14 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
     setSyncedBudget(budgetCents)
     setText(centsToInput(budgetCents))
     setLocalError(null)
+  }
+
+  // A caixa marca na hora do toque, sem esperar o endereço da página mudar.
+  const [pix, setPix] = useState(payWithPix)
+  const [syncedPix, setSyncedPix] = useState(payWithPix)
+  if (syncedPix !== payWithPix) {
+    setSyncedPix(payWithPix)
+    setPix(payWithPix)
   }
 
   useEffect(() => {
@@ -85,6 +96,18 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
           ))}
         </div>
       </div>
+      {onPayWithPix ? (
+        <label className={styles.pix}>
+          <input type="checkbox" checked={pix} onChange={(event) => {
+            setPix(event.target.checked)
+            onPayWithPix(event.target.checked)
+          }} />
+          <span>
+            Vou pagar no PIX
+            <span className={styles.pixHint}>A conta usa o desconto à vista das lojas que informam um.</span>
+          </span>
+        </label>
+      ) : null}
     </form>
   )
 }

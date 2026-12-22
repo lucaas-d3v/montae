@@ -384,3 +384,8 @@ export const CHECK_CODE_TEXT: Record<string, string> = {
 export function checkText(code: string, reason: string): string {
   return CHECK_CODE_TEXT[code] ?? reason
 }
+
+/** O nome da categoria no meio de uma frase: "memória RAM", "placa de vídeo". */
+export function inSentence(label: string): string {
+  return label.toLowerCase().replace(/\bram\b/, 'RAM')
+}

@@ -258,6 +258,8 @@ pub struct KitOut<'a> {
     component_ids: &'a [String],
     /// O que saber antes de comprar; a interface mostra todos antes do total.
     risks: &'a [String],
+    /// Os mesmos avisos em poucas palavras, para lugar sem espaço; `null` sem risco.
+    risk_summary: Option<&'a str>,
     /// A oferta que o motor usa em BRL; `null` sem nenhuma.
     price_id: Option<&'a str>,
     prices: Vec<PriceOut<'a>>,
@@ -270,6 +272,7 @@ impl<'a> KitOut<'a> {
             name: &kit.name,
             component_ids: &kit.component_ids,
             risks: &kit.risks,
+            risk_summary: kit.risk_summary.as_deref(),
             price_id: catalog
                 .price_for(&kit.id, Currency::Brl, now_utc_micros)
                 .map(|price| price.id.as_str()),
@@ -289,6 +292,8 @@ pub struct BuildKitOut<'a> {
     component_ids: &'a [String],
     /// O que saber antes de comprar; a interface mostra todos antes do total.
     risks: &'a [String],
+    /// Os mesmos avisos em poucas palavras, para lugar sem espaço; `null` sem risco.
+    risk_summary: Option<&'a str>,
     offer: PriceOut<'a>,
 }
 
@@ -436,6 +441,7 @@ impl<'a> From<&'a BuildConfig<'a>> for BuildConfigOut<'a> {
                 name: &purchase.kit.name,
                 component_ids: &purchase.kit.component_ids,
                 risks: &purchase.kit.risks,
+                risk_summary: purchase.kit.risk_summary.as_deref(),
                 offer: PriceOut::new(purchase.offer, purchase.freshness),
             }),
         }
@@ -497,6 +503,8 @@ pub struct MountRecommendResponse<'a> {
     pub picks: Vec<PickOut<'a>>,
     /// Só quando nada cabe no orçamento: a montagem recomendável mais barata do catálogo.
     pub cheapest_available: Option<BuildConfigOut<'a>>,
+    /// A montagem mais barata que cabe, quando ela não serve de destaque.
+    pub cheapest_within_budget: Option<BuildConfigOut<'a>>,
     /// O passo seguinte à melhor opção, quando existe um perto do orçamento.
     pub next_upgrade: Option<NextUpgradeOut<'a>>,
     pub configs: Vec<BuildConfigOut<'a>>,

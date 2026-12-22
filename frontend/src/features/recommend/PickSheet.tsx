@@ -149,7 +149,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   const Subheading = headingLevel === 2 ? 'h3' : 'h4'
   const power = config.psu_assessment
-  const notices = configNotices(config)
+  const notices = configNotices(config, buying.work)
   const risks = config.kit?.risks ?? []
 
   const componentIds = configComponentIds(config)

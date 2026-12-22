@@ -253,7 +253,7 @@ function parseCatalogInfo(value: unknown, path: string): CatalogInfoOut {
 }
 
 function parseKitFields(o: Obj, path: string) {
-  return { id: str(o, 'id', path), name: str(o, 'name', path), component_ids: strArray(o, 'component_ids', path), risks: strArray(o, 'risks', path) }
+  return { id: str(o, 'id', path), name: str(o, 'name', path), component_ids: strArray(o, 'component_ids', path), risks: strArray(o, 'risks', path), risk_summary: optStr(o, 'risk_summary', path) }
 }
 
 function parseKit(value: unknown, path: string): KitOut {
@@ -486,10 +486,11 @@ function parseNextUpgrade(value: unknown, path: string): NextUpgradeOut | null {
 export function parseRecommendResponse(value: unknown): MountRecommendResponse {
   const path = 'recommend'
   const o = obj(value, path)
-  const cheapest = o['cheapest_available']
+  const optConfig = (key: string) => (o[key] === null || o[key] === undefined ? null : parseBuildConfig(o[key], `${path}.${key}`))
   return {
     picks: Array.isArray(o['picks']) ? arr(o, 'picks', path, parsePick) : [],
-    cheapest_available: cheapest === null || cheapest === undefined ? null : parseBuildConfig(cheapest, `${path}.cheapest_available`),
+    cheapest_available: optConfig('cheapest_available'),
+    cheapest_within_budget: optConfig('cheapest_within_budget'),
     next_upgrade: parseNextUpgrade(o['next_upgrade'], `${path}.next_upgrade`),
     configs: arr(o, 'configs', path, parseBuildConfig),
     configs_pagination: parsePageInfo(o['configs_pagination'], `${path}.configs_pagination`),

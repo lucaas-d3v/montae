@@ -174,8 +174,8 @@ Campos:
 - `store_sold_only` (opcional): booleano, padrão `false`. É o modo seguro do site: só valem ofertas nacionais com
   `sold_by: "store"`. Peça sem oferta assim sai da busca; se foi fixada em `must_use_existing`, entra sem preço.
 - `usage` (opcional): `games` (padrão) ou `work`. Muda só a nota que escolhe `picks`, `without_risk` e `next_upgrade`: em
-  `work`, a placa de vídeo não vale pontos (`docs/DESEMPENHO.md`). Elegibilidade, `configs` e a montagem `cheapest` não
-  mudam. Outro valor retorna `422 VALIDATION_ERROR`.
+  `work`, a placa de vídeo não vale pontos (`docs/DESEMPENHO.md`). Elegibilidade e `configs` não mudam. Outro valor retorna
+  `422 VALIDATION_ERROR`.
 - `prefer_lower_price` (opcional): booleano, padrão `true`. Preservado para a
   ordenação/score; não altera os critérios de elegibilidade.
 - Campos desconhecidos são rejeitados com `422 VALIDATION_ERROR`.
@@ -184,6 +184,9 @@ A resposta traz, além das listas completas:
 
 - `picks`: até três opções em destaque, da mais barata para a mais cara. `kind` é `cheapest`, `balanced` ou `best`, e
   `config` tem o mesmo formato de um item de `configs`. Critérios em `docs/DESEMPENHO.md`. Vazia quando nada é recomendado.
+  `cheapest` é a opção mais em conta que ainda serve para o mesmo que a `best`, e não a mais barata que existe: ela pode faltar.
+- `cheapest_within_budget`: a montagem mais barata que cabe, quando ela não está em `picks`; senão, `null`. A interface precisa
+  mostrá-la, com o risco antes do preço, sem pôr em destaque.
 - `picks`, `cheapest_available` e `next_upgrade` só trazem `gpu_outpaces_cpu: true` quando as peças fixadas
   (`must_use_existing` ou `owned_component_ids`) não deixam alternativa. `configs` traz todas as montagens, na ordem de
   preço, com esse campo em cada uma: por isso a primeira pode não ser a `cheapest`.
@@ -664,9 +667,13 @@ montagem traz `kit` quando comprar o kit sai mais barato que comprar as mesmas p
   "name": "Processador X, placa Y e cooler",
   "component_ids": ["cpu-x", "mb-y", "cooler-z"],
   "risks": ["O anúncio não diz o tamanho da placa-mãe. Pergunte ao vendedor antes de comprar."],
+  "risk_summary": "tamanho da placa-mãe não informado",
   "offer": { "id": "kit-exemplo-loja", "price_cents": 42910, "...": "campos de uma oferta" }
 }
 ```
+
+`risk_summary` diz os mesmos riscos em até 80 caracteres, para onde o preço aparece sem espaço para todos (`null` sem risco). Ele
+não substitui `risks`. O catálogo com risco sem resumo é recusado.
 
 O total soma `offer` uma vez, no lugar das peças de `component_ids`. O catálogo (`GET /api/v1/catalog/components`) devolve todos em
 `kits`, com `prices` e `price_id`, e cada componente traz `kit_ids`. Peça sem oferta avulsa só entra pelo kit.

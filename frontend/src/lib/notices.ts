@@ -34,6 +34,11 @@ export function lengthNotice(limit: { max_length_mm: number | null } | null, gpu
     : `${ask} ${gpuOwned ? 'O' : 'A loja não informa, e o'} gabinete ${caseName} aceita placa de até ${limit.max_length_mm} mm.`
 }
 
+/** Aviso de PC para jogos sem placa de vídeo: a pessoa escolheu jogos e precisa saber o que esperar. */
+export function noCardNotice(hasCard: boolean, work: boolean): string | null {
+  return hasCard || work ? null : 'Este PC não tem placa de vídeo. Ele roda jogos leves e mais antigos, mas não os pesados.'
+}
+
 /** Aviso de placa de vídeo além do que o processador acompanha. Não é erro: o PC funciona. */
 export function pairingNotice(outpaces: boolean, gpuName: string, cpuName: string, gpuOwned = false): string | null {
   if (!outpaces) return null

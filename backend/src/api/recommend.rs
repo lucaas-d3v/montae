@@ -479,6 +479,8 @@ pub fn recommend_at(
             let config = materialize(catalog, upgrade.candidate, request, now_utc_micros);
             (upgrade, config)
         });
+    let left_out = picks::cheapest_left_out(&recommended, &chosen)
+        .map(|candidate| materialize(catalog, candidate, request, now_utc_micros));
     let picked: Vec<_> = chosen
         .into_iter()
         .map(|pick| {
@@ -508,6 +510,7 @@ pub fn recommend_at(
             })
             .collect(),
         cheapest_available: cheapest.as_ref().map(BuildConfigOut::from),
+        cheapest_within_budget: left_out.as_ref().map(BuildConfigOut::from),
         next_upgrade: upgrade.as_ref().map(|(upgrade, config)| NextUpgradeOut {
             config: BuildConfigOut::from(config),
             over_budget_cents: upgrade.over_budget_cents,

@@ -1476,6 +1476,7 @@
         "São peças de 2012, com 3 meses de garantia do vendedor, e o anúncio não diz se são novas ou usadas. O Windows 11 não aceita esse processador.",
         "O vendedor tinha nota 2,7 de 5 na KaBuM! em 22/12/2026, com aviso de que não responde."
       ],
+      "risk_summary": "peças de 2012, sem Windows 11, medidas não informadas e vendedor nota 2,7",
       "accepts": [
         "missing_case_form_factor_data",
         "missing_cooler_height_data"
@@ -1492,6 +1493,7 @@
       "risks": [
         "A MSI só lista o Ryzen 5 5500F nesta placa com uma BIOS beta. Se a placa vier com BIOS antiga, o PC pode não ligar, e atualizar pede outro processador. Pergunte à loja se ela já vem atualizada."
       ],
+      "risk_summary": "o PC pode não ligar se a placa-mãe vier desatualizada",
       "accepts": [
         "cpu_beta_bios_only"
       ]
@@ -1508,6 +1510,7 @@
         "A garantia é de 3 meses, do vendedor, e o anúncio não diz se as peças são novas ou usadas.",
         "O vendedor tinha nota 3,4 de 5 na KaBuM! em 22/12/2026, com aviso de que não responde."
       ],
+      "risk_summary": "a placa-mãe pode não caber no gabinete, vendedor nota 3,4",
       "accepts": [
         "missing_case_form_factor_data"
       ]

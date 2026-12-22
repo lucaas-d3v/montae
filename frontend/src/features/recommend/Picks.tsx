@@ -1,6 +1,7 @@
 import { useId, useRef, type KeyboardEvent } from 'react'
 import type { BuildConfigOut, ComponentOut, PickKind, PickOut } from '../../api/dto'
 import { Disclosure } from '../../components/ui/Disclosure'
+import { Icon } from '../../components/ui/Icon'
 import { ConfigWhy } from './ConfigWhy'
 import { PickSheet } from './PickSheet'
 import { PICK_LABELS, pickTitle, wholeReais } from './pickSummary'
@@ -44,8 +45,13 @@ export function Picks({ picks, selected, budgetCents, catalogById, buying, onSel
             return (
               <button key={pick.kind} type="button" role="tab" data-kind={pick.kind} id={`${id}-${pick.kind}`} aria-selected={active} aria-controls={`${id}-panel`} tabIndex={active ? 0 : -1} className={styles.tab} onClick={() => onSelect(pick.kind)}>
                 <span className={styles.label}>{PICK_LABELS[pick.kind]}</span>
+                {pick.config.kit && pick.config.kit.risks.length > 0 ? (
+                  <span className={styles.risk}>
+                    <Icon name="alert" size={14} /> Tem risco
+                  </span>
+                ) : null}
                 <span className={`${styles.amount} num`}>{pick.config.total_price_cents !== null ? wholeReais(Math.round(pick.config.total_price_cents / 100) * 100) : ''}</span>
-                <span className={styles.card}>{pick.config.gpu?.short_name ?? 'Vídeo integrado'}</span>
+                <span className={styles.card}>{pick.config.gpu?.short_name ?? (buying.work ? 'Vídeo integrado' : 'Sem placa de vídeo')}</span>
               </button>
             )
           })}

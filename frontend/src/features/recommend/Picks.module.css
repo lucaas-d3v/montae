@@ -36,7 +36,22 @@
   font-size: var(--text-sm);
 }
 
+.risk {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-warning);
+}
+
+.tab[aria-selected='true'] .risk {
+  color: var(--ink-warning);
+}
+
+/* Aba sem risco não tem a linha do aviso: os preços continuam na mesma altura. */
 .amount {
+  margin-top: auto;
   font-size: var(--text-xl);
   font-weight: var(--weight-bold);
   font-stretch: var(--width-display);

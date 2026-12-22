@@ -103,7 +103,8 @@ for (const pair of PAIRS) {
     const component = byId.get(id)
     if (component?.price_in_stock !== true || component.price_currency !== 'BRL') break
     const body = await post('/api/v1/mount/recommend?config_page_size=1&review_page_size=1', { budget_cents: NO_LIMIT_CENTS, must_use_existing: [id] })
-    const config = body.picks[0]?.config
+    // Fora das opções, ele vem à parte.
+    const config = body.cheapest_within_budget ?? body.picks[0]?.config
     if (!config) break
     if (typeof ranking.get(id).performance_tier !== 'number') throw new Error(`${id} sem classificação`)
     sides.push({

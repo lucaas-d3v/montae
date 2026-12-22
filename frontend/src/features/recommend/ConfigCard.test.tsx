@@ -72,7 +72,7 @@ describe('ConfigCard', () => {
 
   it('o preço de cada peça vem do catálogo e fica ausente sem ele', () => {
     setup(recommended, { catalogById: new Map() })
-    expect(screen.queryByText(/KaBuM!/)).toBeNull()
+    expect(screen.queryByText(/KaBuM!|Amazon Brasil/)).toBeNull()
     expect(screen.getByText('R$ 1.784,60')).toBeTruthy()
   })
 
@@ -133,7 +133,7 @@ describe('ConfigCard', () => {
     expect(screen.getAllByText('Você já tem').length).toBeGreaterThan(0)
     await userEvent.click(screen.getByRole('button', { name: 'Onde comprar' }))
     expect(screen.queryByRole('link', { name: new RegExp(`Ver na loja.*${recommended.psu.short_name}`) })).toBeNull()
-    expect(screen.getByRole('link', { name: `Ver na loja KaBuM!: ${recommended.cpu.short_name}` })).toBeTruthy()
+    expect(screen.getByRole('link', { name: `Ver na loja ${byId.get(recommended.cpu.id)?.price_store}: ${recommended.cpu.short_name}` })).toBeTruthy()
   })
 
   it('dispara as ações', async () => {

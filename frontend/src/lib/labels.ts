@@ -7,7 +7,7 @@ import type {
   PowerValueBasis,
   PsuAdequacy,
   RecommendationStatus,
-} from '../api/dto'
+} from '../api/dto.ts'
 
 export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'error' | 'info'
 

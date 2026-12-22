@@ -1,6 +1,7 @@
 /** Páginas estáticas de busca, geradas no build a partir de guides.json (capturado do motor). */
 import { normalizeApiBase, offerUrl } from '../src/api/offerUrl.ts'
 import { AFFILIATE_DISCLOSURE } from '../src/features/catalog/affiliate.ts'
+import { checkText } from '../src/lib/labels.ts'
 import { biosNotice, lengthNotice } from '../src/lib/notices.ts'
 import { formatBRL } from '../src/lib/money.ts'
 
@@ -36,8 +37,29 @@ export interface PartPage {
   fullName: string
 }
 
+/** Placa-mãe confirmada para um processador, com a fonte da confirmação. */
+export interface GuideBoard extends GuidePart {
+  memory: string
+  minBios: string | null
+  source: 'manufacturer' | 'store'
+  sourceUrl: string
+  checkedAt: string
+}
+
+export interface CpuGuide {
+  id: string
+  name: string
+  socket: string
+  boxedCooler: string | null
+  integratedGraphics: boolean
+  boards: GuideBoard[]
+  /** Mesmo soquete, mas sem confirmação. */
+  rejected: { id: string; name: string; code: string; reason: string }[]
+}
+
 export interface GuidesData {
   parts: PartPage[]
+  cpus: CpuGuide[]
   budgets: { budgetCents: number; recommended: number; build: GuideBuild }[]
 }
 
@@ -62,6 +84,17 @@ export interface GuidePage {
   intro: string
   build: GuideBuild
   budgetCents: number
+}
+
+/** O que uma página de busca precisa para existir, qualquer que seja o assunto. */
+export interface SearchPage {
+  slug: string
+  label: string
+  title: string
+  heading: string
+  description: string
+  updatedAt: string
+  body: (apiBase: string) => string
 }
 
 export const DEFAULT_SITE_URL = 'https://montae.onrender.com'
@@ -121,6 +154,87 @@ function hasCard(build: GuideBuild): boolean {
 function mainParts(build: GuideBuild): string {
   const names = build.parts.filter((part) => part.type === 'cpu' || part.type === 'gpu').map((part) => part.name)
   return hasCard(build) ? names.join(' e ') : `${names.join(' e ')} com vídeo integrado`
+}
+
+const COUNT_WORDS = ['', 'Uma', 'Duas', 'Três', 'Quatro', 'Cinco', 'Seis', 'Sete', 'Oito', 'Nove']
+
+function oldest(dates: readonly string[]): string {
+  return dates.reduce((first, date) => (Date.parse(date) < Date.parse(first) ? date : first))
+}
+
+function boardItem(board: GuideBoard, apiBase: string): string {
+  const name = escapeHtml(board.name)
+  const bios = board.minBios ? `Precisa da BIOS ${escapeHtml(board.minBios)} ou mais nova: pergunte ao vendedor. ` : board.source === 'store' ? 'O anúncio não fala em versão de BIOS: pergunte ao vendedor. ' : ''
+  const source = board.source === 'manufacturer' ? 'Lista do fabricante' : 'Anúncio da loja'
+  return `
+          <li>
+            <span class="type">${escapeHtml(board.memory)}</span>
+            <span class="name"><a href="/catalogo/${encodeURIComponent(board.id)}">${name}</a><span class="note">${bios}<a href="${escapeHtml(board.sourceUrl)}" target="_blank" rel="noopener">${source}<span class="sr-only"> da ${name} (abre em nova aba)</span></a></span></span>
+            <span class="price">${formatBRL(board.priceCents)}</span>
+            <a class="store" href="${escapeHtml(offerUrl(apiBase, board.priceId))}" target="_blank" rel="sponsored noopener">Ver na ${escapeHtml(board.store)}<span class="sr-only">: ${name} (abre em nova aba)</span></a>
+          </li>`
+}
+
+function boardsBody(cpu: CpuGuide, apiBase: string): string {
+  const name = escapeHtml(cpu.name)
+  const observed = oldest(cpu.boards.map((board) => board.observedAt))
+  const memories = [...new Set(cpu.boards.map((board) => board.memory))].join(' ou ')
+  return `
+      <p>${escapeHtml(boardsIntro(cpu))} Encaixar no soquete não basta: a placa-mãe precisa conhecer o processador, então conferimos cada uma na lista do fabricante ou no anúncio.</p>
+      <section class="sheet" aria-label="Placas-mãe que servem">
+        <h2>Placas-mãe para ${name}</h2>
+        <ul class="parts">${cpu.boards.map((board) => boardItem(board, apiBase)).join('')}
+        </ul>
+        <p class="date">Preços vistos a partir de <time datetime="${observed}">${dateBR(observed)}</time>. Eles podem ter mudado.</p>
+        <p><a class="cta" href="/montar/orcamento?pecas=${encodeURIComponent(cpu.id)}">Montar um PC com ele</a></p>
+      </section>
+      <h2>O que mais vai com ele</h2>
+      <ul>
+        <li>Memória ${escapeHtml(memories)}, que é a que estas placas aceitam.</li>
+        <li>${cpu.boxedCooler ? `O cooler ${escapeHtml(cpu.boxedCooler)} vem na caixa, segundo o anúncio.` : 'Um cooler à parte: os anúncios que acompanhamos não incluem um.'}</li>
+        <li>${cpu.integratedGraphics ? 'Placa de vídeo só se quiser jogos mais pesados: ele tem vídeo integrado.' : 'Uma placa de vídeo: ele não tem vídeo integrado, e sem ela o PC não mostra imagem.'}</li>
+      </ul>${cpu.rejected.length > 0 ? `
+      <h2>Mesmo soquete, mas não recomendamos</h2>
+      <ul>${cpu.rejected.map((board) => `
+        <li><a href="/catalogo/${encodeURIComponent(board.id)}">${escapeHtml(board.name)}</a>: ${escapeHtml(checkText(board.code, board.reason))}</li>`).join('')}
+      </ul>` : ''}`
+}
+
+function boardsIntro({ boards }: CpuGuide): string {
+  const cheapest = boards[0]
+  if (!cheapest) throw new Error('processador sem placa-mãe confirmada')
+  const count = COUNT_WORDS[boards.length] ?? String(boards.length)
+  return boards.length === 1
+    ? `Uma placa-mãe do nosso catálogo serve: a ${cheapest.name}, por ${formatBRL(cheapest.priceCents)}.`
+    : `${count} placas-mãe do nosso catálogo servem. A mais barata é a ${cheapest.name}, por ${formatBRL(cheapest.priceCents)}.`
+}
+
+/** "Que placa-mãe serve no Ryzen 5 5500?", respondida só com o que o motor confirma. */
+export function boardPages(data: GuidesData): SearchPage[] {
+  return data.cpus.map((cpu) => ({
+    slug: `placa-mae-para-${cpu.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    label: `Placa-mãe para ${cpu.name}`,
+    title: `Que placa-mãe serve no ${cpu.name}?`,
+    heading: `Que placa-mãe serve no ${cpu.name}?`,
+    description: `${boardsIntro(cpu)} Conferimos cada uma na lista do fabricante ou no anúncio, com a BIOS que ela precisa.`,
+    updatedAt: cpu.boards.map((board) => board.observedAt).reduce((last, date) => (Date.parse(date) > Date.parse(last) ? date : last)),
+    body: (apiBase) => boardsBody(cpu, apiBase),
+  }))
+}
+
+/** Todas as páginas de busca: uma por orçamento e uma por processador. */
+export function searchPages(data: GuidesData): SearchPage[] {
+  const budgets = guidePages(data).map((page): SearchPage => ({
+    slug: page.slug,
+    label: page.label,
+    title: page.title,
+    heading: page.title,
+    description: page.description,
+    updatedAt: oldestObservation(page.build),
+    body: (apiBase) => `
+      <p>${escapeHtml(page.intro)}</p>${buildSection(page, apiBase)}`,
+  }))
+  return [...budgets, ...boardPages(data)]
 }
 
 export function guidePages(data: GuidesData): GuidePage[] {
@@ -210,7 +324,7 @@ export function renderAppPage(indexHtml: string, page: AppPage, siteUrl: string)
   return replace(html, /<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${description}" />`)
 }
 
-export function renderGuide(page: GuidePage, all: GuidePage[], { siteUrl, cssHref, apiBase }: GuideOptions): string {
+export function renderGuide(page: SearchPage, all: SearchPage[], { siteUrl, cssHref, apiBase }: GuideOptions): string {
   const url = `${siteUrl}/${page.slug}`
   const title = escapeHtml(page.title)
   const description = escapeHtml(page.description)
@@ -245,8 +359,7 @@ export function renderGuide(page: GuidePage, all: GuidePage[], { siteUrl, cssHre
       <a href="/montar/orcamento">Montar pelo meu valor</a>
     </header>
     <main>
-      <h1>${title}</h1>
-      <p>${escapeHtml(page.intro)}</p>${buildSection(page, normalizeApiBase(apiBase))}
+      <h1>${escapeHtml(page.heading)}</h1>${page.body(normalizeApiBase(apiBase))}
       <h2>Outros guias</h2>
       <nav aria-label="Outros guias">
         ${others}
@@ -261,9 +374,9 @@ export function renderGuide(page: GuidePage, all: GuidePage[], { siteUrl, cssHre
 `
 }
 
-export function renderSitemap(pages: GuidePage[], apps: AppPage[], siteUrl: string): string {
+export function renderSitemap(pages: SearchPage[], apps: AppPage[], siteUrl: string): string {
   const app = ['/', ...apps.map((page) => page.path)].map((path) => `  <url><loc>${siteUrl}${path}</loc></url>`)
-  const guides = pages.map((page) => `  <url><loc>${siteUrl}/${page.slug}</loc><lastmod>${oldestObservation(page.build).slice(0, 10)}</lastmod></url>`)
+  const guides = pages.map((page) => `  <url><loc>${siteUrl}/${page.slug}</loc><lastmod>${page.updatedAt.slice(0, 10)}</lastmod></url>`)
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...app, ...guides].join('\n')}\n</urlset>\n`
 }
 

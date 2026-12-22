@@ -112,6 +112,7 @@ regras **acima** da regra `/*`, porque vale a primeira que combina:
 | Source | Destination | Action |
 | --- | --- | --- |
 | `/pc-ate-*` | `/pc-ate-*.html` | Rewrite |
+| `/placa-mae-para-*` | `/placa-mae-para-*.html` | Rewrite |
 | `/catalogo/*` | `/catalogo/*.html` | Rewrite |
 
 Com elas, o endereço de uma peça que não existe responde 404 do Render, e não a nossa página.

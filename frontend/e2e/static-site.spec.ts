@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from './fixtures.ts'
-import { appPages, guidePages, type GuidesData } from '../guides/render.ts'
+import { appPages, searchPages, type GuidesData } from '../guides/render.ts'
 import { collectPageErrors, realCatalog, realRecommend, sheet } from './helpers.ts'
 import { API_GATEWAY, SITE_ORIGIN, SLEEPY_SITE_ORIGIN, WAKE_MS } from './static-host.ts'
 
@@ -44,7 +44,7 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
   })
 
   test('todo guia e toda página do app abrem sem .html, com o próprio título e endereço', async ({ request }) => {
-    const guides = guidePages(data)
+    const guides = searchPages(data)
     const expected = [...guides.map((guide) => ({ path: `/${guide.slug}`, title: guide.title })), ...appPages(data)]
     expect(expected.length).toBeGreaterThan(20)
     await Promise.all(
@@ -83,7 +83,7 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
     expect(await (await request.get('/robots.txt')).text()).toBe(`User-agent: *\nDisallow: /r/\nDisallow: /api/\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`)
     const sitemap = await (await request.get('/sitemap.xml')).text()
     const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1] ?? '')
-    expect(urls.length).toBe(1 + guidePages(data).length + appPages(data).length)
+    expect(urls.length).toBe(1 + searchPages(data).length + appPages(data).length)
     for (const url of urls) expect(url.startsWith(`${SITE_ORIGIN}/`), url).toBe(true)
   })
 })

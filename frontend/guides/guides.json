@@ -535,6 +535,221 @@
       }
     }
   ],
+  "cpus": [
+    {
+      "id": "cpu-amd-ryzen-5-5500",
+      "name": "Ryzen 5 5500",
+      "socket": "AM4",
+      "boxedCooler": null,
+      "integratedGraphics": false,
+      "boards": [
+        {
+          "id": "mb-msi-a520m-a-pro",
+          "type": "motherboard",
+          "name": "MSI A520M-A Pro",
+          "priceId": "mb-msi-a520m-a-pro-amazon-brasil",
+          "priceCents": 40110,
+          "pixPriceCents": 38065,
+          "store": "Amazon Brasil",
+          "observedAt": "2026-12-22T04:00:45Z",
+          "memory": "DDR4",
+          "minBios": "7C96v19",
+          "source": "manufacturer",
+          "sourceUrl": "https://www.msi.com/Motherboard/A520M-A-PRO/support#cpu",
+          "checkedAt": "2026-12-22"
+        },
+        {
+          "id": "mb-pcyes-b450-pcyb450-rz564",
+          "type": "motherboard",
+          "name": "PCYes B450",
+          "priceId": "mb-pcyes-b450-pcyb450-rz564-kabum",
+          "priceCents": 42990,
+          "pixPriceCents": null,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-22T05:07:33Z",
+          "memory": "DDR4",
+          "minBios": null,
+          "source": "manufacturer",
+          "sourceUrl": "https://www.pcyes.com.br/placa-mae-pcyes-b450-am4-ddr4-m2-nvme-micro-atx-pcyb450rz564-270436",
+          "checkedAt": "2026-12-22"
+        },
+        {
+          "id": "mb-gigabyte-a520m-k-v2",
+          "type": "motherboard",
+          "name": "Gigabyte A520M K V2",
+          "priceId": "mb-gigabyte-a520m-k-v2-terabyte",
+          "priceCents": 47058,
+          "pixPriceCents": 39999,
+          "store": "Terabyte",
+          "observedAt": "2026-12-22T06:53:00Z",
+          "memory": "DDR4",
+          "minBios": null,
+          "source": "manufacturer",
+          "sourceUrl": "https://www.aorus.com/ph/motherboards/a520m-k-v2-rev-10/support/cpu-support",
+          "checkedAt": "2026-12-22"
+        },
+        {
+          "id": "mb-asus-prime-b550m-a",
+          "type": "motherboard",
+          "name": "ASUS Prime B550M-A",
+          "priceId": "mb-asus-prime-b550m-a-kabum",
+          "priceCents": 70209,
+          "pixPriceCents": 66699,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-20T15:46:23Z",
+          "memory": "DDR4",
+          "minBios": "2423",
+          "source": "manufacturer",
+          "sourceUrl": "https://www.asus.com/Motherboards-Components/Motherboards/All-series/PRIME-B550M-A/HelpDesk_CPU/",
+          "checkedAt": "2026-12-22"
+        }
+      ],
+      "rejected": []
+    },
+    {
+      "id": "cpu-amd-ryzen-5-7600",
+      "name": "Ryzen 5 7600",
+      "socket": "AM5",
+      "boxedCooler": "AMD Wraith Stealth",
+      "integratedGraphics": true,
+      "boards": [
+        {
+          "id": "mb-msi-pro-b650m-b",
+          "type": "motherboard",
+          "name": "MSI Pro B650M-B",
+          "priceId": "mb-msi-pro-b650m-b-kabum",
+          "priceCents": 77777,
+          "pixPriceCents": 69999,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-20T15:46:27Z",
+          "memory": "DDR5",
+          "minBios": "7E28vA0",
+          "source": "manufacturer",
+          "sourceUrl": "https://www.msi.com/Motherboard/PRO-B650M-B/support#cpu",
+          "checkedAt": "2026-12-22"
+        }
+      ],
+      "rejected": []
+    },
+    {
+      "id": "cpu-amd-ryzen-5-8500g",
+      "name": "Ryzen 5 8500G",
+      "socket": "AM5",
+      "boxedCooler": null,
+      "integratedGraphics": true,
+      "boards": [
+        {
+          "id": "mb-msi-pro-b650m-b",
+          "type": "motherboard",
+          "name": "MSI Pro B650M-B",
+          "priceId": "mb-msi-pro-b650m-b-kabum",
+          "priceCents": 77777,
+          "pixPriceCents": 69999,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-20T15:46:27Z",
+          "memory": "DDR5",
+          "minBios": "7E28vA6",
+          "source": "manufacturer",
+          "sourceUrl": "https://www.msi.com/Motherboard/PRO-B650M-B/support#cpu",
+          "checkedAt": "2026-12-22"
+        }
+      ],
+      "rejected": []
+    },
+    {
+      "id": "cpu-amd-ryzen-3-3200g",
+      "name": "Ryzen 3 3200G",
+      "socket": "AM4",
+      "boxedCooler": "AMD Wraith Stealth",
+      "integratedGraphics": true,
+      "boards": [
+        {
+          "id": "mb-pcyes-b450-pcyb450-rz564",
+          "type": "motherboard",
+          "name": "PCYes B450",
+          "priceId": "mb-pcyes-b450-pcyb450-rz564-kabum",
+          "priceCents": 42990,
+          "pixPriceCents": null,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-22T05:07:33Z",
+          "memory": "DDR4",
+          "minBios": null,
+          "source": "store",
+          "sourceUrl": "https://www.kabum.com.br/produto/1087532/-placa-mae-gamer-pcyes-b450-m-atx-amd-am4-ddr4-nvme-m-2-black",
+          "checkedAt": "2026-12-22"
+        },
+        {
+          "id": "mb-gigabyte-a520m-k-v2",
+          "type": "motherboard",
+          "name": "Gigabyte A520M K V2",
+          "priceId": "mb-gigabyte-a520m-k-v2-terabyte",
+          "priceCents": 47058,
+          "pixPriceCents": 39999,
+          "store": "Terabyte",
+          "observedAt": "2026-12-22T06:53:00Z",
+          "memory": "DDR4",
+          "minBios": null,
+          "source": "manufacturer",
+          "sourceUrl": "https://www.aorus.com/ph/motherboards/a520m-k-v2-rev-10/support/cpu-support",
+          "checkedAt": "2026-12-22"
+        }
+      ],
+      "rejected": [
+        {
+          "id": "mb-msi-a520m-a-pro",
+          "name": "MSI A520M-A Pro",
+          "code": "cpu_beta_bios_only",
+          "reason": "cpu is supported only by a beta bios"
+        },
+        {
+          "id": "mb-asus-prime-b550m-a",
+          "name": "ASUS Prime B550M-A",
+          "code": "cpu_not_listed",
+          "reason": "cpu is not in the board support list"
+        }
+      ]
+    },
+    {
+      "id": "cpu-intel-core-i3-12100",
+      "name": "Core i3-12100",
+      "socket": "LGA1700",
+      "boxedCooler": "Intel Laminar RM1",
+      "integratedGraphics": true,
+      "boards": [
+        {
+          "id": "mb-husky-nexus-h610",
+          "type": "motherboard",
+          "name": "Husky Nexus H610",
+          "priceId": "mb-husky-nexus-h610-kabum",
+          "priceCents": 44443,
+          "pixPriceCents": 39999,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-22T05:06:00Z",
+          "memory": "DDR4",
+          "minBios": null,
+          "source": "store",
+          "sourceUrl": "https://www.kabum.com.br/produto/692458/placa-mae-husky-nexus-h610-lga-1700-12-13-gen-m-2-nvme-sata-ddr4-3200mhz-micro-atx-hdmi-vga-hpm610",
+          "checkedAt": "2026-12-22"
+        },
+        {
+          "id": "mb-gigabyte-h610m-k-ddr4",
+          "type": "motherboard",
+          "name": "Gigabyte H610M K DDR4",
+          "priceId": "mb-gigabyte-h610m-k-ddr4-kabum",
+          "priceCents": 55554,
+          "pixPriceCents": 49999,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-22T05:06:00Z",
+          "memory": "DDR4",
+          "minBios": null,
+          "source": "manufacturer",
+          "sourceUrl": "https://www.gigabyte.com/Motherboard/H610M-K-DDR4-rev-10/sp",
+          "checkedAt": "2026-12-22"
+        }
+      ],
+      "rejected": []
+    }
+  ],
   "parts": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",

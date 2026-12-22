@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { guideHeaders, guideRules, resolveFile } from '../e2e/static-host.ts'
-import { appPages, guidePages, type GuidesData } from '../guides/render.ts'
+import { appPages, searchPages, type GuidesData } from '../guides/render.ts'
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, '../guides/guides.json'), 'utf8')) as GuidesData
-const guides = guidePages(data).map((page) => `/${page.slug}`)
+const guides = searchPages(data).map((page) => `/${page.slug}`)
 const parts = appPages(data).map((page) => page.path).filter((path) => path.startsWith('/catalogo/'))
 const files = new Set(['/index.html', '/robots.txt', ...[...guides, ...parts].map((path) => `${path}.html`)])
 const exists = (file: string) => files.has(file)

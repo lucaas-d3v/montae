@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
-import { appPages, guidePages, renderAppPage, renderGuide, renderRobots, renderSitemap, resolveSiteUrl, type GuidesData } from './render.ts'
+import { appPages, renderAppPage, renderGuide, renderRobots, renderSitemap, resolveSiteUrl, searchPages, type GuidesData } from './render.ts'
 
 const here = import.meta.dirname
 const FONT = join(here, '../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')
@@ -20,7 +20,7 @@ export function guidesPlugin(env: Record<string, string>): Plugin {
       const face = `@font-face{font-family:'Archivo Variable';font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(/${font}) format('woff2')}\n`
       const css = face + ['../src/styles/tokens.css', 'guides.css'].map((file) => readFileSync(join(here, file), 'utf8')).join('\n')
       const cssHref = `/${this.getFileName(this.emitFile({ type: 'asset', name: 'guides.css', source: css }))}`
-      const pages = guidePages(data)
+      const pages = searchPages(data)
       const apps = appPages(data)
       const index = bundle['index.html']
       if (index?.type !== 'asset') throw new Error('index.html não foi gerado')

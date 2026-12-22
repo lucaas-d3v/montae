@@ -1,4 +1,4 @@
-//! Porte de `tests/integration/test_api.py`, mais os comportamentos de transporte do contrato.
+//! Porte de `test_api.py`, do antigo backend Python, mais os comportamentos de transporte do contrato.
 
 mod common;
 

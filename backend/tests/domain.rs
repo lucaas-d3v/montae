@@ -1,4 +1,4 @@
-//! Porte de `tests/unit/test_domain.py`.
+//! Porte de `test_domain.py`, do antigo backend Python.
 //!
 //! Sem equivalente porque o sistema de tipos os torna impossíveis: valores não `str` em `specs`,
 //! `Money` booleano ou float, `Money` negativo e referência de tempo sem timezone.

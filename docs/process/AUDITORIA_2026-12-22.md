@@ -255,7 +255,8 @@ lateral íntegra e 390 px sem cortes nos casos testados.
 - **Achado novo, D1 (médio): o rollback para o Python não funciona.** `make rollback` termina com
   `CatalogLoadError: unsupported catalog format_version 2; supported version is 1`. `make compare` para no mesmo erro, e
   `make test-py` tem 187 testes que passam e 6 que falham. O catálogo mudou de formato em `e6c4c12`, em 2026-12-21.
-  `docs/MIGRATION_RUST.md` ainda afirma que o rollback funciona.
+  `docs/MIGRATION_RUST.md` ainda afirma que o rollback funciona. **Resolvido depois:** o Python e esse documento foram
+  removidos (B16).
 
 | Comando | Resultado em 2026-12-22 |
 | --- | --- |

@@ -1,4 +1,4 @@
-//! Porte de `tests/unit/test_loaders.py`.
+//! Porte de `test_loaders.py`, do antigo backend Python.
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};

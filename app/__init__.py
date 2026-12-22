@@ -1,1 +1,0 @@
-"""Montador PC backend."""

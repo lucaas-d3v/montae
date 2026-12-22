@@ -2,7 +2,7 @@
 //!
 //! O backend anterior expunha mensagens do decodificador JSON do CPython nos erros de validação e
 //! aceitava as formas de `int()` e `datetime.fromisoformat` no catálogo. Estes módulos reproduzem
-//! esse comportamento; `tests/py_semantics.rs` os confere com valores capturados do Python real.
+//! esse comportamento; `tests/golden.rs` os confere com valores capturados do Python real.
 
 pub mod datetime;
 pub mod json;

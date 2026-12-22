@@ -1,7 +1,26 @@
 # Montaê — Arquitetura
 
-**Versão:** 1.1 · **Data:** 02/11/2026 · **Situação:** direção aprovada em 02/11/2026. M1 e M2 estão em execução; o que elas implementam aparece marcado como tal. O restante continua só no papel.
-**Requisitos:** `docs/PRODUCT_SPEC.md` (RF, DA, PT, CA, C, P). **Fases:** `docs/IMPLEMENTATION_PLAN.md`. **Estado atual medido:** `docs/audit/auditoria-e-plano-arquitetura.md`.
+## Como é hoje
+
+```text
+Render, plano gratuito (um container: Dockerfile.render)
+ ├─ nginx :10000             site estático, limite de pedidos e proxy
+ └─ montador-backend :8081   API em Rust, só dentro do container
+     └─ data/catalog.json    lido uma vez ao subir e mantido em memória
+```
+
+- Não há banco de dados, worker, fila, contas de usuário nem painel. O motor é uma função pura de catálogo, pedido e
+  relógio, em `backend/crates/core`; o servidor HTTP fica em `backend/src`.
+- Os preços entram à mão (`docs/process/ATUALIZACAO_PRECOS.md`) e só chegam ao site com um novo deploy.
+- O GitHub Actions testa cada PR, avisa quando os preços estão perto de vencer e, com as chaves das lojas cadastradas, busca ofertas
+  para uma pessoa conferir.
+- Publicação: `docs/DEPLOY_RENDER.md`. Contrato: `docs/API_CONTRACT.md`.
+
+# Proposta: coleta automática, histórico e contas
+
+**Não foi construída.** Tudo daqui para baixo é o desenho aprovado como direção em 02/11/2026, na versão 1.1. Parte dele
+(banco, histórico e worker) foi escrita na branch `feat/m1-m2`, que nunca entrou na `main`.
+**Requisitos e significado das siglas:** `docs/PRODUCT_SPEC.md`.
 
 **Marcações:** **[E]** fonte externa consultada · **[S]** fonte secundária · **[NC]** não confirmado · **[prov.]** depende de decisão pendente do proprietário.
 

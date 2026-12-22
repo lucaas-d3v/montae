@@ -2,7 +2,8 @@
 
 **Versão:** 1.1 · **Data:** 02/11/2026 · **Situação:** aprovada pelo proprietário em 02/11/2026 como fonte oficial (C-13). As decisões respondidas estão na seção 5.1.
 **Fonte:** `docs/spec-fonte.md`. O texto das decisões abaixo foi copiado dela sem reescrita; o script de geração conferiu cada item.
-**Documentos relacionados:** `docs/ARCHITECTURE.md` (como) · `docs/IMPLEMENTATION_PLAN.md` (fases e matriz de rastreabilidade).
+**Documento relacionado:** `docs/ARCHITECTURE.md` (como é hoje e o que foi proposto).
+**Quanto disto existe:** quase nada da coleta automática, do histórico, das contas e da administração foi construído. O site lê um arquivo de catálogo atualizado à mão.
 
 ## Como ler
 
@@ -14,6 +15,8 @@
 | **CA-nn** | Critério de conclusão do produto |
 | **C-nn** | Contradição ou lacuna. **A decisão é do proprietário;** a recomendação é só uma sugestão |
 | **P-nn** | Precedência ou escolha que a própria fonte delega à arquitetura. Vale como padrão, salvo objeção |
+| **M-n** | Fase do plano de novembro de 2026: M1 base e continuidade, M2 banco, M3 publicação incremental, M4 worker, M5 estados de oferta e loja, M6 histórico, M7 deduplicação, M8 primeira integração oficial, M9 observabilidade, M10 administração, M11 motor, M12 contas e notificações, M13 experiência, M14 comercial, M15 prova de autonomia |
+| **A-nn** | Defeito achado na auditoria de 01/11/2026, que está no histórico do Git |
 
 **Numeração:** a fonte tem **89 decisões numeradas**, mais a diretriz de autonomia. O pedido fala em 90 decisões. A própria fonte avisa que não é uma transcrição literal das perguntas e respostas (ver C-13).
 
@@ -255,9 +258,9 @@ Como se aplica:
 >
 > Utilizar `docs/PRODUCT_SPEC.md` como fonte oficial e preservar a rastreabilidade dos requisitos.
 
-Como se aplica: onde o `ROADMAP.md` colidir com esta especificação, vale a especificação. A matriz de rastreabilidade fica em `docs/IMPLEMENTATION_PLAN.md`, seção 3.
+Como se aplica: onde o `ROADMAP.md` colidir com esta especificação, vale a especificação.
 
-**Ainda pendentes:** C-01, C-03 a C-09, C-11, C-14 e C-15. A seção 4 de `docs/IMPLEMENTATION_PLAN.md` mostra qual fase cada uma trava.
+**Ainda pendentes:** C-01, C-03 a C-09, C-11, C-14 e C-15. A coluna "Trava", na tabela acima, mostra qual fase cada uma segura.
 
 ## 6. Precedências delegadas à arquitetura
 

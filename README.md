@@ -7,9 +7,6 @@ montagens completas, com preço de loja em reais, ou escolhe as peças uma a uma
 - **Frontend:** React 19, TypeScript e Vite, em `frontend/`.
 - **Catálogo:** `data/catalog.json`, com 74 peças, 3 kits, 2 pares de memória e 83 preços da KaBuM!, da Amazon Brasil e da Terabyte, vistos entre 2026-12-20 e 2026-12-22.
 
-`app/` e `tests/` guardam o antigo backend Python, só como referência. Ele **não abre o catálogo atual**: veja
-[Backend Python](#backend-python).
-
 ## Rodar na sua máquina
 
 Requisitos: Rust 1.88 ou superior e Node.js. Conferido com Rust 1.97.1 e Node 24.22.
@@ -35,6 +32,7 @@ Abra <http://localhost:5173>. O Vite encaminha `/api`, `/health` e `/r/` para o 
 ```bash
 make test       # testes do backend
 make test-f     # testes do frontend
+make test-tools # testes das ferramentas de ofertas, preços e afiliados (só Python 3)
 make lint       # rustfmt, clippy e oxlint
 make test-e2e   # Playwright contra o backend Rust real
 cd frontend && npm run typecheck
@@ -72,6 +70,7 @@ Se o arquivo do catálogo não existir, o servidor sobe e `/health` responde 503
 | POST | `/api/v1/mount/check` | Confere as peças escolhidas |
 | POST | `/api/v1/mount/options` | Diz quais peças de uma categoria combinam com as escolhidas |
 | POST | `/api/v1/mount/compare` | Responde `501`: ainda não existe |
+| GET | `/r/{price_id}` | Conta o clique, sem identificar a pessoa, e leva à loja |
 
 Com o backend no ar, a documentação interativa fica em <http://127.0.0.1:8080/docs>. O contrato completo está em
 `docs/API_CONTRACT.md`.
@@ -109,16 +108,6 @@ O catálogo é atualizado à mão, no formato `format_version: 2`. O carregador 
 data sem fuso. Siga `docs/process/ATUALIZACAO_PRECOS.md` para preços e `docs/process/OFERTAS.md` para ofertas novas.
 Especificação sem fonte fica de fora, e dado contraditório vai para `spec_conflicts`.
 
-## Backend Python
-
-O Python só lê o catálogo no formato 1, e o atual está no formato 2 desde 2026-12-21. Conferido em 2026-12-22, depois de
-`make install-py`:
-
-- `make rollback` e `make compare` param com `unsupported catalog format_version 2`;
-- `make test-py` tem 187 testes que passam e 6 que falham, todos no catálogo real.
-
-**Hoje não há rollback para o Python** (B16).
-
 ## Onde fica cada coisa
 
 ```text
@@ -128,10 +117,12 @@ frontend/src/         telas, componentes e cliente da API
 frontend/e2e/         testes no navegador
 frontend/guides/      guias gerados no build
 data/                 catálogo ativo, peças arquivadas e buscas de ofertas
-tools/                conferência de preços, links de afiliado, importação de ofertas e comparação dos backends
+tools/                conferência de preços, links de afiliado e busca de ofertas (Python 3, sem dependências)
 docs/                 contrato, design, processos e implantação
 ```
 
 - Publicar: `docs/DEPLOY_RENDER.md`, `docs/DEPLOY_ESTATICO.md` e `docs/DEPLOY_DOCKER.md`
 - Nota de desempenho das peças: `docs/DESEMPENHO.md`
+- Como o sistema é hoje e a proposta de coleta automática, ainda não construída: `docs/ARCHITECTURE.md`
+- Decisões de produto: `docs/PRODUCT_SPEC.md` e `docs/ROADMAP.md`
 - Regras para contribuir: `AGENTS.md`

@@ -71,7 +71,11 @@ autorização de redistribuição comprovada (B6). `image_source_url` e `image_v
 
 Code splitting por rota. Listas longas entram em lotes de 24 linhas com `startTransition`, para a primeira pintura ser
 leve. Não há virtualização: ao final, todas as linhas estão no documento. A altura mínima do conteúdo evita deslocamento
-do rodapé durante o carregamento. Resultados medidos em `FRONTEND_REBUILD_STATUS.md`.
+do rodapé durante o carregamento.
+
+Medido em 2026-10-31, com gzip: Lighthouse de 96 a 100 no celular e 100 no desktop, e de 112 a 132 KB de JavaScript por
+rota. Cerca de 110 KB são React e React Router, por isso separar mais o código rende pouco. A meta é 120 KB: a página
+inicial cumpria; montagem e catálogo passavam de 8 a 12 KB.
 
 ## Qualidade
 

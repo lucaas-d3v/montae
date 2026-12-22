@@ -69,7 +69,7 @@ fn more_money_never_gives_a_worse_best_option() {
 fn larger_budgets_reach_a_better_graphics_card() {
     let catalog = shipped();
     let options = options(&catalog, 800_000);
-    assert!(options.last().unwrap().2.contains("gpu-pcyes-rtx4060-8gb"));
+    assert!(options.last().unwrap().2.contains("gpu-msi-rtx5060-ventus-2x-oc"));
     // O mais barato fica no vídeo integrado e no cooler da caixa.
     assert!(options[0].2.contains("cpu-amd-ryzen-3-3200g"));
     assert!(!options[0].2.contains("gpu-") && !options[0].2.contains("cooler-"));
@@ -80,7 +80,7 @@ fn a_cpu_with_integrated_graphics_can_still_get_a_card() {
     let options = options(&shipped(), 1_200_000);
     let best = &options.last().unwrap().2;
     assert!(best.contains("cpu-amd-ryzen-5-7600"), "{best}");
-    assert!(best.contains("gpu-pcyes-rtx4060-8gb"), "{best}");
+    assert!(best.contains("gpu-msi-rtx5060-ventus-2x-oc"), "{best}");
 }
 
 #[test]

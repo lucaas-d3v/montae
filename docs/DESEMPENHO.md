@@ -46,4 +46,5 @@ A mais barata que melhora algo não serve: a R$ 2.500, ela sugeria uma RX 550 po
 ## Ao cadastrar uma peça
 
 CPU e GPU novas precisam de classificação e base; o teste `picks.rs` cobra. Compare com as peças já classificadas e revise
-as vizinhas se a nova ficar entre elas.
+as vizinhas se a nova ficar entre elas. A escala é relativa ao catálogo: quando entra uma placa melhor que todas, ela vira
+a 10 e as outras descem.

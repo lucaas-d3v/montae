@@ -48,5 +48,5 @@ afiliado dependem de dados no catálogo e de decisão comercial. Cotação em te
 - **Site estático:** criar no Render, conforme `docs/DEPLOY_ESTATICO.md`. O formato já é testado no E2E.
 - **Domínio próprio:** depois dele, trocar `VITE_SITE_URL` e refazer `public/og.png`.
 - **Peças baratas:** o menor PC recomendado custa R$ 1.695,70, com vídeo integrado e o cooler da caixa. As ofertas importadas entram por `tools/ofertas.py`.
-- **Tamanho do catálogo:** a busca para em 50 mil combinações e vai das recomendáveis para as incertas. Em 22/12/2026, com R$ 15.000, são 20.448 recomendáveis. Antes de chegar perto de 50 mil, é preciso descartar cedo peças dominadas (mesma função, mais caras).
+- **Tamanho do catálogo:** a busca para em 50 mil combinações e vai das recomendáveis para as incertas. Em 22/12/2026, com R$ 15.000, são 25.632 recomendáveis. Antes de chegar perto de 50 mil, é preciso descartar cedo peças dominadas (mesma função, mais caras).
 - **Medição de visitas:** escolher um serviço sem cookie e atualizar `/privacidade` no mesmo PR.

@@ -346,7 +346,7 @@
     },
     {
       "budgetCents": 600000,
-      "recommended": 15588,
+      "recommended": 16470,
       "build": {
         "totalCents": 596143,
         "requiredWatts": 299,
@@ -441,10 +441,10 @@
     },
     {
       "budgetCents": 800000,
-      "recommended": 20304,
+      "recommended": 25344,
       "build": {
-        "totalCents": 624444,
-        "requiredWatts": 299,
+        "totalCents": 697679,
+        "requiredWatts": 338,
         "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
         "boxedCooler": null,
@@ -492,14 +492,14 @@
             "observedAt": "2026-12-22T04:00:31Z"
           },
           {
-            "id": "gpu-pcyes-rtx4060-8gb",
+            "id": "gpu-msi-rtx5060-ventus-2x-oc",
             "type": "gpu",
-            "name": "RTX 4060 8 GB",
-            "priceId": "gpu-pcyes-rtx4060-8gb-kabum",
-            "priceCents": 354999,
-            "pixPriceCents": 344349,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:50Z"
+            "name": "RTX 5060 8 GB",
+            "priceId": "gpu-msi-rtx5060-ventus-2x-oc-terabyte",
+            "priceCents": 428234,
+            "pixPriceCents": 363999,
+            "store": "Terabyte",
+            "observedAt": "2026-12-22T07:36:00Z"
           },
           {
             "id": "cooler-brazilpc-cl-823",
@@ -1092,6 +1092,18 @@
       "type": "gpu",
       "name": "Vinik RX 580 8 GB",
       "fullName": "Placa de Vídeo Vinik AMD Radeon RX 580, 8GB, GDDR5, 256 Bits, Dual Fan - GPUVK5808GB2F"
+    },
+    {
+      "id": "gpu-pcyes-rx7600-8gb-edge",
+      "type": "gpu",
+      "name": "RX 7600 8 GB",
+      "fullName": "Placa de Vídeo PCYES AMD Radeon RX 7600, 8GB, GDDR6, 128 Bits, Projeto Edge - PVR760008GBPEDFV02"
+    },
+    {
+      "id": "gpu-msi-rtx5060-ventus-2x-oc",
+      "type": "gpu",
+      "name": "RTX 5060 8 GB",
+      "fullName": "Placa de Vídeo MSI NVIDIA GeForce RTX 5060 Ventus 2X OC, 8GB, GDDR7, DLSS, Ray Tracing - 912-V537-002"
     },
     {
       "id": "cpu-intel-core-i3-12100",

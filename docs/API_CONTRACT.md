@@ -132,8 +132,8 @@ validade; sem nenhuma assim, a mais barata das restantes. `price_id` identifica 
 `price_cents` (ver `docs/process/OFERTAS.md`). `origin` é `manual` (página da loja) ou `api` (API oficial de afiliados).
 O endpoint não tem paginação.
 
-O snapshot embarcado possui **62 componentes e 72 preços**: 8 CPUs, 15 placas-mãe, 9 memórias, 11 SSDs, 6 fontes,
-6 GPUs, 3 coolers e 4 gabinetes, com 53 preços da KaBuM!, 18 da Amazon Brasil e 1 da Terabyte. O teste de integração exige
+O snapshot embarcado possui **64 componentes e 74 preços**: 8 CPUs, 15 placas-mãe, 9 memórias, 11 SSDs, 6 fontes,
+8 GPUs, 3 coolers e 4 gabinetes, com 54 preços da KaBuM!, 18 da Amazon Brasil e 2 da Terabyte. O teste de integração exige
 pelo menos 49 componentes e confere a integridade referencial.
 
 ## GET /r/{price_id}

@@ -107,6 +107,10 @@ acessível com o dado (anúncio de loja não conta como fonte oficial).
   https://www.redragon.store/cooler-redragon-rgb-preto-modelo-cc-1054-rgb (157 mm)
 - Arquivo provável: `data/catalog.json` (gabinetes/cooler sem altura) +
   regra de compatibilidade de gabinete no motor (`backend/crates/core/src/compatibility/`).
+  Atenuante: a página `/como-funciona` avisa "Não conferimos o tamanho da
+  placa de vídeo e do cooler... Olhe essas medidas na página da loja" — mas o
+  aviso não está na tela da montagem, que afirma "As fichas das peças
+  confirmam que elas funcionam juntas".
 
 #### F3 — Médio: placa-mãe × CPU "confirmado" sem checar versão de BIOS
 
@@ -193,4 +197,49 @@ por socket:
 | case-zalman-zm-t2-plus | **ERRADO (F1)**: catálogo "ATX, Micro-ATX"; oficial só Micro-ATX/Mini-ITX | https://www.zalman.com/EN/Product/ProductDetail.do?productSeq=277 |
 | case-keytime-edge | Confere formato/GPU máx. 260 mm; altura máx. de cooler 140 mm **ausente** no catálogo (ver F2) | https://www.keytime.com.br/produtos/edge/kty045 |
 | case-squad-qg200 | Formato confere no varejo (Micro-ATX/Mini-ITX); site oficial do fabricante **não confirmado** | — |
+
+## 3. Site publicado (`https://montae.onrender.com`, 390 px e 1366 px)
+
+Percurso de leigo com Playwright (Chromium), nas duas larguras. Sem overflow
+horizontal em nenhuma tela (`scrollWidth` ≤ viewport). Prints feitos em
+`.playwright-mcp/audit-390-home.png`, `audit-390-huge.png` e
+`audit-1366-orcamento.png` durante a sessão (arquivos temporários do
+navegador, não versionados).
+
+| Caso | Resultado |
+| --- | --- |
+| Valor vazio | Botão "Montar meu PC" não navega; erro claro "Informe um valor em reais, como 3000, 3.000 ou 3.000,00." e foco permanece no campo. OK. |
+| Zero | Navega para `?orcamento=0`; explica "Com R$ 0 ainda não dá… o PC completo mais barato… custa R$ 3.513,46" e mostra essa montagem. Vide textos confusos abaixo. |
+| Letra (`abc`, inclusive digitando no teclado físico) | Mesma mensagem do vazio, sem navegar. OK. |
+| Valor enorme (`999999999999`) | Aceito sem aviso; mostra as 4.176 montagens e o mesmo "Melhor" de R$ 9.943,05 da varredura. Sem teto nem confirmação — erro de digitação com zeros a mais passa despercebido (baixo). |
+| Voltar | Volta à home **mantendo** `0,00` digitado, sem erro. OK. |
+| Recarregar / link compartilhado (`?orcamento=500000`) | Recarrega já mostrando R$ 5.000,00 e os resultados (o estado vai na URL). OK. |
+| Link compartilhado inválido (`orcamento=abc`, `-100`, `5000.5`, gigante, vazio) | **Silenciosamente troca para R$ 5.000,00** (o padrão da página), sem aviso de que o link não valeu. Quem recebe um link quebrado acredita que o remetente pediu R$ 5.000. Ver S1. |
+| Só teclado | Ordem de Tab lógica (Pular para o conteúdo → navegação → campo → botão → atalhos), anel de foco laranja visível (box-shadow), Enter no campo monta. Após montar, o foco vai para o `main`. OK. |
+| Internet lenta (API atrasada 6 s via interceptação) | Botão vira "Montando…" e os resultados chegam ao fim do atraso. OK. |
+| API fora do ar (interceptação abortando) | Alerta com "Tentar novamente". Texto tem jargão (S2). |
+
+### Problemas de site
+
+- **S1 (baixo) — link inválido vira R$ 5.000 sem aviso.** Passos: abrir
+  `https://montae.onrender.com/montar/orcamento?orcamento=abc`. Esperado:
+  mensagem de link inválido ou campo vazio. Obtido: campo preenchido com
+  `5.000,00` e resultados de R$ 5.000, URL continuando com `orcamento=abc`.
+  Arquivo provável: leitura do parâmetro em `frontend/src/pages/` (página de
+  orçamento) / `frontend/src/lib/` (parse de URL).
+- **S2 (baixo) — textos confusos para leigo.** (a) Falha de rede: "Verifique
+  sua conexão ou se o backend está em execução" — usuário final não tem
+  backend local; (b) orçamento zero: "Passa R$ 3.513,46 dos seus R$ 0."
+  (concordância/esperado "ultrapassa em"); (c) nota de PIX em toda montagem:
+  "No PIX, entram pelo preço normal, porque a loja não informa outro:
+  fonte." — o "fonte" final (citação da fonte) lê-se como palavra solta;
+  (d) catálogo do Zalman: "Inclui fonte Não" sem dois-pontos; (e) cartões de
+  resumo arredondam o total ("R$ 3.513") e o detalhe mostra centavos
+  (R$ 3.513,46) — diferença de R$ 1 sem explicação.
+- **S3 (baixo, o mesmo F1 no site)** — o catálogo publicado exibe para o
+  Zalman T2 Plus "Formato ATX, Micro-ATX" (probe em `/catalogo?tipo=case`),
+  ou seja, a ficha errada também é a interface.
+
+Nada mais encontrado nesta etapa: console sem erros, 1366 px com bancada
+lateral íntegra e 390 px sem cortes nos casos testados.
 

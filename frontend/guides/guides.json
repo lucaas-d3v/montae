@@ -843,8 +843,8 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 529682,
-          "cpu": "Ryzen 3 3200G",
+          "totalCents": 553602,
+          "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
           "storage": "SSD S3+ 120 GB"
@@ -871,8 +871,8 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 504094,
-          "cpu": "Ryzen 3 3200G",
+          "totalCents": 528014,
+          "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
           "storage": "SSD S3+ 120 GB"
@@ -901,8 +901,8 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 602917,
-          "cpu": "Ryzen 3 3200G",
+          "totalCents": 626837,
+          "cpu": "Ryzen 5 5500",
           "gpu": "RTX 5060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
           "storage": "SSD S3+ 120 GB"
@@ -929,8 +929,8 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 529682,
-          "cpu": "Ryzen 3 3200G",
+          "totalCents": 553602,
+          "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
           "storage": "SSD S3+ 120 GB"
@@ -959,8 +959,8 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 602917,
-          "cpu": "Ryzen 3 3200G",
+          "totalCents": 626837,
+          "cpu": "Ryzen 5 5500",
           "gpu": "RTX 5060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
           "storage": "SSD S3+ 120 GB"
@@ -987,8 +987,8 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 504094,
-          "cpu": "Ryzen 3 3200G",
+          "totalCents": 528014,
+          "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
           "storage": "SSD S3+ 120 GB"
@@ -1045,8 +1045,8 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 529682,
-          "cpu": "Ryzen 3 3200G",
+          "totalCents": 553602,
+          "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
           "storage": "SSD S3+ 120 GB"
@@ -1075,8 +1075,8 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 504094,
-          "cpu": "Ryzen 3 3200G",
+          "totalCents": 528014,
+          "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
           "storage": "SSD S3+ 120 GB"

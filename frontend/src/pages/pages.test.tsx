@@ -127,6 +127,14 @@ describe('Montagem por orçamento', () => {
     expect(await screen.findByText(/^Confira se a sua placa-mãe tem a BIOS/)).toBeTruthy()
   })
 
+  it('avisa quando o processador não acompanha a placa de vídeo que a pessoa já tem', async () => {
+    const best = recommendFixture.picks[recommendFixture.picks.length - 1]!
+    const config = { ...best.config, gpu_outpaces_cpu: true, owned_component_ids: [best.config.cpu.id, best.config.gpu!.id] }
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, picks: [{ ...best, config }] }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: `/montar/orcamento?orcamento=500000&ja_tenho=${config.owned_component_ids.join(',')}` })
+    expect(await screen.findByText(new RegExp(`o ${best.config.cpu.short_name} não acompanha a sua ${best.config.gpu!.short_name} em jogos`))).toBeTruthy()
+  })
+
   it('o total no PIX soma o valor normal nas peças sem PIX e diz quais são', async () => {
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=best' })

@@ -2,7 +2,7 @@ import type { BuildConfigOut, ComponentOut, ComponentType, NextUpgradeOut, PickK
 import { CATEGORY_LABELS, inSentence } from '../../lib/labels'
 import type { Slot } from '../../lib/ids'
 import { formatBRL } from '../../lib/money'
-import { biosNotice, lengthNotice, pairNotice } from '../../lib/notices'
+import { biosNotice, lengthNotice, pairNotice, pairingNotice } from '../../lib/notices'
 import { comparablePriceCents, componentPrice, withOffer } from '../catalog/price'
 import { boxedCoolerName, configSlotRows } from './configHelpers'
 
@@ -178,6 +178,7 @@ export function configNotices(config: BuildConfigOut): string[] {
   const owned = new Set(config.owned_component_ids)
   return [
     biosNotice(config.cpu_support, owned.has(config.motherboard.id)),
+    config.gpu ? pairingNotice(config.gpu_outpaces_cpu, config.gpu.short_name, config.cpu.short_name, owned.has(config.gpu.id)) : null,
     pairNotice(config.ram.some((component) => component.pair_of !== null), config.ram.every((component) => owned.has(component.id))),
     config.gpu ? lengthNotice(config.gpu_length_unverified, config.gpu.short_name, config.case.short_name, owned.has(config.gpu.id)) : null,
   ].filter((notice): notice is string => notice !== null)

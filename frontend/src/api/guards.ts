@@ -409,6 +409,7 @@ export function parseBuildConfig(value: unknown, path = 'config'): BuildConfigOu
     compatibility_checks: arr(o, 'compatibility_checks', path, parseRuleCheck),
     cpu_support: parseCpuSupport(o['cpu_support'], `${path}.cpu_support`),
     gpu_length_unverified: parseUnverifiedLength(o['gpu_length_unverified'], `${path}.gpu_length_unverified`),
+    gpu_outpaces_cpu: bool(o, 'gpu_outpaces_cpu', path),
     psu_adequacy: psuAdequacy(o, 'psu_adequacy', path),
     psu_assessment: parsePowerAssessment(o['psu_assessment'], `${path}.psu_assessment`),
     recommendation_status: recommendationStatus(o, 'recommendation_status', path),

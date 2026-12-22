@@ -391,9 +391,15 @@ fn cheapest_available<'a>(
         ..request.clone()
     };
     let found = search_at(catalog, &unlimited, DEFAULT_MAX_COMBOS, now_utc_micros).ok()?;
-    let first = found.candidates.first()?;
-    (first.recommendation_status == RecommendationStatus::Recommended)
-        .then(|| materialize(catalog, first, &unlimited, now_utc_micros))
+    let recommended: Vec<&Candidate<'_>> = found
+        .candidates
+        .iter()
+        .take_while(|candidate| {
+            candidate.recommendation_status == RecommendationStatus::Recommended
+        })
+        .collect();
+    picks::cheapest(&recommended)
+        .map(|candidate| materialize(catalog, candidate, &unlimited, now_utc_micros))
 }
 
 /// Executa o motor e serializa a resposta. É trabalho de CPU: quem chama usa uma thread bloqueante.

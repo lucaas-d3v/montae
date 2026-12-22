@@ -231,6 +231,8 @@ export interface BuildConfigOut {
   /** `null` sem dado para o par processador e placa-mãe, ou em backend antigo. */
   cpu_support: CpuSupport | null
   gpu_length_unverified: UnverifiedGpuLength | null
+  /** A placa de vídeo passa do que o processador acompanha: precisa de aviso. */
+  gpu_outpaces_cpu: boolean
   psu_adequacy: PsuAdequacy
   psu_assessment: PowerAssessment
   recommendation_status: RecommendationStatus

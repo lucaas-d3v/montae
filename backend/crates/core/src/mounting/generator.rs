@@ -9,6 +9,7 @@ use std::borrow::Cow;
 use std::collections::{BTreeMap, HashSet};
 
 use super::build::{BuildConfig, Eligibility, GenerationResult, KitPurchase, Rejection};
+use super::picks::outpaced;
 use super::ranking::RankKey;
 use crate::catalog::Catalog;
 use crate::compatibility::power::{
@@ -1491,6 +1492,7 @@ pub fn materialize<'a>(
         }),
         cpu_support: selection.motherboard.cpu_support_for(selection.cpu),
         gpu_length_unverified: unverified_length(gpu_fit),
+        gpu_outpaces_cpu: outpaced(candidate),
         recommendation_status,
     }
 }

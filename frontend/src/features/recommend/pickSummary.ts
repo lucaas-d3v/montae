@@ -2,7 +2,7 @@ import type { BuildConfigOut, ComponentOut, ComponentType, NextUpgradeOut, PickK
 import { CATEGORY_LABELS, inSentence } from '../../lib/labels'
 import type { Slot } from '../../lib/ids'
 import { formatBRL } from '../../lib/money'
-import { biosNotice, lengthNotice, pairNotice } from '../../lib/notices'
+import { biosNotice, lengthNotice, pairNotice, pairingNotice } from '../../lib/notices'
 import { comparablePriceCents, componentPrice, withOffer } from '../catalog/price'
 import { boxedCoolerName, configSlotRows } from './configHelpers'
 
@@ -178,12 +178,13 @@ export function configNotices(config: BuildConfigOut): string[] {
   const owned = new Set(config.owned_component_ids)
   return [
     biosNotice(config.cpu_support, owned.has(config.motherboard.id)),
+    config.gpu ? pairingNotice(config.gpu_outpaces_cpu, config.gpu.short_name, config.cpu.short_name, owned.has(config.gpu.id)) : null,
     pairNotice(config.ram.some((component) => component.pair_of !== null), config.ram.every((component) => owned.has(component.id))),
     config.gpu ? lengthNotice(config.gpu_length_unverified, config.gpu.short_name, config.case.short_name, owned.has(config.gpu.id)) : null,
   ].filter((notice): notice is string => notice !== null)
 }
 
-/** Texto simples para colar em conversa. */
+/** Texto simples para colar em conversa. Como na folha, risco e avisos vêm antes do total. */
 export function listText(title: string, rows: readonly SheetRow[], totalCents: number | null, url: string, notices: readonly string[] = [], payWithPix = false): string {
   const lines = rows.map((row) =>
     row.boxed
@@ -195,5 +196,5 @@ export function listText(title: string, rows: readonly SheetRow[], totalCents: n
       : `${row.category}: ${row.name}${row.cents !== null ? `, ${formatBRL(row.cents)}${row.entry?.price_store ? ` na ${row.entry.price_store}` : ''}` : ''}${row.kit === 'lead' ? ' (kit)' : ''}`,
   )
   const totalLabel = `${rows.some((row) => row.owned) ? 'Falta comprar' : 'Total'}${payWithPix ? ' no PIX' : ''}`
-  return [title, ...lines, totalCents !== null ? `${totalLabel}: ${formatBRL(totalCents)}` : null, ...notices, url].filter(Boolean).join('\n')
+  return [title, ...lines, ...notices, totalCents !== null ? `${totalLabel}: ${formatBRL(totalCents)}` : null, url].filter(Boolean).join('\n')
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Constrói a imagem de produção do Render (Dockerfile.render), sobe o container e confere o que só aparece em
-# execução: a configuração do nginx, o site e o /health pela porta pública e o limite de 2 pedidos/s por cliente
+# execução: a configuração do nginx, o status das rotas do site, o /health pela porta pública e o limite de 2 pedidos/s por cliente
 # na recomendação (429 RATE_LIMITED, sem afetar outro cliente).
 #
 # Uso: tools/smoke-render-image.sh [tag]
@@ -69,6 +69,22 @@ if curl -s "$BASE/catalogo/cpu-amd-ryzen-5-5500" | grep -q '<title>Ryzen 5 5500'
 else
   fail "a página de peça não trouxe o título próprio"
 fi
+
+if tools/smoke-rotas.sh "$BASE"; then
+  pass "status das rotas: 200 para o que existe, 404 para o resto"
+else
+  fail "status das rotas"
+fi
+
+# O 404 da API continua sendo o JSON do contrato, e não a página do site.
+for path in /api/v1/nao-existe /r/nao-existe; do
+  missing="$(curl -s -o "$WORK/missing.json" -w '%{http_code}' "$BASE$path")"
+  if [ "$missing" = 404 ] && grep -q '"error_code":"NOT_FOUND"' "$WORK/missing.json"; then
+    pass "$path responde 404 em JSON"
+  else
+    fail "$path respondeu $missing sem o JSON do contrato"
+  fi
+done
 
 price_id="$(curl -s "$BASE/api/v1/catalog/components" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(p["id"] for c in d["components"] for p in c["prices"] if p.get("url")))')"
 redirect_headers="$(curl -s -D - -o /dev/null "$BASE/r/${price_id}")"

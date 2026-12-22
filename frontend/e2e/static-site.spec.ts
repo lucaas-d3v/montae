@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from './fixtures.ts'
-import { appPages, searchPages, type GuidesData } from '../guides/render.ts'
+import { UNLISTED_PAGES, appPages, searchPages, type GuidesData } from '../guides/render.ts'
 import { collectPageErrors, realCatalog, realRecommend, sheet } from './helpers.ts'
 import { API_GATEWAY, SITE_ORIGIN, SLEEPY_SITE_ORIGIN, WAKE_MS } from './static-host.ts'
 
@@ -104,9 +104,52 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
     expect(errors).toEqual([])
   })
 
-  test('rota do app sem arquivo próprio cai no app', async ({ page }) => {
-    await page.goto('/nao-existe')
+  test('rota fora do sitemap responde 200, com query string e barra no final', async ({ request }) => {
+    for (const { path } of UNLISTED_PAGES) {
+      for (const suffix of ['', '/', '?orcamento=300000']) expect((await request.get(path + suffix)).status(), path + suffix).toBe(200)
+    }
+    expect((await request.get('/catalogo/')).status()).toBe(200)
+  })
+
+  test('endereço que não existe é 404 de verdade, e o app mostra a tela sem passar pelo início', async ({ page }) => {
+    await page.addInitScript(() => {
+      const seen: string[] = []
+      Object.assign(window, { seen })
+      new MutationObserver(() => {
+        const heading = document.querySelector('h1')?.textContent
+        if (heading && heading !== seen.at(-1)) seen.push(heading)
+      }).observe(document, { childList: true, subtree: true })
+    })
+    const errors = collectPageErrors(page)
+    const response = await page.goto('/nao-existe')
+    expect(response?.status()).toBe(404)
     await expect(page.getByRole('heading', { name: 'Esta página não existe' })).toBeVisible()
+    await expect(page).toHaveTitle('Página não encontrada · Montaê')
+    expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(['Página não encontrada'])
+    expect(errors.filter((error) => !/^console: Failed to load resource: .*404/.test(error))).toEqual([])
+
+    expect((await page.goto('/catalogo/id-inexistente'))?.status()).toBe(404)
+    await expect(page.getByRole('heading', { name: 'Componente não encontrado' })).toBeVisible()
+    await expect(page).toHaveTitle('Peça não encontrada · Montaê')
+    await page.getByRole('link', { name: 'Montar pelo meu valor' }).click()
+    await expect(page).toHaveURL(/\/montar\/orcamento$/)
+  })
+
+  test.describe('sem JavaScript', () => {
+    test.use({ javaScriptEnabled: false, viewport: { width: 360, height: 740 } })
+
+    test('a página 404 mostra o caminho de volta, e todo link dela abre', async ({ page, request }) => {
+      await page.goto('/catalogo/id-inexistente')
+      await expect(page.getByRole('heading', { level: 1, name: 'Esta página não existe' })).toBeVisible()
+      const links = await page.getByRole('link').all()
+      expect(links.length).toBeGreaterThan(10)
+      for (const link of links) {
+        await expect(link).toBeVisible()
+        const href = (await link.getAttribute('href')) ?? ''
+        expect((await request.get(href)).status(), href).toBe(200)
+      }
+      expect((await page.locator('main').boundingBox())?.width).toBeLessThanOrEqual(360)
+    })
   })
 
   test('robots.txt e sitemap usam o endereço do site', async ({ request }) => {

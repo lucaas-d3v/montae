@@ -39,7 +39,8 @@ const SCREENS: Screen[] = [
   { name: 'contato', url: '/contato', ready: (page) => heading(page, 'Contato') },
   { name: 'privacidade', url: '/privacidade', ready: (page) => heading(page, 'Privacidade') },
   { name: 'afiliados', url: '/afiliados', ready: (page) => heading(page, 'Aviso de afiliados') },
-  { name: 'nao-encontrada', url: '/nao-existe', ready: (page) => heading(page, 'Esta página não existe') },
+  // Pelo Nginx, o próprio endereço responde 404, e o navegador registra isso no console.
+  { name: 'nao-encontrada', url: '/nao-existe', ready: (page) => heading(page, 'Esta página não existe'), expectedError: /^console: Failed to load resource: .*404/ },
   // Sem catálogo, /health responde 503 de propósito, e o navegador registra isso no console.
   { name: 'catalogo-indisponivel', url: `${APP_WITHOUT_CATALOG}/catalogo`, ready: (page) => heading(page, 'Catálogo indisponível'), expectedError: /^console: Failed to load resource: .*503/ },
 ]

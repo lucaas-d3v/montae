@@ -111,7 +111,8 @@ export function Component() {
   const { id } = useParams()
   const index = useCatalogIndex()
   const known = id ? index.get(id) : undefined
-  useDocumentTitle(known?.short_name ?? 'Componente')
+  // Mapa vazio é catálogo ainda carregando ou fora do ar: não dá para dizer que a peça não existe.
+  useDocumentTitle(known?.short_name ?? (index.size > 0 ? 'Peça não encontrada' : 'Componente'))
   return (
     <>
       {known ? null : <h1 className="sr-only">Detalhes do componente</h1>}
@@ -124,7 +125,14 @@ export function Component() {
               icon="search"
               title="Componente não encontrado"
               description="Este identificador não existe no catálogo atual. Ele pode ter saído do catálogo ou o link pode estar incompleto."
-              actions={<ButtonLink to="/catalogo">Ver o catálogo</ButtonLink>}
+              actions={
+                <>
+                  <ButtonLink to="/catalogo" variant="primary">
+                    Ver o catálogo
+                  </ButtonLink>
+                  <ButtonLink to="/montar/orcamento">Montar pelo meu valor</ButtonLink>
+                </>
+              }
             />
           )
         }

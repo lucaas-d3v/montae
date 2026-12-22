@@ -1,32 +1,36 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { guideHeaders, guideRules, resolveFile } from '../e2e/static-host.ts'
-import { appPages, searchPages, type GuidesData } from '../guides/render.ts'
+import { guideFallbackRules, guideHeaders, resolveFile } from '../e2e/static-host.ts'
+import { UNLISTED_PAGES, appPages, searchPages, type GuidesData } from '../guides/render.ts'
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, '../guides/guides.json'), 'utf8')) as GuidesData
 const guides = searchPages(data).map((page) => `/${page.slug}`)
-const parts = appPages(data).map((page) => page.path).filter((path) => path.startsWith('/catalogo/'))
-const files = new Set(['/index.html', '/robots.txt', ...[...guides, ...parts].map((path) => `${path}.html`)])
+const pages = [...guides, ...[...appPages(data), ...UNLISTED_PAGES].map((page) => page.path)]
+const files = new Set(['/index.html', '/404.html', '/robots.txt', ...pages.map((path) => `${path}.html`)])
 const exists = (file: string) => files.has(file)
 
 describe('regras de docs/DEPLOY_ESTATICO.md', () => {
-  const main = guideRules('main')
-  const all = [...guideRules('fallback'), ...main]
+  const missing = ['/nao-existe', '/nao-existe/', '/catalogo/nao-existe', '/montar/nao-existe']
 
-  it('com a regra principal, arquivo que existe vence e o resto cai no app', () => {
-    for (const path of [...guides, ...parts]) expect(resolveFile(path, exists, main, true)).toBe(`${path}.html`)
-    expect(resolveFile('/robots.txt', exists, main, true)).toBe('/robots.txt')
-    expect(resolveFile('/', exists, main, true)).toBe('/index.html')
-    expect(resolveFile('/montar', exists, main, true)).toBe('/index.html')
+  it('sem regra nenhuma, cada página abre o próprio arquivo e o resto é 404', () => {
+    for (const path of pages) {
+      expect(resolveFile(path, exists, [], true)).toBe(`${path}.html`)
+      expect(resolveFile(`${path}/`, exists, [], true)).toBe(`${path}.html`)
+    }
+    expect(resolveFile('/robots.txt', exists, [], true)).toBe('/robots.txt')
+    expect(resolveFile('/', exists, [], true)).toBe('/index.html')
+    for (const path of missing) expect(resolveFile(path, exists, [], true)).toBeNull()
   })
 
-  it('se o Render não abrir páginas sem .html, as regras extras cobrem todos os guias e peças', () => {
-    for (const path of [...guides, ...parts]) {
-      expect(resolveFile(path, exists, main, false)).toBe('/index.html')
-      expect(resolveFile(path, exists, all, false)).toBe(`${path}.html`)
+  it('se o Render não abrir páginas sem .html, a regra extra cobre todas, e o resto continua 404', () => {
+    const rules = guideFallbackRules()
+    for (const path of pages) {
+      expect(resolveFile(path, exists, [], false)).toBeNull()
+      expect(resolveFile(path, exists, rules, false)).toBe(`${path}.html`)
     }
-    expect(resolveFile('/montar', exists, all, false)).toBe('/index.html')
+    expect(resolveFile('/', exists, rules, false)).toBe('/index.html')
+    for (const path of missing) expect(resolveFile(path, exists, rules, false)).toBeNull()
   })
 
   it('a CSP é a do Nginx mais a API em connect-src', () => {

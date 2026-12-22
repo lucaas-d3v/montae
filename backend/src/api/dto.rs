@@ -351,6 +351,8 @@ pub struct BuildConfigOut<'a> {
     cpu_support: Option<&'a CpuSupport>,
     /// Falta medida para conferir a placa de vídeo no gabinete; a interface precisa avisar.
     gpu_length_unverified: Option<UnverifiedGpuLength>,
+    /// A placa de vídeo passa do que o processador acompanha; a interface precisa avisar.
+    gpu_outpaces_cpu: bool,
     psu_adequacy: PsuAdequacy,
     psu_assessment: &'a PowerAssessment<'a>,
     recommendation_status: RecommendationStatus,
@@ -400,6 +402,7 @@ impl<'a> From<&'a BuildConfig<'a>> for BuildConfigOut<'a> {
             compatibility_checks: &config.checks,
             cpu_support: config.cpu_support,
             gpu_length_unverified: config.gpu_length_unverified,
+            gpu_outpaces_cpu: config.gpu_outpaces_cpu,
             psu_adequacy: config.psu_adequacy(),
             psu_assessment: &config.psu_assessment,
             recommendation_status: config.recommendation_status,

@@ -1,8 +1,6 @@
 {
   "searches": [
     {"component_id": "cpu-intel-xeon-e5-2650-v4", "query": "xeon e5 2650 v4", "require": ["2650\\s*-?v4"], "reject": ["kit", "placa", "combo"]},
-    {"component_id": "cpu-intel-xeon-e5-2620-v3", "query": "xeon e5 2620 v3", "require": ["2620\\s*-?v3"], "reject": ["kit", "placa", "combo"]},
-    {"component_id": "cpu-intel-xeon-e5-2637-v4", "query": "xeon e5 2637 v4", "require": ["2637\\s*-?v4"], "reject": ["kit", "placa", "combo"]},
     {"component_id": "cpu-amd-ryzen-5-5500", "query": "ryzen 5 5500", "require": ["ryzen\\s*5\\s*5500(?!\\w)"], "reject": ["kit", "placa", "combo", "5500\\s*gt"]},
     {"component_id": "mb-machinist-pr9-x99", "query": "placa mae machinist x99 pr9", "require": ["machinist", "pr9"], "reject": ["kit", "combo", "xeon", "\\bram\\b"]},
     {"component_id": "mb-machinist-mr9a-pro", "query": "placa mae machinist mr9a pro", "require": ["machinist", "mr9a\\s*-?pro"], "reject": ["kit", "combo", "xeon", "\\bram\\b"]},

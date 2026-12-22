@@ -68,6 +68,12 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # O nginx vem na imagem do runner; o apt-get é para quando deixar de vir.
+      - name: Status das rotas no Nginx (200 e 404)
+        working-directory: .
+        run: |
+          command -v nginx >/dev/null || (sudo apt-get update && sudo apt-get install -y nginx-light)
+          tools/test-nginx.sh
 
   e2e:
     name: E2E (Playwright contra o backend Rust)

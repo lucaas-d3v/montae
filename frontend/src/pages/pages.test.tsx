@@ -12,6 +12,7 @@ import catalogUnavailable from '../test/fixtures/catalog-unavailable.json'
 import errorNoConfig from '../test/fixtures/error-no-config-match.json'
 import errorValidation from '../test/fixtures/error-validation.json'
 import recommendFixture from '../test/fixtures/recommend-500000.json'
+import kitFixture from '../test/fixtures/recommend-90000-kit.json'
 import reviewFixture from '../test/fixtures/recommend-100000-review-only.json'
 import { formatBRL } from '../lib/money'
 import { makeCheck } from '../test/factories'
@@ -127,12 +128,24 @@ describe('Montagem por orçamento', () => {
     expect(await screen.findByText(/^Confira se a sua placa-mãe tem a BIOS/)).toBeTruthy()
   })
 
+  it('avisa quando o processador não acompanha a placa de vídeo que a pessoa já tem', async () => {
+    const best = recommendFixture.picks[recommendFixture.picks.length - 1]!
+    const config = { ...best.config, gpu_outpaces_cpu: true, owned_component_ids: [best.config.cpu.id, best.config.gpu!.id] }
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, picks: [{ ...best, config }] }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: `/montar/orcamento?orcamento=500000&ja_tenho=${config.owned_component_ids.join(',')}` })
+    expect(await screen.findByText(new RegExp(`o ${best.config.cpu.short_name} não acompanha a sua ${best.config.gpu!.short_name} em jogos`))).toBeTruthy()
+  })
+
   it('o total no PIX soma o valor normal nas peças sem PIX e diz quais são', async () => {
-    stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    const best = recommendFixture.picks.find((pick) => pick.kind === 'best')!.config
+    // Hoje toda peça desta montagem tem preço no PIX: a loja da fonte deixa de informar.
+    const components = catalogFixture.components.map((component) =>
+      component.id === best.psu.id ? { ...component, pix_price_cents: null, prices: component.prices.map((price) => ({ ...price, pix_price_cents: null })) } : component,
+    )
+    stubApi({ recommend: () => jsonResponse(recommendFixture), catalog: () => jsonResponse({ ...catalogFixture, components }) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=best' })
     const sheet = await screen.findByRole('article', { name: 'O melhor PC até R$ 5.000' })
-    const best = recommendFixture.picks.find((pick) => pick.kind === 'best')!.config
-    const parts = [best.cpu, best.motherboard, ...best.ram, ...best.storage, best.gpu, best.cooler, best.case, best.psu].flatMap((part) => catalogFixture.components.filter((c) => c.id === part?.id))
+    const parts = [best.cpu, best.motherboard, ...best.ram, ...best.storage, best.gpu, best.cooler, best.case, best.psu].flatMap((part) => components.filter((c) => c.id === part?.id))
     const pix = parts.reduce((sum, part) => sum + (part.pix_price_cents ?? part.price_cents ?? 0), 0)
     expect(parts.filter((part) => part.pix_price_cents === null).map((part) => part.component_type)).toEqual(['psu'])
     expect(await within(sheet).findByText(formatBRL(pix))).toBeTruthy()
@@ -616,9 +629,9 @@ describe('Detalhe do componente', () => {
     await screen.findByRole('heading', { level: 1, name: /E5-2650 v4/ })
     first.unmount()
     document.title = ''
-    renderRoute(<ComponentDetailPage />, route('cpu-intel-xeon-e5-2620-v3'))
-    await screen.findByRole('heading', { level: 1, name: /E5-2620 v3/ })
-    expect(document.title).toContain('E5-2620')
+    renderRoute(<ComponentDetailPage />, route('cpu-amd-ryzen-3-3200g'))
+    await screen.findByRole('heading', { level: 1, name: /Ryzen 3 3200G/ })
+    expect(document.title).toContain('Ryzen 3 3200G')
   })
 
   it('id inexistente tem estado próprio', async () => {
@@ -626,6 +639,8 @@ describe('Detalhe do componente', () => {
     renderRoute(<ComponentDetailPage />, route('nao-existe'))
     expect(await screen.findByRole('heading', { name: 'Componente não encontrado' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Ver o catálogo' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Montar pelo meu valor' }).getAttribute('href')).toBe('/montar/orcamento')
+    expect(document.title).toBe('Peça não encontrada · Montaê')
   })
 })
 
@@ -680,6 +695,27 @@ describe('Início e Como funciona', () => {
     const strip = await screen.findByRole('link', { name: /Processadores/ })
     expect(strip.textContent).toContain(String(cpuCount))
     expect(strip.getAttribute('href')).toBe('/catalogo?tipo=cpu')
+  })
+
+  it('o exemplo do início pede o modo Seguro, e o link abre o mesmo PC', async () => {
+    const fetchMock = stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    renderRoute(<HomePage />)
+    const sample = await screen.findByRole('article', { name: 'O melhor PC até R$ 5.000' })
+    const calls = fetchMock.mock.calls.filter(([url]) => String(url).includes('recommend'))
+    expect(calls.map(recommendBody)).toEqual([{ budget_cents: 500_000, store_sold_only: true }])
+    expect(screen.getByRole('link', { name: 'Abrir este PC com os links das lojas' }).getAttribute('href')).toBe('/montar/orcamento?orcamento=500000&modo=seguro')
+    // Cada linha usa a oferta da própria loja, a mesma que o motor somou.
+    const gpu = catalogFixture.components.find((component) => component.id === recommendFixture.picks.at(-1)!.config.gpu!.id)!
+    const offer = gpu.prices.find((price) => price.id === gpu.store_price_id)
+    const row = within(sample).getByText(gpu.short_name).closest('li') as HTMLElement
+    expect(within(row).getByText(offer ? formatBRL(offer.price_cents) : 'Sem preço')).toBeTruthy()
+  })
+
+  it('se um kit com risco chegar ao exemplo do início, o risco aparece', async () => {
+    stubApi({ recommend: () => jsonResponse(kitFixture) })
+    renderRoute(<HomePage />)
+    const sample = await screen.findByRole('article')
+    for (const risk of kitFixture.picks[0]!.config.kit!.risks) expect(within(sample).getByText(risk)).toBeTruthy()
   })
 
   it('início leva o orçamento para a página de montagem', async () => {

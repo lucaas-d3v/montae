@@ -22,6 +22,10 @@ class Afiliados(unittest.TestCase):
         self.catalog = self.dir / "catalog.json"
         catalog = ofertas.load(ofertas.CATALOG)
         catalog["prices"] = [afiliados.with_affiliate(price, None) for price in catalog["prices"]]
+        # O catálogo só terá oferta da Amazon quando houver acesso à API oficial.
+        catalog["prices"].append({"id": "exemplo-amazon-brasil", "component_id": catalog["prices"][0]["component_id"],
+                                  "store": "Amazon Brasil", "price_cents": 100, "origin": "api",
+                                  "url": "https://www.amazon.com.br/dp/B000000000"})
         patch = mock.patch.object(ofertas, "CATALOG", self.catalog)
         patch.start()
         self.addCleanup(patch.stop)
@@ -48,7 +52,8 @@ class Afiliados(unittest.TestCase):
         self.assertEqual(afiliados.amazon_link("https://www.amazon.com.br/dp/B0?th=1&tag=outro-20", "montae-20"),
                          "https://www.amazon.com.br/dp/B0?th=1&tag=montae-20")
         self.run_cli("preencher", "--loja", "amazon", "--tag", "montae-20")
-        self.assertTrue(all(price["affiliate_url"].endswith("tag=montae-20") for price in self.prices("Amazon Brasil")))
+        self.assertEqual([price["affiliate_url"] for price in self.prices("Amazon Brasil")],
+                         ["https://www.amazon.com.br/dp/B000000000?tag=montae-20"])
 
     def test_amazon_needs_a_valid_tag(self):
         for args in ([], ["--tag", "montae"], ["--tag", "x&y-20"]):

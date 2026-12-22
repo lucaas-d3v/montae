@@ -26,7 +26,7 @@ O Vite encaminha `/api` e `/health` para `http://127.0.0.1:8080`, então não h�
 | `VITE_API_BASE` | build | URL base da API, lida só em `src/api/client.ts`. Vazia usa a mesma origem. |
 | `VITE_PROXY_TARGET` | dev e preview | Destino do proxy. Padrão `http://127.0.0.1:8080`. |
 
-Em produção, sirva `dist/` com fallback para `index.html` e ative gzip ou brotli. Defina `VITE_API_BASE` no ambiente de build
+Em produção, sirva `dist/` abrindo `/pagina` a partir de `pagina.html`, com o `404.html` e status 404 para o resto (sem fallback para `index.html`), e ative gzip ou brotli. Defina `VITE_API_BASE` no ambiente de build
 e inclua a origem do frontend em `MONTADOR_CORS_ORIGINS` no backend. Passos em `../docs/DEPLOY_RENDER.md`.
 
 Com Docker, o `Dockerfile` e o `nginx.conf` desta pasta já fazem isso na mesma origem, sem essas variáveis. Ver
@@ -39,7 +39,11 @@ npm run build      # checagem de tipos e build de produção
 npm run lint       # oxlint, com no-explicit-any como erro
 npm test           # unitários, componentes, integração e verificações estáticas
 npm run test:e2e   # build + Playwright contra o backend Rust real
+../tools/test-nginx.sh   # depois do build: nginx.conf no Nginx desta máquina, com status 200 e 404 das rotas
 ```
+
+O servidor não tem lista de rotas: responde 200 só para arquivo que existe em `dist/`. Rota nova em `src/app/router.tsx`
+precisa de uma página em `guides/render.ts`; `src/app/router.test.tsx` falha se faltar.
 
 `npm run test:e2e` sobe sozinho duas instâncias do backend (portas 18080 e 18081, esta sem catálogo) e duas do frontend
 (14173 e 14174). Com a compilação do backend pronta, leva cerca de três minutos. Na primeira vez, rode

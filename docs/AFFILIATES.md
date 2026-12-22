@@ -17,6 +17,26 @@ do dono do site.
 4. A recomendação não sabe se um link é de afiliado. Preço, compatibilidade, fonte e ordem das configurações são os
    mesmos com ou sem comissão.
 
+## Amazon: preço só pela API oficial
+
+**Decisão de 22/12/2026:** o Montaê não mostra preço nem estoque da Amazon até ter acesso à API oficial dela, mesmo que
+alguns PCs fiquem mais caros. As 18 ofertas que existiam, todas digitadas à mão, saíram do catálogo.
+
+- **Por quê:** a cláusula 2(b) dos requisitos do Programa de Associados só permite mostrar preço e disponibilidade em dois
+  casos: num link servido pela própria Amazon ou com dados da API oficial. Quem descumpre pode perder a conta. Fontes, na
+  versão de 14/04/2026, lidas em 22/12/2026: [Brasil](https://associados.amazon.com.br/help/operating/policies) e
+  [Estados Unidos](https://affiliate-program.amazon.com/help/operating/policies).
+- **Como a regra é cumprida:** o carregador recusa o catálogo inteiro se houver oferta da Amazon sem `origin: "api"`. Ele
+  olha o nome da loja e o endereço do anúncio. A regra está em `PriceRecord::validate`, com teste em
+  `backend/tests/loader.rs`. `tools/precos.py conferir` também não aceita digitar esse preço.
+- **O que faz a regra mudar:** ter acesso aprovado à API. Aí as ofertas entram com `origin: "api"`, sem mexer no
+  carregador. Antes de publicar a primeira, é preciso cumprir o resto da licença (cláusula 2, itens h, i e k), que o site
+  ainda não cumpre: atualizar o dado pelo menos a cada 24 horas (hoje um preço vale 30 dias), mostrar a hora ao lado do
+  preço quando ele tem mais de uma hora e avisar que o valor pode mudar e que o conteúdo vem da Amazon. Releia as páginas
+  acima antes: as regras mudam.
+- **Se também houver preço de outra loja ao lado:** a mesma cláusula pede que apareça o menor preço "novo" da Amazon.
+  A cláusula 6(z) ainda proíbe usar conteúdo do programa para promover produto vendido em outro site.
+
 ## Preencher uma loja inteira
 
 Depois que o programa aprovar o Montaê, e não antes:
@@ -27,6 +47,8 @@ python3 tools/afiliados.py preencher --loja kabum
 python3 tools/afiliados.py preencher --loja amazon --tag SEU-ID-20
 ```
 
+O comando da Amazon só tem efeito quando houver ofertas dela vindas da API.
+
 Rode `make test`, abra dois links e confira se chegam ao produto certo antes do PR. `remover --loja` desfaz. Repita depois
 de cadastrar ofertas novas. Shopee, AliExpress e Mercado Livre já chegam com o link pela busca de ofertas ou são gerados
 no painel da loja.
@@ -34,18 +56,18 @@ no painel da loja.
 ## Como preencher um link
 
 1. Entre no programa de afiliados da loja e gere o link do produto exato, o mesmo da `url` do registro:
-   - Amazon Brasil: Amazon Associados (o link do produto com o parâmetro `tag` da conta);
+   - Amazon Brasil: Amazon Associados (o link do produto com o parâmetro `tag` da conta), só em oferta vinda da API;
    - Mercado Livre: Programa de Afiliados do Mercado Livre;
    - KaBuM!: link direto no domínio `kabum.com.br` ou link Awin em `www.awin1.com/cread.php`.
 2. Acrescente `affiliate_url` ao registro de preço, sem mexer em `url`:
 
    ```json
    {
-     "id": "ram-kingston-fury-beast-kf432c16bb-8-amazon-brasil",
+     "id": "ram-kingston-fury-beast-kf432c16bb-8-kabum",
      "component_id": "ram-kingston-fury-beast-kf432c16bb-8",
-     "store": "Amazon Brasil",
-     "url": "https://www.amazon.com.br/dp/B097K5J1SB",
-     "affiliate_url": "https://www.amazon.com.br/dp/B097K5J1SB?tag=SEU-ID-20",
+     "store": "KaBuM!",
+     "url": "https://www.kabum.com.br/produto/172365/memoria-ram-kingston-fury-beast-8gb-3200mhz-ddr4-cl16-preto-kf432c16bb-8",
+     "affiliate_url": "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3196224&ued=https%3A%2F%2Fwww.kabum.com.br%2F...",
      "...": "..."
    }
    ```

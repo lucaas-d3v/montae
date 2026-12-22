@@ -12,7 +12,7 @@ import reviewFixture from '../../test/fixtures/recommend-100000-review-only.json
 import { configEyebrow, configLabel, configSlotRows, configToBuildSlots, configToOwnedSlots, countBenchMatches, suggestBudget } from './configHelpers'
 import { catalogFor } from '../catalog/price'
 import { PickSheet } from './PickSheet'
-import { kitCategories, listText, pixTotal, sellersText, sheetRows } from './pickSummary'
+import { configNotices, kitCategories, listText, pixTotal, sellersText, sheetRows } from './pickSummary'
 import { parseBuildConfig, parseCatalogResponse } from '../../api/guards'
 import catalogFixture from '../../test/fixtures/catalog.json'
 import { formatBRL } from '../../lib/money'
@@ -159,6 +159,28 @@ describe('kit no resultado', () => {
     expect(kit.risks.length).toBeGreaterThan(0)
     for (const risk of kit.risks) expect(screen.getByText(risk)).toBeTruthy()
     expect(screen.queryByText(/confirmam que elas funcionam juntas/)).toBeNull()
+  })
+})
+
+describe('risco sempre antes do total', () => {
+  const byId = new Map(parseCatalogResponse(catalogFixture).components.map((component) => [component.id, component]))
+  const risky = parseBuildConfig(kitFixture.picks[0]?.config)
+  const isBefore = (first: Element, second: Element) => Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+  it('a folha de exemplo escreve o risco do kit e os avisos', () => {
+    const config = { ...risky, cpu_support: { ...risky.cpu_support!, min_bios: 'F10', bios_unlisted: false } }
+    render(<MemoryRouter><PickSheet sample title="Exemplo" config={config} budgetCents={90_000} catalogById={byId} /></MemoryRouter>)
+    const total = screen.getByText(formatBRL(config.total_price_cents ?? 0), { selector: 'strong' })
+    const risks = config.kit?.risks ?? []
+    expect(risks.length).toBeGreaterThan(0)
+    for (const text of [...risks, ...configNotices(config)]) expect(isBefore(screen.getByText(text), total), text).toBe(true)
+    expect(configNotices(config).length).toBeGreaterThan(0)
+  })
+
+  it('a lista copiada põe os avisos antes do total', () => {
+    const lines = listText('Título', sheetRows(risky, byId), risky.total_price_cents, 'https://exemplo.test/x', ['Risco: BIOS beta']).split('\n')
+    expect(lines.indexOf('Risco: BIOS beta')).toBeGreaterThan(0)
+    expect(lines.indexOf('Risco: BIOS beta')).toBeLessThan(lines.findIndex((line) => line.startsWith('Total: ')))
   })
 })
 

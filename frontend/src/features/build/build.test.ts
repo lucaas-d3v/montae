@@ -101,6 +101,19 @@ describe('persistência', () => {
     expect(loadBuild()).toEqual(withOwned)
   })
 
+  it('guarda as escolhas da consulta, também na origem, e ignora uma forma inválida sem perder a bancada', () => {
+    const buying = { pix: true, safe: false, work: true }
+    const store = createBuildStore(INITIAL_SNAPSHOT)
+    store.dispatch({ type: 'setBuying', buying })
+    store.dispatch({ type: 'applyConfig', configId: 'c1', budgetCents: 300_000, slots: { cpu: 'cpu-a' }, label: 'Opção 1' })
+    expect(loadBuild().buying).toEqual(buying)
+    // Mudar a escolha depois não muda a consulta de onde a montagem veio.
+    store.dispatch({ type: 'setBuying', buying: { ...buying, work: false } })
+    expect(loadBuild().origin).toEqual({ type: 'config', configId: 'c1', budgetCents: 300_000, buying })
+
+    expect(parseStored(JSON.stringify({ ...snapshot, version: STORAGE_VERSION, buying: 'pix' }))).toEqual(snapshot)
+  })
+
   it('montagem salva no formato antigo, sem owned, abre com tudo para comprar', () => {
     const raw = JSON.stringify({ version: 1, budgetCents: 300_000, slots: { cpu: 'cpu-a' }, origin: { type: 'manual' } })
     expect(parseStored(raw)).toEqual({ budgetCents: 300_000, slots: { cpu: 'cpu-a' }, owned: [], origin: { type: 'manual' } })

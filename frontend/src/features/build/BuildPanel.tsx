@@ -17,7 +17,7 @@ import { benchOwnedIds, benchToBuyIds } from './buildReducer'
 import { benchVerdict } from './benchVerdict'
 import { computeSubtotal, coveredByCpu, kitOffer, resolveSlots, type Covered, type ResolvedSlot } from './subtotal'
 import { useBenchCheck } from './useBenchCheck'
-import { useBuildAnnouncement, useBuildBudget, useBuildDispatch, useBuildOrigin, useBuildOwned, useBuildSlots, useCanUndo } from './useBuild'
+import { useBuildAnnouncement, useBuildBudget, useBuildBuying, useBuildDispatch, useBuildOrigin, useBuildOwned, useBuildSlots, useCanUndo } from './useBuild'
 import styles from './BuildPanel.module.css'
 
 function kitStore(kit: KitOut): string {
@@ -130,6 +130,7 @@ export function BuildPanel() {
   const slots = useBuildSlots()
   const owned = useBuildOwned()
   const budget = useBuildBudget()
+  const buying = useBuildBuying()
   const origin = useBuildOrigin()
   const canUndo = useCanUndo()
   const announcement = useBuildAnnouncement()
@@ -276,7 +277,7 @@ export function BuildPanel() {
           {hasParts ? (
             origin.type === 'config' ? (
               <Alert tone="info" live="none" title="Montagem do Montaê, sem alterações">
-                <Link to={`${recommendPath(origin.budgetCents, [], benchOwnedIds(slots, owned))}&config=${encodeURIComponent(origin.configId)}`}>Ver a avaliação</Link>. Trocar uma peça desfaz esse vínculo.
+                <Link to={`${recommendPath(origin.budgetCents, [], benchOwnedIds(slots, owned), origin.buying)}&config=${encodeURIComponent(origin.configId)}`}>Ver a avaliação</Link>. Trocar uma peça desfaz esse vínculo.
               </Alert>
             ) : (
               <BenchCheckResult check={check} byId={byId} parts={slots} owned={owned} />
@@ -286,15 +287,15 @@ export function BuildPanel() {
 
         <div className={styles.actions}>
           {hasParts && subtotal.filledCount === needed ? (
-            <ButtonLink size="sm" to={listPath(benchToBuyIds(slots, owned), benchOwnedIds(slots, owned), budget)} iconEnd="arrow-right">
+            <ButtonLink size="sm" to={listPath(benchToBuyIds(slots, owned), benchOwnedIds(slots, owned), budget, buying)} iconEnd="arrow-right">
               Ver a lista de compras
             </ButtonLink>
           ) : origin.type === 'manual' && hasParts ? (
-            <ButtonLink size="sm" to={recommendPath(budget, benchToBuyIds(slots, owned), benchOwnedIds(slots, owned))} iconEnd="arrow-right">
+            <ButtonLink size="sm" to={recommendPath(budget, benchToBuyIds(slots, owned), benchOwnedIds(slots, owned), buying)} iconEnd="arrow-right">
               Completar a montagem
             </ButtonLink>
           ) : (
-            <ButtonLink size="sm" to={recommendPath(budget)} iconEnd="arrow-right">
+            <ButtonLink size="sm" to={recommendPath(budget, [], [], buying)} iconEnd="arrow-right">
               Montar por orçamento
             </ButtonLink>
           )}

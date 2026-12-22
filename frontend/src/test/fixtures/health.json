@@ -1,1 +1,1 @@
-{"status":"ok","catalog_state":"loaded","prices":{"state":"current","total":50,"aging":0,"stale":0,"expiring_soon":0,"unavailable":9,"availability_unknown":0,"fresh_days":7,"max_age_days":30,"oldest_observed_at":"2026-12-20T15:37:29Z"}}
+{"status":"ok","catalog_state":"loaded","prices":{"state":"current","total":62,"aging":0,"stale":0,"expiring_soon":0,"unavailable":9,"availability_unknown":0,"fresh_days":7,"max_age_days":30,"oldest_observed_at":"2026-12-20T15:37:29Z"}}

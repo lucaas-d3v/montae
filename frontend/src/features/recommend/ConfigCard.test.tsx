@@ -56,8 +56,8 @@ describe('ConfigCard', () => {
     setup(recommended)
     expect(screen.getByRole('article', { name: 'Opção 1' })).toBeTruthy()
     expect(screen.getByText('OPÇÃO 01')).toBeTruthy()
-    expect(screen.getByText('R$ 3.513,46')).toBeTruthy()
-    expect(screen.getByText('Sobram R$ 1.486,54 do orçamento')).toBeTruthy()
+    expect(screen.getByText('R$ 1.784,60')).toBeTruthy()
+    expect(screen.getByText('Sobram R$ 3.215,40 do orçamento')).toBeTruthy()
   })
 
   it('mostra os oito slots e os três estados independentes', () => {
@@ -73,7 +73,7 @@ describe('ConfigCard', () => {
   it('o preço de cada peça vem do catálogo e fica ausente sem ele', () => {
     setup(recommended, { catalogById: new Map() })
     expect(screen.queryByText(/KaBuM!/)).toBeNull()
-    expect(screen.getByText('R$ 3.513,46')).toBeTruthy()
+    expect(screen.getByText('R$ 1.784,60')).toBeTruthy()
   })
 
   it('cada peça diz se estava indisponível ou sem estoque informado', () => {
@@ -96,7 +96,7 @@ describe('ConfigCard', () => {
     setup({ ...recommended, total_price_cents: null, known_subtotal_cents: 120_000, financial_status: 'indeterminate' })
     expect(screen.getAllByText('Custo indeterminado').length).toBeGreaterThan(0)
     expect(screen.getByText('Subtotal conhecido: R$ 1.200,00')).toBeTruthy()
-    expect(screen.queryByText('R$ 3.513,46')).toBeNull()
+    expect(screen.queryByText('R$ 1.784,60')).toBeNull()
   })
 
   it('sem GPU, explica que o processador tem vídeo integrado', () => {
@@ -170,8 +170,9 @@ describe('Por que essas peças?', () => {
   it('oferece as lojas com a URL exata', async () => {
     setup(recommended, { expanded: true })
     await userEvent.click(screen.getByRole('button', { name: 'Onde comprar' }))
-    const link = screen.getByRole('link', { name: `Ver na loja KaBuM!: ${recommended.cpu.short_name}` })
-    expect(link.getAttribute('href')).toBe(`/r/${byId.get(recommended.cpu.id)?.prices[0]?.id}`)
+    const cpu = byId.get(recommended.cpu.id)
+    const link = screen.getByRole('link', { name: `Ver na loja ${cpu?.price_store}: ${recommended.cpu.short_name}` })
+    expect(link.getAttribute('href')).toBe(`/r/${cpu?.price_id}`)
     expect(link.getAttribute('rel')).toBe('sponsored noopener')
   })
 
@@ -193,7 +194,7 @@ describe('Por que essas peças?', () => {
     const toggle = screen.getByRole('button', { name: 'Onde comprar' })
     await userEvent.click(toggle)
     const offers = document.getElementById(toggle.getAttribute('aria-controls') ?? '') as HTMLElement
-    expect(within(offers).getByText(/KaBuM! · visto na loja em 01\/11\/2026/)).toBeTruthy()
+    expect(within(offers).getByText(/Amazon Brasil · visto na loja em 01\/11\/2026/)).toBeTruthy()
   })
 })
 
@@ -215,7 +216,7 @@ describe('CompareView', () => {
     expect(screen.getByText('Duas configurações lado a lado')).toBeTruthy()
     expect(screen.getByText('OPÇÃO 01')).toBeTruthy()
     expect(screen.getByText('OPÇÃO 02')).toBeTruthy()
-    expect(screen.getByText('R$ 3.513,46')).toBeTruthy()
+    expect(screen.getByText('R$ 1.784,60')).toBeTruthy()
     for (const title of ['Preço total', 'Em relação ao orçamento', 'Compatibilidade', 'Adequação da fonte', 'Estado financeiro', 'Processador', 'Placa-mãe', 'Memória RAM', 'Armazenamento', 'Placa de vídeo', 'Cooler', 'Gabinete', 'Fonte']) {
       expect(screen.getByRole('columnheader', { name: new RegExp(`^${title}`) })).toBeTruthy()
     }

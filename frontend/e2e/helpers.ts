@@ -14,6 +14,7 @@ export interface RecommendSummary {
     id: string
     total_price_cents: number | null
     cpu: { id: string; name: string; short_name: string }
+    gpu: { id: string; name: string; short_name: string } | null
     psu_assessment: { required_watts: number; psu_watts: number | null; method: string }
     compatibility_checks: Array<{ code: string; reason: string }>
   }>

@@ -5,7 +5,7 @@ import { MoneyInput } from '../../components/ui/MoneyInput'
 import { formatBRL, parseBRLInput } from '../../lib/money'
 import styles from './BudgetForm.module.css'
 
-const PRESETS = [400_000, 500_000, 600_000, 800_000] as const
+const PRESETS = [250_000, 300_000, 400_000, 800_000] as const
 
 function centsToInput(cents: number | null): string {
   return cents === null ? '' : formatBRL(cents).replace('R$ ', '')
@@ -53,7 +53,7 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
       <div className={styles.row}>
         <Field label="Quanto você pretende gastar?" error={error} className={styles.field}>
           {({ id, describedBy, invalid }) => (
-            <MoneyInput ref={inputRef} id={id} value={text} onChange={setText} aria-describedby={describedBy} aria-invalid={invalid} placeholder="4.000" />
+            <MoneyInput ref={inputRef} id={id} value={text} onChange={setText} aria-describedby={describedBy} aria-invalid={invalid} placeholder="3.000" />
           )}
         </Field>
         <Button type="submit" variant="primary" size="lg" disabled={busy} className={styles.submit}>

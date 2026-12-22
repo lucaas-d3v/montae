@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test'
 const base = process.argv[2]
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
-await page.goto(`${base}/pc-ate-5000-reais`)
+await page.goto(`${base}/pc-ate-4000-reais`)
 await page.evaluate(() => {
   const font = "'Archivo Variable', sans-serif"
   document.body.innerHTML = `

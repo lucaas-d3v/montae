@@ -68,8 +68,8 @@ describe('Montagem por orçamento', () => {
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=cheapest' })
     const sheet = await screen.findByRole('article', { name: 'O PC mais barato' })
-    expect(await within(sheet).findByText('R$ 3.093,75')).toBeTruthy()
-    expect(within(sheet).getByText(/a loja não informa outro: fonte\./)).toBeTruthy()
+    expect(await within(sheet).findByText('R$ 1.753,48')).toBeTruthy()
+    expect(within(sheet).getByText(/a loja não informa outro: processador, fonte\./)).toBeTruthy()
   })
 
   it('valor baixo demais: diz quanto falta e mostra o PC mais barato', async () => {
@@ -118,9 +118,9 @@ describe('Montagem por orçamento', () => {
   it('atalho de orçamento consulta direto', async () => {
     const fetchMock = stubApi({ recommend: () => jsonResponse(listFixture) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento' })
-    await userEvent.click(screen.getByRole('button', { name: 'R$ 5.000' }))
+    await userEvent.click(screen.getByRole('button', { name: 'R$ 3.000' }))
     await screen.findByRole('heading', { name: /Cabem no orçamento/ })
-    expect(recommendBody(fetchMock.mock.calls.find(([url]) => String(url).includes('recommend')))).toEqual({ budget_cents: 500_000 })
+    expect(recommendBody(fetchMock.mock.calls.find(([url]) => String(url).includes('recommend')))).toEqual({ budget_cents: 300_000 })
   })
 
   it('separa recomendadas de revisão, com totais reais da API', async () => {

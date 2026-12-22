@@ -131,7 +131,8 @@ test.describe('Montagem por orçamento', () => {
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
     await showAll(page)
     await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).click()
-    await expect(bench.getByText('8/8 peças')).toBeVisible()
+    const expectedParts = real.configs[0]?.gpu ? 8 : 7
+    await expect(bench.getByText(`${expectedParts}/8 peças`)).toBeVisible()
     await expect(bench.getByText('Montagem do Montaê, sem alterações')).toBeVisible()
     await expect(bench.getByRole('link', { name: real.configs[0]?.cpu.short_name })).toBeVisible()
     await bench.getByRole('button', { name: 'Desfazer' }).click()
@@ -369,11 +370,11 @@ test.describe('Rotas', () => {
 })
 
 test.describe('Páginas de busca', () => {
-  for (const budget of [400_000, 800_000]) {
+  for (const budget of [250_000, 300_000, 800_000]) {
     test(`o guia de ${budget / 100} reais mostra a montagem do motor e abre na consulta`, async ({ page, request }) => {
       const real = await realRecommend(request, budget)
       await page.goto('/')
-      await page.getByRole('contentinfo').getByRole('link', { name: `PC até R$ ${budget / 100_000}.000` }).click()
+      await page.getByRole('contentinfo').getByRole('link', { name: `PC até R$ ${(budget / 100).toLocaleString('pt-BR')}` }).click()
       await expect(page).toHaveURL(new RegExp(`/pc-ate-${budget / 100}-reais$`))
       await expect(page.getByText(`${count(real.configs_pagination.total)} montagens que cabem`)).toBeVisible()
       await expect(page.locator('.parts li').first()).toContainText(real.picks[real.picks.length - 1]?.config.cpu.short_name ?? 'sem recomendação')
@@ -384,7 +385,10 @@ test.describe('Páginas de busca', () => {
 
   test('robots.txt, sitemap e og:image usam a URL pública', async ({ request }) => {
     expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /r/')
-    expect(await (await request.get('/sitemap.xml')).text()).toContain('/pc-ate-4000-reais</loc>')
+    const sitemap = await (await request.get('/sitemap.xml')).text()
+    expect(sitemap).toContain('/pc-ate-2500-reais</loc>')
+    expect(sitemap).toContain('/pc-ate-3000-reais</loc>')
+    expect(sitemap).toContain('/pc-ate-4000-reais</loc>')
     expect(await (await request.get('/catalogo/cpu-amd-ryzen-5-5500')).text()).toContain('<title>Ryzen 5 5500: preço e ficha')
     expect((await request.get('/og.png')).headers()['content-type']).toBe('image/png')
     expect(await (await request.get('/')).text()).toMatch(/property="og:image" content="https:\/\/[^"]+\/og\.png"/)

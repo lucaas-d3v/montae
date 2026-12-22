@@ -5,7 +5,7 @@ montagens completas, com preço de loja em reais, ou escolhe as peças uma a uma
 
 - **Backend:** Rust com axum, em `backend/`. Lê o catálogo de um arquivo JSON, sem banco de dados.
 - **Frontend:** React 19, TypeScript e Vite, em `frontend/`.
-- **Catálogo:** `data/catalog.json`, com 71 peças, 3 kits, 2 pares de memória e 77 preços da KaBuM!, da Amazon Brasil e da Terabyte, vistos entre 2026-12-20 e 2026-12-22.
+- **Catálogo:** `data/catalog.json`, com 74 peças, 3 kits, 2 pares de memória e 81 preços da KaBuM!, da Amazon Brasil e da Terabyte, vistos entre 2026-12-20 e 2026-12-22.
 
 `app/` e `tests/` guardam o antigo backend Python, só como referência. Ele **não abre o catálogo atual**: veja
 [Backend Python](#backend-python).

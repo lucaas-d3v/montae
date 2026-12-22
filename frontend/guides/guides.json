@@ -2,7 +2,7 @@
   "budgets": [
     {
       "budgetCents": 200000,
-      "recommended": 154,
+      "recommended": 204,
       "build": {
         "totalCents": 174169,
         "requiredWatts": 150,
@@ -83,7 +83,7 @@
     },
     {
       "budgetCents": 250000,
-      "recommended": 1227,
+      "recommended": 1718,
       "build": {
         "totalCents": 240301,
         "requiredWatts": 150,
@@ -164,7 +164,7 @@
     },
     {
       "budgetCents": 300000,
-      "recommended": 4126,
+      "recommended": 5801,
       "build": {
         "totalCents": 298713,
         "requiredWatts": 390,
@@ -269,7 +269,7 @@
     },
     {
       "budgetCents": 400000,
-      "recommended": 18313,
+      "recommended": 26094,
       "build": {
         "totalCents": 369444,
         "requiredWatts": 390,
@@ -374,7 +374,7 @@
     },
     {
       "budgetCents": 600000,
-      "recommended": 25024,
+      "recommended": 35633,
       "build": {
         "totalCents": 596143,
         "requiredWatts": 299,
@@ -477,7 +477,7 @@
     },
     {
       "budgetCents": 800000,
-      "recommended": 39806,
+      "recommended": 56709,
       "build": {
         "totalCents": 697679,
         "requiredWatts": 338,
@@ -1687,6 +1687,12 @@
       "fullName": "SSD Spectrum Warp, 240GB, SATA III, Leitura 500MB/s e Gravação 400MB/s - ST-SD-WRS240G"
     },
     {
+      "id": "ssd-hawking-hkpsa-480",
+      "type": "storage",
+      "name": "SSD Hawking 480 GB",
+      "fullName": "SSD Hawking, 480GB, SATA III, Leitura 500MB/s e Gravação 450MB/s - HKPSA-480"
+    },
+    {
       "id": "gpu-pcyes-rx550-4gb-edge",
       "type": "gpu",
       "name": "PCYES RX 550 4 GB",
@@ -1775,6 +1781,18 @@
       "type": "ram",
       "name": "8 GB DDR3",
       "fullName": "Memória RAM 8GB DDR3 para desktop, um pente (marca não informada)"
+    },
+    {
+      "id": "ram-synex-sx-fr4r-16-3200-bk-c22",
+      "type": "ram",
+      "name": "Synex Frame RGB 16 GB DDR4 3200",
+      "fullName": "Memória Synex Frame RGB D4 Onyx, 16GB, 3200MHz, DDR4, CL22 - SX-FR4R-16-3200-BK-C22"
+    },
+    {
+      "id": "ram-spectrum-blitz-st-rm-bz8g32c16wd4",
+      "type": "ram",
+      "name": "Spectrum Blitz 8 GB DDR4 3200",
+      "fullName": "Memória Spectrum Blitz, 8GB, 3200MHz, DDR4, CL18 - ST-RM-BZ8G32C16WD4"
     },
     {
       "id": "cooler-universal-kit-ninja-place",

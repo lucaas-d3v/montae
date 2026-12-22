@@ -268,10 +268,12 @@ test.describe('Montagem por orçamento', () => {
   })
 
   test('com dois pentes iguais, a lista manda comprar as 2 unidades no mesmo anúncio', async ({ page }) => {
-    await page.goto('/montar/orcamento?orcamento=300000&modo=seguro&opcao=best')
-    await expect(sheet(page).getByText('2x Lexar 8 GB DDR4 3200').first()).toBeVisible()
-    await expect(sheet(page).getByText(/ponha 2 unidades no carrinho, do mesmo anúncio/)).toBeVisible()
-    const href = await sheet(page).locator('a[href^="/r/"][href$="-x2"]').getAttribute('href')
+    const parts = ['cpu-amd-ryzen-3-3200g', 'mb-msi-a520m-a-pro', 'ram-lexar-ld4au008g-b3200gsst-x2', 'ssd-spectrum-warp-240g', 'cooler-brazilpc-cl-823', 'case-squad-vault-sgno100', 'psu-squad-anchor-sfn400']
+    await page.goto(`/montar/lista?orcamento=300000&pecas=${parts.join(',')}`)
+    const list = page.getByRole('article', { name: 'Lista de compras' })
+    await expect(list.getByText('2x Lexar 8 GB DDR4 3200').first()).toBeVisible()
+    await expect(list.getByText(/ponha 2 unidades no carrinho, do mesmo anúncio/)).toBeVisible()
+    const href = await list.locator('a[href^="/r/"][href$="-x2"]').getAttribute('href')
     const offer = await page.request.get(href ?? '', { maxRedirects: 0 })
     expect(offer.status()).toBe(302)
     await page.goto('/montar/orcamento?orcamento=250000&modo=seguro')

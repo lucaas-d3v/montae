@@ -28,17 +28,17 @@ test('iniciar com orçamento: da home ao resultado do motor, pelo Nginx', async 
 
   await page.goto('/')
   await page.getByLabel('Quanto você pretende gastar?').fill('5.000')
-  await page.getByRole('button', { name: 'Começar com orçamento' }).click()
+  await page.getByRole('button', { name: 'Montar meu PC' }).click()
 
   await expect(page).toHaveURL(/\/montar\/orcamento\?orcamento=500000$/)
-  const recommended = page.getByRole('region', { name: /Recomendadas/ })
-  await expect(recommended.getByRole('heading', { name: /Recomendadas/ })).toContainText(count(real.configs_pagination.total))
-  const review = page.getByRole('region', { name: /Em revisão/ })
-  await expect(review.getByRole('heading', { name: /Em revisão/ })).toContainText(count(real.review_candidates_pagination.total))
+  const recommended = page.getByRole('region', { name: /Cabem no orçamento/ })
+  await expect(recommended.getByRole('heading', { name: /Cabem no orçamento/ })).toContainText(count(real.configs_pagination.total))
+  const review = page.getByRole('region', { name: /Com ressalva/ })
+  await expect(review.getByRole('heading', { name: /Com ressalva/ })).toContainText(count(real.review_candidates_pagination.total))
 
   // O link direto passa pelo fallback do Nginx, não pelo roteador já carregado.
   await page.reload()
-  await expect(recommended.getByRole('heading', { name: /Recomendadas/ })).toContainText(count(real.configs_pagination.total))
+  await expect(recommended.getByRole('heading', { name: /Cabem no orçamento/ })).toContainText(count(real.configs_pagination.total))
 
   expectSameOriginSuccess(calls, new URL(baseURL ?? '').origin, '/api/v1/mount/recommend')
   expect(errors).toEqual([])
@@ -56,11 +56,11 @@ test('iniciar com peças: da home à bancada, pelo Nginx', async ({ page, baseUR
   const add = page.getByRole('button', { name: /^Adicionar à bancada: / }).first()
   const name = ((await add.getAttribute('aria-label')) ?? '').replace('Adicionar à bancada: ', '')
   await add.click()
-  await expect(bench.getByText('1/8 slots')).toBeVisible()
+  await expect(bench.getByText('1/8 peças')).toBeVisible()
   await expect(bench.getByRole('link', { name })).toBeVisible()
 
   await page.reload()
-  await expect(bench.getByText('1/8 slots')).toBeVisible()
+  await expect(bench.getByText('1/8 peças')).toBeVisible()
   await expect(bench.getByRole('link', { name })).toBeVisible()
 
   expectSameOriginSuccess(calls, new URL(baseURL ?? '').origin, '/api/v1/catalog/components')

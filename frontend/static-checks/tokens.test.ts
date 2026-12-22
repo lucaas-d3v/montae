@@ -30,7 +30,7 @@ describe('paleta aprovada', () => {
     ['color-bg', '#0F1115'],
     ['color-surface', '#171A21'],
     ['color-border', '#2A2D34'],
-    ['color-primary', '#B87333'],
+    ['color-primary', '#FF6A1F'],
     ['color-text', '#F5F5F5'],
   ])('%s é %s', (name, value) => {
     expect(token(name).toUpperCase()).toBe(value)

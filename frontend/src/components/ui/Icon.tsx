@@ -26,6 +26,8 @@ export type IconName =
   | 'case'
   | 'psu'
   | 'other'
+  | 'clipboard'
+  | 'share'
 
 /** Ícones próprios, traçados a 24px. Decorativos por padrão (aria-hidden). */
 const PATHS: Record<IconName, string> = {
@@ -54,6 +56,8 @@ const PATHS: Record<IconName, string> = {
   case: 'M6 2h12v20H6zM9 6h6M9 9h6M12 16h.01',
   psu: 'M3 6h18v12H3zM12 12m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 8h3v2h-3',
   other: 'M4 4h16v16H4zM8 12h8',
+  clipboard: 'M8 5H5v16h14V5h-3M8 3h8v4H8zM8.5 12h7m-7 4h7',
+  share: 'M12 15V3m0 0L7.5 7.5M12 3l4.500 4.500M5 13v7h14v-7',
 }
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {

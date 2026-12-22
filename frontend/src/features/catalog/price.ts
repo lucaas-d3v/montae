@@ -13,7 +13,7 @@ import type { Tone } from '../../lib/labels'
 export type PriceState = 'registered' | 'aging' | 'stale' | 'unavailable' | 'none'
 
 export const PRICE_STATE_LABELS: Record<PriceState, { label: string; tone: Tone }> = {
-  registered: { label: 'Preço registrado', tone: 'neutral' },
+  registered: { label: 'Preço recente', tone: 'neutral' },
   aging: { label: 'Confira na loja', tone: 'warning' },
   stale: { label: 'Preço desatualizado', tone: 'warning' },
   unavailable: { label: 'Oferta indisponível', tone: 'error' },

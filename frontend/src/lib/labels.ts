@@ -60,21 +60,21 @@ export const COMPAT_LABELS: Record<CompatStatus, StatusLabel> = {
     short: 'Compatível',
     tone: 'success',
     icon: 'check',
-    description: 'Todas as verificações do motor entre os componentes foram confirmadas com dados publicados.',
+    description: 'Todas as verificações entre as peças foram confirmadas com dados publicados.',
   },
   unknown: {
     label: 'Compatibilidade não confirmada',
     short: 'Não confirmada',
     tone: 'warning',
     icon: 'question',
-    description: 'Faltam dados para pelo menos uma verificação. O motor não presume compatibilidade.',
+    description: 'Faltam dados para pelo menos uma verificação. Não presumimos compatibilidade.',
   },
   incompatible: {
     label: 'Incompatível',
     short: 'Incompatível',
     tone: 'error',
     icon: 'block',
-    description: 'O motor identificou uma incompatibilidade comprovada.',
+    description: 'As fichas mostram que as peças não funcionam juntas.',
   },
 }
 
@@ -140,14 +140,14 @@ export const RECOMMENDATION_LABELS: Record<RecommendationStatus, StatusLabel> = 
     short: 'Recomendada',
     tone: 'primary',
     icon: 'check',
-    description: 'Cumpre todos os critérios do motor: compatibilidade confirmada, fonte adequada, preços atuais e orçamento.',
+    description: 'Cumpre todos os critérios: compatibilidade confirmada, fonte adequada, preços atuais e orçamento.',
   },
   review: {
-    label: 'Em revisão',
-    short: 'Em revisão',
+    label: 'Com ressalva',
+    short: 'Com ressalva',
     tone: 'neutral',
     icon: 'alert',
-    description: 'Não cumpre pelo menos um critério; os motivos vêm do motor.',
+    description: 'Não cumpre pelo menos um critério; os motivos aparecem na montagem.',
   },
 }
 

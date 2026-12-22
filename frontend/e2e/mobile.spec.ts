@@ -5,11 +5,11 @@ test.describe('Celular (360 px)', () => {
   test('navega, usa a barra da bancada e não rola para os lados', async ({ page }) => {
     await page.goto('/')
     await expectNoHorizontalOverflow(page)
-    await expect(page.getByRole('heading', { level: 1, name: 'Monte seu PC com inteligência.' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Começar com orçamento' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'O melhor PC que cabe no seu bolso' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Montar meu PC' })).toBeVisible()
 
     await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Catálogo' }).tap()
-    await expect(page.getByRole('heading', { level: 1, name: 'Catálogo de componentes' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Peças e preços' })).toBeVisible()
     await expectNoHorizontalOverflow(page)
 
     // O nome acessível alterna entre "Abrir" e "Fechar"; o contador identifica o botão nos dois estados.
@@ -48,7 +48,7 @@ test.describe('Celular (360 px)', () => {
 
   test('resultados do orçamento cabem na tela e o último item não fica sob a barra', async ({ page }) => {
     await page.goto('/montar/orcamento?orcamento=500000')
-    await expect(page.getByRole('heading', { name: /Recomendadas/ })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Cabem no orçamento/ })).toBeVisible()
     await expectNoHorizontalOverflow(page)
     await page.getByRole('contentinfo').scrollIntoViewIfNeeded()
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
@@ -59,7 +59,7 @@ test.describe('Celular (360 px)', () => {
 
   test('controles têm área de toque confortável', async ({ page }) => {
     await page.goto('/montar/orcamento?orcamento=500000')
-    await expect(page.getByRole('heading', { name: /Recomendadas/ })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Cabem no orçamento/ })).toBeVisible()
     const small = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('main button, main input, main select, header a, aside button')]
         .filter((element) => element.offsetParent !== null)

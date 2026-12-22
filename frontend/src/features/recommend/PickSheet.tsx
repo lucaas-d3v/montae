@@ -1,0 +1,171 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import type { BuildConfigOut, ComponentOut } from '../../api/dto'
+import { offerHref } from '../../api/client'
+import { Icon } from '../../components/ui/Icon'
+import { formatDateBR } from '../../lib/dates'
+import { formatBRL } from '../../lib/money'
+import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
+import { importText, priceNotice } from '../catalog/price'
+import { configSummary, listText, pixTotal, sheetRows, wholeReais, type SheetRow } from './pickSummary'
+import styles from './PickSheet.module.css'
+
+interface PickSheetProps {
+  title: string
+  config: BuildConfigOut
+  budgetCents: number
+  catalogById: ReadonlyMap<string, ComponentOut>
+  /** Nível do título conforme a página. */
+  headingLevel?: 2 | 3
+  /** Versão de amostra da home: sem links de loja nem ações. */
+  sample?: boolean
+  onEdit?: () => void
+}
+
+function article(category: string): string {
+  return ['Processador', 'Armazenamento', 'Cooler', 'Gabinete'].includes(category) ? 'no' : 'na'
+}
+
+function PriceBar({ rows, totalCents }: { rows: readonly SheetRow[]; totalCents: number }) {
+  const largest = rows.reduce<SheetRow | null>((best, row) => ((row.cents ?? 0) > (best?.cents ?? 0) ? row : best), null)
+  if (!largest || largest.cents === null) return null
+  return (
+    <div>
+      <div className={styles.bar} aria-hidden="true">
+        {rows.map((row) => (
+          <span key={row.id} style={{ flexGrow: row.cents ?? 0 }} data-largest={row === largest} />
+        ))}
+      </div>
+      <p className={styles.barText}>
+        De cada R$ 100, R$ {Math.round((largest.cents / totalCents) * 100)} vão {article(largest.category)} {largest.category.toLowerCase()}.
+      </p>
+    </div>
+  )
+}
+
+function rowNotes(entry: ComponentOut | null): string[] {
+  if (!entry || entry.price_currency === null) return []
+  return [
+    importText(entry.import_tax_cents, entry.price_currency),
+    entry.price_freshness === 'aging' ? priceNotice(entry.price_updated_at) : null,
+    entry.price_in_stock === false ? 'Esgotado quando vimos' : null,
+  ].filter((note): note is string => note !== null)
+}
+
+function oldestDate(rows: readonly SheetRow[]): string | null {
+  const dates = rows.flatMap((row) => (row.entry?.price_updated_at ? [row.entry.price_updated_at] : []))
+  return dates.length > 0 ? dates.reduce((a, b) => (a < b ? a : b)) : null
+}
+
+/** A montagem como um orçamento de loja impresso em formulário contínuo. */
+export function PickSheet({ title, config, budgetCents, catalogById, headingLevel = 2, sample = false, onEdit }: PickSheetProps) {
+  const [copied, setCopied] = useState<string | null>(null)
+  const rows = sheetRows(config, catalogById)
+  const total = config.total_price_cents
+  const pix = pixTotal(rows)
+  const left = total !== null ? budgetCents - total : null
+  const seenAt = oldestDate(rows)
+  const Heading = headingLevel === 2 ? 'h2' : 'h3'
+  const power = config.psu_assessment
+
+  const copy = async (text: string, message: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(message)
+    } catch {
+      setCopied('Não deu para copiar neste navegador.')
+    }
+  }
+  const share = async () => {
+    if (typeof navigator.share !== 'function') return copy(window.location.href, 'Link copiado.')
+    try {
+      await navigator.share({ title: `${title} no Montaê`, url: window.location.href })
+    } catch {
+      // Fechar a janela de compartilhamento não é erro.
+    }
+  }
+
+  return (
+    <article className={styles.sheet} aria-label={title} data-sample={sample}>
+      <header className={styles.head}>
+        <Heading className={styles.title}>{title}</Heading>
+        <p className={styles.summary}>{configSummary(config)}</p>
+      </header>
+
+      {total !== null ? <PriceBar rows={rows} totalCents={total} /> : null}
+
+      <ul className={styles.rows}>
+        {rows.map((row) => (
+          <li key={row.id} className={styles.row}>
+            <span className={styles.category}>{row.category}</span>
+            <span className={styles.name}>
+              {sample ? row.name : <Link to={`/catalogo/${encodeURIComponent(row.id)}`}>{row.name}</Link>}
+              {rowNotes(row.entry).map((note) => (
+                <span key={note} className={styles.rowNote}>
+                  {note}
+                </span>
+              ))}
+            </span>
+            <span className={`${styles.price} num`}>{row.cents !== null ? formatBRL(row.cents) : 'Sem preço'}</span>
+            {sample ? null : (
+              <span className={styles.store}>
+                {row.entry?.price_id && row.entry.price_url ? (
+                  <a href={offerHref(row.entry.price_id)} target="_blank" rel="sponsored noopener">
+                    Ver na {row.entry.price_store}
+                    <span className="sr-only">
+                      : {row.name} (abre em nova aba)
+                    </span>
+                  </a>
+                ) : null}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <div className={styles.totals}>
+        <p className={styles.total}>
+          <span>Total</span>
+          <strong className="num">{total !== null ? formatBRL(total) : 'Sem preço completo'}</strong>
+        </p>
+        {pix ? (
+          <p className={styles.pix}>
+            <span>Pagando no PIX</span>
+            <span className="num">{formatBRL(pix.cents)}</span>
+          </p>
+        ) : null}
+        {left !== null && !sample ? <p className={`${styles.left} num`}>{left >= 0 ? `Sobram ${formatBRL(left)} dos seus ${wholeReais(budgetCents)}.` : `Passa ${formatBRL(-left)} dos seus ${wholeReais(budgetCents)}.`}</p> : null}
+      </div>
+
+      {sample ? null : (
+        <>
+          <p className={styles.checks}>
+            {config.compatibility === 'confirmed' ? 'As fichas das peças confirmam que elas funcionam juntas. ' : null}
+            {power.psu_watts !== null && power.required_watts > 0 ? `A fonte tem ${power.psu_watts} W; estimamos que o PC precise de ${power.required_watts} W, já com folga.` : null}
+          </p>
+          <div className={styles.actions}>
+            {onEdit ? (
+              <button type="button" className={styles.primary} onClick={onEdit}>
+                Trocar peças
+              </button>
+            ) : null}
+            <button type="button" className={styles.secondary} onClick={() => void copy(listText(title, rows, total, window.location.href), 'Lista copiada.')}>
+              <Icon name="clipboard" size={16} /> Copiar lista
+            </button>
+            <button type="button" className={styles.secondary} onClick={() => void share()}>
+              <Icon name="share" size={16} /> Compartilhar
+            </button>
+            <span role="status" className={styles.feedback}>
+              {copied}
+            </span>
+          </div>
+          <p className={styles.fine}>
+            {seenAt ? `Preços vistos nas lojas em ${formatDateBR(seenAt)}. Eles podem ter mudado. ` : ''}
+            {pix && pix.withoutPix.length > 0 ? `No PIX, entram pelo preço normal, porque a loja não informa outro: ${pix.withoutPix.join(', ')}. ` : ''}
+            {AFFILIATE_DISCLOSURE}
+          </p>
+        </>
+      )}
+    </article>
+  )
+}

@@ -35,15 +35,12 @@ function renderCard(component: ComponentOut) {
 }
 
 describe('ComponentCard', () => {
-  it('mostra nome, marca, categoria, dado técnico, preço, loja e data', () => {
+  it('mostra nome, dado técnico, preço e loja, sem selo quando está tudo certo', () => {
     renderCard(priced)
     expect(screen.getByRole('link', { name: 'Processador Xeon' }).getAttribute('href')).toBe('/catalogo/cpu-a')
-    expect(screen.getByText(/Intel · Processador · LGA2011-3/)).toBeTruthy()
-    expect(screen.getByText('105 W', { exact: false })).toBeTruthy()
+    expect(screen.getByText('12', { exact: false })).toBeTruthy()
     expect(screen.getByText('R$ 699,99')).toBeTruthy()
     expect(screen.getByText(/KaBuM!/)).toBeTruthy()
-    expect(screen.getByText(/coleta manual, verificado em 25\/10\/2026/)).toBeTruthy()
-    expect(screen.getByText('Preço registrado')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Ação' })).toBeTruthy()
   })
 
@@ -79,7 +76,7 @@ describe('ComponentCard', () => {
 
   it('exibe aviso de conflito de especificação', () => {
     renderCard({ ...priced, spec_conflicts: ['Título diverge da ficha.'] })
-    expect(screen.getByText('Conflito de especificação registrado')).toBeTruthy()
+    expect(screen.getByText('A loja publica dados que se contradizem')).toBeTruthy()
   })
 
   it('não mostra plataforma desconhecida como se fosse dado', () => {
@@ -119,7 +116,7 @@ describe('OfferList', () => {
 
   it('mostra a origem e a data da verificação (C-02)', () => {
     render(<OfferList offers={[offer]} now={NOW} />)
-    expect(screen.getByText(/^Coleta manual · verificado em 25\/10\/2026/)).toBeTruthy()
+    expect(screen.getByText(/^Visto na loja · 25\/10\/2026/)).toBeTruthy()
   })
 
   it('mostra loja, preço, data, nota e a URL exata, avisando da saída', () => {
@@ -129,7 +126,7 @@ describe('OfferList', () => {
     expect(link.getAttribute('rel')).toBe('sponsored noopener')
     expect(screen.getByText('R$ 699,99')).toBeTruthy()
     expect(screen.getByText('R$ 594,99 no PIX')).toBeTruthy()
-    expect(screen.getByText(/Coleta manual · verificado em 25\/10\/2026 \(há 5 dias\)/)).toBeTruthy()
+    expect(screen.getByText(/Visto na loja · 25\/10\/2026 \(há 5 dias\)/)).toBeTruthy()
     expect(screen.getByText(offer.note)).toBeTruthy()
     expect(screen.getByText(/você sai do Montaê/)).toBeTruthy()
   })

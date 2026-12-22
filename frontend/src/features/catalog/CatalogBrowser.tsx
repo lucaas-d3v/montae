@@ -99,7 +99,7 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
         />
         <h2 className="sr-only">Componentes</h2>
         <p className={styles.count} role="status">
-          <span className="num">{results.length}</span> {results.length === 1 ? 'componente encontrado' : 'componentes encontrados'}
+          <span className="num">{results.length}</span> {results.length === 1 ? 'peça encontrada' : 'peças encontradas'}
         </p>
         {results.length === 0 ? (
           <EmptyState

@@ -21,7 +21,7 @@ function BenchActionButton({ component, slot, size }: BenchActionProps & { slot:
   const isSelected = currentId === component.id
   if (isSelected) {
     return (
-      <Button size={size} variant="secondary" icon="trash" aria-label={`Remover da bancada: ${component.name}`} onClick={() => dispatch({ type: 'removeSlot', slot, name: component.name })}>
+      <Button size={size} variant="secondary" icon="trash" aria-label={`Remover da bancada: ${component.short_name}`} onClick={() => dispatch({ type: 'removeSlot', slot, name: component.short_name })}>
         Remover da bancada
       </Button>
     )
@@ -30,10 +30,10 @@ function BenchActionButton({ component, slot, size }: BenchActionProps & { slot:
   return (
     <Button
       size={size}
-      variant={replacing ? 'secondary' : 'primary'}
+      variant={replacing || size === 'sm' ? 'secondary' : 'primary'}
       icon="plus"
-      aria-label={`${replacing ? 'Substituir na bancada' : 'Adicionar à bancada'}: ${component.name}`}
-      onClick={() => dispatch({ type: 'setSlot', slot, componentId: component.id, name: component.name })}
+      aria-label={`${replacing ? 'Substituir na bancada' : 'Adicionar à bancada'}: ${component.short_name}`}
+      onClick={() => dispatch({ type: 'setSlot', slot, componentId: component.id, name: component.short_name })}
     >
       {replacing ? 'Substituir na bancada' : 'Adicionar à bancada'}
     </Button>

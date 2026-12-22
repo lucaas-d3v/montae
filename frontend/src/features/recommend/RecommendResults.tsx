@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { BuildConfigOut, ComponentOut, MountRecommendResponse, PageInfoOut } from '../../api/dto'
+import type { BuildConfigOut, ComponentOut, MountRecommendResponse, PageInfoOut, PickKind } from '../../api/dto'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Disclosure } from '../../components/ui/Disclosure'
@@ -9,6 +9,9 @@ import type { BuildSlots } from '../build/buildReducer'
 import { CompareView, type CompareEntry } from './CompareView'
 import { ConfigCard } from './ConfigCard'
 import { suggestBudget } from './configHelpers'
+import { Picks } from './Picks'
+import { PickSheet } from './PickSheet'
+import { wholeReais } from './pickSummary'
 import styles from './RecommendResults.module.css'
 
 const MAX_COMPARE = 2
@@ -19,7 +22,11 @@ export interface RecommendResultsProps {
   catalogById: ReadonlyMap<string, ComponentOut>
   bench: BuildSlots
   expandedId: string | null
+  /** Opção escolhida nas abas; `null` abre a melhor. */
+  pick: PickKind | null
   isFetching: boolean
+  onPick: (kind: PickKind) => void
+  onEdit: (config: BuildConfigOut) => void
   onExpand: (id: string | null) => void
   onConfigPage: (page: number) => void
   onReviewPage: (page: number) => void
@@ -45,7 +52,10 @@ export function RecommendResults({
   catalogById,
   bench,
   expandedId,
+  pick,
   isFetching,
+  onPick,
+  onEdit,
   onExpand,
   onConfigPage,
   onReviewPage,
@@ -61,7 +71,11 @@ export function RecommendResults({
   const [compare, setCompare] = useState<CompareEntry[]>([])
   const recommendedHeading = useRef<HTMLHeadingElement>(null)
   const reviewHeading = useRef<HTMLHeadingElement>(null)
-  const suggestion = hasRecommended ? null : suggestBudget(data.review_candidates)
+  const cheapest = data.cheapest_available
+  const suggestion = hasRecommended || cheapest ? null : suggestBudget(data.review_candidates)
+  const deepLink = expandedId !== null || data.configs_pagination.page > 1 || data.review_candidates_pagination.page > 1
+  const [allChoice, setAllChoice] = useState<boolean | null>(null)
+  const allOpen = allChoice ?? (deepLink || (data.picks.length === 0 && !cheapest))
 
   const toggleCompare = (config: BuildConfigOut, position: number) => {
     setCompare((current) => {
@@ -91,10 +105,26 @@ export function RecommendResults({
 
   return (
     <div className={styles.results} aria-busy={isFetching} data-fetching={isFetching}>
-      <p className={styles.summary} role="status">
-        <span className="num">{formatBRL(budgetCents)}</span>: {plural(recommendedTotal, 'configuração recomendada', 'configurações recomendadas')} e{' '}
-        {plural(reviewTotal, 'em revisão', 'em revisão')}.
+      <p className="sr-only" role="status">
+        {hasRecommended ? `${plural(recommendedTotal, 'montagem cabe', 'montagens cabem')} em ${formatBRL(budgetCents)}.` : `Nenhuma montagem cabe em ${formatBRL(budgetCents)}.`}
       </p>
+
+      {data.picks.length > 0 ? <Picks picks={data.picks} selected={pick} budgetCents={budgetCents} catalogById={catalogById} onSelect={onPick} onEdit={onEdit} /> : null}
+
+      {!hasRecommended && cheapest && cheapest.total_price_cents !== null ? (
+        <section aria-labelledby="titulo-minimo" className={styles.section}>
+          <div className={styles.sectionHead}>
+            <h2 id="titulo-minimo">Com {wholeReais(budgetCents)} ainda não dá</h2>
+            <p className={styles.sectionHint}>
+              O PC completo mais barato que conseguimos confirmar custa {formatBRL(cheapest.total_price_cents)}. Faltam {formatBRL(cheapest.total_price_cents - budgetCents)}.
+            </p>
+          </div>
+          <PickSheet title="O PC mais barato" headingLevel={3} config={cheapest} budgetCents={budgetCents} catalogById={catalogById} onEdit={() => onEdit(cheapest)} />
+        </section>
+      ) : null}
+
+      <Disclosure summary={hasRecommended ? `Ver ${recommendedTotal === 1 ? 'a montagem que cabe' : `todas as ${recommendedTotal.toLocaleString('pt-BR')} montagens que cabem`}` : 'Ver outras montagens'} open={allOpen} onToggle={setAllChoice}>
+        <div className={styles.all}>
 
       {compare.length > 0 ? (
         <CompareView
@@ -108,16 +138,16 @@ export function RecommendResults({
       <section aria-labelledby="titulo-recomendadas" className={styles.section}>
         <div className={styles.sectionHead}>
           <h2 id="titulo-recomendadas" ref={recommendedHeading} tabIndex={-1} className={styles.sectionTitle}>
-            Recomendadas <span className={`${styles.count} num`}>{recommendedTotal.toLocaleString('pt-BR')}</span>
+            Cabem no orçamento <span className={`${styles.count} num`}>{recommendedTotal.toLocaleString('pt-BR')}</span>
           </h2>
-          <p className={styles.sectionHint}>Cumprem todos os critérios do motor. A ordem vem do motor: menor total primeiro.</p>
+          <p className={styles.sectionHint}>Compatibilidade confirmada, fonte adequada e peças em estoque. A mais barata vem primeiro.</p>
         </div>
         {hasRecommended ? (
           <>
             <ol className={styles.list}>{data.configs.map((config, index) => renderCard(config, offset(data.configs_pagination) + index + 1))}</ol>
             <Pagination
               info={data.configs_pagination}
-              label="Páginas de configurações recomendadas"
+              label="Páginas de montagens que cabem"
               disabled={isFetching}
               onPage={(page) => {
                 onConfigPage(page)
@@ -126,10 +156,10 @@ export function RecommendResults({
             />
           </>
         ) : (
-          <Alert tone="info" title="Nenhuma configuração recomendada para este orçamento" live="none">
-            <p>Isso não é um erro: o motor só recomenda o que cumpre todos os critérios. As configurações geradas ficam em revisão, logo abaixo, com os motivos.</p>
+          <Alert tone="info" title="Nenhuma montagem para este valor" live="none">
+            <p>Só recomendamos o que cabe no valor e tem compatibilidade confirmada. As montagens com ressalva ficam logo abaixo, com os motivos.</p>
             {data.explanation ? (
-              <Disclosure summary="Explicação do motor" defaultOpen>
+              <Disclosure summary="Detalhes técnicos">
                 <p className={styles.explanation}>{data.explanation}</p>
               </Disclosure>
             ) : null}
@@ -137,11 +167,11 @@ export function RecommendResults({
               <div className={styles.suggestion}>
                 <p>
                   {suggestion.onlyOverBudget
-                    ? `Um candidato cujo único motivo de revisão é o orçamento custa ${formatBRL(suggestion.cents)}.`
-                    : `O primeiro candidato acima do orçamento custa ${formatBRL(suggestion.cents)}, mas também tem outros motivos de revisão.`}
+                    ? `A montagem mais próxima só não entra pelo preço: ${formatBRL(suggestion.cents)}.`
+                    : `A montagem mais próxima custa ${formatBRL(suggestion.cents)}, mas tem outras ressalvas.`}
                 </p>
                 <Button size="sm" onClick={() => onSuggest(suggestion.cents)}>
-                  Consultar com {formatBRL(suggestion.cents)}
+                  Montar com {formatBRL(suggestion.cents)}
                 </Button>
               </div>
             ) : null}
@@ -152,12 +182,12 @@ export function RecommendResults({
       <section aria-labelledby="titulo-revisao" className={styles.section}>
         <div className={styles.sectionHead}>
           <h2 id="titulo-revisao" ref={reviewHeading} tabIndex={-1} className={styles.sectionTitle}>
-            Em revisão <span className={`${styles.count} num`}>{reviewTotal.toLocaleString('pt-BR')}</span>
+            Com ressalva <span className={`${styles.count} num`}>{reviewTotal.toLocaleString('pt-BR')}</span>
           </h2>
-          <p className={styles.sectionHint}>Não cumprem algum critério ou têm limitação. Cada uma traz os motivos dados pelo motor.</p>
+          <p className={styles.sectionHint}>Passam do valor, têm peça esgotada ou alguma compatibilidade que não deu para confirmar.</p>
           {reviewTotal > 0 ? (
             <Button size="sm" aria-expanded={reviewOpen} aria-controls="lista-revisao" iconEnd="chevron-down" onClick={() => setReviewChoice(!reviewOpen)}>
-              {reviewOpen ? 'Ocultar em revisão' : 'Mostrar em revisão'}
+              {reviewOpen ? 'Ocultar com ressalva' : 'Mostrar com ressalva'}
             </Button>
           ) : null}
         </div>
@@ -167,7 +197,7 @@ export function RecommendResults({
               <ol className={styles.list}>{data.review_candidates.map((candidate, index) => renderCard(candidate, offset(data.review_candidates_pagination) + index + 1))}</ol>
               <Pagination
                 info={data.review_candidates_pagination}
-                label="Páginas de configurações em revisão"
+                label="Páginas de montagens com ressalva"
                 disabled={isFetching}
                 onPage={(page) => {
                   onReviewPage(page)
@@ -178,6 +208,8 @@ export function RecommendResults({
           ) : null}
         </div>
       </section>
+        </div>
+      </Disclosure>
     </div>
   )
 }

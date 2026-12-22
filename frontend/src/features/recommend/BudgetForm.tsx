@@ -20,7 +20,7 @@ interface BudgetFormProps {
   submitLabel?: string
 }
 
-export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = null, submitLabel = 'Consultar o motor' }: BudgetFormProps) {
+export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = null, submitLabel = 'Montar meu PC' }: BudgetFormProps) {
   const [text, setText] = useState(() => centsToInput(budgetCents))
   const [localError, setLocalError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -53,16 +53,16 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
       <div className={styles.row}>
         <Field label="Quanto você pretende gastar?" error={error} className={styles.field}>
           {({ id, describedBy, invalid }) => (
-            <MoneyInput ref={inputRef} id={id} value={text} onChange={setText} aria-describedby={describedBy} aria-invalid={invalid} placeholder="3.000,00" />
+            <MoneyInput ref={inputRef} id={id} value={text} onChange={setText} aria-describedby={describedBy} aria-invalid={invalid} placeholder="4.000" />
           )}
         </Field>
         <Button type="submit" variant="primary" size="lg" disabled={busy} className={styles.submit}>
-          {busy ? 'Consultando…' : submitLabel}
+          {busy ? 'Montando…' : submitLabel}
         </Button>
       </div>
       <div className={styles.presets}>
         <span className={styles.presetsLabel} id="atalhos-orcamento">
-          Atalhos
+          Ou escolha um valor
         </span>
         <div className="row" role="group" aria-labelledby="atalhos-orcamento">
           {PRESETS.map((cents) => (

@@ -28,7 +28,7 @@ export function SiteHeader() {
             </NavLink>
           ))}
         </nav>
-        <Link to="/montar/pecas" className={styles.bench} aria-label={`Bancada ${filled}/8: slots preenchidos`}>
+        <Link to="/montar/pecas" className={styles.bench} aria-label={`Bancada ${filled}/8: peças escolhidas`}>
           <Icon name="bench" size={18} />
           <span className="num">{filled}/8</span>
         </Link>

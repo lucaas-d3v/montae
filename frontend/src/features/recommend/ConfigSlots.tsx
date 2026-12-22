@@ -3,7 +3,6 @@ import type { BuildConfigOut, ComponentOut } from '../../api/dto'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { formatMoney, importText } from '../catalog/price'
-import { provenanceInline } from '../catalog/provenance'
 import { configSlotRows } from './configHelpers'
 import styles from './ConfigSlots.module.css'
 
@@ -22,14 +21,14 @@ export function ConfigSlots({ config, catalogById }: ConfigSlotsProps) {
           <div className={styles.body}>
             <p className={styles.label}>{CATEGORY_LABELS[row.slot]}</p>
             {row.components.length === 0 ? (
-              <p className={styles.none}>Não incluída: o processador documenta gráficos integrados.</p>
+              <p className={styles.none}>Sem placa: o processador tem vídeo integrado.</p>
             ) : (
               row.components.map((component) => {
                 const entry = catalogById.get(component.id)
                 return (
                   <div key={component.id}>
                     <Link className={styles.name} to={`/catalogo/${encodeURIComponent(component.id)}`}>
-                      {component.name}
+                      {component.short_name}
                     </Link>
                     {entry ? (
                       <p className={`${styles.price} num`}>
@@ -38,7 +37,6 @@ export function ConfigSlots({ config, catalogById }: ConfigSlotsProps) {
                             {formatMoney(entry.price_cents, entry.price_currency)}
                             {entry.import_tax_cents !== null ? ` · ${importText(entry.import_tax_cents, entry.price_currency)}` : ''}
                             {entry.price_store ? ` · ${entry.price_store}` : ''}
-                            {` · ${provenanceInline(entry.price_origin, entry.price_updated_at)}`}
                           </>
                         ) : (
                           'Sem preço registrado.'

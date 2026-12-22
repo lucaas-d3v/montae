@@ -1,0 +1,59 @@
+import { useId, useRef, type KeyboardEvent } from 'react'
+import type { BuildConfigOut, ComponentOut, PickKind, PickOut } from '../../api/dto'
+import { Disclosure } from '../../components/ui/Disclosure'
+import { ConfigWhy } from './ConfigWhy'
+import { PickSheet } from './PickSheet'
+import { PICK_LABELS, pickTitle, wholeReais } from './pickSummary'
+import styles from './Picks.module.css'
+
+interface PicksProps {
+  picks: readonly PickOut[]
+  selected: PickKind | null
+  budgetCents: number
+  catalogById: ReadonlyMap<string, ComponentOut>
+  onSelect: (kind: PickKind) => void
+  onEdit: (config: BuildConfigOut) => void
+}
+
+/** As opções em destaque: abas presas à folha, uma montagem por vez. Sem escolha na URL, abre a melhor. */
+export function Picks({ picks, selected, budgetCents, catalogById, onSelect, onEdit }: PicksProps) {
+  const id = useId()
+  const list = useRef<HTMLDivElement>(null)
+  const current = picks.find((pick) => pick.kind === selected) ?? picks[picks.length - 1]
+  if (!current) return null
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    const index = picks.indexOf(current)
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+    const next = step === 0 ? undefined : picks[(index + step + picks.length) % picks.length]
+    if (!next) return
+    event.preventDefault()
+    onSelect(next.kind)
+    list.current?.querySelector<HTMLButtonElement>(`[data-kind="${next.kind}"]`)?.focus()
+  }
+
+  return (
+    <section aria-label="Opções para o seu orçamento">
+      {picks.length > 1 ? (
+        <div ref={list} role="tablist" aria-label="Opções para o seu orçamento" className={styles.tabs} onKeyDown={onKeyDown}>
+          {picks.map((pick) => {
+            const active = pick === current
+            return (
+              <button key={pick.kind} type="button" role="tab" data-kind={pick.kind} id={`${id}-${pick.kind}`} aria-selected={active} aria-controls={`${id}-panel`} tabIndex={active ? 0 : -1} className={styles.tab} onClick={() => onSelect(pick.kind)}>
+                <span className={styles.label}>{PICK_LABELS[pick.kind]}</span>
+                <span className={`${styles.amount} num`}>{pick.config.total_price_cents !== null ? wholeReais(Math.round(pick.config.total_price_cents / 100) * 100) : ''}</span>
+                <span className={styles.card}>{pick.config.gpu?.short_name ?? 'Vídeo integrado'}</span>
+              </button>
+            )
+          })}
+        </div>
+      ) : null}
+      <div id={`${id}-panel`} role={picks.length > 1 ? 'tabpanel' : undefined} aria-labelledby={picks.length > 1 ? `${id}-${current.kind}` : undefined}>
+        <PickSheet key={current.config.id} title={pickTitle(current.kind, budgetCents)} config={current.config} budgetCents={budgetCents} catalogById={catalogById} onEdit={() => onEdit(current.config)} />
+      </div>
+      <Disclosure summary="Por que essas peças?" className={styles.why}>
+        <ConfigWhy config={current.config} catalogById={catalogById} />
+      </Disclosure>
+    </section>
+  )
+}

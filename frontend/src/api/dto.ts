@@ -67,6 +67,8 @@ export interface ComponentOut {
   id: string
   component_type: ComponentType
   name: string
+  /** Nome curto para listas; igual a `name` quando o catálogo não tem um. */
+  short_name: string
   brand: string | null
   platform: Platform
   socket: string | null
@@ -197,7 +199,19 @@ export interface PageInfoOut {
   next_page: number | null
 }
 
+export const PICK_KINDS = ['cheapest', 'balanced', 'best'] as const
+export type PickKind = (typeof PICK_KINDS)[number]
+
+export interface PickOut {
+  kind: PickKind
+  config: BuildConfigOut
+}
+
 export interface MountRecommendResponse {
+  /** Até três opções em destaque, da mais barata para a mais cara. */
+  picks: PickOut[]
+  /** Só quando nada cabe no orçamento: a montagem recomendável mais barata. */
+  cheapest_available: BuildConfigOut | null
   configs: BuildConfigOut[]
   configs_pagination: PageInfoOut
   review_candidates: ReviewCandidateOut[]

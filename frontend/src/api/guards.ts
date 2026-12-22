@@ -9,6 +9,7 @@ import {
   CURRENCIES,
   FINANCIAL_STATUSES,
   OFFER_ORIGINS,
+  PICK_KINDS,
   PLATFORMS,
   POWER_VALUE_BASES,
   PRICE_FRESHNESS,
@@ -23,6 +24,7 @@ import {
   type MountCheckResponse,
   type MountRecommendResponse,
   type PageInfoOut,
+  type PickOut,
   type PowerAssessment,
   type PowerComponentEstimate,
   type PriceOut,
@@ -143,6 +145,7 @@ const compatStatus = enumOf(COMPAT_STATUSES)
 const optCompatStatus = optEnumOf(COMPAT_STATUSES)
 const psuAdequacy = enumOf(PSU_ADEQUACIES)
 const recommendationStatus = enumOf(RECOMMENDATION_STATUSES)
+const pickKind = enumOf(PICK_KINDS)
 const financialStatus = enumOf(FINANCIAL_STATUSES)
 const catalogState = enumOf(CATALOG_STATES)
 const powerBasis = enumOf(POWER_VALUE_BASES)
@@ -188,6 +191,7 @@ export function parseComponent(value: unknown, path = 'component'): ComponentOut
     id: str(o, 'id', path),
     component_type: componentType(o, 'component_type', path),
     name: str(o, 'name', path),
+    short_name: optStr(o, 'short_name', path) ?? str(o, 'name', path),
     brand: optStr(o, 'brand', path),
     platform: platform(o, 'platform', path),
     socket: optStr(o, 'socket', path),
@@ -360,10 +364,18 @@ function parsePageInfo(value: unknown, path: string): PageInfoOut {
   }
 }
 
+function parsePick(value: unknown, path: string): PickOut {
+  const o = obj(value, path)
+  return { kind: pickKind(o, 'kind', path), config: parseBuildConfig(o['config'], `${path}.config`) }
+}
+
 export function parseRecommendResponse(value: unknown): MountRecommendResponse {
   const path = 'recommend'
   const o = obj(value, path)
+  const cheapest = o['cheapest_available']
   return {
+    picks: Array.isArray(o['picks']) ? arr(o, 'picks', path, parsePick) : [],
+    cheapest_available: cheapest === null || cheapest === undefined ? null : parseBuildConfig(cheapest, `${path}.cheapest_available`),
     configs: arr(o, 'configs', path, parseBuildConfig),
     configs_pagination: parsePageInfo(o['configs_pagination'], `${path}.configs_pagination`),
     review_candidates: arr(o, 'review_candidates', path, parseReviewCandidate),

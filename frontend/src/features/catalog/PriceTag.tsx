@@ -1,7 +1,6 @@
 import type { ComponentOut } from '../../api/dto'
 import { Badge } from '../../components/ui/Badge'
 import { PRICE_STATE_LABELS, componentPrice, formatMoney, importText, pixText, priceNotice, priceStateOf } from './price'
-import { provenanceInline } from './provenance'
 import styles from './PriceTag.module.css'
 
 interface PriceTagProps {
@@ -28,14 +27,8 @@ export function PriceTag({ component }: PriceTagProps) {
       <p className={`${styles.amount} num`}>{formatMoney(price.cents, price.currency)}</p>
       {pix ? <p className={`${styles.pix} num`}>{pix}</p> : null}
       {imported ? <p className={`${styles.pix} num`}>{imported}</p> : null}
-      <p className={styles.meta}>
-        {price.store ? <span>{price.store}</span> : null}
-        <span>
-          {price.store ? ' · ' : ''}
-          {provenanceInline(component.price_origin, price.observedIso)}
-        </span>
-      </p>
-      <Badge tone={stateLabel.tone}>{notice ?? stateLabel.label}</Badge>
+      {price.store ? <p className={styles.meta}>{price.store}</p> : null}
+      {state === 'registered' ? null : <Badge tone={stateLabel.tone}>{notice ?? stateLabel.label}</Badge>}
     </div>
   )
 }

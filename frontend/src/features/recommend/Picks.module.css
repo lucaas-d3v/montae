@@ -1,0 +1,71 @@
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.tab {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tab:hover {
+  background: var(--color-surface-3);
+}
+
+.tab[aria-selected='true'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.tab:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+.label {
+  font-size: var(--text-sm);
+}
+
+.amount {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  font-stretch: var(--width-display);
+}
+
+.card {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.tab[aria-selected='true'] .card {
+  color: var(--ink-soft);
+}
+
+.why {
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 767px) {
+  .tab {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .label,
+  .card {
+    font-size: var(--text-xs);
+  }
+
+  .amount {
+    font-size: var(--text-lg);
+  }
+}

@@ -15,7 +15,7 @@ export function BenchCheckResult({ check, byId }: { check: BenchCheck; byId: Rea
   if (check.status === 'loading') {
     return (
       <Alert tone="neutral" live="none">
-        Verificando as peças no motor…
+        Conferindo as peças…
       </Alert>
     )
   }
@@ -31,7 +31,7 @@ export function BenchCheckResult({ check, byId }: { check: BenchCheck; byId: Rea
           </Button>
         }
       >
-        O motor não respondeu agora. Suas peças continuam na bancada.
+        O servidor não respondeu agora. Suas peças continuam na bancada.
       </Alert>
     )
   }
@@ -52,12 +52,12 @@ export function BenchCheckResult({ check, byId }: { check: BenchCheck; byId: Rea
         ) : null}
         {data.spec_conflict_component_ids.map((id) => (
           <p key={id}>
-            A loja publica dados que se contradizem para <Link to={`/catalogo/${encodeURIComponent(id)}`}>{byId.get(id)?.name ?? id}</Link>. Confira antes de comprar.
+            A loja publica dados que se contradizem para <Link to={`/catalogo/${encodeURIComponent(id)}`}>{byId.get(id)?.short_name ?? id}</Link>. Confira antes de comprar.
           </p>
         ))}
         {missing.length > 0 ? <p>Falta escolher: {LIST.format(missing)}.</p> : null}
         <p>
-          O motor não confere tamanho das peças nem conexão do armazenamento. <Link to="/como-funciona#compatibilidade">O que ele verifica</Link>.
+          Não conferimos o tamanho das peças nem a conexão do armazenamento. <Link to="/como-funciona#compatibilidade">O que é conferido</Link>.
         </p>
       </div>
     </Alert>

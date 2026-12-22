@@ -17,8 +17,9 @@
 }
 
 .name {
-  font-size: var(--text-base);
-  font-weight: var(--weight-medium);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  font-stretch: 100%;
   line-height: 1.35;
 }
 
@@ -30,12 +31,6 @@
 .name a:hover {
   color: var(--color-primary-hover);
   text-decoration: underline;
-}
-
-.meta {
-  margin-top: var(--space-1);
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
 }
 
 .specs {
@@ -82,14 +77,12 @@
 
   .side {
     grid-column: 1 / -1;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .action {
-    justify-content: stretch;
-  }
-
-  .action > * {
-    width: 100%;
+    width: auto;
   }
 }

@@ -68,7 +68,7 @@ describe('describeFailure', () => {
 
   it('explica motor ocupado e excesso de consultas, com nova tentativa', () => {
     const busy = describeFailure(http(503, 'SERVICE_BUSY', 'O motor está ocupado agora.'))
-    expect(busy.title).toBe('O motor está ocupado agora')
+    expect(busy.title).toBe('O servidor está ocupado agora')
     expect(busy.action).toBe('retry')
     expect(busy.technical).toBeNull()
     const limited = describeFailure(http(429, 'RATE_LIMITED', 'Muitas consultas seguidas.'))

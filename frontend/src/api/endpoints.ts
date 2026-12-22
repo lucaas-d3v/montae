@@ -2,6 +2,9 @@ import { request } from './client'
 import { PAGE_SIZE_DEFAULT, type CatalogResponse, type HealthResponse, type MountCheckResponse, type MountRecommendRequest, type MountRecommendResponse } from './dto'
 import { parseCatalogResponse, parseCheckResponse, parseHealth, parseRecommendResponse } from './guards'
 
+/** No plano gratuito o servidor dorme e leva cerca de um minuto para voltar. */
+const WAKE_TIMEOUT_MS = 90_000
+
 export const PATHS = {
   health: '/health',
   catalog: '/api/v1/catalog/components',
@@ -14,7 +17,7 @@ export function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
 }
 
 export function getCatalog(signal?: AbortSignal): Promise<CatalogResponse> {
-  return request(PATHS.catalog, parseCatalogResponse, { signal, timeoutMs: 15_000 })
+  return request(PATHS.catalog, parseCatalogResponse, { signal, timeoutMs: WAKE_TIMEOUT_MS })
 }
 
 /** Avalia só as peças enviadas, uma por categoria. */
@@ -56,6 +59,6 @@ export function postRecommend(params: RecommendParams, signal?: AbortSignal): Pr
       review_page_size: params.reviewPageSize,
     },
     signal,
-    timeoutMs: 30_000,
+    timeoutMs: WAKE_TIMEOUT_MS,
   })
 }

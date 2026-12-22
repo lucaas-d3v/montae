@@ -1,6 +1,6 @@
 {
   "format_version": 2,
-  "updated_at": "2026-12-22T16:20:00Z",
+  "updated_at": "2026-12-22T19:21:00Z",
   "components": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",
@@ -1161,6 +1161,23 @@
       "notes": "SSD SATA III de 2,5 polegadas e 7 mm, 240 GB, leitura de até 500 MB/s e gravação de até 400 MB/s conforme a ficha do anúncio. Fonte técnica: https://www.kabum.com.br/produto/1088218/ssd-spectrum-warp-240gb-sata-iii-leitura-500mbs-e-gravacao-400mbs-st-sd-wrs240g"
     },
     {
+      "id": "ssd-hawking-hkpsa-480",
+      "component_type": "storage",
+      "name": "SSD Hawking, 480GB, SATA III, Leitura 500MB/s e Gravação 450MB/s - HKPSA-480",
+      "short_name": "SSD Hawking 480 GB",
+      "brand": "Hawking",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "capacity_gb": "480",
+        "interface": "SATA III",
+        "form_factor": "2.5\"",
+        "read_mb_s": "500",
+        "write_mb_s": "450"
+      },
+      "notes": "SSD SATA III de 2,5 polegadas, 480 GB, leitura de até 500 MB/s e gravação de até 450 MB/s conforme a ficha do anúncio. Fonte técnica: https://www.terabyteshop.com.br/produto/44349/ssd-hawking-480gb-sata-iii-leitura-500mbs-e-gravacao-450mbs-hkpsa-480"
+    },
+    {
       "id": "gpu-pcyes-rx550-4gb-edge",
       "component_type": "gpu",
       "name": "Placa de Vídeo PCYES RX 550 4GB GDDR5 128 Bits Dual-Fan Projeto Edge - PVEX5504GBDF",
@@ -1518,6 +1535,42 @@
         "capacity_gb": "8"
       },
       "notes": "Um pente de 8 GB DDR3 conforme o anúncio do kit, que não diz marca nem frequência. Só à venda em kit. Fonte técnica: https://www.kabum.com.br/produto/616246/kit-upgrade-i5-3470-placa-h61-8gb-ddr3"
+    },
+    {
+      "id": "ram-synex-sx-fr4r-16-3200-bk-c22",
+      "component_type": "ram",
+      "name": "Memória Synex Frame RGB D4 Onyx, 16GB, 3200MHz, DDR4, CL22 - SX-FR4R-16-3200-BK-C22",
+      "short_name": "Synex Frame RGB 16 GB DDR4 3200",
+      "brand": "Synex",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR4",
+        "capacity_gb": "16",
+        "speed_mhz": "3200",
+        "cas_latency": "22",
+        "voltage": "1.2",
+        "form_factor": "UDIMM"
+      },
+      "notes": "UDIMM de 288 pinos para desktop, 16 GB, 3200 MHz, CL22 e 1,2 V, com dissipador e luz RGB, conforme a ficha do anúncio, que não informa ECC. Fonte técnica: https://www.terabyteshop.com.br/produto/45196/memoria-gamer-ddr4-synex-frame-rgb-d4-onyx-16gb-3200mhz-cl22-preto-sx-fr4r-16-3200-bk-c22"
+    },
+    {
+      "id": "ram-spectrum-blitz-st-rm-bz8g32c16wd4",
+      "component_type": "ram",
+      "name": "Memória Spectrum Blitz, 8GB, 3200MHz, DDR4, CL18 - ST-RM-BZ8G32C16WD4",
+      "short_name": "Spectrum Blitz 8 GB DDR4 3200",
+      "brand": "Spectrum",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR4",
+        "capacity_gb": "8",
+        "speed_mhz": "3200",
+        "cas_latency": "18",
+        "voltage": "1.35",
+        "form_factor": "UDIMM"
+      },
+      "notes": "DIMM de 288 pinos para desktop, 8 GB, 3200 MHz, CL18 e 1,35 V conforme a ficha do anúncio, que não informa ECC. O código do produto sugere CL16; vale o CL18 que a loja escreve. Fonte técnica: https://www.terabyteshop.com.br/produto/42466/memoria-ddr4-spectrum-blitz-8gb-3200mhz-preto-st-rm-bz8g32c16bd4"
     },
     {
       "id": "cooler-universal-kit-ninja-place",
@@ -2717,6 +2770,66 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 656,90; vendedor no marketplace: J&J.",
       "origin": "manual",
       "sold_by": "partner"
+    },
+    {
+      "id": "ssd-spectrum-warp-240g-terabyte",
+      "component_id": "ssd-spectrum-warp-240g",
+      "store": "Terabyte",
+      "price_cents": 23528,
+      "pix_price_cents": 19999,
+      "currency": "BRL",
+      "url": "https://www.terabyteshop.com.br/produto/44061/ssd-spectrum-warp-240gb-sata-iii-leitura-500mbs-e-gravacao-400mbs-st-sd-wrs240g",
+      "in_stock": true,
+      "observed_at": "2026-12-22T19:19:00Z",
+      "origin": "manual",
+      "sold_by": "store",
+      "source": "Terabyte - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado (11x de R$ 21,39 sem juros); valor à vista/PIX exibido: R$ 199,99; vendido por TerabyteShop; a página mostrava 36 unidades."
+    },
+    {
+      "id": "ram-synex-sx-fr4r-16-3200-bk-c22-terabyte",
+      "component_id": "ram-synex-sx-fr4r-16-3200-bk-c22",
+      "store": "Terabyte",
+      "price_cents": 94116,
+      "pix_price_cents": 79999,
+      "currency": "BRL",
+      "url": "https://www.terabyteshop.com.br/produto/45196/memoria-gamer-ddr4-synex-frame-rgb-d4-onyx-16gb-3200mhz-cl22-preto-sx-fr4r-16-3200-bk-c22",
+      "in_stock": true,
+      "observed_at": "2026-12-22T19:20:00Z",
+      "origin": "manual",
+      "sold_by": "store",
+      "source": "Terabyte - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado (12x de R$ 78,43 sem juros); valor à vista/PIX exibido: R$ 799,99; vendido por TerabyteShop; a página mostrava 312 unidades."
+    },
+    {
+      "id": "ssd-hawking-hkpsa-480-terabyte",
+      "component_id": "ssd-hawking-hkpsa-480",
+      "store": "Terabyte",
+      "price_cents": 50587,
+      "pix_price_cents": 42999,
+      "currency": "BRL",
+      "url": "https://www.terabyteshop.com.br/produto/44349/ssd-hawking-480gb-sata-iii-leitura-500mbs-e-gravacao-450mbs-hkpsa-480",
+      "in_stock": true,
+      "observed_at": "2026-12-22T19:20:00Z",
+      "origin": "manual",
+      "sold_by": "store",
+      "source": "Terabyte - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado (12x de R$ 42,16 sem juros); valor à vista/PIX exibido: R$ 429,99; vendido por TerabyteShop; a página mostrava 62 unidades."
+    },
+    {
+      "id": "ram-spectrum-blitz-st-rm-bz8g32c16wd4-terabyte",
+      "component_id": "ram-spectrum-blitz-st-rm-bz8g32c16wd4",
+      "store": "Terabyte",
+      "price_cents": 52940,
+      "pix_price_cents": 44999,
+      "currency": "BRL",
+      "url": "https://www.terabyteshop.com.br/produto/42466/memoria-ddr4-spectrum-blitz-8gb-3200mhz-preto-st-rm-bz8g32c16bd4",
+      "in_stock": true,
+      "observed_at": "2026-12-22T19:20:00Z",
+      "origin": "manual",
+      "sold_by": "store",
+      "source": "Terabyte - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado (12x de R$ 44,12 sem juros); valor à vista/PIX exibido: R$ 449,99; vendido por TerabyteShop; a página mostrava 4856 unidades."
     }
   ]
 }

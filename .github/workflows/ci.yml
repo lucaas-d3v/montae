@@ -100,7 +100,9 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
+      # Normalmente leva segundos. O download já travou por 20 minutos; assim ele falha logo e dá para repetir.
       - name: Chromium
+        timeout-minutes: 6
         working-directory: frontend
         run: npx playwright install --with-deps chromium
       - name: Backend de teste (relógio fixo)

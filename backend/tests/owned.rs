@@ -465,7 +465,17 @@ fn brute_force(catalog: &Catalog, request: &MountRequest) -> Vec<BruteExpected> 
             for board in by_type(Motherboard) {
                 for ram in by_type(Ram) {
                     for storage in by_type(Storage) {
-                        for cooler in by_type(Cooler) {
+                        // O da caixa vale, salvo se a pessoa fixou outro.
+                        let cooler_pinned = by_type(Cooler)
+                            .iter()
+                            .any(|c| pinned.contains(c.id.as_str()));
+                        let coolers: Vec<Option<&Component>> =
+                            if cpu.included_cooler.is_some() && !cooler_pinned {
+                                vec![None]
+                            } else {
+                                by_type(Cooler).into_iter().map(Some).collect()
+                            };
+                        for cooler in coolers {
                             for case in by_type(Case) {
                                 for psu in by_type(Psu) {
                                     let selection = Selection {
@@ -484,7 +494,7 @@ fn brute_force(catalog: &Catalog, request: &MountRequest) -> Vec<BruteExpected> 
                                         Some(ram),
                                         Some(storage),
                                         gpu,
-                                        Some(cooler),
+                                        cooler,
                                         Some(case),
                                         Some(psu),
                                     ]
@@ -599,17 +609,39 @@ fn brute_force(catalog: &Catalog, request: &MountRequest) -> Vec<BruteExpected> 
 
 #[test]
 fn search_with_owned_matches_brute_force() {
-    let catalog = catalog();
+    assert_matches_brute_force(&catalog());
+}
+
+/// Com cooler na caixa, fixar um cooler (já tenho) ainda precisa valer.
+#[test]
+fn search_with_a_boxed_cooler_matches_brute_force() {
+    let (mut components, prices) = parts();
+    let cpu = components.iter_mut().find(|c| c.id == "cpu-b").unwrap();
+    cpu.included_cooler = Some(common::included_cooler(60));
+    let catalog = common::make_catalog(components, prices);
+    assert_matches_brute_force(&catalog);
+
+    let found = search_at(&catalog, &owned(&["cooler-a"]), 0, NOW).unwrap();
+    assert!(!found.candidates.is_empty());
+    assert!(found.candidates.iter().all(|c| {
+        c.selection
+            .cooler
+            .is_some_and(|cooler| cooler.id == "cooler-a")
+    }));
+}
+
+fn assert_matches_brute_force(catalog: &Catalog) {
     for owned_ids in [
         vec!["st-sem-preco"],
         vec!["st-a", "case-a", "psu-b"],
         vec!["cpu-b"],
+        vec!["cooler-a"],
     ] {
         let mut request = owned(&owned_ids);
         request.budget_cents = 400_000;
         request.must_use_existing = vec!["mb-b".to_owned()];
 
-        let mut expected = brute_force(&catalog, &request);
+        let mut expected = brute_force(catalog, &request);
         expected.sort_by(|left, right| {
             RankKey::new(
                 left.recommendation,
@@ -628,7 +660,7 @@ fn search_with_owned_matches_brute_force() {
             .then_with(|| left.id.cmp(&right.id))
         });
 
-        let found = search_at(&catalog, &request, 0, NOW).unwrap();
+        let found = search_at(catalog, &request, 0, NOW).unwrap();
         assert!(!found.candidates.is_empty(), "{owned_ids:?}");
         assert_eq!(found.candidates.len(), expected.len(), "{owned_ids:?}");
         for (candidate, expected) in found.candidates.iter().zip(&expected) {
@@ -638,7 +670,7 @@ fn search_with_owned_matches_brute_force() {
                 candidate.recommendation_status, expected.recommendation,
                 "{owned_ids:?}"
             );
-            let config = materialize(&catalog, candidate, &request, NOW);
+            let config = materialize(catalog, candidate, &request, NOW);
             assert_eq!(config.owned_component_ids, expected.owned, "{owned_ids:?}");
             // A peça própria nunca aparece como problema de preço.
             for id in &expected.owned {

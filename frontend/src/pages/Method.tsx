@@ -40,6 +40,7 @@ export function Component() {
           <li>Cooler e processador: soquete e, quando a ficha informa, capacidade de resfriamento.</li>
           <li>Gabinete e placa-mãe: formato.</li>
           <li>Cooler e gabinete: altura.</li>
+          <li>Cooler da caixa: só contamos quando o anúncio do processador diz que ele vem junto. Nesse caso, o total não soma outro.</li>
           <li>Placa de vídeo: interface PCI Express.</li>
         </ul>
         <p>Se a ficha mostra que duas peças não funcionam juntas, o PC é descartado. Se falta informação, ele aparece como não confirmado: não damos como certo o que não vimos.</p>

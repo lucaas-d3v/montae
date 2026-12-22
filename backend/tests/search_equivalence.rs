@@ -145,6 +145,13 @@ fn varied_catalog() -> Catalog {
                 "cpu-enorme",
                 &[("tdp_watts", "900"), ("integrated_graphics", "yes")],
             ),
+            montador_backend::domain::component::Component {
+                included_cooler: Some(common::included_cooler(60)),
+                ..am5(
+                    "cpu-com-cooler",
+                    &[("tdp_watts", "65"), ("integrated_graphics", "yes")],
+                )
+            },
             with_specs("ram-sem-tipo", ComponentType::Ram, &[]),
             with_specs(
                 "ram-ecc",

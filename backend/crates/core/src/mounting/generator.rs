@@ -16,8 +16,8 @@ use crate::compatibility::power::{
     psu_wattage,
 };
 use crate::compatibility::rules::{
-    check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu, check_ram,
-    cpu_has_integrated_graphics,
+    check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu,
+    check_included_cooler, check_included_cooler_case, check_ram, cpu_has_integrated_graphics,
 };
 use crate::domain::compat::{CompatResult, RuleCheck};
 use crate::domain::component::Component;
@@ -26,7 +26,7 @@ use crate::domain::enums::{
     RecommendationStatus,
 };
 use crate::domain::mount::MountRequest;
-use crate::domain::power::{SAFETY_MARGIN_PERCENT, margin_watts};
+use crate::domain::power::{SAFETY_MARGIN_PERCENT, category_allowance_watts, margin_watts};
 use crate::domain::price::Money;
 use crate::py::datetime::now_utc_micros;
 
@@ -168,7 +168,8 @@ pub struct Selection<'a> {
     pub ram: &'a Component,
     pub storage: &'a Component,
     pub gpu: Option<&'a Component>,
-    pub cooler: &'a Component,
+    /// `None` quando vale o cooler que vem na caixa do processador.
+    pub cooler: Option<&'a Component>,
     pub case: &'a Component,
     pub psu: &'a Component,
 }
@@ -398,8 +399,19 @@ struct Space<'a> {
     case_checks: Vec<Vec<CompatResult>>,
     /// Por cooler e, dentro dele, por gabinete.
     cooler_case_checks: Vec<Vec<CompatResult>>,
+    /// O cooler foi fixado: entra na montagem mesmo com CPU que traz um na caixa.
+    cooler_pinned: bool,
     /// A placa de vídeo foi fixada: entra na montagem mesmo com CPU que documenta iGPU.
     gpu_pinned: bool,
+}
+
+/// Uma forma de refrigerar um processador, com as verificações já feitas.
+struct Cooling<'s, 'a> {
+    /// `None` para o cooler que vem na caixa.
+    part: Option<&'s Part<'a>>,
+    check: CompatResult,
+    /// Por gabinete.
+    fits: Cow<'s, [CompatResult]>,
 }
 
 /// O que a busca acumula. `combos` soma as duas passagens: o limite vale para o total.
@@ -441,6 +453,7 @@ impl<'a> Space<'a> {
             })
             .collect();
         let mut gpu_pinned = false;
+        let mut cooler_pinned = false;
         for pin in pins {
             match pin.component_type {
                 ComponentType::Cpu => cpus.retain(|part| part.component.id == pin.id),
@@ -453,7 +466,10 @@ impl<'a> Space<'a> {
                     gpu_pinned = true;
                     gpus.retain(|(part, _)| part.component.id == pin.id);
                 }
-                ComponentType::Cooler => coolers.retain(|part| part.component.id == pin.id),
+                ComponentType::Cooler => {
+                    cooler_pinned = true;
+                    coolers.retain(|part| part.component.id == pin.id);
+                }
                 ComponentType::Case => cases.retain(|part| part.component.id == pin.id),
                 ComponentType::Psu => psus.retain(|(part, _)| part.component.id == pin.id),
                 ComponentType::Other => {}
@@ -497,8 +513,36 @@ impl<'a> Space<'a> {
             ram_checks,
             case_checks,
             cooler_case_checks,
+            cooler_pinned,
             gpu_pinned,
         }
+    }
+
+    /// As opções de cooler de um processador. O que vem na caixa dispensa a compra; outro só entra se a
+    /// pessoa o fixou.
+    fn cooling_options<'s>(&'s self, cpu: &Component) -> Vec<Cooling<'s, 'a>> {
+        if let Some(included) = &cpu.included_cooler
+            && !self.cooler_pinned
+        {
+            return vec![Cooling {
+                part: None,
+                check: check_included_cooler(),
+                fits: self
+                    .cases
+                    .iter()
+                    .map(|case| check_included_cooler_case(included, case.component))
+                    .collect(),
+            }];
+        }
+        self.coolers
+            .iter()
+            .zip(&self.cooler_case_checks)
+            .map(|(cooler, fits)| Cooling {
+                part: Some(cooler),
+                check: check_cooler(Some(cpu), Some(cooler.component)),
+                fits: Cow::Borrowed(fits),
+            })
+            .collect()
     }
 
     /// O produto das listas limita o total, e o limite de combinações o corta.
@@ -508,7 +552,7 @@ impl<'a> Space<'a> {
             self.motherboards.len(),
             self.rams.len(),
             self.storages.len(),
-            self.coolers.len(),
+            self.coolers.len().max(1),
             self.cases.len(),
             self.psus.len(),
         ]
@@ -556,11 +600,16 @@ impl<'a> Space<'a> {
                         .map(Some)
                         .collect()
                 };
-            let cooler_checks: Vec<CompatResult> = self
-                .coolers
-                .iter()
-                .map(|cooler| check_cooler(Some(cpu.component), Some(cooler.component)))
-                .collect();
+            let coolings = self.cooling_options(cpu.component);
+            if coolings.is_empty() {
+                if pass.owns(cpu_outside) {
+                    out.rejected.push(Rejection {
+                        reason: "missing_required",
+                        detail: Cow::Borrowed("cooler"),
+                    });
+                }
+                continue;
+            }
 
             for option in gpu_options {
                 let gpu = option.map(|(part, _)| part);
@@ -605,17 +654,15 @@ impl<'a> Space<'a> {
                         }
                         for storage in self.storages.iter().filter(|part| pass.admits(part)) {
                             let storage_outside = ram_outside || !storage.recommendable;
-                            for ((cooler, cooler_check), fits) in self
-                                .coolers
+                            for cooling in coolings
                                 .iter()
-                                .zip(&cooler_checks)
-                                .zip(&self.cooler_case_checks)
-                                .filter(|((part, _), _)| pass.admits(part))
+                                .filter(|cooling| cooling.part.is_none_or(|part| pass.admits(part)))
                             {
-                                let cooler_outside = storage_outside || !cooler.recommendable;
-                                if cooler_check.status == CompatStatus::Incompatible {
+                                let cooler_outside = storage_outside
+                                    || cooling.part.is_some_and(|part| !part.recommendable);
+                                if cooling.check.status == CompatStatus::Incompatible {
                                     if pass.owns(cooler_outside) {
-                                        out.rejected.push(incompatible(cooler_check.reason));
+                                        out.rejected.push(incompatible(cooling.check.reason));
                                     }
                                     continue;
                                 }
@@ -623,7 +670,7 @@ impl<'a> Space<'a> {
                                     .cases
                                     .iter()
                                     .zip(&self.case_checks[board_index])
-                                    .zip(fits)
+                                    .zip(cooling.fits.iter())
                                     .filter(|((part, _), _)| pass.admits(part))
                                 {
                                     let case_outside = cooler_outside || !case.recommendable;
@@ -637,10 +684,18 @@ impl<'a> Space<'a> {
                                         continue;
                                     }
 
-                                    let load = [cpu, board, ram, storage, cooler, case]
+                                    let load = [cpu, board, ram, storage, case]
                                         .into_iter()
+                                        .chain(cooling.part)
                                         .chain(gpu);
-                                    let mut subtotal: u128 = 0;
+                                    let mut subtotal: u128 = if cooling.part.is_none() {
+                                        u128::from(
+                                            category_allowance_watts(ComponentType::Cooler)
+                                                .unwrap_or(0),
+                                        )
+                                    } else {
+                                        0
+                                    };
                                     let mut power_missing = false;
                                     for part in load {
                                         subtotal += u128::from(part.watts);
@@ -652,7 +707,7 @@ impl<'a> Space<'a> {
                                     let checks = [
                                         Some(cpu_board.status),
                                         Some(ram_check.status),
-                                        Some(cooler_check.status),
+                                        Some(cooling.check.status),
                                         Some(case_check.status),
                                         Some(height_check.status),
                                         gpu_check.map(|check| check.status),
@@ -686,7 +741,7 @@ impl<'a> Space<'a> {
                                             ram: ram.component,
                                             storage: storage.component,
                                             gpu: gpu.map(|part| part.component),
-                                            cooler: cooler.component,
+                                            cooler: cooling.part.map(|part| part.component),
                                             case: case.component,
                                             psu: psu.component,
                                         };
@@ -715,8 +770,9 @@ impl<'a> Space<'a> {
                                         let mut has_unknown_availability = false;
                                         let mut has_incomparable_price = false;
                                         let mut has_spec_conflict = false;
-                                        for part in [cpu, board, ram, storage, cooler, case, psu]
+                                        for part in [cpu, board, ram, storage, case, psu]
                                             .into_iter()
+                                            .chain(cooling.part)
                                             .chain(gpu)
                                         {
                                             known_cents += u128::from(part.cents);
@@ -806,7 +862,13 @@ pub fn search_at<'a>(
         .iter()
         .map(String::as_str)
         .collect();
+    let has_included_cooler = catalog
+        .components_of_type(ComponentType::Cpu)
+        .any(|cpu| cpu.included_cooler.is_some());
     for required in REQUIRED_ORDER {
+        if required == ComponentType::Cooler && has_included_cooler {
+            continue;
+        }
         if catalog.components_of_type(required).next().is_none() {
             return Ok(Search {
                 rejected: vec![Rejection {
@@ -854,7 +916,8 @@ fn selected_components<'a>(selection: &Selection<'a>) -> Vec<&'a Component> {
         selection.storage,
     ];
     selected.extend(selection.gpu);
-    selected.extend([selection.cooler, selection.case, selection.psu]);
+    selected.extend(selection.cooler);
+    selected.extend([selection.case, selection.psu]);
     selected
 }
 
@@ -866,11 +929,12 @@ fn powered_components<'a>(selection: &Selection<'a>) -> Vec<&'a Component> {
         selection.storage,
     ];
     powered.extend(selection.gpu);
-    powered.extend([selection.cooler, selection.case]);
+    powered.extend(selection.cooler);
+    powered.push(selection.case);
     powered
 }
 
-/// IDs de todos os componentes, na ordem CPU, placa-mãe, RAM, armazenamento, GPU, cooler, gabinete e
+/// IDs dos componentes escolhidos, na ordem CPU, placa-mãe, RAM, armazenamento, GPU, cooler, gabinete e
 /// fonte.
 fn build_id(selection: &Selection<'_>) -> String {
     let parts = [
@@ -879,7 +943,7 @@ fn build_id(selection: &Selection<'_>) -> String {
         Some(selection.ram),
         Some(selection.storage),
         selection.gpu,
-        Some(selection.cooler),
+        selection.cooler,
         Some(selection.case),
         Some(selection.psu),
     ];
@@ -983,6 +1047,12 @@ pub fn materialize<'a>(
     let selection = &candidate.selection;
     let psu_assessment = evaluate_psu_adequacy(Some(selection.psu), &powered_components(selection));
 
+    // Só vale o cooler da caixa quando nenhum outro foi escolhido.
+    let included = selection
+        .cpu
+        .included_cooler
+        .as_ref()
+        .filter(|_| selection.cooler.is_none());
     let mut checks = vec![
         RuleCheck::from_compat(
             "cpu_motherboard",
@@ -994,7 +1064,10 @@ pub fn materialize<'a>(
         ),
         RuleCheck::from_compat(
             "cooler",
-            check_cooler(Some(selection.cpu), Some(selection.cooler)),
+            included.map_or_else(
+                || check_cooler(Some(selection.cpu), selection.cooler),
+                |_| check_included_cooler(),
+            ),
         ),
         RuleCheck::from_compat(
             "case",
@@ -1002,7 +1075,10 @@ pub fn materialize<'a>(
         ),
         RuleCheck::from_compat(
             "cooler_case",
-            check_cooler_case(Some(selection.cooler), Some(selection.case)),
+            included.map_or_else(
+                || check_cooler_case(selection.cooler, Some(selection.case)),
+                |cooler| check_included_cooler_case(cooler, selection.case),
+            ),
         ),
     ];
     if selection.gpu.is_some() {

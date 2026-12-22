@@ -5,13 +5,13 @@ mod common;
 
 use std::collections::BTreeMap;
 
-use common::{Standard, make_catalog, make_price, support, with_specs};
+use common::{Standard, included_cooler, make_catalog, make_price, support, with_specs};
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::catalog::{Catalog, CatalogParts};
 use montador_backend::compatibility::power::evaluate_psu_adequacy;
 use montador_backend::compatibility::rules::{
-    check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu, check_ram,
-    cpu_has_integrated_graphics,
+    check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu,
+    check_included_cooler_case, check_ram, cpu_has_integrated_graphics,
 };
 use montador_backend::config::default_catalog_path;
 use montador_backend::domain::component::Component;
@@ -231,11 +231,16 @@ fn generated_catalog(seed: u64) -> Catalog {
             specs.push(("integrated_graphics", "yes"));
         }
         let socket = sockets[rng.below(4) as usize];
+        // Alguns processadores trazem cooler na caixa, e nem todo gabinete o comporta.
+        let boxed = rng
+            .chance(30)
+            .then(|| included_cooler(if rng.chance(70) { 60 } else { 150 }));
         add(
             &mut rng,
             Component {
                 socket: Some(socket.to_owned()),
                 platform: Platform::Unknown,
+                included_cooler: boxed,
                 ..with_specs(&format!("cpu{index}"), ComponentType::Cpu, &specs)
             },
         );
@@ -414,11 +419,19 @@ fn reference(catalog: &Catalog) -> (Vec<String>, BTreeMap<String, u64>) {
                         continue;
                     }
                     for storage in &storages {
-                        for cooler in &coolers {
-                            let check = check_cooler(Some(cpu), Some(cooler));
-                            if incompatible(check.status) {
-                                reject(format!("incompatible:{}", check.reason));
-                                continue;
+                        // O cooler da caixa dispensa a compra de outro.
+                        let options: Vec<Option<&Component>> = if cpu.included_cooler.is_some() {
+                            vec![None]
+                        } else {
+                            coolers.iter().map(|cooler| Some(*cooler)).collect()
+                        };
+                        for cooler in options {
+                            if let Some(cooler) = cooler {
+                                let check = check_cooler(Some(cpu), Some(cooler));
+                                if incompatible(check.status) {
+                                    reject(format!("incompatible:{}", check.reason));
+                                    continue;
+                                }
                             }
                             for case in &cases {
                                 let check = check_case(Some(board), Some(case));
@@ -426,7 +439,10 @@ fn reference(catalog: &Catalog) -> (Vec<String>, BTreeMap<String, u64>) {
                                     reject(format!("incompatible:{}", check.reason));
                                     continue;
                                 }
-                                let check = check_cooler_case(Some(cooler), Some(case));
+                                let check = match (&cpu.included_cooler, cooler) {
+                                    (Some(boxed), None) => check_included_cooler_case(boxed, case),
+                                    _ => check_cooler_case(cooler, Some(case)),
+                                };
                                 if incompatible(check.status) {
                                     reject(format!("incompatible:{}", check.reason));
                                     continue;
@@ -434,7 +450,8 @@ fn reference(catalog: &Catalog) -> (Vec<String>, BTreeMap<String, u64>) {
                                 for psu in &psus {
                                     let mut powered = vec![*cpu, *board, *ram, *storage];
                                     powered.extend(gpu);
-                                    powered.extend([*cooler, *case]);
+                                    powered.extend(cooler);
+                                    powered.push(case);
                                     let assessment = evaluate_psu_adequacy(Some(psu), &powered);
                                     if assessment.adequacy == PsuAdequacy::Insufficient {
                                         reject(format!("psu_insufficient:{}", assessment.reason));
@@ -442,7 +459,8 @@ fn reference(catalog: &Catalog) -> (Vec<String>, BTreeMap<String, u64>) {
                                     }
                                     let mut parts = vec![*cpu, *board, *ram, *storage];
                                     parts.extend(gpu);
-                                    parts.extend([*cooler, *case, *psu]);
+                                    parts.extend(cooler);
+                                    parts.extend([*case, *psu]);
                                     ids.push(
                                         parts
                                             .iter()

@@ -22,13 +22,18 @@ export function configSlotRows(config: BuildConfigOut): ConfigSlotRow[] {
       case 'gpu':
         return { slot, components: config.gpu ? [config.gpu] : [] }
       case 'cooler':
-        return { slot, components: [config.cooler] }
+        return { slot, components: config.cooler ? [config.cooler] : [] }
       case 'case':
         return { slot, components: [config.case] }
       case 'psu':
         return { slot, components: [config.psu] }
     }
   })
+}
+
+/** Nome do cooler da caixa, quando é ele que a montagem usa. */
+export function boxedCoolerName(config: BuildConfigOut): string | null {
+  return config.cooler === null ? (config.cpu.included_cooler?.name ?? null) : null
 }
 
 export function configComponentIds(config: BuildConfigOut): string[] {

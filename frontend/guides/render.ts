@@ -19,6 +19,8 @@ export interface GuideBuild {
   totalCents: number
   requiredWatts: number
   psuWatts: number
+  /** Cooler que vem na caixa do processador; com ele, `parts` não tem cooler. */
+  boxedCooler: string | null
   /** BIOS mínima que a placa-mãe exige para o processador. */
   minBios: string | null
   parts: GuidePart[]
@@ -108,12 +110,14 @@ export function oldestObservation(build: GuideBuild): string {
   return build.parts.map((part) => part.observedAt).reduce((oldest, date) => (Date.parse(date) < Date.parse(oldest) ? date : oldest))
 }
 
-/** "Ryzen 5 5500 e RTX 4060 8 GB". */
+function hasCard(build: GuideBuild): boolean {
+  return build.parts.some((part) => part.type === 'gpu')
+}
+
+/** "Ryzen 5 5500 e RTX 4060 8 GB" ou "Ryzen 3 3200G com vídeo integrado". */
 function mainParts(build: GuideBuild): string {
-  return build.parts
-    .filter((part) => part.type === 'cpu' || part.type === 'gpu')
-    .map((part) => part.name)
-    .join(' e ')
+  const names = build.parts.filter((part) => part.type === 'cpu' || part.type === 'gpu').map((part) => part.name)
+  return hasCard(build) ? names.join(' e ') : `${names.join(' e ')} com vídeo integrado`
 }
 
 export function guidePages(data: GuidesData): GuidePage[] {
@@ -145,6 +149,15 @@ function partItem(part: GuidePart, apiBase: string): string {
           </li>`
 }
 
+function boxedCoolerItem(name: string): string {
+  return `
+          <li>
+            <span class="type">${TYPE_LABELS['cooler']}</span>
+            <span class="name">${escapeHtml(name)}</span>
+            <span class="price">Vem na caixa</span>
+          </li>`
+}
+
 function buildSection({ build, budgetCents }: GuidePage, apiBase: string): string {
   const observed = oldestObservation(build)
   const notice = biosNotice({ min_bios: build.minBios })
@@ -152,7 +165,7 @@ function buildSection({ build, budgetCents }: GuidePage, apiBase: string): strin
   return `
       <section class="sheet" aria-label="A montagem">
         <h2>${escapeHtml(mainParts(build))}</h2>
-        <ul class="parts">${build.parts.map((part) => partItem(part, apiBase)).join('')}
+        <ul class="parts">${build.parts.map((part) => partItem(part, apiBase)).join('')}${build.boxedCooler ? boxedCoolerItem(build.boxedCooler) : ''}
         </ul>${notice ? `
         <p class="notice">${escapeHtml(notice)}</p>` : ''}
         <p class="total"><span>Total</span> <strong>${formatBRL(build.totalCents)}</strong></p>${pix < build.totalCents ? `
@@ -161,7 +174,7 @@ function buildSection({ build, budgetCents }: GuidePage, apiBase: string): strin
         <p><a class="cta" href="/montar/orcamento?orcamento=${budgetCents}">Ver com os preços de agora</a></p>
       </section>
       <h2>Por que esta</h2>
-      <p>Conferimos soquete, a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete e interface da placa de vídeo pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral. A nota é uma avaliação nossa, não um teste. O tamanho da placa de vídeo a gente não confere: olhe na página da loja.</p>`
+      <p>Conferimos soquete, a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da placa de vídeo a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>`
 }
 
 const TYPE_ARTICLES: Record<string, string> = { cpu: 'do processador', motherboard: 'da placa-mãe', ram: 'da memória', storage: 'do SSD', gpu: 'da placa de vídeo', cooler: 'do cooler', case: 'do gabinete', psu: 'da fonte' }

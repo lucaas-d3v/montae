@@ -670,7 +670,7 @@ fn optional_components_use_first_candidate_and_are_priced() {
     let result = run(&catalog, &request());
     let config = &result.configs[0];
     assert_eq!(config.gpu.unwrap().id, "gpu1");
-    assert_eq!(config.cooler.id, "cooler1");
+    assert_eq!(config.cooler.unwrap().id, "cooler1");
     assert_eq!(config.case.id, "case1");
     assert!(config.total.is_some());
     assert_eq!(config.compatibility, CompatStatus::Confirmed);
@@ -1071,4 +1071,43 @@ fn no_config_details_counts_each_psu_state_separately() {
     assert!(details.contains("fonte confirmada=1"));
     assert!(details.contains("fonte desconhecida=1"));
     assert!(details.contains("fonte insuficiente=0"));
+}
+
+#[test]
+fn a_boxed_cooler_replaces_the_purchase() {
+    let (mut components, prices) = Standard::default().parts();
+    let with_purchase = run(
+        &common::make_catalog(components.clone(), prices.clone()),
+        &request(),
+    )
+    .configs[0]
+        .total
+        .unwrap()
+        .amount_cents;
+    components[0].included_cooler = Some(common::included_cooler(60));
+    // Nem precisa existir cooler no catálogo.
+    components.retain(|component| component.id != "cooler1");
+    let prices: Vec<_> = prices
+        .into_iter()
+        .filter(|price| price.component_id != "cooler1")
+        .collect();
+    let catalog = common::make_catalog(components.clone(), prices.clone());
+    let result = run(&catalog, &request());
+    let config = &result.configs[0];
+    assert!(config.cooler.is_none());
+    assert_eq!(config.compatibility, CompatStatus::Confirmed);
+    assert_eq!(config.total.unwrap().amount_cents, with_purchase - 10_000);
+    assert!(!config.id.contains("cooler"));
+
+    // Alto demais para o gabinete: não vira montagem.
+    components[0].included_cooler = Some(common::included_cooler(161));
+    let catalog = common::make_catalog(components, prices);
+    let result = run(&catalog, &request());
+    assert!(result.configs.is_empty());
+    assert!(
+        result
+            .rejected
+            .iter()
+            .any(|rejection| rejection.detail == "cooler is taller than the case allows")
+    );
 }

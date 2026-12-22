@@ -23,6 +23,8 @@ onde falta suporte, a interface diz isso em vez de simular o recurso.
 | B16 | O backend Python não abre o catálogo desde `e6c4c12`: ele só lê `format_version` 1. `make rollback` e `make compare` falham, e 6 testes de `make test-py` também. | Não há rollback para o Python, ao contrário do que diz `docs/MIGRATION_RUST.md`. | Nenhuma mudança necessária. Decidir entre ensinar o formato 2 ao Python ou remover `app/`. |
 | B17 | O contrato não diz que as peças dentro de `configs` e `picks` vêm sem preço, por decisão do código (M2). | Quem usa a API precisa buscar os preços em `/catalog/components` e descobre isso sozinho. | Nenhuma mudança necessária. |
 | B18 | Comprimento da placa de vídeo e da fonte não é conferido. O Keytime Edge aceita placa de até 260 mm e o Squad QG200, 280 mm, mas as placas não têm `length_mm`. A ficha do QG200 na KaBuM! se contradiz no limite da fonte: 140 mm na tabela e 160 mm na descrição. | A pessoa precisa conferir a medida na loja; as páginas dizem isso. | Mostrar a verificação quando a API trouxer. |
+| B20 | **Resolvido em 22/12/2026:** o cooler que vem na caixa (`included_cooler`) dispensa a compra de outro. Vale para o Ryzen 3 3200G, o Ryzen 5 7600 e o Core i3-12100. O Ryzen 5 5500 e o 8500G ficam de fora porque os anúncios da KaBuM! não incluem o cooler, embora a AMD o liste. | Nenhum. | O cooler aparece na folha, na bancada, na comparação e nos guias. |
+| B21 | Placas Husky Nexus H610 e Gigabyte H610M K: o preço normal foi calculado pelo desconto exibido (PIX e 10x), não lido no detalhe do parcelamento. | Diferença de centavos. | Nenhuma mudança necessária. |
 | B19 | Placas X99 sem lista de processadores aceitos. A regra já aceita a fonte `store`: falta uma placa cujo fabricante ou anúncio cite os modelos de Xeon. | Nenhum Xeon é recomendado desde 22/12/2026; as peças continuam no catálogo e na bancada como não confirmadas. | Nenhuma mudança necessária. |
 
 ## Observações encontradas durante o trabalho
@@ -45,5 +47,5 @@ afiliado dependem de dados no catálogo e de decisão comercial. Cotação em te
 
 - **Site estático:** criar no Render, conforme `docs/DEPLOY_ESTATICO.md`. O formato já é testado no E2E.
 - **Domínio próprio:** depois dele, trocar `VITE_SITE_URL` e refazer `public/og.png`.
-- **Peças baratas:** o menor PC recomendado custa R$ 2.621,49. As ofertas importadas entram por `tools/ofertas.py`.
+- **Peças baratas:** o menor PC recomendado custa R$ 1.785,63, com vídeo integrado e o cooler da caixa. As ofertas importadas entram por `tools/ofertas.py`.
 - **Medição de visitas:** escolher um serviço sem cookie e atualizar `/privacidade` no mesmo PR.

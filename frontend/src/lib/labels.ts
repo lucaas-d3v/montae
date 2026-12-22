@@ -352,6 +352,7 @@ export const CHECK_CODE_TEXT: Record<string, string> = {
   missing_ram_type: 'O módulo não informa o tipo de memória.',
   missing_ecc_support: 'O módulo é ECC registrada e a placa não documenta se oferece suporte.',
   ecc_not_supported: 'A placa documenta que não aceita memória ECC registrada.',
+  cooler_included: 'O cooler vem na caixa do processador.',
   cooler_socket_match: 'O socket do processador está entre os documentados pelo cooler.',
   cooler_socket_mismatch: 'O socket do processador não está entre os documentados pelo cooler.',
   cooler_tdp_insufficient: 'A capacidade térmica do cooler é menor que o TDP do processador.',

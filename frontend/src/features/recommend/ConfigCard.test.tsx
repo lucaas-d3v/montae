@@ -13,6 +13,7 @@ import { ConfigCard } from './ConfigCard'
 const catalog = parseCatalogResponse(catalogFixture)
 const byId = new Map<string, ComponentOut>(catalog.components.map((component) => [component.id, component]))
 const recommended = parseRecommendResponse(recommendFixture).configs[0] as BuildConfigOut
+const withBios = parseRecommendResponse(recommendFixture).picks.find((pick) => pick.config.cpu_support?.min_bios)?.config as BuildConfigOut
 const second = parseRecommendResponse(recommendFixture).configs[1] as BuildConfigOut
 const candidate = parseRecommendResponse(reviewFixture).review_candidates[0] as ReviewCandidateOut
 
@@ -56,8 +57,8 @@ describe('ConfigCard', () => {
     setup(recommended)
     expect(screen.getByRole('article', { name: 'Opção 1' })).toBeTruthy()
     expect(screen.getByText('OPÇÃO 01')).toBeTruthy()
-    expect(screen.getByText('R$ 2.621,49')).toBeTruthy()
-    expect(screen.getByText('Sobram R$ 2.378,51 do orçamento')).toBeTruthy()
+    expect(screen.getByText('R$ 1.785,63')).toBeTruthy()
+    expect(screen.getByText('Sobram R$ 3.214,37 do orçamento')).toBeTruthy()
   })
 
   it('mostra os oito slots e os três estados independentes', () => {
@@ -73,7 +74,7 @@ describe('ConfigCard', () => {
   it('o preço de cada peça vem do catálogo e fica ausente sem ele', () => {
     setup(recommended, { catalogById: new Map() })
     expect(screen.queryByText(/KaBuM!|Amazon Brasil/)).toBeNull()
-    expect(screen.getByText('R$ 2.621,49')).toBeTruthy()
+    expect(screen.getByText('R$ 1.785,63')).toBeTruthy()
   })
 
   it('cada peça diz se estava indisponível ou sem estoque informado', () => {
@@ -96,7 +97,7 @@ describe('ConfigCard', () => {
     setup({ ...recommended, total_price_cents: null, known_subtotal_cents: 120_000, financial_status: 'indeterminate' })
     expect(screen.getAllByText('Custo indeterminado').length).toBeGreaterThan(0)
     expect(screen.getByText('Subtotal conhecido: R$ 1.200,00')).toBeTruthy()
-    expect(screen.queryByText('R$ 2.621,49')).toBeNull()
+    expect(screen.queryByText('R$ 1.785,63')).toBeNull()
   })
 
   it('sem GPU, explica que o processador tem vídeo integrado', () => {
@@ -168,14 +169,22 @@ describe('Por que essas peças?', () => {
   })
 
   it('explica cada verificação em português', () => {
-    setup(recommended, { expanded: true })
+    setup(withBios, { expanded: true })
     expect(screen.getByText('O processador está na lista da placa-mãe, a partir de uma versão da BIOS.')).toBeTruthy()
   })
 
   it('mostra a BIOS mínima e a fonte da conferência do processador', () => {
+    setup(withBios, { expanded: true })
+    expect(screen.getByText(new RegExp(`BIOS ${withBios.cpu_support?.min_bios} ou mais nova`))).toBeTruthy()
+    expect(screen.getByRole('link', { name: /lista do fabricante da placa-mãe/ }).getAttribute('href')).toBe(withBios.cpu_support?.source_url)
+  })
+
+  it('diz de onde veio o cooler da caixa e conta o consumo dele', () => {
     setup(recommended, { expanded: true })
-    expect(screen.getByText(new RegExp(`BIOS ${recommended.cpu_support?.min_bios} ou mais nova`))).toBeTruthy()
-    expect(screen.getByRole('link', { name: /lista do fabricante da placa-mãe/ }).getAttribute('href')).toBe(recommended.cpu_support?.source_url)
+    expect(recommended.cooler).toBeNull()
+    expect(screen.getByText('AMD Wraith Stealth: vem na caixa do processador.')).toBeTruthy()
+    expect(screen.getByRole('link', { name: /anúncio do processador/ }).getAttribute('href')).toBe(recommended.cpu.included_cooler?.source_url)
+    expect(screen.getByText(/AMD Wraith Stealth, da caixa do processador/)).toBeTruthy()
   })
 
   it('código desconhecido cai no texto da API', () => {
@@ -233,7 +242,7 @@ describe('CompareView', () => {
     expect(screen.getByText('Duas configurações lado a lado')).toBeTruthy()
     expect(screen.getByText('OPÇÃO 01')).toBeTruthy()
     expect(screen.getByText('OPÇÃO 02')).toBeTruthy()
-    expect(screen.getByText('R$ 2.621,49')).toBeTruthy()
+    expect(screen.getByText('R$ 1.785,63')).toBeTruthy()
     for (const title of ['Preço total', 'Em relação ao orçamento', 'Compatibilidade', 'Adequação da fonte', 'Estado financeiro', 'Processador', 'Placa-mãe', 'Memória RAM', 'Armazenamento', 'Placa de vídeo', 'Cooler', 'Gabinete', 'Fonte']) {
       expect(screen.getByRole('columnheader', { name: new RegExp(`^${title}`) })).toBeTruthy()
     }

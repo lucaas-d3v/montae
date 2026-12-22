@@ -84,9 +84,10 @@ Com o backend no ar, a documentação interativa fica em <http://127.0.0.1:8080/
 - O motor confere soquete, a lista de processadores da placa-mãe (com a BIOS mínima), altura do cooler no gabinete, tipo
   de memória, soquete e capacidade do cooler, formato da placa-mãe no gabinete e
   interface da placa de vídeo.
+- O cooler que vem na caixa do processador conta quando o anúncio diz que ele vem junto; o total não soma outro.
 - A potência da fonte é uma **estimativa** com 30% de folga, não uma medição.
 
-Em 2026-12-22, o PC mais barato recomendado custava R$ 2.621,49.
+Em 2026-12-22, o PC mais barato recomendado custava R$ 1.785,63: Ryzen 3 3200G com vídeo integrado, 8 GB de RAM e SSD de 120 GB.
 
 ## O que ele ainda não confere
 

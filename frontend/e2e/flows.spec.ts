@@ -131,8 +131,8 @@ test.describe('Montagem por orçamento', () => {
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
     await showAll(page)
     await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).click()
-    const expectedParts = real.configs[0]?.gpu ? 8 : 7
-    await expect(bench.getByText(`${expectedParts}/8 peças`)).toBeVisible()
+    const expectedParts = real.configs[0]?.id.split('|').length
+    await expect(bench.getByText(`${expectedParts}/${expectedParts} peças`)).toBeVisible()
     await expect(bench.getByText('Montagem do Montaê, sem alterações')).toBeVisible()
     await expect(bench.getByRole('link', { name: real.configs[0]?.cpu.short_name })).toBeVisible()
     await bench.getByRole('button', { name: 'Desfazer' }).click()
@@ -247,7 +247,7 @@ test.describe('Bancada', () => {
     await page.getByRole('tab', { name: /Coolers/ }).click()
     await page.getByRole('button', { name: /^Adicionar à bancada: / }).first().click()
     await expect(bench.getByText('2/8 peças')).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Bancada 2/8: peças escolhidas' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Bancada: 2 peças escolhidas' })).toBeVisible()
 
     await page.reload()
     await expect(bench.getByText('2/8 peças')).toBeVisible()
@@ -274,7 +274,7 @@ test.describe('Bancada', () => {
     const chosen = (configs[0]?.id ?? '').split('|').map((id) => parts.get(id))
     const cpuSocket = chosen.find((component) => component?.component_type === 'cpu')?.socket
     const wrongBoard = components.find((component) => component.component_type === 'motherboard' && component.socket && component.socket !== cpuSocket)
-    if (!wrongBoard || chosen.length < 7) throw new Error('o catálogo de referência mudou: o teste precisa de uma placa incompatível e de uma recomendação')
+    if (!wrongBoard || chosen.length < 6) throw new Error('o catálogo de referência mudou: o teste precisa de uma placa incompatível e de uma recomendação')
     const slots = Object.fromEntries(chosen.map((component) => [component?.component_type, component?.id]))
     const store = (value: Record<string, unknown>) =>
       page.evaluate((stored) => window.sessionStorage.setItem('montae.build', JSON.stringify({ version: 1, budgetCents: null, origin: { type: 'manual' }, slots: stored })), value)
@@ -347,7 +347,6 @@ test.describe('Bancada', () => {
 
     // No motor: as mesmas peças, pagas vs. já tenho — a diferença é exatamente a soma das três.
     const mine = await realRecommend(request, 500_000, 10, { mustUseExisting: mustIds, ownedComponentIds: ownedIds })
-    expect(mine.configs).toHaveLength(1)
     expect(mine.configs[0]?.id).toBe(first.id)
     expect(mine.configs[0]?.owned_component_ids).toEqual(expect.arrayContaining(ownedIds))
     expect(first.total_price_cents - (mine.configs[0]?.total_price_cents ?? 0)).toBe(ownedSum)
@@ -358,7 +357,7 @@ test.describe('Bancada', () => {
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
     await showAll(page)
     await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).click()
-    await expect(bench.getByText('8/8 peças')).toBeVisible()
+    await expect(bench.getByText(`${ids.length}/${ids.length} peças`)).toBeVisible()
     await bench.getByRole('button', { name: 'Vou comprar: marcar armazenamento como já tenho' }).click()
     await bench.getByRole('button', { name: 'Vou comprar: marcar gabinete como já tenho' }).click()
     await bench.getByRole('button', { name: 'Vou comprar: marcar fonte como já tenho' }).click()
@@ -369,6 +368,8 @@ test.describe('Bancada', () => {
     const resultUrl = new URL(page.url())
     expect(resultUrl.searchParams.get('pecas')).toBe(mustIds.join(','))
     expect(resultUrl.searchParams.get('ja_tenho')).toBe(ownedIds.join(','))
+    // Sem placa de vídeo fixada, a melhor opção sugere uma; a mais barata é a mesma montagem.
+    await page.getByRole('tab', { name: /Mais barato/ }).click()
     await expect(sheet(page).getByText('Falta comprar')).toBeVisible()
     await expect(sheet(page)).toContainText(brl(expectedTotal))
     await expect(sheet(page).getByText('Você já tem')).toHaveCount(3)
@@ -439,7 +440,7 @@ test.describe('Rotas', () => {
 })
 
 test.describe('Páginas de busca', () => {
-  for (const budget of [270_000, 300_000, 800_000]) {
+  for (const budget of [200_000, 300_000, 800_000]) {
     test(`o guia de ${budget / 100} reais mostra a montagem do motor e abre na consulta`, async ({ page, request }) => {
       const real = await realRecommend(request, budget)
       await page.goto('/')
@@ -455,7 +456,7 @@ test.describe('Páginas de busca', () => {
   test('robots.txt, sitemap e og:image usam a URL pública', async ({ request }) => {
     expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /r/')
     const sitemap = await (await request.get('/sitemap.xml')).text()
-    expect(sitemap).toContain('/pc-ate-2700-reais</loc>')
+    expect(sitemap).toContain('/pc-ate-2000-reais</loc>')
     expect(sitemap).toContain('/pc-ate-3000-reais</loc>')
     expect(sitemap).toContain('/pc-ate-4000-reais</loc>')
     expect(await (await request.get('/catalogo/cpu-amd-ryzen-5-5500')).text()).toContain('<title>Ryzen 5 5500: preço e ficha')

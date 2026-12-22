@@ -65,6 +65,21 @@ pub struct CpuSupport {
     pub checked_at: String,
 }
 
+/// Cooler que vem na caixa do processador, quando a página do produto diz isso.
+///
+/// A ficha do fabricante não basta: há loja que vende o mesmo processador sem o cooler.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct IncludedCooler {
+    pub name: String,
+    pub height_mm: u32,
+    /// Página que diz que o cooler vem na caixa.
+    pub source_url: String,
+    /// De onde veio a altura.
+    pub height_source_url: String,
+    /// Dia em que as fontes foram lidas (`AAAA-MM-DD`).
+    pub checked_at: String,
+}
+
 /// Componente do catálogo. Informação desconhecida é `None` (ou `Platform::Unknown`), nunca um
 /// valor inventado.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -89,6 +104,8 @@ pub struct Component {
     pub performance_basis: Option<String>,
     /// Só para placa-mãe. Um processador ausente daqui é desconhecido, nunca confirmado.
     pub cpu_support: Vec<CpuSupport>,
+    /// Só para processador. `None` quer dizer que o cooler precisa ser comprado.
+    pub included_cooler: Option<IncludedCooler>,
 }
 
 impl Component {
@@ -114,6 +131,7 @@ impl Component {
             performance_tier: None,
             performance_basis: None,
             cpu_support: Vec::new(),
+            included_cooler: None,
         }
     }
 
@@ -163,6 +181,14 @@ impl Component {
         }
         if !self.cpu_support.is_empty() && self.component_type != ComponentType::Motherboard {
             return Err("cpu_support only applies to motherboards".to_owned());
+        }
+        if let Some(cooler) = &self.included_cooler {
+            if self.component_type != ComponentType::Cpu {
+                return Err("included_cooler only applies to cpus".to_owned());
+            }
+            if cooler.height_mm == 0 {
+                return Err("included_cooler height_mm must be positive".to_owned());
+            }
         }
         for (index, entry) in self.cpu_support.iter().enumerate() {
             if self.cpu_support[..index]

@@ -58,7 +58,7 @@ fn options_go_from_cheapest_to_best_and_each_one_is_worth_more() {
 fn more_money_never_gives_a_worse_best_option() {
     let catalog = shipped();
     let mut previous = 0;
-    for budget in (270_000..=1_300_000).step_by(20_000) {
+    for budget in (180_000..=1_300_000).step_by(20_000) {
         let best = options(&catalog, budget).last().unwrap().3;
         assert!(best >= previous, "{budget}");
         previous = best;
@@ -70,8 +70,9 @@ fn larger_budgets_reach_a_better_graphics_card() {
     let catalog = shipped();
     let options = options(&catalog, 800_000);
     assert!(options.last().unwrap().2.contains("gpu-pcyes-rtx4060-8gb"));
-    assert!(options[0].2.contains("cpu-amd-ryzen-5-5500"));
-    assert!(options[0].2.contains("gpu-pcyes-rx550-4gb-edge"));
+    // O mais barato fica no vídeo integrado e no cooler da caixa.
+    assert!(options[0].2.contains("cpu-amd-ryzen-3-3200g"));
+    assert!(!options[0].2.contains("gpu-") && !options[0].2.contains("cooler-"));
 }
 
 #[test]

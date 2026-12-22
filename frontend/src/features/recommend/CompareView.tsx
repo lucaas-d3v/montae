@@ -6,7 +6,7 @@ import { Panel } from '../../components/ui/Panel'
 import { StatusPill } from '../../components/ui/StatusPill'
 import { CATEGORY_LABELS, COMPAT_LABELS, FINANCIAL_LABELS, PSU_LABELS } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
-import { configEyebrow, configLabel, configSlotRows } from './configHelpers'
+import { boxedCoolerName, configEyebrow, configLabel, configSlotRows } from './configHelpers'
 import styles from './CompareView.module.css'
 
 export interface CompareEntry {
@@ -107,7 +107,7 @@ export function CompareView({ entries, budgetCents, onRemove, onClear }: Compare
           <Row title="Estado financeiro" same={sameBy((config) => config.financial_status)} values={configs.map((config) => <StatusPill key={config.id} status={FINANCIAL_LABELS[config.financial_status]} variant="short" />)} />
           {(rows[0] ?? []).map((row, slotIndex) => {
             const cells = rows.map((list) => list[slotIndex]?.components ?? [])
-            const same = configs.length === 2 && cells[0]?.map((c) => c.id).join() === cells[1]?.map((c) => c.id).join()
+            const same = configs.length === 2 && cells[0]?.map((c) => c.id).join() === cells[1]?.map((c) => c.id).join() && (row.slot !== 'cooler' || sameBy((config) => boxedCoolerName(config) ?? ''))
             return (
               <Row
                 key={row.slot}
@@ -115,7 +115,7 @@ export function CompareView({ entries, budgetCents, onRemove, onClear }: Compare
                 same={same}
                 values={cells.map((components, cellIndex) =>
                   components.length === 0 ? (
-                    <span key={cellIndex}>Não incluída</span>
+                    <span key={cellIndex}>{row.slot === 'cooler' && configs[cellIndex] ? `${boxedCoolerName(configs[cellIndex]) ?? 'Cooler'}, na caixa` : 'Não incluída'}</span>
                   ) : (
                     <span key={cellIndex} className={styles.stack}>
                       {components.map((component) => (

@@ -63,6 +63,15 @@ export interface PriceOut {
   origin: OfferOrigin | null
 }
 
+/** Cooler que vem na caixa do processador, quando a página do produto diz isso. */
+export interface IncludedCooler {
+  name: string
+  height_mm: number
+  source_url: string
+  height_source_url: string
+  checked_at: string
+}
+
 export interface ComponentOut {
   id: string
   component_type: ComponentType
@@ -78,6 +87,8 @@ export interface ComponentOut {
   image_url: string | null
   image_source_url: string | null
   image_verified_at: string | null
+  /** Só processadores. */
+  included_cooler: IncludedCooler | null
   /** Oferta em destaque, a mesma que o motor soma. `null` dentro de montagens. */
   price_id: string | null
   price_cents: number | null
@@ -170,7 +181,8 @@ export interface BuildConfigOut {
   storage: ComponentOut[]
   gpu: ComponentOut | null
   psu: ComponentOut
-  cooler: ComponentOut
+  /** `null` quando vale o cooler que vem na caixa do processador (`cpu.included_cooler`). */
+  cooler: ComponentOut | null
   case: ComponentOut
   compatibility: CompatStatus
   compatibility_notes: string[]

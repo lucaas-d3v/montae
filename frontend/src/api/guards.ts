@@ -24,6 +24,7 @@ import {
   type ComponentOut,
   type CpuSupport,
   type HealthResponse,
+  type IncludedCooler,
   type MountCheckResponse,
   type MountRecommendResponse,
   type PageInfoOut,
@@ -206,6 +207,7 @@ export function parseComponent(value: unknown, path = 'component'): ComponentOut
     image_url: optStr(o, 'image_url', path),
     image_source_url: optStr(o, 'image_source_url', path),
     image_verified_at: optStr(o, 'image_verified_at', path),
+    included_cooler: parseIncludedCooler(o['included_cooler'], `${path}.included_cooler`),
     price_id: optStr(o, 'price_id', path),
     price_cents: optNum(o, 'price_cents', path),
     pix_price_cents: optNum(o, 'pix_price_cents', path),
@@ -258,6 +260,18 @@ function parseRuleCheck(value: unknown, path: string): RuleCheck {
 }
 
 /** Ausente em backend antigo vale `null`: sem dado, sem aviso. */
+function parseIncludedCooler(value: unknown, path: string): IncludedCooler | null {
+  if (value === null || value === undefined) return null
+  const o = obj(value, path)
+  return {
+    name: str(o, 'name', path),
+    height_mm: num(o, 'height_mm', path),
+    source_url: str(o, 'source_url', path),
+    height_source_url: str(o, 'height_source_url', path),
+    checked_at: str(o, 'checked_at', path),
+  }
+}
+
 function parseCpuSupport(value: unknown, path: string): CpuSupport | null {
   if (value === null || value === undefined) return null
   const o = obj(value, path)
@@ -320,6 +334,7 @@ export function parseCheckResponse(value: unknown): MountCheckResponse {
 export function parseBuildConfig(value: unknown, path = 'config'): BuildConfigOut {
   const o = obj(value, path)
   const gpu = o['gpu']
+  const cooler = o['cooler']
   return {
     id: str(o, 'id', path),
     cpu: parseComponent(o['cpu'], `${path}.cpu`),
@@ -328,7 +343,7 @@ export function parseBuildConfig(value: unknown, path = 'config'): BuildConfigOu
     storage: arr(o, 'storage', path, parseComponent),
     gpu: gpu === null || gpu === undefined ? null : parseComponent(gpu, `${path}.gpu`),
     psu: parseComponent(o['psu'], `${path}.psu`),
-    cooler: parseComponent(o['cooler'], `${path}.cooler`),
+    cooler: cooler === null || cooler === undefined ? null : parseComponent(cooler, `${path}.cooler`),
     case: parseComponent(o['case'], `${path}.case`),
     compatibility: compatStatus(o, 'compatibility', path),
     compatibility_notes: strArray(o, 'compatibility_notes', path),

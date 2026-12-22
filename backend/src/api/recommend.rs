@@ -146,7 +146,10 @@ pub fn review_reasons(config: &BuildConfig<'_>) -> Vec<ReviewReasonOut> {
             let component_ids = match check.rule {
                 "ram" => config.ram.iter().map(|c| c.id.clone()).collect(),
                 "cpu_motherboard" => vec![config.cpu.id.clone(), config.motherboard.id.clone()],
-                "cooler_case" => vec![config.cooler.id.clone(), config.case.id.clone()],
+                "cooler_case" => vec![
+                    config.cooler.unwrap_or(config.cpu).id.clone(),
+                    config.case.id.clone(),
+                ],
                 _ => Vec::new(),
             };
             push(

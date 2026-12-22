@@ -2,7 +2,7 @@ import type { BuildConfigOut, ComponentOut, PickKind } from '../../api/dto'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
 import { componentPrice } from '../catalog/price'
-import { configSlotRows } from './configHelpers'
+import { boxedCoolerName, configSlotRows } from './configHelpers'
 
 export const PICK_LABELS: Record<PickKind, string> = {
   cheapest: 'Mais barato',
@@ -29,12 +29,18 @@ export interface SheetRow {
   cents: number | null
   /** A pessoa já tem esta peça: sem preço nem loja na folha. */
   owned: boolean
+  /** Vem na caixa do processador: sem página, preço nem loja próprios. */
+  boxed: boolean
 }
 
 export function sheetRows(config: BuildConfigOut, catalogById: ReadonlyMap<string, ComponentOut>): SheetRow[] {
   const owned = new Set(config.owned_component_ids)
-  return configSlotRows(config).flatMap((row) =>
-    row.components.map((component) => {
+  const boxed = boxedCoolerName(config)
+  return configSlotRows(config).flatMap((row): SheetRow[] => {
+    if (row.slot === 'cooler' && boxed !== null) {
+      return [{ id: 'cooler-da-caixa', category: CATEGORY_LABELS.cooler, name: boxed, entry: null, cents: null, owned: false, boxed: true }]
+    }
+    return row.components.map((component) => {
       const entry = catalogById.get(component.id) ?? null
       const isOwned = owned.has(component.id)
       const price = entry && !isOwned ? componentPrice(entry) : null
@@ -45,9 +51,10 @@ export function sheetRows(config: BuildConfigOut, catalogById: ReadonlyMap<strin
         entry,
         cents: price?.currency === 'BRL' ? price.cents : null,
         owned: isOwned,
+        boxed: false,
       }
-    }),
-  )
+    })
+  })
 }
 
 export interface PixTotal {
@@ -62,7 +69,7 @@ export function pixTotal(rows: readonly SheetRow[]): PixTotal | null {
   let hasPix = false
   const withoutPix: string[] = []
   for (const row of rows) {
-    if (row.owned) continue
+    if (row.owned || row.boxed) continue
     if (row.cents === null) return null
     const pix = row.entry?.pix_price_cents ?? null
     if (pix === null) withoutPix.push(row.category.toLowerCase())
@@ -88,7 +95,9 @@ export function configSummary(config: BuildConfigOut): string {
 /** Texto simples para colar em conversa. */
 export function listText(title: string, rows: readonly SheetRow[], totalCents: number | null, url: string, notice: string | null = null): string {
   const lines = rows.map((row) =>
-    row.owned
+    row.boxed
+      ? `${row.category}: ${row.name}, vem na caixa do processador`
+      : row.owned
       ? `${row.category}: ${row.name}, você já tem`
       : `${row.category}: ${row.name}${row.cents !== null ? `, ${formatBRL(row.cents)}${row.entry?.price_store ? ` na ${row.entry.price_store}` : ''}` : ''}`,
   )

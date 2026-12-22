@@ -306,7 +306,7 @@ fn shipped_catalog_counts_at_2026_12_21_match_expected_4000_and_5000() {
 }
 
 #[test]
-fn shipped_catalog_recommends_under_3000_at_2026_12_22() {
+fn shipped_catalog_recommends_under_2000_at_2026_12_22() {
     let catalog = shipped();
     let now = parse_utc_micros("2026-12-22T12:00:00-03:00").unwrap();
     let rec_count = |budget| {
@@ -322,11 +322,12 @@ fn shipped_catalog_recommends_under_3000_at_2026_12_22() {
         .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
         .count()
     };
-    assert_eq!(rec_count(260_000), 0);
-    assert_eq!(rec_count(270_000), 4);
-    assert_eq!(rec_count(300_000), 78);
-    assert_eq!(rec_count(400_000), 1537);
-    assert_eq!(rec_count(500_000), 2160);
+    assert_eq!(rec_count(175_000), 0);
+    assert_eq!(rec_count(180_000), 2);
+    assert_eq!(rec_count(200_000), 22);
+    assert_eq!(rec_count(300_000), 900);
+    assert_eq!(rec_count(400_000), 4806);
+    assert_eq!(rec_count(500_000), 6120);
 }
 
 /// Encaixar não basta: toda recomendação tem processador na lista da placa e cooler que cabe.
@@ -351,13 +352,19 @@ fn shipped_recommendations_only_use_supported_cpus_and_coolers_that_fit() {
         let support = config.cpu_support.expect("sem dado não há recomendação");
         assert_eq!(support.status, CpuSupportStatus::Supported, "{}", config.id);
         assert_eq!(support.cpu_id, config.cpu.id);
+        let height = match config.cooler {
+            Some(cooler) => millimeters(cooler.specs.get("height_mm")),
+            None => config.cpu.included_cooler.as_ref().unwrap().height_mm,
+        };
         assert!(
-            millimeters(config.cooler.specs.get("height_mm"))
-                <= millimeters(config.case.specs.get("max_cooler_height_mm")),
+            height <= millimeters(config.case.specs.get("max_cooler_height_mm")),
             "{}",
             config.id
         );
-        assert_ne!(config.cpu.id, "cpu-amd-ryzen-3-3200g");
+        // A MSI só cita o 3200G em BIOS beta e a ASUS não o lista: ele só vale na PCYes.
+        if config.cpu.id == "cpu-amd-ryzen-3-3200g" {
+            assert_eq!(config.motherboard.id, "mb-pcyes-b450-pcyb450-rz564");
+        }
         assert_ne!(config.cpu.socket.as_deref(), Some("LGA2011-3"));
     }
 }

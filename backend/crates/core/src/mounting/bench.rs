@@ -6,11 +6,11 @@
 use crate::catalog::Catalog;
 use crate::compatibility::power::evaluate_psu_adequacy;
 use crate::compatibility::rules::{
-    check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu, check_ram,
-    cpu_has_integrated_graphics,
+    check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu,
+    check_included_cooler, check_included_cooler_case, check_ram, cpu_has_integrated_graphics,
 };
 use crate::domain::compat::RuleCheck;
-use crate::domain::component::{Component, CpuSupport};
+use crate::domain::component::{Component, CpuSupport, IncludedCooler};
 use crate::domain::enums::{CompatStatus, ComponentType, PsuAdequacy};
 use crate::domain::power::PowerAssessment;
 
@@ -78,6 +78,13 @@ impl<'a> Bench<'a> {
         Ok(bench)
     }
 
+    /// O cooler da caixa do processador, quando nenhum outro foi escolhido.
+    fn included_cooler(&self) -> Option<&'a IncludedCooler> {
+        self.cpu
+            .and_then(|cpu| cpu.included_cooler.as_ref())
+            .filter(|_| self.cooler.is_none())
+    }
+
     /// As peças que consomem energia, na ordem do motor.
     fn powered(&self) -> Vec<&'a Component> {
         [
@@ -113,6 +120,9 @@ impl<'a> Bench<'a> {
                 "cooler",
                 check_cooler(self.cpu, self.cooler),
             ));
+        } else if self.included_cooler().is_some() && self.motherboard.is_some() {
+            // Sem a placa-mãe ainda não há par nenhum para confirmar.
+            checks.push(RuleCheck::from_compat("cooler", check_included_cooler()));
         }
         if self.motherboard.is_some() && self.case.is_some() {
             checks.push(RuleCheck::from_compat(
@@ -124,6 +134,11 @@ impl<'a> Bench<'a> {
             checks.push(RuleCheck::from_compat(
                 "cooler_case",
                 check_cooler_case(self.cooler, self.case),
+            ));
+        } else if let (Some(cooler), Some(case)) = (self.included_cooler(), self.case) {
+            checks.push(RuleCheck::from_compat(
+                "cooler_case",
+                check_included_cooler_case(cooler, case),
             ));
         }
         if self.gpu.is_some() {
@@ -145,7 +160,10 @@ impl<'a> Bench<'a> {
             (ComponentType::Ram, self.ram.is_none()),
             (ComponentType::Storage, self.storage.is_none()),
             (ComponentType::Gpu, gpu_missing),
-            (ComponentType::Cooler, self.cooler.is_none()),
+            (
+                ComponentType::Cooler,
+                self.cooler.is_none() && self.included_cooler().is_none(),
+            ),
             (ComponentType::Case, self.case.is_none()),
             (ComponentType::Psu, self.psu.is_none()),
         ]

@@ -1,6 +1,6 @@
 {
   "format_version": 2,
-  "updated_at": "2026-12-22T04:00:45Z",
+  "updated_at": "2026-12-22T05:13:00Z",
   "components": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",
@@ -715,7 +715,7 @@
         "tdp_watts": "65",
         "integrated_graphics": "no"
       },
-      "notes": "6 núcleos, 12 threads, clock base de 3,6 GHz e boost de até 4,2 GHz, 16 MB de cache L3, TDP padrão de 65 W, socket AM4 e memória DDR4 conforme a ficha da AMD, que exige placa de vídeo dedicada (sem gráficos integrados). A AMD lista o cooler Wraith Stealth na versão box, mas a ficha do anúncio diz \"Solução térmica (PIB): Não incluso\"; o Montaê não conta cooler incluso. Fonte técnica: https://www.amd.com/en/products/specifications/processors.html (AMD Ryzen™ 5 5500).",
+      "notes": "6 núcleos, 12 threads, clock base de 3,6 GHz e boost de até 4,2 GHz, 16 MB de cache L3, TDP padrão de 65 W, socket AM4 e memória DDR4 conforme a ficha da AMD, que exige placa de vídeo dedicada (sem gráficos integrados). A AMD lista o cooler Wraith Stealth na versão box, mas a ficha do anúncio diz \"Solução térmica (PIB): Não incluso\"; por isso o Montaê soma um cooler à parte. Fonte técnica: https://www.amd.com/en/products/specifications/processors.html (AMD Ryzen™ 5 5500).",
       "performance_tier": 6,
       "performance_basis": "6 núcleos Zen 3 até 4,2 GHz, com 16 MB de cache L3"
     },
@@ -737,9 +737,16 @@
         "tdp_watts": "65",
         "integrated_graphics": "yes"
       },
-      "notes": "6 núcleos, 12 threads, clock base de 3,8 GHz e boost de até 5,1 GHz, 32 MB de cache L3, TDP padrão de 65 W, socket AM5, memória DDR5 e gráficos integrados AMD Radeon conforme a ficha da AMD. A AMD lista o cooler Wraith Stealth na caixa; o Montaê não conta cooler incluso. Fonte técnica: https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7600.html",
+      "notes": "6 núcleos, 12 threads, clock base de 3,8 GHz e boost de até 5,1 GHz, 32 MB de cache L3, TDP padrão de 65 W, socket AM5, memória DDR5 e gráficos integrados AMD Radeon conforme a ficha da AMD. A AMD e o anúncio listam o cooler Wraith Stealth na caixa. Fonte técnica: https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7600.html",
       "performance_tier": 10,
-      "performance_basis": "6 núcleos Zen 4 até 5,1 GHz, com 32 MB de cache L3"
+      "performance_basis": "6 núcleos Zen 4 até 5,1 GHz, com 32 MB de cache L3",
+      "included_cooler": {
+        "name": "AMD Wraith Stealth",
+        "height_mm": 54,
+        "source_url": "https://www.kabum.com.br/produto/405799/processador-amd-ryzen-5-7600-3-8ghz-5-1ghz-max-turbo-cache-38mb-6-nucleos-12-threads-am5-com-video-integrado-100-100001015box",
+        "height_source_url": "https://lanoc.org/review/cooling/ryzen-itx-cooler-roundup?start=1",
+        "checked_at": "2026-12-22"
+      }
     },
     {
       "id": "cpu-amd-ryzen-5-8500g",
@@ -759,7 +766,7 @@
         "tdp_watts": "65",
         "integrated_graphics": "yes"
       },
-      "notes": "6 núcleos, 12 threads, clock base de 3,5 GHz e boost de até 5,0 GHz, 16 MB de cache L3, TDP padrão de 65 W, socket AM5, memória DDR5 e gráficos integrados AMD Radeon 740M conforme a ficha da AMD. Fonte técnica: https://www.amd.com/en/products/processors/desktops/ryzen/8000-series/amd-ryzen-5-8500g.html",
+      "notes": "6 núcleos, 12 threads, clock base de 3,5 GHz e boost de até 5,0 GHz, 16 MB de cache L3, TDP padrão de 65 W, socket AM5, memória DDR5 e gráficos integrados AMD Radeon 740M conforme a ficha da AMD. A AMD lista o cooler Wraith Stealth na caixa, mas o conteúdo da embalagem no anúncio traz só o processador; por isso o Montaê soma um cooler à parte. Fonte técnica: https://www.amd.com/en/products/processors/desktops/ryzen/8000-series/amd-ryzen-5-8500g.html",
       "performance_tier": 7,
       "performance_basis": "6 núcleos Zen 4 até 5,0 GHz, com 16 MB de cache L3"
     },
@@ -1037,9 +1044,16 @@
         "tdp_watts": "65",
         "integrated_graphics": "yes"
       },
-      "notes": "4 núcleos, 4 threads, clock base de 3,6 GHz e boost de até 4,0 GHz, 4 MB de cache L3, TDP padrão de 65 W, socket AM4, memória DDR4 e gráficos integrados Radeon Vega 8 conforme a ficha da AMD. A caixa inclui cooler Wraith Stealth, mas o Montaê ainda não modela cooler incluso. Fonte técnica: https://www.amd.com/en/products/specifications/processors.html (AMD Ryzen™ 3 3200G).",
+      "notes": "4 núcleos, 4 threads, clock base de 3,6 GHz e boost de até 4,0 GHz, 4 MB de cache L3, TDP padrão de 65 W, socket AM4, memória DDR4 e gráficos integrados Radeon Vega 8 conforme a ficha da AMD. O conteúdo da embalagem no anúncio lista o cooler. Fonte técnica: https://www.amd.com/en/products/specifications/processors.html (AMD Ryzen™ 3 3200G).",
       "performance_tier": 3,
-      "performance_basis": "4 núcleos Zen+ até 4,0 GHz, com 4 MB de cache L3 e vídeo integrado Radeon Vega 8"
+      "performance_basis": "4 núcleos Zen+ até 4,0 GHz, com 4 MB de cache L3 e vídeo integrado Radeon Vega 8",
+      "included_cooler": {
+        "name": "AMD Wraith Stealth",
+        "height_mm": 54,
+        "source_url": "https://www.kabum.com.br/produto/102248/processador-amd-ryzen-3-3200g-36ghz-4ghz-max-turbo-cache-4mb-4-nucleos-4-threads-am4-com-video-integrado-yd3200c5fhbox",
+        "height_source_url": "https://lanoc.org/review/cooling/ryzen-itx-cooler-roundup?start=1",
+        "checked_at": "2026-12-22"
+      }
     },
     {
       "id": "ssd-adata-su650-240g",
@@ -1109,6 +1123,126 @@
       "notes": "Interface PCI Express 3.0 x16 e 8 GB GDDR5 256-bit (2048SP, Dual Fan) conforme a ficha do anúncio. Consumo pela potência típica de placa (TBP) de 185 W da Radeon RX 580 na ficha oficial da AMD: https://www.amd.com/en/products/specifications/graphics.html",
       "performance_tier": 4,
       "performance_basis": "Placa intermediária de 2017, com 185 W e 8 GB"
+    },
+    {
+      "id": "cpu-intel-core-i3-12100",
+      "component_type": "cpu",
+      "name": "Processador Intel Core i3-12100, 3.3GHz (4.3GHz Max Turbo), Cache 12MB, 4 Núcleos, 8 Threads, LGA 1700, Com Vídeo Integrado - BX8071512100",
+      "short_name": "Core i3-12100",
+      "brand": "Intel",
+      "platform": "intel_lga1700",
+      "socket": "LGA1700",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.3",
+        "turbo_clock_ghz": "4.3",
+        "cache_mb": "12",
+        "memory_types": "DDR4, DDR5",
+        "tdp_watts": "60",
+        "integrated_graphics": "yes"
+      },
+      "notes": "4 núcleos, 8 threads, 3,3 GHz de base e até 4,3 GHz, 12 MB de cache, potência base de 60 W (turbo de até 89 W), socket FCLGA1700, memória DDR4-3200 ou DDR5-4800 e gráficos Intel UHD 730 conforme a ficha da Intel. O texto do anúncio descreve em parte o i3-12100F, sem vídeo; o título, o código BX8071512100 e a ficha da Intel confirmam o modelo com vídeo. O conteúdo da embalagem no anúncio lista o cooler (Laminar RM1). Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/134584/specifications.html",
+      "performance_tier": 5,
+      "performance_basis": "4 núcleos e 8 threads de 2022, até 4,3 GHz, com 12 MB de cache e vídeo integrado UHD 730",
+      "included_cooler": {
+        "name": "Intel Laminar RM1",
+        "height_mm": 47,
+        "source_url": "https://www.kabum.com.br/produto/283715/processador-intel-core-i3-12100-3-3ghz-4-3ghz-max-turbo-cache-12mb-4-nucleos-8-threads-lga-1700-com-video-integrado-bx8071512100",
+        "height_source_url": "https://www.intel.com/content/www/us/en/support/articles/000089190/processors/intel-core-processors.html",
+        "checked_at": "2026-12-22"
+      }
+    },
+    {
+      "id": "mb-husky-nexus-h610",
+      "component_type": "motherboard",
+      "name": "Placa-Mãe Husky Nexus H610, LGA 1700, 12ª/13ª Gen, M.2 NVMe/SATA, DDR4 3200MHz, Micro-ATX, HDMI/VGA - HPM610",
+      "short_name": "Husky Nexus H610",
+      "brand": "Husky",
+      "platform": "intel_lga1700",
+      "socket": "LGA1700",
+      "specs": {
+        "chipset": "Intel H610",
+        "ram_type": "DDR4",
+        "ram_slots": "2",
+        "max_ram_gb": "64",
+        "memory_channels": "2",
+        "m2_slots": "1",
+        "form_factor": "Micro-ATX"
+      },
+      "notes": "Socket LGA1700, 2 slots DDR4 em canal duplo (até 64 GB), 1 slot M.2, 3 portas SATA, HDMI e VGA, formato micro-ATX (17 x 21 cm) conforme a ficha do anúncio. A loja declara suporte à 12ª e à 13ª geração Intel Core, sem lista por modelo; a página cita o chipset H610 no título e o Q670 em outro trecho. Fonte técnica: https://www.kabum.com.br/produto/692458/placa-mae-husky-nexus-h610-lga-1700-12-13-gen-m-2-nvme-sata-ddr4-3200mhz-micro-atx-hdmi-vga-hpm610",
+      "cpu_support": [
+        {
+          "cpu_id": "cpu-intel-core-i3-12100",
+          "status": "supported",
+          "source": "store",
+          "source_url": "https://www.kabum.com.br/produto/692458/placa-mae-husky-nexus-h610-lga-1700-12-13-gen-m-2-nvme-sata-ddr4-3200mhz-micro-atx-hdmi-vga-hpm610",
+          "checked_at": "2026-12-22"
+        }
+      ]
+    },
+    {
+      "id": "mb-gigabyte-h610m-k-ddr4",
+      "component_type": "motherboard",
+      "name": "Placa-Mãe Gigabyte H610M K DDR4, Intel LGA 1700, Micro ATX, DDR4, HDMI, M.2 - 9MH610MK-00-20",
+      "short_name": "Gigabyte H610M K DDR4",
+      "brand": "Gigabyte",
+      "platform": "intel_lga1700",
+      "socket": "LGA1700",
+      "specs": {
+        "chipset": "Intel H610",
+        "ram_type": "DDR4",
+        "ram_slots": "2",
+        "max_ram_gb": "64",
+        "memory_channels": "2",
+        "m2_slots": "1",
+        "form_factor": "Micro-ATX"
+      },
+      "notes": "Socket LGA1700, 2 slots DDR4 em canal duplo (até 64 GB), 1 slot M.2, 2 portas SATA, HDMI e formato micro-ATX conforme as fichas da Gigabyte e do anúncio. A Gigabyte declara suporte à 14ª, à 13ª e à 12ª geração Intel Core. Fonte técnica: https://www.gigabyte.com/Motherboard/H610M-K-DDR4-rev-10/sp",
+      "cpu_support": [
+        {
+          "cpu_id": "cpu-intel-core-i3-12100",
+          "status": "supported",
+          "source": "manufacturer",
+          "source_url": "https://www.gigabyte.com/Motherboard/H610M-K-DDR4-rev-10/sp",
+          "checked_at": "2026-12-22"
+        }
+      ]
+    },
+    {
+      "id": "mb-pcyes-b450-pcyb450-rz564",
+      "component_type": "motherboard",
+      "name": "Placa Mãe PCyes B450, AMD AM4, 2x DDR4 (máx. 64GB), M.2 NVMe, 4x USB 3.0, Rede 1000, HDMI, VGA, M-ATX - PCYB450-RZ564",
+      "short_name": "PCYes B450",
+      "brand": "PCYES",
+      "platform": "amd_am4",
+      "socket": "AM4",
+      "specs": {
+        "chipset": "AMD B450",
+        "ram_type": "DDR4",
+        "ram_slots": "2",
+        "max_ram_gb": "64",
+        "memory_channels": "2",
+        "m2_slots": "1",
+        "form_factor": "Micro-ATX"
+      },
+      "notes": "Socket AM4 e chipset AMD B450, 2 slots DDR4 em canal duplo (até 64 GB), 1 slot M.2, 4 portas SATA, HDMI e VGA, formato micro-ATX (215 x 185 mm) conforme a PCYES. A PCYES declara suporte às séries Ryzen 1000 a 5000, sem lista por modelo nem BIOS mínima; um anúncio da mesma placa na KaBuM! cita o Ryzen 3 3200G e o Ryzen 5 5500: https://www.kabum.com.br/produto/1087532/-placa-mae-gamer-pcyes-b450-m-atx-amd-am4-ddr4-nvme-m-2-black. Fonte técnica: https://www.pcyes.com.br/placa-mae-pcyes-b450-am4-ddr4-m2-nvme-micro-atx-pcyb450rz564-270436",
+      "cpu_support": [
+        {
+          "cpu_id": "cpu-amd-ryzen-3-3200g",
+          "status": "supported",
+          "source": "store",
+          "source_url": "https://www.kabum.com.br/produto/1087532/-placa-mae-gamer-pcyes-b450-m-atx-amd-am4-ddr4-nvme-m-2-black",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "cpu_id": "cpu-amd-ryzen-5-5500",
+          "status": "supported",
+          "source": "manufacturer",
+          "source_url": "https://www.pcyes.com.br/placa-mae-pcyes-b450-am4-ddr4-m2-nvme-micro-atx-pcyb450rz564-270436",
+          "checked_at": "2026-12-22"
+        }
+      ]
     }
   ],
   "prices": [
@@ -1967,6 +2101,61 @@
       "origin": "manual",
       "source": "Amazon Brasil - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 380,65; vendido por Shop Favs, enviado pela Amazon; disponibilidade observada: Somente 5 em estoque."
+    },
+    {
+      "id": "cpu-intel-core-i3-12100-kabum",
+      "component_id": "cpu-intel-core-i3-12100",
+      "store": "KaBuM!",
+      "price_cents": 76469,
+      "pix_price_cents": 64999,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/283715/processador-intel-core-i3-12100-3-3ghz-4-3ghz-max-turbo-cache-12mb-4-nucleos-8-threads-lga-1700-com-video-integrado-bx8071512100",
+      "in_stock": true,
+      "observed_at": "2026-12-22T05:13:00Z",
+      "origin": "manual",
+      "source": "KaBuM! - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 649,99; vendido por KaBuM!. Campanha \"OFERTAS KABUM\" exibida; preço anterior exibido: R$ 892,93."
+    },
+    {
+      "id": "mb-husky-nexus-h610-kabum",
+      "component_id": "mb-husky-nexus-h610",
+      "store": "KaBuM!",
+      "price_cents": 44443,
+      "pix_price_cents": 39999,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/692458/placa-mae-husky-nexus-h610-lga-1700-12-13-gen-m-2-nvme-sata-ddr4-3200mhz-micro-atx-hdmi-vga-hpm610",
+      "in_stock": true,
+      "observed_at": "2026-12-22T05:06:00Z",
+      "origin": "manual",
+      "source": "KaBuM! - página do produto (preço regular exibido)",
+      "note": "Preço regular calculado pelo desconto exibido (10x de R$ 44,44 sem juros); valor à vista/PIX exibido: R$ 399,99; vendido por KaBuM!. Preço anterior exibido: R$ 699,99."
+    },
+    {
+      "id": "mb-gigabyte-h610m-k-ddr4-kabum",
+      "component_id": "mb-gigabyte-h610m-k-ddr4",
+      "store": "KaBuM!",
+      "price_cents": 55554,
+      "pix_price_cents": 49999,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/636798/placa-mae-gigabyte-h610m-k-ddr4-intel-lga-1700-micro-atx-ddr4-hdmi-m-2-9mh610mk-00-20",
+      "in_stock": true,
+      "observed_at": "2026-12-22T05:06:00Z",
+      "origin": "manual",
+      "source": "KaBuM! - página do produto (preço regular exibido)",
+      "note": "Preço regular calculado pelo desconto exibido (10x de R$ 55,55 sem juros); valor à vista/PIX exibido: R$ 499,99; vendido por KaBuM!. Preço anterior exibido: R$ 664,33."
+    },
+    {
+      "id": "mb-pcyes-b450-pcyb450-rz564-kabum",
+      "component_id": "mb-pcyes-b450-pcyb450-rz564",
+      "store": "KaBuM!",
+      "price_cents": 42990,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/876028/placa-mae-pcyes-b450-amd-am4-2x-ddr4-max-64gb-m-2-nvme-4x-usb-3-0-rede-1000-hdmi-vga-m-atx-pcyb450-rz564",
+      "in_stock": true,
+      "observed_at": "2026-12-22T05:07:33Z",
+      "origin": "manual",
+      "source": "KaBuM! - página do produto (preço regular exibido)",
+      "note": "Preço único exibido, no PIX ou em 10x de R$ 42,98 sem juros; vendido e entregue por EQUIPECLUB no marketplace da KaBuM!."
     }
   ]
 }

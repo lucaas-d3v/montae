@@ -88,8 +88,8 @@ SITE=https://montae-site.onrender.com
 API=https://montae.onrender.com
 curl -s $SITE/robots.txt                                              # Disallow: /r/ e Sitemap com o endereço do site
 curl -s $SITE/sitemap.xml | grep -c "<loc>$SITE/"                     # maior que zero
-curl -s $SITE/pc-ate-5000-reais | grep -o '<title>[^<]*'              # PC até R$ 5.000: ...
-curl -s $SITE/pc-ate-5000-reais | grep -o "$API/r/[^\"]*" | head -1    # link de loja na API
+curl -s $SITE/pc-ate-4000-reais | grep -o '<title>[^<]*'              # PC até R$ 4.000: ...
+curl -s $SITE/pc-ate-4000-reais | grep -o "$API/r/[^\"]*" | head -1    # link de loja na API
 curl -s $SITE/catalogo/cpu-amd-ryzen-5-5500 | grep -o '<title>[^<]*'  # Ryzen 5 5500: preço e ficha
 curl -sI $SITE/ | grep -i content-security-policy
 curl -s -m 90 -o /dev/null -D - -H "Origin: $SITE" $API/health | grep -i access-control-allow-origin  # o endereço do site

@@ -3,7 +3,7 @@ import type { BuildConfigOut, ComponentOut } from '../../api/dto'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { formatMoney, importText } from '../catalog/price'
-import { configSlotRows } from './configHelpers'
+import { boxedCoolerName, configSlotRows } from './configHelpers'
 import styles from './ConfigSlots.module.css'
 
 interface ConfigSlotsProps {
@@ -21,7 +21,7 @@ export function ConfigSlots({ config, catalogById }: ConfigSlotsProps) {
           <div className={styles.body}>
             <p className={styles.label}>{CATEGORY_LABELS[row.slot]}</p>
             {row.components.length === 0 ? (
-              <p className={styles.none}>Sem placa: o processador tem vídeo integrado.</p>
+              <p className={styles.none}>{row.slot === 'cooler' ? `${boxedCoolerName(config) ?? 'Cooler'}: vem na caixa do processador.` : 'Sem placa: o processador tem vídeo integrado.'}</p>
             ) : (
               row.components.map((component) => {
                 const entry = catalogById.get(component.id)

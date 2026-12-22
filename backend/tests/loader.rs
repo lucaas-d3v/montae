@@ -576,3 +576,45 @@ fn cpu_support_mistakes_are_rejected() {
     on_cpu["components"][0]["cpu_support"] = json!([cpu_support_entry()]);
     assert_rejected(&on_cpu, "only applies to motherboards");
 }
+
+fn included_cooler_entry() -> Value {
+    json!({
+        "name": "Cooler da caixa",
+        "height_mm": 54,
+        "source_url": "https://example.test/cpu",
+        "height_source_url": "https://example.test/cooler",
+        "checked_at": "2026-12-22",
+    })
+}
+
+#[test]
+fn the_included_cooler_is_loaded_and_checked() {
+    let mut payload = valid_payload();
+    payload["components"][0]["included_cooler"] = included_cooler_entry();
+    let catalog = load(&payload).unwrap();
+    let cooler = catalog.component_by_id("cpu1").unwrap();
+    let cooler = cooler.included_cooler.as_ref().unwrap();
+    assert_eq!(
+        (cooler.name.as_str(), cooler.height_mm),
+        ("Cooler da caixa", 54)
+    );
+
+    for (field, value, fragment) in [
+        ("name", json!(" "), "name must be"),
+        ("height_mm", json!("54"), "height_mm must be a positive"),
+        ("height_mm", json!(0), "height_mm must be positive"),
+        ("height_mm", json!(-1), "height_mm must be a positive"),
+        ("source_url", json!("cpu"), "source_url must be an absolute"),
+        ("height_source_url", json!("x"), "height_source_url must be"),
+        ("checked_at", json!("ontem"), "checked_at must be an ISO"),
+        ("extra", json!(1), "unknown key"),
+    ] {
+        let mut wrong = payload.clone();
+        wrong["components"][0]["included_cooler"][field] = value;
+        assert_rejected(&wrong, fragment);
+    }
+
+    let mut on_board = payload_with_cpu_support(cpu_support_entry());
+    on_board["components"][1]["included_cooler"] = included_cooler_entry();
+    assert_rejected(&on_board, "only applies to cpus");
+}

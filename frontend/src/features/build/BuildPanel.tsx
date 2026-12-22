@@ -15,14 +15,14 @@ import { formatMoney, importText, pixText, priceNotice } from '../catalog/price'
 import { BenchCheckResult } from './BenchCheckResult'
 import { benchOwnedIds, benchToBuyIds } from './buildReducer'
 import { benchVerdict } from './benchVerdict'
-import { computeSubtotal, resolveSlots, type ResolvedSlot } from './subtotal'
+import { computeSubtotal, coveredByCpu, resolveSlots, type Covered, type ResolvedSlot } from './subtotal'
 import { useBenchCheck } from './useBenchCheck'
 import { useBuildAnnouncement, useBuildBudget, useBuildDispatch, useBuildOrigin, useBuildOwned, useBuildSlots, useCanUndo } from './useBuild'
 import styles from './BuildPanel.module.css'
 
 const EMPTY_INDEX: ReadonlyMap<string, ComponentOut> = new Map()
 
-function SlotRow({ entry, catalogLoading }: { entry: ResolvedSlot; catalogLoading: boolean }) {
+function SlotRow({ entry, catalogLoading, covered }: { entry: ResolvedSlot; catalogLoading: boolean; covered: Covered | undefined }) {
   const dispatch = useBuildDispatch()
   const label = CATEGORY_LABELS[entry.slot]
   const { component } = entry
@@ -35,7 +35,7 @@ function SlotRow({ entry, catalogLoading }: { entry: ResolvedSlot; catalogLoadin
         </span>
         {entry.state === 'empty' ? (
           <>
-            <span className={styles.slotEmptyTag}>Vazio</span>
+            <span className={styles.slotEmptyTag}>{covered?.tag ?? 'Vazio'}</span>
             <Link className={styles.slotPick} to={`/montar/pecas?tipo=${entry.slot}`} aria-label={`Escolher ${label.toLowerCase()}`}>
               Escolher
             </Link>
@@ -62,7 +62,13 @@ function SlotRow({ entry, catalogLoading }: { entry: ResolvedSlot; catalogLoadin
           </span>
         ) : null}
       </div>
-      {entry.state === 'empty' ? null : (
+      {entry.state === 'empty' ? (
+        covered ? (
+          <div className={styles.slotBody}>
+            <span className={styles.slotMeta}>{covered.text}</span>
+          </div>
+        ) : null
+      ) : (
         <div className={styles.slotBody}>
           <div className={styles.slotInfo}>
             {component ? (
@@ -129,6 +135,9 @@ export function BuildPanel() {
   const byId = catalog.status === 'ready' ? catalog.byId : EMPTY_INDEX
   const resolved = useMemo(() => resolveSlots(slots, byId, owned), [slots, byId, owned])
   const subtotal = useMemo(() => computeSubtotal(resolved), [resolved])
+  const covered = useMemo(() => coveredByCpu(resolved), [resolved])
+  // Só conta o que falta escolher: um PC com vídeo integrado e cooler da caixa fecha com seis peças.
+  const needed = resolved.length - Object.keys(covered).length
   const catalogLoading = catalog.status === 'idle' || catalog.status === 'loading'
   const hasParts = subtotal.filledCount > 0
   // Uma configuração do motor sem alterações já foi avaliada. Peça que saiu do catálogo não pode ser verificada.
@@ -182,7 +191,7 @@ export function BuildPanel() {
           <Icon name="bench" size={20} className={styles.barIcon} />
           <span className={styles.barText}>
             <span className={styles.barTitle}>
-              Bancada <span className="num">{subtotal.filledCount}/8</span>
+              Bancada <span className="num">{subtotal.filledCount}/{needed}</span>
             </span>
             <span className={`${styles.barValue} num`}>
               {hasParts ? `${subtotalText}${subtotal.complete ? '' : ' (incompleto)'}` : 'Nenhuma peça'}
@@ -203,7 +212,7 @@ export function BuildPanel() {
           <h2 className={styles.title}>
             <Icon name="bench" size={18} className={styles.titleIcon} /> Bancada
           </h2>
-          <span className={`${styles.counter} num`}>{subtotal.filledCount}/8 peças</span>
+          <span className={`${styles.counter} num`}>{subtotal.filledCount}/{needed} peças</span>
         </header>
 
         <dl className={styles.money}>
@@ -250,7 +259,7 @@ export function BuildPanel() {
 
         <ol className={styles.slots}>
           {resolved.map((entry) => (
-            <SlotRow key={entry.slot} entry={entry} catalogLoading={catalogLoading} />
+            <SlotRow key={entry.slot} entry={entry} catalogLoading={catalogLoading} covered={covered[entry.slot]} />
           ))}
         </ol>
 

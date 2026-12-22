@@ -28,13 +28,13 @@ describe('configHelpers', () => {
     const slots = configToBuildSlots(firstConfig)
     expect(slots.cpu).toBe(firstConfig.cpu.id)
     expect(slots.psu).toBe(firstConfig.psu.id)
-    expect(Object.keys(slots)).toHaveLength(firstConfig.gpu ? 8 : 7)
+    expect(Object.keys(slots)).toHaveLength(8 - Number(firstConfig.gpu === null) - Number(firstConfig.cooler === null))
   })
 
   it('conta coincidências só por id', () => {
     expect(countBenchMatches(firstConfig, {})).toBe(0)
     expect(countBenchMatches(firstConfig, { cpu: firstConfig.cpu.id, ram: 'outra' })).toBe(1)
-    expect(countBenchMatches(firstConfig, configToBuildSlots(firstConfig))).toBe(firstConfig.gpu ? 8 : 7)
+    expect(countBenchMatches(firstConfig, configToBuildSlots(firstConfig))).toBe(8 - Number(firstConfig.gpu === null) - Number(firstConfig.cooler === null))
   })
 
   it('numera recomendadas e candidatos de forma distinta', () => {

@@ -6,7 +6,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use super::{Catalog, CatalogParts};
-use crate::domain::component::{Component, CpuSupport, Specs};
+use crate::domain::component::{Component, CpuSupport, IncludedCooler, Specs};
 use crate::domain::enums::{
     CatalogState, ComponentType, CpuSupportStatus, Currency, OfferOrigin, Platform, SupportSource,
 };
@@ -38,6 +38,14 @@ const COMPONENT_KEYS: &[&str] = &[
     "performance_tier",
     "performance_basis",
     "cpu_support",
+    "included_cooler",
+];
+const INCLUDED_COOLER_KEYS: &[&str] = &[
+    "name",
+    "height_mm",
+    "source_url",
+    "height_source_url",
+    "checked_at",
 ];
 const CPU_SUPPORT_KEYS: &[&str] = &[
     "cpu_id",
@@ -259,6 +267,39 @@ fn parse_cpu_support(raw: &PyValue, context: &str) -> Result<CpuSupport, Catalog
     })
 }
 
+fn parse_included_cooler(raw: &PyValue, context: &str) -> Result<IncludedCooler, CatalogLoadError> {
+    let data = require_mapping(raw, context)?;
+    reject_unknown_keys(data, INCLUDED_COOLER_KEYS, context)?;
+    let name = require_string(data, "name", context)?;
+    let height_mm = match lookup(data, "height_mm") {
+        Some(PyValue::Int(digits)) => digits.parse::<u32>().ok(),
+        _ => None,
+    };
+    let Some(height_mm) = height_mm else {
+        return fail(format!("{context}.height_mm must be a positive integer"));
+    };
+    let source_url = require_string(data, "source_url", context)?;
+    validate_url(Some(&source_url), &format!("{context}.source_url"))?;
+    let height_source_url = require_string(data, "height_source_url", context)?;
+    validate_url(
+        Some(&height_source_url),
+        &format!("{context}.height_source_url"),
+    )?;
+    let checked_at = require_string(data, "checked_at", context)?;
+    if !is_canonical_date(&checked_at) {
+        return fail(format!(
+            "{context}.checked_at must be an ISO 8601 date (YYYY-MM-DD)"
+        ));
+    }
+    Ok(IncludedCooler {
+        name,
+        height_mm,
+        source_url,
+        height_source_url,
+        checked_at,
+    })
+}
+
 fn parse_component(raw: &PyValue, context: &str) -> Result<Component, CatalogLoadError> {
     let data = require_mapping(raw, context)?;
     reject_unknown_keys(data, COMPONENT_KEYS, context)?;
@@ -368,6 +409,13 @@ fn parse_component(raw: &PyValue, context: &str) -> Result<Component, CatalogLoa
             .collect::<Result<_, _>>()?,
         Some(_) => return fail(format!("{context}.cpu_support must be an array")),
     };
+    let included_cooler = match lookup(data, "included_cooler") {
+        None | Some(PyValue::Null) => None,
+        Some(item) => Some(parse_included_cooler(
+            item,
+            &format!("{context}.included_cooler"),
+        )?),
+    };
 
     let component = Component {
         id,
@@ -386,6 +434,7 @@ fn parse_component(raw: &PyValue, context: &str) -> Result<Component, CatalogLoa
         performance_tier,
         performance_basis,
         cpu_support,
+        included_cooler,
     };
     if let Err(error) = component.validate() {
         return fail(format!("{context} is invalid: {error}"));

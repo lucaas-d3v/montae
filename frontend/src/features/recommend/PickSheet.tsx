@@ -70,6 +70,8 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
   const power = config.psu_assessment
   const notice = sample ? null : biosNotice(config.cpu_support, config.owned_component_ids.includes(config.motherboard.id))
 
+  const cpuOwned = config.owned_component_ids.includes(config.cpu.id)
+
   const copy = async (text: string, message: string) => {
     try {
       await navigator.clipboard.writeText(text)
@@ -101,14 +103,15 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
           <li key={row.id} className={styles.row}>
             <span className={styles.category}>{row.category}</span>
             <span className={styles.name}>
-              {sample ? row.name : <Link to={`/catalogo/${encodeURIComponent(row.id)}`}>{row.name}</Link>}
+              {sample || row.boxed ? row.name : <Link to={`/catalogo/${encodeURIComponent(row.id)}`}>{row.name}</Link>}
+              {row.boxed && cpuOwned && !sample ? <span className={styles.rowNote}>Se o seu processador veio sem cooler, some um à parte</span> : null}
               {rowNotes(row.entry, row.owned).map((note) => (
                 <span key={note} className={styles.rowNote}>
                   {note}
                 </span>
               ))}
             </span>
-            <span className={`${styles.price} num`}>{row.owned ? 'Você já tem' : row.cents !== null ? formatBRL(row.cents) : 'Sem preço'}</span>
+            <span className={`${styles.price} num`}>{row.boxed ? 'Vem na caixa' : row.owned ? 'Você já tem' : row.cents !== null ? formatBRL(row.cents) : 'Sem preço'}</span>
             {sample ? null : (
               <span className={styles.store}>
                 {!row.owned && row.entry?.price_id && row.entry.price_url ? (

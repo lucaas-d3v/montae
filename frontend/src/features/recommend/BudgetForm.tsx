@@ -5,7 +5,7 @@ import { MoneyInput } from '../../components/ui/MoneyInput'
 import { formatBRL, parseBRLInput } from '../../lib/money'
 import styles from './BudgetForm.module.css'
 
-const PRESETS = [270_000, 300_000, 400_000, 800_000] as const
+const PRESETS = [200_000, 300_000, 400_000, 800_000] as const
 
 function centsToInput(cents: number | null): string {
   return cents === null ? '' : formatBRL(cents).replace('R$ ', '')

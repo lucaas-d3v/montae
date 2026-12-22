@@ -130,8 +130,8 @@ validade; sem nenhuma assim, a mais barata das restantes. `price_id` identifica 
 `price_cents` (ver `docs/process/OFERTAS.md`). `origin` é `manual` (página da loja) ou `api` (API oficial de afiliados).
 O endpoint não tem paginação.
 
-O snapshot embarcado possui **49 componentes e 50 preços**: 6 CPUs, 11 placas-mãe, 9 memórias, 8 SSDs, 5 fontes,
-4 GPUs, 3 coolers e 3 gabinetes, com 40 preços da KaBuM! e 10 da Amazon Brasil. O teste de integração exige
+O snapshot embarcado possui **58 componentes e 66 preços**: 8 CPUs, 14 placas-mãe, 9 memórias, 10 SSDs, 5 fontes,
+6 GPUs, 3 coolers e 3 gabinetes, com 48 preços da KaBuM! e 18 da Amazon Brasil. O teste de integração exige
 pelo menos 49 componentes e confere a integridade referencial.
 
 ## GET /r/{price_id}
@@ -200,7 +200,11 @@ interface PCI Express documentada. Uma CPU com gráficos integrados aparece em m
 também com cada GPU do catálogo. Sem caminho de vídeo confirmado, a geração é
 rejeitada (`missing_required:gpu`). O `id` concatena os IDs de todos os
 componentes selecionados na ordem CPU, placa-mãe, RAM, armazenamento, GPU (quando
-presente), cooler, gabinete e fonte.
+presente), cooler (quando comprado à parte), gabinete e fonte.
+
+Quando a CPU tem `included_cooler`, a montagem usa o cooler que vem na caixa: `cooler` é `null`, nada entra no total e o
+nome fica em `cpu.included_cooler`. Um cooler do catálogo só entra com essa CPU se estiver em `must_use_existing` ou em
+`owned_component_ids`.
 
 Uma configuração entra em `configs` somente quando **todos** os critérios
 abaixo são verdadeiros:
@@ -522,7 +526,8 @@ estimado não é contabilizado como `confirmed` nem como `unknown`.
 
 Allowances de modelo: placa-mãe 30 W, cada RAM 5 W, cada armazenamento 5 W,
 cooler 5 W, gabinete/ventoinhas 5 W e outros 5 W. CPU e GPU não têm allowance
-padrão: sem valor publicado, a adequação fica `unknown`, salvo se o limite
+padrão. O cooler da caixa conta como um cooler: aparece em `estimates` com `component_type: "cooler"` e o
+`component_id` da CPU. Sem valor publicado de CPU ou GPU, a adequação fica `unknown`, salvo se o limite
 inferior já exceder a fonte (`insufficient`). A comparação usa a potência
 nominal, sem inventar eficiência ou picos transitórios.
 
@@ -576,6 +581,23 @@ configuração expõe `price_freshness` (o pior estado entre as peças seleciona
 O que a placa-mãe diz do processador da montagem; `null` quando não há dado. `min_bios` é a versão mínima da BIOS, e a
 interface precisa mostrá-la: com uma versão anterior, o PC pode não ligar. `source` é `manufacturer` ou `store`.
 
+### Formato de `included_cooler`
+
+Só em processadores: `null` quando o cooler precisa ser comprado. Vale o que a página do produto diz, porque há loja que
+vende sem cooler um processador que o fabricante lista com ele.
+
+```json
+{
+  "name": "Intel Laminar RM1",
+  "height_mm": 47,
+  "source_url": "https://loja.exemplo/processador",
+  "height_source_url": "https://fabricante.exemplo/cooler",
+  "checked_at": "2026-12-22"
+}
+```
+
+`source_url` é a página que diz que o cooler vem na caixa; `height_source_url`, a origem da altura.
+
 ### Formato de `compatibility_checks`
 
 Cada verificação tem:
@@ -621,11 +643,11 @@ status.
   total e no `id`.
 - Cooler × CPU: sockets normalizados; ausência de dados é `unknown`. Quando ambos
   publicam TDP/capacidade térmica, capacidade abaixo do TDP da CPU é
-  `incompatible`.
+  `incompatible`. O cooler da caixa serve na própria CPU: `confirmed` (`cooler_included`).
 - Gabinete × placa-mãe: form factors normalizados com hierarquia ATX > Micro-ATX
   > Mini-ITX. Um gabinete ATX aceita placas menores; o inverso não é presumido.
 - Cooler × gabinete (`cooler_case`): `height_mm` do cooler não pode passar de
-  `max_cooler_height_mm` do gabinete. Sem uma das medidas, `unknown`.
+  `max_cooler_height_mm` do gabinete, inclusive o da caixa da CPU. Sem uma das medidas, `unknown`.
 - `incompatible` nunca aparece em `configs` nem em `review_candidates`; gera uma
   rejeição interna. Dados ausentes rebaixam para revisão, não viram
   incompatibilidade.
@@ -687,7 +709,7 @@ Response `200`:
   `confirmed`. É `null` quando nenhuma verificação foi possível. Com peças faltando, `confirmed` vale só para os pares
   presentes.
 - `missing_component_types`: o que falta para uma montagem completa. `gpu` só entra quando há uma CPU que não
-  documenta gráficos integrados.
+  documenta gráficos integrados, e `cooler` não entra quando a CPU traz um na caixa.
 - `psu_assessment`: mesmo formato de `recommend`. É `null` até a montagem estar completa, salvo se a fonte já for
   `insufficient`: uma peça a mais só acrescenta carga.
 - Para uma montagem completa, `compatibility_checks` e `psu_assessment` são iguais aos de `recommend`

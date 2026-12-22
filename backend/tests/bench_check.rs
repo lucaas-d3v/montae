@@ -240,3 +240,49 @@ async fn endpoint_refuses_invalid_requests_with_the_contract_error() {
         StatusCode::METHOD_NOT_ALLOWED
     );
 }
+
+#[test]
+fn the_boxed_cooler_fills_the_cooler_slot() {
+    let (mut components, prices) = Standard::default().parts();
+    components[0].included_cooler = Some(common::included_cooler(60));
+    let catalog = common::make_catalog(components, prices);
+
+    // Processador sozinho continua sem par nenhum para confirmar.
+    let alone = assess(&catalog, &ids(&["cpu1"])).unwrap();
+    assert_eq!(alone.compatibility, None);
+    assert!(
+        !alone
+            .missing_component_types
+            .contains(&ComponentType::Cooler)
+    );
+
+    assert_eq!(
+        codes(&catalog, &["cpu1", "mb1", "case1"]),
+        [
+            ("cpu_motherboard", "cpu_supported"),
+            ("cooler", "cooler_included"),
+            ("case", "case_form_match"),
+            ("cooler_case", "cooler_height_ok"),
+        ]
+    );
+
+    // Completa sem comprar cooler, e o ventilador da caixa entra na conta da fonte.
+    let without = assess(
+        &catalog,
+        &ids(&["cpu1", "mb1", "ram1", "st1", "case1", "psu1"]),
+    )
+    .unwrap();
+    assert!(without.missing_component_types.is_empty());
+    let assessment = without.psu_assessment.unwrap();
+    let fan: Vec<_> = assessment
+        .estimates
+        .iter()
+        .filter(|estimate| estimate.component_type == ComponentType::Cooler)
+        .collect();
+    assert_eq!(fan.len(), 1);
+    assert_eq!((fan[0].component_id, fan[0].watts), ("cpu1", 5));
+
+    // Um cooler escolhido à mão toma o lugar do que vem na caixa.
+    let chosen = codes(&catalog, &["cpu1", "mb1", "cooler1"]);
+    assert!(chosen.contains(&("cooler", "cooler_socket_match")));
+}

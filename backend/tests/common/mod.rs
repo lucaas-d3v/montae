@@ -5,7 +5,7 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Request, StatusCode};
 use montador_backend::catalog::{Catalog, CatalogParts};
-use montador_backend::domain::component::{Component, CpuSupport, Specs};
+use montador_backend::domain::component::{Component, CpuSupport, IncludedCooler, Specs};
 use montador_backend::domain::enums::{
     ComponentType, CpuSupportStatus, Currency, Platform, SupportSource,
 };
@@ -74,6 +74,16 @@ pub fn support(cpu_id: &str, status: CpuSupportStatus, min_bios: Option<&str>) -
         min_bios: min_bios.map(str::to_owned),
         source: SupportSource::Manufacturer,
         source_url: "https://exemplo.com/lista-de-cpus".to_owned(),
+        checked_at: "2026-12-22".to_owned(),
+    }
+}
+
+pub fn included_cooler(height_mm: u32) -> IncludedCooler {
+    IncludedCooler {
+        name: "Cooler da caixa".to_owned(),
+        height_mm,
+        source_url: "https://exemplo.com/processador".to_owned(),
+        height_source_url: "https://exemplo.com/cooler".to_owned(),
         checked_at: "2026-12-22".to_owned(),
     }
 }

@@ -13,7 +13,7 @@ import { offerHref } from '../../api/client'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { componentPrice, formatMoney, importText, pixText } from '../catalog/price'
 import { provenanceInline } from '../catalog/provenance'
-import { configComponentIds } from './configHelpers'
+import { boxedCoolerName, configComponentIds } from './configHelpers'
 import { plainPsuReason } from './psuReason'
 import styles from './ConfigWhy.module.css'
 
@@ -133,6 +133,12 @@ function CompatChecks({ config }: { config: BuildConfigOut }) {
           <ExternalLink href={config.cpu_support.source_url}>{config.cpu_support.source === 'manufacturer' ? 'lista do fabricante da placa-mãe' : 'página da loja'}</ExternalLink>.
         </p>
       ) : null}
+      {boxedCoolerName(config) !== null && config.cpu.included_cooler ? (
+        <p className={styles.note}>
+          O <ExternalLink href={config.cpu.included_cooler.source_url}>anúncio do processador</ExternalLink> diz que o cooler vem na caixa. A altura, de {config.cpu.included_cooler.height_mm} mm, é{' '}
+          <ExternalLink href={config.cpu.included_cooler.height_source_url}>desta página</ExternalLink>.
+        </p>
+      ) : null}
       {config.compatibility_notes.length > 0 ? (
         <p className={styles.note}>Notas: {config.compatibility_notes.join('; ')}</p>
       ) : null}
@@ -143,6 +149,7 @@ function CompatChecks({ config }: { config: BuildConfigOut }) {
 function PsuBreakdown({ config, catalogById }: { config: BuildConfigOut; catalogById: Index }) {
   const assessment = config.psu_assessment
   const psuWatts = assessment.psu_watts
+  const boxedCooler = boxedCoolerName(config)
   const percent = psuWatts && psuWatts > 0 ? Math.min(100, Math.round((assessment.required_watts / psuWatts) * 100)) : null
   return (
     <div className={styles.block}>
@@ -187,10 +194,10 @@ function PsuBreakdown({ config, catalogById }: { config: BuildConfigOut; catalog
         </thead>
         <tbody>
           {assessment.estimates.map((estimate) => (
-            <tr key={estimate.component_id}>
+            <tr key={`${estimate.component_type}-${estimate.component_id}`}>
               <td>
                 <span className={styles.estimateType}>{CATEGORY_LABELS[estimate.component_type]}</span>
-                <ComponentName id={estimate.component_id} catalogById={catalogById} />
+                {estimate.component_type === 'cooler' && boxedCooler !== null ? `${boxedCooler}, da caixa do processador` : <ComponentName id={estimate.component_id} catalogById={catalogById} />}
               </td>
               <td className={`${styles.right} num`}>{estimate.watts}</td>
               <td>

@@ -130,6 +130,25 @@ pub fn evaluate_psu_adequacy_with_margin<'a>(
         }
     }
 
+    // O cooler que vem na caixa também consome, e a pessoa pode ter trocado por outro.
+    if !components
+        .iter()
+        .any(|component| component.component_type == ComponentType::Cooler)
+        && let Some(cpu) = components
+            .iter()
+            .find(|component| component.included_cooler.is_some())
+        && let Some(watts) = category_allowance_watts(ComponentType::Cooler)
+    {
+        estimates.push(PowerComponentEstimate {
+            component_id: &cpu.id,
+            component_type: ComponentType::Cooler,
+            watts,
+            basis: PowerValueBasis::ModelEstimate,
+            source: "category_allowance",
+        });
+        allowance_total += u128::from(watts);
+    }
+
     let subtotal = published_total + allowance_total;
     let total_required = required_watts(subtotal, safety_margin_percent)?;
 

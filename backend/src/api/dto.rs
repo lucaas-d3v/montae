@@ -6,7 +6,7 @@ use serde_json::value::RawValue;
 use super::recommend::format_day_month_br;
 use crate::catalog::{Catalog, PriceReport, PriceState};
 use crate::domain::compat::RuleCheck;
-use crate::domain::component::{Component, CpuSupport, Specs};
+use crate::domain::component::{Component, CpuSupport, IncludedCooler, Specs};
 use crate::domain::enums::{
     CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, OfferOrigin, Platform,
     PriceFreshness, PsuAdequacy, RecommendationStatus,
@@ -110,6 +110,8 @@ pub struct ComponentOut<'a> {
     image_url: Option<&'a str>,
     image_source_url: Option<&'a str>,
     image_verified_at: Option<&'a str>,
+    /// Cooler que vem na caixa; só processadores.
+    included_cooler: Option<&'a IncludedCooler>,
     /// Id da oferta em destaque, para `/r/{price_id}`.
     price_id: Option<&'a str>,
     price_cents: Option<u64>,
@@ -144,6 +146,7 @@ impl<'a> ComponentOut<'a> {
             image_url: component.image_url.as_deref(),
             image_source_url: component.image_source_url.as_deref(),
             image_verified_at: component.image_verified_at.as_deref(),
+            included_cooler: component.included_cooler.as_ref(),
             price_id: None,
             price_cents: None,
             pix_price_cents: None,
@@ -250,7 +253,8 @@ pub struct BuildConfigOut<'a> {
     storage: Vec<ComponentOut<'a>>,
     gpu: Option<ComponentOut<'a>>,
     psu: ComponentOut<'a>,
-    cooler: ComponentOut<'a>,
+    /// `null` quando vale o cooler que vem na caixa do processador (`cpu.included_cooler`).
+    cooler: Option<ComponentOut<'a>>,
     case: ComponentOut<'a>,
     compatibility: CompatStatus,
     compatibility_notes: &'a [&'static str],
@@ -297,7 +301,7 @@ impl<'a> From<&'a BuildConfig<'a>> for BuildConfigOut<'a> {
             storage: many(&config.storage),
             gpu: config.gpu.map(ComponentOut::without_prices),
             psu: ComponentOut::without_prices(config.psu),
-            cooler: ComponentOut::without_prices(config.cooler),
+            cooler: config.cooler.map(ComponentOut::without_prices),
             case: ComponentOut::without_prices(config.case),
             compatibility: config.compatibility,
             compatibility_notes: &config.compatibility_notes,

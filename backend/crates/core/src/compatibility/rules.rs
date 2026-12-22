@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
 use crate::domain::compat::CompatResult;
-use crate::domain::component::Component;
+use crate::domain::component::{Component, IncludedCooler};
 use crate::domain::enums::{CompatStatus, ComponentType, CpuSupportStatus, Platform};
 use crate::py::text::{casefold, split_whitespace, strip};
 
@@ -324,6 +324,20 @@ pub fn check_cooler_case(cooler: Option<&Component>, case: Option<&Component>) -
         );
     }
     let height = get_spec(cooler, &["height_mm"]).and_then(parse_non_negative_int);
+    cooler_height_fits(height, case)
+}
+
+/// O cooler que vem na caixa do processador serve nele por definição.
+pub fn check_included_cooler() -> CompatResult {
+    confirmed("cooler included with the cpu", "cooler_included")
+}
+
+/// [`check_cooler_case`] para o cooler que vem na caixa do processador.
+pub fn check_included_cooler_case(cooler: &IncludedCooler, case: &Component) -> CompatResult {
+    cooler_height_fits(Some(u64::from(cooler.height_mm)), case)
+}
+
+fn cooler_height_fits(height: Option<u64>, case: &Component) -> CompatResult {
     let limit = get_spec(case, &["max_cooler_height_mm"]).and_then(parse_non_negative_int);
     match (height, limit) {
         (Some(height), Some(limit)) if height <= limit => {

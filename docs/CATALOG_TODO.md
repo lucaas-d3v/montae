@@ -31,13 +31,16 @@ foi inventado: o que não pôde ser conferido ficou fora do catálogo ativo.
    BIOS mínima (`cpu_support`) foram lidas em msi.com em 2026-12-22. O chipset da PRO B650M-B continua ausente da ficha.
 6. **AM5 e DDR5 ainda são escassos:** há uma placa AM5 e um módulo DDR5 (16 GB, R$ 2.659,99 na observação). Mais
    opções aumentam as recomendações com Ryzen 7600 e 8500G.
-7. **Intel LGA1700/LGA1851:** nenhuma peça no catálogo ativo.
+7. **Intel LGA1700:** só o Core i3-12100 e duas placas H610 com DDR4. As placas declaram a geração, não o modelo nem a
+   BIOS mínima. LGA1851 não tem peça.
 8. **Peças descartadas por falta de dado:** o cooler Husky Alisius 200 (a ficha diz "Todas as CPUs (exceto LGA2011)",
    sem lista de sockets) e o gabinete Fortrek GO12 (a ficha não informa os formatos de placa aceitos).
 9. **`psu-msi-mag-a650bn`:** em 2026-12-20 a Amazon não exibia oferta em destaque. O componente e o preço de
    2026-10-25 foram para o arquivo.
-10. **Cooler incluso na caixa:** o Wraith Stealth do Ryzen 5 5500/7600 não é modelado, e o motor sempre soma um cooler
-    à montagem. Mudar isso exige um campo novo no catálogo e regra no motor.
+10. **Cooler da caixa com altura de terceiros:** a AMD não publica a altura do Wraith Stealth. O valor de 54 mm vem da
+    medição do LanOC; outras medições vão de 51 a 60 mm, e o menor limite dos gabinetes ativos é 140 mm.
+11. **PCYes B450:** o fabricante declara as séries Ryzen 1000 a 5000. O Ryzen 3 3200G é citado pelo nome só em outro
+    anúncio da mesma placa. Se surgir uma lista por modelo, trocar a fonte.
 
 ## Arquivo
 
@@ -52,3 +55,8 @@ curadoria rejeita componente ativo sem preço e CPU ou placa-mãe com plataforma
 Toda placa-mãe nova precisa de `cpu_support` para entrar em recomendação: um item por processador do catálogo com o mesmo
 soquete, com `status`, `min_bios` quando a fonte exige, `source` (`manufacturer` ou `store`), `source_url` e `checked_at`.
 Sem o item, o par fica "não confirmado". Todo cooler precisa de `height_mm`, e todo gabinete, de `max_cooler_height_mm`.
+
+## Cooler que vem na caixa
+
+Um processador só recebe `included_cooler` quando a página do produto lista o cooler no conteúdo da embalagem. A ficha do
+fabricante não basta: a KaBuM! vende o Ryzen 5 5500 sem cooler, e a AMD o lista com o Wraith Stealth.

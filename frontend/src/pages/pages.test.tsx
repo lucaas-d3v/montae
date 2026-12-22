@@ -65,11 +65,11 @@ describe('Montagem por orçamento', () => {
   })
 
   it('avisa a BIOS mínima junto da montagem, e muda o texto se a placa já é da pessoa', async () => {
-    const config = recommendFixture.picks[0]?.config
+    const config = recommendFixture.picks[recommendFixture.picks.length - 1]?.config
     const minBios = config?.cpu_support?.min_bios
     expect(minBios).toBeTruthy()
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
-    const { unmount } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=cheapest' })
+    const { unmount } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=best' })
     expect(await screen.findByText(`Antes de comprar, pergunte ao vendedor se a placa-mãe já vem com a BIOS ${minBios} ou mais nova. Com uma versão antiga, o PC pode não ligar com este processador.`)).toBeTruthy()
     unmount()
 
@@ -81,10 +81,20 @@ describe('Montagem por orçamento', () => {
 
   it('o total no PIX soma o valor normal nas peças sem PIX e diz quais são', async () => {
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=best' })
+    const sheet = await screen.findByRole('article', { name: 'O melhor PC até R$ 5.000' })
+    expect(await within(sheet).findByText('R$ 3.455,32')).toBeTruthy()
+    expect(within(sheet).getByText(/a loja não informa outro: fonte\./)).toBeTruthy()
+  })
+
+  it('o cooler que vem na caixa aparece na folha sem preço nem link', async () => {
+    stubApi({ recommend: () => jsonResponse(recommendFixture) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=cheapest' })
     const sheet = await screen.findByRole('article', { name: 'O PC mais barato' })
-    expect(await within(sheet).findByText('R$ 2.571,35')).toBeTruthy()
-    expect(within(sheet).getByText(/a loja não informa outro: placa de vídeo, fonte\./)).toBeTruthy()
+    const row = within(sheet).getByText('AMD Wraith Stealth').closest('li') as HTMLElement
+    expect(within(row).getByText('Vem na caixa')).toBeTruthy()
+    expect(within(row).queryByRole('link')).toBeNull()
+    expect(await within(sheet).findByText('R$ 1.785,63')).toBeTruthy()
   })
 
   it('valor baixo demais: diz quanto falta e mostra o PC mais barato', async () => {

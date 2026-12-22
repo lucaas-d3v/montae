@@ -21,7 +21,8 @@ pub struct BuildConfig<'a> {
     pub storage: Vec<&'a Component>,
     pub gpu: Option<&'a Component>,
     pub psu: &'a Component,
-    pub cooler: &'a Component,
+    /// `None` quando vale o cooler que vem na caixa do processador (`cpu.included_cooler`).
+    pub cooler: Option<&'a Component>,
     pub case: &'a Component,
     pub compatibility: CompatStatus,
     pub compatibility_notes: Vec<&'static str>,
@@ -63,7 +64,8 @@ impl<'a> BuildConfig<'a> {
         selected.extend(self.ram.iter().copied());
         selected.extend(self.storage.iter().copied());
         selected.extend(self.gpu);
-        selected.extend([self.cooler, self.case, self.psu]);
+        selected.extend(self.cooler);
+        selected.extend([self.case, self.psu]);
         selected
     }
 }

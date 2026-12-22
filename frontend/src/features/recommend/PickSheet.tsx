@@ -4,12 +4,13 @@ import type { BuildConfigOut, ComponentOut, PsuAdequacy } from '../../api/dto'
 import { offerHref } from '../../api/client'
 import { Icon } from '../../components/ui/Icon'
 import { formatDateBR } from '../../lib/dates'
+import { notIncluded } from '../../lib/extras'
 import { inSentence } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { importText, priceNotice } from '../catalog/price'
 import { psuText } from './psuReason'
-import { configNotices, configSummary, listText, pixTotal, sheetRows, wholeReais, type SheetRow } from './pickSummary'
+import { configNotices, configSummary, listText, pixTotal, sheetRows, storageGb, wholeReais, type SheetRow } from './pickSummary'
 import { configComponentIds } from './configHelpers'
 import { SwapOptions } from './SwapOptions'
 import styles from './PickSheet.module.css'
@@ -139,6 +140,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
   const left = total !== null && budgetCents !== null ? budgetCents - total : null
   const seenAt = oldestDate(rows)
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
+  const Subheading = headingLevel === 2 ? 'h3' : 'h4'
   const power = config.psu_assessment
   const notices = sample ? [] : configNotices(config)
 
@@ -206,6 +208,16 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
 
       {sample ? null : (
         <>
+          <section className={styles.extras}>
+            <Subheading>O que não entra nesta conta</Subheading>
+            <ul>
+              {notIncluded({ storageGb: storageGb(config), boardOwned: config.owned_component_ids.includes(config.motherboard.id) }).map((extra) => (
+                <li key={extra.label}>
+                  <strong>{extra.label}:</strong> {extra.text}
+                </li>
+              ))}
+            </ul>
+          </section>
           <p className={styles.checks}>
             {config.compatibility === 'confirmed' ? 'As fichas das peças confirmam que elas funcionam juntas. ' : null}
             {power.psu_watts !== null && power.required_watts > 0 && ENOUGH.includes(power.adequacy) ? psuText(power) : null}
@@ -229,6 +241,10 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
               {copied}
             </span>
           </div>
+          <p className={styles.next}>
+            {/* Página estática, fora do React Router. */}
+            As peças chegaram? <a href="/como-montar-pc">Veja como montar o PC</a>
+          </p>
           <p className={styles.fine}>
             {seenAt ? `Preços vistos nas lojas em ${formatDateBR(seenAt)}. Eles podem ter mudado. ` : ''}
             {pix && pix.withoutPix.length > 0 ? `No PIX, entram pelo preço normal, porque a loja não informa outro: ${pix.withoutPix.join(', ')}. ` : ''}

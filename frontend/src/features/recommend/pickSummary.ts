@@ -94,6 +94,13 @@ function capacity(components: readonly ComponentOut[]): string | null {
   return value ? `${value} GB` : null
 }
 
+/** Só SSD novo conta: o que a pessoa já tem, ela conhece. */
+export function storageGb(config: BuildConfigOut): number | null {
+  const owned = new Set(config.owned_component_ids)
+  const value = Number(config.storage.find((component) => !owned.has(component.id))?.specs['capacity_gb'])
+  return Number.isFinite(value) ? value : null
+}
+
 const AND_LIST = new Intl.ListFormat('pt-BR', { style: 'long', type: 'conjunction' })
 
 /** O que o próximo passo compra: "16 GB de RAM" ou "RX 580 8 GB e Ryzen 5 5500", do que mais pesa ao que menos pesa. */

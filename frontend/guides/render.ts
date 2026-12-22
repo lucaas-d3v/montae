@@ -1,6 +1,8 @@
 /** Páginas estáticas de busca, geradas no build a partir de guides.json (capturado do motor). */
+import { assemblyPage } from './assembly.ts'
 import { normalizeApiBase, offerUrl } from '../src/api/offerUrl.ts'
 import { AFFILIATE_DISCLOSURE } from '../src/features/catalog/affiliate.ts'
+import { notIncluded } from '../src/lib/extras.ts'
 import { checkText } from '../src/lib/labels.ts'
 import { biosNotice, lengthNotice } from '../src/lib/notices.ts'
 import { formatBRL } from '../src/lib/money.ts'
@@ -222,7 +224,7 @@ export function boardPages(data: GuidesData): SearchPage[] {
   }))
 }
 
-/** Todas as páginas de busca: uma por orçamento e uma por processador. */
+/** Todas as páginas de busca: uma por orçamento, a de montagem e uma por processador. */
 export function searchPages(data: GuidesData): SearchPage[] {
   const budgets = guidePages(data).map((page): SearchPage => ({
     slug: page.slug,
@@ -234,7 +236,7 @@ export function searchPages(data: GuidesData): SearchPage[] {
     body: (apiBase) => `
       <p>${escapeHtml(page.intro)}</p>${buildSection(page, apiBase)}`,
   }))
-  return [...budgets, ...boardPages(data)]
+  return [...budgets, assemblyPage, ...boardPages(data)]
 }
 
 export function guidePages(data: GuidesData): GuidePage[] {
@@ -292,7 +294,11 @@ function buildSection({ build, budgetCents }: GuidePage, apiBase: string): strin
         <p><a class="cta" href="/montar/orcamento?orcamento=${budgetCents}">Ver com os preços de agora</a></p>
       </section>
       <h2>Por que esta</h2>
-      <p>Conferimos soquete, a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga${build.gpuRecommendedPsuWatts !== null ? `, e o fabricante da placa de vídeo pede ${build.gpuRecommendedPsuWatts} W` : ''}. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da fonte a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>`
+      <p>Conferimos soquete, a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga${build.gpuRecommendedPsuWatts !== null ? `, e o fabricante da placa de vídeo pede ${build.gpuRecommendedPsuWatts} W` : ''}. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da fonte a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>
+      <h2>O que não entra nesta conta</h2>
+      <ul>${notIncluded().map((extra) => `
+        <li><strong>${escapeHtml(extra.label)}:</strong> ${escapeHtml(extra.text)}</li>`).join('')}
+      </ul>`
 }
 
 const TYPE_ARTICLES: Record<string, string> = { cpu: 'do processador', motherboard: 'da placa-mãe', ram: 'da memória', storage: 'do SSD', gpu: 'da placa de vídeo', cooler: 'do cooler', case: 'do gabinete', psu: 'da fonte' }

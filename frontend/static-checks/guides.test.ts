@@ -10,7 +10,8 @@ const catalog = read<{ prices: { id: string; component_id: string; price_cents: 
 const siteUrl = 'https://exemplo.test'
 const guides = guidePages(data)
 const pages = searchPages(data)
-const boards = pages.slice(guides.length)
+const boards = pages.filter((page) => page.slug.startsWith('placa-mae-para-'))
+const priced = pages.filter((page) => page.slug !== 'como-montar-pc')
 
 describe('páginas de busca', () => {
   it('existem só para valores com montagem própria', () => {
@@ -33,7 +34,7 @@ describe('páginas de busca', () => {
     }
   })
 
-  it.each(pages)('$slug tem metadados na URL configurada, data e links patrocinados', (guide) => {
+  it.each(pages)('$slug tem metadados na URL configurada', (guide) => {
     const page = new DOMParser().parseFromString(renderGuide(guide, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
     const url = `${siteUrl}/${guide.slug}`
     expect(page.title).toContain('Montaê')
@@ -42,6 +43,11 @@ describe('páginas de busca', () => {
     expect(page.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(url)
     expect(page.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(`${siteUrl}/og.png`)
     expect(page.querySelectorAll('h1')).toHaveLength(1)
+    expect(page.querySelector('script')).toBeNull()
+  })
+
+  it.each(priced)('$slug tem data e links patrocinados', (guide) => {
+    const page = new DOMParser().parseFromString(renderGuide(guide, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
     expect(page.querySelector('time')?.textContent).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
     expect(page.querySelector('a.cta')?.getAttribute('href')).toMatch(/^\/montar\/orcamento\?(orcamento=\d+|pecas=[a-z0-9-]+)$/)
     const offers = [...page.querySelectorAll('.parts a.store')]
@@ -50,7 +56,6 @@ describe('páginas de busca', () => {
       expect(offer.getAttribute('href')).toMatch(/^\/r\//)
       expect(offer.getAttribute('rel')).toBe('sponsored noopener')
     }
-    expect(page.querySelector('script')).toBeNull()
   })
 
   it('cada guia de orçamento tem um link de loja por peça', () => {

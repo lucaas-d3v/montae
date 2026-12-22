@@ -252,6 +252,36 @@
   color: var(--ink-soft);
 }
 
+.extras {
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--paper-line);
+  font-size: var(--text-sm);
+}
+
+.extras :is(h3, h4) {
+  font-size: var(--text-base);
+}
+
+.extras ul {
+  max-width: 70ch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.next {
+  font-size: var(--text-sm);
+}
+
+.next a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
 .checks {
   max-width: 62ch;
   font-size: var(--text-sm);
@@ -390,12 +420,29 @@
   .left,
   .swap,
   .swapToggle,
+  .next,
   .actions {
     display: none;
   }
 
   .store a {
     min-height: 0;
+  }
+
+  /* Em texto corrido, para a lista continuar em uma página. */
+  .extras {
+    padding-top: 2mm;
+    font-size: var(--text-xs);
+  }
+
+  .extras ul {
+    display: block;
+    max-width: none;
+    margin-top: 0;
+  }
+
+  .extras li {
+    display: inline;
   }
 
   .rows {

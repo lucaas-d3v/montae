@@ -112,6 +112,7 @@ regras **acima** da regra `/*`, porque vale a primeira que combina:
 | Source | Destination | Action |
 | --- | --- | --- |
 | `/pc-ate-*` | `/pc-ate-*.html` | Rewrite |
+| `/como-montar-pc` | `/como-montar-pc.html` | Rewrite |
 | `/placa-mae-para-*` | `/placa-mae-para-*.html` | Rewrite |
 | `/catalogo/*` | `/catalogo/*.html` | Rewrite |
 

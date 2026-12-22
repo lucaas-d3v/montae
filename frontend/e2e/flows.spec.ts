@@ -141,10 +141,10 @@ test.describe('Montagem por orçamento', () => {
     // O link sozinho refaz a lista.
     const url = page.url()
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
-    const total = await list.locator('strong').innerText()
+    const total = await list.locator('p > strong').innerText()
     await page.goto('/')
     await page.goto(url)
-    await expect(list.locator('strong')).toHaveText(total)
+    await expect(list.locator('p > strong')).toHaveText(total)
     await list.getByRole('button', { name: 'Editar na bancada' }).click()
     await expect(page).toHaveURL(/\/montar\/pecas$/)
     await expect(page.getByText('8/8 peças')).toBeVisible()
@@ -152,7 +152,7 @@ test.describe('Montagem por orçamento', () => {
 
   test('no PIX, o total, as lojas e a troca usam o preço à vista', async ({ page, request }) => {
     await page.goto('/montar/orcamento?orcamento=200000&opcao=cheapest')
-    const card = await sheet(page).locator('strong').innerText()
+    const card = await sheet(page).locator('p > strong').innerText()
     await page.getByRole('checkbox', { name: /^Vou pagar no PIX/ }).check()
     await expect(page).toHaveURL(/pagar=pix/)
     await page.getByRole('tab', { name: /Mais barato/ }).click()
@@ -160,7 +160,7 @@ test.describe('Montagem por orçamento', () => {
     const { components } = await realCatalog(request)
     const response = await request.post('/api/v1/mount/recommend', { data: { budget_cents: 200_000, pay_with_pix: true } })
     const config = (await response.json()).picks[0].config
-    await expect(sheet(page).locator('strong')).toContainText(brl(config.total_price_cents))
+    await expect(sheet(page).locator('p > strong')).toContainText(brl(config.total_price_cents))
     expect(card).not.toContain(brl(config.total_price_cents))
     // A soma das linhas é o total, e a loja é a da oferta escolhida.
     const psu = components.find((component) => component.id === config.psu.id)!
@@ -173,6 +173,14 @@ test.describe('Montagem por orçamento', () => {
     await sheet(page).getByRole('button', { name: /a mais/ }).first().click()
     await expect(page).toHaveURL(/\/montar\/lista\?.*pagar=pix/)
     await expect(page.getByRole('article', { name: 'Lista de compras' }).getByText('Total no PIX')).toBeVisible()
+  })
+
+  test('a lista diz o que fica fora da conta e leva ao guia de montagem', async ({ page }) => {
+    await page.goto('/montar/orcamento?orcamento=200000')
+    const extras = sheet(page).locator('section').filter({ has: page.getByRole('heading', { name: 'O que não entra nesta conta' }) })
+    for (const label of ['Frete:', 'Tela e acessórios:', 'Internet sem cabo:', 'Sistema:']) await expect(extras).toContainText(label)
+    await sheet(page).getByRole('link', { name: 'Veja como montar o PC' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Como montar um PC, passo a passo' })).toBeVisible()
   })
 
   test('imprimir leva só a lista de compras, em uma página', async ({ page }) => {

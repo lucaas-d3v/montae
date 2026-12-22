@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { CatalogResponse, ComponentOut, ComponentType } from '../../api/dto'
 import { Button } from '../../components/ui/Button'
@@ -7,7 +7,7 @@ import { Tabs, type TabItem } from '../../components/ui/Tabs'
 import { tabIds } from '../../components/ui/tabIds'
 import { CATEGORY_PLURAL } from '../../lib/labels'
 import { SLOT_ORDER } from '../../lib/ids'
-import { withParams } from '../../lib/url'
+import { readInt, withParams } from '../../lib/url'
 import { CatalogFilters } from './CatalogFilters'
 import { ComponentCard } from './ComponentCard'
 import { FILTER_PARAMS, activeFilterCount, applyCatalogQuery, readCatalogQuery, type CatalogCategory } from './filters'
@@ -24,21 +24,9 @@ interface CatalogBrowserProps {
 
 const CATEGORY_ORDER: readonly ComponentType[] = [...SLOT_ORDER, 'other']
 
-const ROW_BATCH = 24
-
-/**
- * Listas longas entram em lotes: a primeira pintura fica leve e o resto chega em transições, sem
- * bloquear a interação. Não é virtualização: ao final, todas as linhas estão no documento.
- */
-function useProgressiveRows(total: number): number {
-  const [rows, setRows] = useState(ROW_BATCH)
-  useEffect(() => {
-    if (rows >= total) return
-    const timer = setTimeout(() => startTransition(() => setRows((current) => current + ROW_BATCH)), 0)
-    return () => clearTimeout(timer)
-  }, [rows, total])
-  return rows
-}
+const PAGE_STEP = 12
+/** Quantas peças a lista mostra. Fica na URL para voltar de uma peça sem perder o lugar. */
+const SHOWN_PARAM = 'mostrar'
 
 /** Abas, busca, filtros e lista, com todo o estado na URL. */
 export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabel = 'Categorias de componentes' }: CatalogBrowserProps) {
@@ -62,17 +50,31 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
     [data.components, query.category],
   )
   const activeCount = activeFilterCount(query)
-  const visibleRows = useProgressiveRows(results.length)
+  const shown = Math.max(PAGE_STEP, readInt(params, SHOWN_PARAM) ?? PAGE_STEP)
+
+  // O botão some quando a lista acaba; o foco segue para a primeira peça nova em vez de se perder.
+  const listRef = useRef<HTMLUListElement>(null)
+  const focusRow = useRef<number | null>(null)
+  useEffect(() => {
+    if (focusRow.current === null) return
+    listRef.current?.children[focusRow.current]?.querySelector('a')?.focus({ preventScroll: true })
+    focusRow.current = null
+  }, [shown])
 
   const tabs: Array<TabItem<CatalogCategory>> = [
     ...(includeAll ? [{ id: 'all' as const, label: 'Todos', count: data.components.length }] : []),
     ...presentTypes.map((entry) => ({ id: entry.type, label: CATEGORY_PLURAL[entry.type], count: entry.count })),
   ]
 
+  // Outra busca, filtro ou ordem é outra lista: volta às primeiras peças.
   const update = (updates: Parameters<typeof withParams>[1]) => {
-    setParams((current) => withParams(current, updates), { replace: true })
+    setParams((current) => withParams(current, { ...updates, [SHOWN_PARAM]: null }), { replace: true })
   }
-  const clearFilters: Record<string, null> = { q: null, preco: null }
+  const showMore = () => {
+    focusRow.current = shown
+    setParams((current) => withParams(current, { [SHOWN_PARAM]: shown + PAGE_STEP }), { replace: true, preventScrollReset: true })
+  }
+  const clearFilters: Record<string, null> = { q: null, preco: null, [SHOWN_PARAM]: null }
   for (const param of FILTER_PARAMS) clearFilters[param] = null
 
   const ids = tabIds('catalogo', query.category)
@@ -109,13 +111,23 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
             actions={<Button onClick={() => update(clearFilters)}>Limpar filtros</Button>}
           />
         ) : (
-          <ul>
-            {results.slice(0, visibleRows).map((component) => (
-              <li key={component.id}>
-                <ComponentCard component={component} action={renderAction?.(component)} />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul ref={listRef}>
+              {results.slice(0, shown).map((component) => (
+                <li key={component.id}>
+                  <ComponentCard component={component} action={renderAction?.(component)} />
+                </li>
+              ))}
+            </ul>
+            {results.length > shown ? (
+              <div className={styles.more}>
+                <p className="num">
+                  Mostrando {shown} de {results.length}
+                </p>
+                <Button onClick={showMore}>Mostrar mais</Button>
+              </div>
+            ) : null}
+          </>
         )}
       </div>
     </div>

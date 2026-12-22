@@ -290,6 +290,51 @@ describe('Catálogo', () => {
     expect(location()).toContain('tipo=cpu')
   })
 
+  it('mostra 12 peças e revela mais 12 por vez, com a quantidade na URL e o foco na primeira nova', async () => {
+    stubApi()
+    renderRoute(<CatalogPage />, { path: '/catalogo' })
+    await screen.findByRole('tab', { name: /Todos/ })
+    const total = catalogFixture.components.length
+    expect(total).toBeGreaterThan(24)
+    expect(screen.getAllByRole('article')).toHaveLength(12)
+    expect(screen.getByText(`Mostrando 12 de ${total}`)).toBeTruthy()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar mais' }))
+    expect(screen.getAllByRole('article')).toHaveLength(24)
+    expect(location()).toBe('/catalogo?mostrar=24')
+    expect(document.activeElement).toBe(within(screen.getAllByRole('article')[12] as HTMLElement).getByRole('link'))
+
+    for (let shown = 24; shown < total; shown += 12) await userEvent.click(screen.getByRole('button', { name: 'Mostrar mais' }))
+    expect(screen.getAllByRole('article')).toHaveLength(total)
+    expect(screen.queryByRole('button', { name: 'Mostrar mais' })).toBeNull()
+  })
+
+  it('buscar, filtrar, ordenar ou trocar de aba volta às 12 primeiras e mantém o resto da URL', async () => {
+    stubApi()
+    renderRoute(<CatalogPage />, { path: '/catalogo', route: '/catalogo?preco=com&mostrar=24' })
+    await screen.findByRole('tab', { name: /Todos/ })
+    expect(screen.getAllByRole('article')).toHaveLength(24)
+    await userEvent.selectOptions(screen.getByLabelText('Ordenar por'), 'preco_asc')
+    await waitFor(() => expect(location()).toBe('/catalogo?preco=com&ordem=preco_asc'))
+    expect(screen.getAllByRole('article')).toHaveLength(12)
+  })
+
+  it.each(['abc', '0', '5'])('mostrar=%s na URL vale 12', async (value) => {
+    stubApi()
+    renderRoute(<CatalogPage />, { path: '/catalogo', route: `/catalogo?mostrar=${value}` })
+    await screen.findByRole('tab', { name: /Todos/ })
+    expect(screen.getAllByRole('article')).toHaveLength(12)
+  })
+
+  it('a busca acha peça que estava além das 12 primeiras', async () => {
+    stubApi()
+    renderRoute(<CatalogPage />, { path: '/catalogo' })
+    const last = catalogFixture.components[catalogFixture.components.length - 1]
+    if (!last) throw new Error('fixture vazia')
+    await userEvent.type(await screen.findByLabelText('Buscar'), last.id)
+    await waitFor(() => expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toContain(`/catalogo/${last.id}`))
+  })
+
   it('restaura os filtros a partir da URL', async () => {
     stubApi()
     renderRoute(<CatalogPage />, { path: '/catalogo', route: '/catalogo?tipo=psu&potencia=650&preco=com' })

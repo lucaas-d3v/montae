@@ -187,6 +187,29 @@ test.describe('Catálogo', () => {
     expect(await page.getByRole('article').allInnerTexts()).toEqual(before)
   })
 
+  test('mostra 12 peças por vez, e voltar de uma peça mantém o lugar na lista', async ({ page, request }) => {
+    const { catalog } = await realCatalog(request)
+    await page.goto('/catalogo')
+    const cards = page.getByRole('article')
+    await expect(cards).toHaveCount(12)
+    await page.getByRole('button', { name: 'Mostrar mais' }).click()
+    await expect(cards).toHaveCount(24)
+    await expect(page).toHaveURL(/\/catalogo\?mostrar=24$/)
+    await expect(cards.nth(12).getByRole('link')).toBeFocused()
+
+    const scrolled = await page.evaluate(() => window.scrollY)
+    await cards.nth(12).getByRole('link').click()
+    await expect(page.getByRole('heading', { name: 'Onde comprar' })).toBeVisible()
+    await page.goBack()
+    await expect(cards).toHaveCount(24)
+    // A rolagem é animada: espera ela chegar.
+    await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - scrolled)).toBeLessThan(200)
+
+    for (let shown = 24; shown < catalog.component_count; shown += 12) await page.getByRole('button', { name: 'Mostrar mais' }).click()
+    await expect(cards).toHaveCount(catalog.component_count)
+    await expect(page.getByRole('button', { name: 'Mostrar mais' })).toHaveCount(0)
+  })
+
   test('pesquisa sem resultado explica e permite limpar', async ({ page }) => {
     await page.goto('/catalogo?q=nao-existe-xyz')
     await expect(page.getByText('Nenhum componente com esses filtros')).toBeVisible()

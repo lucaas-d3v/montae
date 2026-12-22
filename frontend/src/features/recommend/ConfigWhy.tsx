@@ -134,7 +134,7 @@ function CompatChecks({ config }: { config: BuildConfigOut }) {
       {config.cpu_support ? (
         <p className={styles.note}>
           Processador conferido em {formatDateBR(config.cpu_support.checked_at)} na{' '}
-          <ExternalLink href={config.cpu_support.source_url}>{config.cpu_support.source === 'manufacturer' ? 'lista do fabricante da placa-mãe' : 'página da loja'}</ExternalLink>.
+          <ExternalLink href={config.cpu_support.source_url}>{config.cpu_support.source === 'store' ? 'página da loja' : config.cpu_support.bios_unlisted ? 'página do fabricante da placa-mãe' : 'lista do fabricante da placa-mãe'}</ExternalLink>.
         </p>
       ) : null}
       {boxedCoolerName(config) !== null && config.cpu.included_cooler ? (

@@ -14,7 +14,12 @@ import { ConfigCard } from './ConfigCard'
 const catalog = parseCatalogResponse(catalogFixture)
 const byId = new Map<string, ComponentOut>(catalog.components.map((component) => [component.id, component]))
 const recommended = parseRecommendResponse(recommendFixture).configs[0] as BuildConfigOut
-const withBios = parseRecommendResponse(recommendFixture).picks.find((pick) => pick.config.cpu_support?.min_bios)?.config as BuildConfigOut
+// A montagem recomendada muda com os preços, e nem toda placa exige versão da BIOS: o caso é montado aqui.
+const withBios: BuildConfigOut = {
+  ...recommended,
+  cpu_support: { cpu_id: recommended.cpu.id, status: 'supported', min_bios: 'F10', bios_unlisted: false, source: 'manufacturer', source_url: 'https://fabricante.exemplo/lista-de-cpus', checked_at: '2026-12-22' },
+  compatibility_checks: recommended.compatibility_checks.map((check) => (check.rule === 'cpu_motherboard' ? { ...check, code: 'cpu_supported_min_bios' } : check)),
+}
 // O preço muda a cada coleta do catálogo: o teste compara com a resposta do motor, e não com um número fixo.
 const TOTAL = formatBRL(recommended.total_price_cents ?? 0)
 const second = parseRecommendResponse(recommendFixture).configs[1] as BuildConfigOut
@@ -180,6 +185,12 @@ describe('Por que essas peças?', () => {
     setup(withBios, { expanded: true })
     expect(screen.getByText(new RegExp(`BIOS ${withBios.cpu_support?.min_bios} ou mais nova`))).toBeTruthy()
     expect(screen.getByRole('link', { name: /lista do fabricante da placa-mãe/ }).getAttribute('href')).toBe(withBios.cpu_support?.source_url)
+  })
+
+  it('sem versão da BIOS publicada, não chama a página do fabricante de lista', () => {
+    setup({ ...withBios, cpu_support: { ...withBios.cpu_support!, min_bios: null, bios_unlisted: true } }, { expanded: true })
+    expect(screen.getByRole('link', { name: /página do fabricante da placa-mãe/ })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: /lista do fabricante da placa-mãe/ })).toBeNull()
   })
 
   it('diz de onde veio o cooler da caixa e conta o consumo dele', () => {

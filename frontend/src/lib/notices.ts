@@ -1,8 +1,14 @@
 /**
- * Aviso de BIOS mínima, para quem nunca abriu um PC. `null` quando a lista da placa não exige versão.
+ * Aviso de BIOS, para quem nunca abriu um PC. `null` quando a lista da placa não exige versão.
+ * `bios_unlisted`: a placa aceita o processador, mas ninguém publica a partir de qual BIOS.
  * A placa que a pessoa já tem ela mesma confere; a que vai comprar, quem confirma é o vendedor.
  */
-export function biosNotice(support: { min_bios: string | null } | null, boardOwned = false): string | null {
+export function biosNotice(support: { min_bios: string | null; bios_unlisted: boolean } | null, boardOwned = false): string | null {
+  if (support?.bios_unlisted) {
+    return boardOwned
+      ? 'O fabricante da sua placa-mãe diz que ela aceita este processador, mas não informa a versão da BIOS. Se ela for antiga, o PC pode não ligar até atualizar.'
+      : 'O fabricante da placa-mãe não informa a partir de qual BIOS ela aceita este processador. Antes de comprar, pergunte ao vendedor se ela já liga com ele sem atualizar.'
+  }
   if (!support?.min_bios) return null
   const version = `a BIOS ${support.min_bios} ou mais nova`
   return boardOwned

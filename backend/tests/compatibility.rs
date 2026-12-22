@@ -48,6 +48,18 @@ fn cpu_motherboard_same_socket_without_support_data_is_unknown() {
     assert_eq!(result.code, "missing_cpu_support_data");
 }
 
+/// A placa aceita o processador, mas ninguém publica a BIOS: confirma, com um código próprio para o aviso.
+#[test]
+fn a_supported_cpu_without_a_published_bios_has_its_own_code() {
+    let cpu = on_platform("cpu1", Cpu, "AM4", Platform::AmdAm4);
+    let mut board = on_platform("mb1", Motherboard, "AM4", Platform::AmdAm4);
+    board.cpu_support = vec![support("cpu1", CpuSupportStatus::Supported, None)];
+    board.cpu_support[0].bios_unlisted = true;
+    let result = check_cpu_motherboard(Some(&cpu), Some(&board));
+    assert_eq!(result.status, CompatStatus::Confirmed);
+    assert_eq!(result.code, "cpu_supported_bios_unlisted");
+}
+
 #[test]
 fn cpu_motherboard_follows_the_board_support_list() {
     let cpu = on_platform("cpu1", Cpu, "AM4", Platform::AmdAm4);

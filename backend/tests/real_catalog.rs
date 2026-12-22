@@ -312,7 +312,7 @@ fn shipped_catalog_counts_at_2026_12_21_match_expected_4000_and_5000() {
 #[test]
 fn shipped_catalog_recommends_under_2000_at_2026_12_22() {
     let catalog = shipped();
-    let now = parse_utc_micros("2026-12-22T12:00:00-03:00").unwrap();
+    let now = parse_utc_micros("2026-12-22T19:00:00-03:00").unwrap();
     let rec_count = |budget| {
         generate_at(
             &catalog,
@@ -326,12 +326,10 @@ fn shipped_catalog_recommends_under_2000_at_2026_12_22() {
         .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
         .count()
     };
-    let budgets = [
-        169_000, 175_000, 180_000, 200_000, 300_000, 400_000, 500_000,
-    ];
+    let budgets = [80_000, 90_000, 150_000, 200_000, 300_000, 400_000, 500_000];
     assert_eq!(
         budgets.map(rec_count),
-        [0, 5, 15, 154, 4_126, 18_313, 23_175]
+        [0, 3, 114, 438, 7_002, 29_802, 37_035]
     );
 }
 

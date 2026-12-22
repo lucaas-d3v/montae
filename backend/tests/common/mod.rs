@@ -72,6 +72,7 @@ pub fn support(cpu_id: &str, status: CpuSupportStatus, min_bios: Option<&str>) -
         cpu_id: cpu_id.to_owned(),
         status,
         min_bios: min_bios.map(str::to_owned),
+        bios_unlisted: false,
         source: SupportSource::Manufacturer,
         source_url: "https://exemplo.com/lista-de-cpus".to_owned(),
         checked_at: "2026-12-22".to_owned(),

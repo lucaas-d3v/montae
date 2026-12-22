@@ -59,6 +59,8 @@ pub struct CpuSupport {
     pub status: CpuSupportStatus,
     /// Versão mínima da BIOS. `None` quando a fonte não exige uma.
     pub min_bios: Option<String>,
+    /// A fonte aceita o processador, mas não publica a partir de qual BIOS: quem compra precisa perguntar.
+    pub bios_unlisted: bool,
     pub source: SupportSource,
     pub source_url: String,
     /// Dia em que a fonte foi lida (`AAAA-MM-DD`).
@@ -235,6 +237,13 @@ impl Component {
             }
             if entry.min_bios.is_some() && entry.status != CpuSupportStatus::Supported {
                 return Err("min_bios only applies to a supported cpu".to_owned());
+            }
+            if entry.bios_unlisted
+                && (entry.min_bios.is_some() || entry.status != CpuSupportStatus::Supported)
+            {
+                return Err(
+                    "bios_unlisted only applies to a supported cpu without min_bios".to_owned(),
+                );
             }
         }
         for (field, value) in [

@@ -2,15 +2,16 @@
   "budgets": [
     {
       "budgetCents": 200000,
-      "recommended": 204,
+      "recommended": 224,
       "build": {
-        "totalCents": 174169,
+        "totalCents": 199479,
         "requiredWatts": 150,
         "gpuRecommendedPsuWatts": null,
         "psuWatts": 400,
         "boxedCooler": "AMD Wraith Stealth",
         "gpuLengthUnverified": null,
         "minBios": null,
+        "biosUnlisted": true,
         "parts": [
           {
             "id": "cpu-amd-ryzen-3-3200g",
@@ -28,11 +29,11 @@
             "type": "motherboard",
             "name": "PCYes B450",
             "pair": false,
-            "priceId": "mb-pcyes-b450-pcyb450-rz564-kabum",
-            "priceCents": 42990,
-            "pixPriceCents": null,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-22T05:07:33Z"
+            "priceId": "mb-pcyes-b450-pcyb450-rz564-terabyte",
+            "priceCents": 39999,
+            "pixPriceCents": 33999,
+            "store": "Terabyte",
+            "observedAt": "2026-12-22T21:04:00Z"
           },
           {
             "id": "ram-kingston-kvr32n22s8-8",
@@ -46,15 +47,15 @@
             "observedAt": "2026-12-22T03:39:18Z"
           },
           {
-            "id": "ssd-spectrum-warp-240g",
+            "id": "ssd-wd-green-480g",
             "type": "storage",
-            "name": "SSD Spectrum Warp 240 GB",
+            "name": "SSD WD Green 480 GB",
             "pair": false,
-            "priceId": "ssd-spectrum-warp-240g-kabum",
-            "priceCents": 21499,
-            "pixPriceCents": 21499,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-22T02:18:00Z"
+            "priceId": "ssd-wd-green-480g-amazon-brasil",
+            "priceCents": 49800,
+            "pixPriceCents": 47310,
+            "store": "Amazon Brasil",
+            "observedAt": "2026-12-22T04:00:31Z"
           },
           {
             "id": "case-squad-vault-sgno100",
@@ -83,15 +84,16 @@
     },
     {
       "budgetCents": 250000,
-      "recommended": 1718,
+      "recommended": 1764,
       "build": {
-        "totalCents": 240301,
+        "totalCents": 237310,
         "requiredWatts": 150,
         "gpuRecommendedPsuWatts": null,
         "psuWatts": 400,
         "boxedCooler": "AMD Wraith Stealth",
         "gpuLengthUnverified": null,
         "minBios": null,
+        "biosUnlisted": true,
         "parts": [
           {
             "id": "cpu-amd-ryzen-3-3200g",
@@ -109,11 +111,11 @@
             "type": "motherboard",
             "name": "PCYes B450",
             "pair": false,
-            "priceId": "mb-pcyes-b450-pcyb450-rz564-kabum",
-            "priceCents": 42990,
-            "pixPriceCents": null,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-22T05:07:33Z"
+            "priceId": "mb-pcyes-b450-pcyb450-rz564-terabyte",
+            "priceCents": 39999,
+            "pixPriceCents": 33999,
+            "store": "Terabyte",
+            "observedAt": "2026-12-22T21:04:00Z"
           },
           {
             "id": "ram-sgmax-sgm16gl2666cl21d",
@@ -164,9 +166,9 @@
     },
     {
       "budgetCents": 300000,
-      "recommended": 5801,
+      "recommended": 5904,
       "build": {
-        "totalCents": 298713,
+        "totalCents": 298602,
         "requiredWatts": 390,
         "gpuRecommendedPsuWatts": 500,
         "psuWatts": 600,
@@ -174,7 +176,8 @@
         "gpuLengthUnverified": {
           "max_length_mm": 250
         },
-        "minBios": "7C96v19",
+        "minBios": null,
+        "biosUnlisted": true,
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -188,15 +191,15 @@
             "observedAt": "2026-12-22T04:00:23Z"
           },
           {
-            "id": "mb-msi-a520m-a-pro",
+            "id": "mb-pcyes-b450-pcyb450-rz564",
             "type": "motherboard",
-            "name": "MSI A520M-A Pro",
+            "name": "PCYes B450",
             "pair": false,
-            "priceId": "mb-msi-a520m-a-pro-amazon-brasil",
-            "priceCents": 40110,
-            "pixPriceCents": 38065,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:45Z"
+            "priceId": "mb-pcyes-b450-pcyb450-rz564-terabyte",
+            "priceCents": 39999,
+            "pixPriceCents": 33999,
+            "store": "Terabyte",
+            "observedAt": "2026-12-22T21:04:00Z"
           },
           {
             "id": "ram-kingston-kvr32n22s8-8",
@@ -269,9 +272,9 @@
     },
     {
       "budgetCents": 400000,
-      "recommended": 26094,
+      "recommended": 26206,
       "build": {
-        "totalCents": 369444,
+        "totalCents": 369333,
         "requiredWatts": 390,
         "gpuRecommendedPsuWatts": 500,
         "psuWatts": 600,
@@ -279,7 +282,8 @@
         "gpuLengthUnverified": {
           "max_length_mm": 250
         },
-        "minBios": "7C96v19",
+        "minBios": null,
+        "biosUnlisted": true,
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -293,15 +297,15 @@
             "observedAt": "2026-12-22T04:00:23Z"
           },
           {
-            "id": "mb-msi-a520m-a-pro",
+            "id": "mb-pcyes-b450-pcyb450-rz564",
             "type": "motherboard",
-            "name": "MSI A520M-A Pro",
+            "name": "PCYes B450",
             "pair": false,
-            "priceId": "mb-msi-a520m-a-pro-amazon-brasil",
-            "priceCents": 40110,
-            "pixPriceCents": 38065,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:45Z"
+            "priceId": "mb-pcyes-b450-pcyb450-rz564-terabyte",
+            "priceCents": 39999,
+            "pixPriceCents": 33999,
+            "store": "Terabyte",
+            "observedAt": "2026-12-22T21:04:00Z"
           },
           {
             "id": "ram-sgmax-sgm16gl2666cl21d",
@@ -374,15 +378,16 @@
     },
     {
       "budgetCents": 600000,
-      "recommended": 36806,
+      "recommended": 36885,
       "build": {
-        "totalCents": 596143,
+        "totalCents": 596032,
         "requiredWatts": 299,
         "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
         "boxedCooler": null,
         "gpuLengthUnverified": null,
-        "minBios": "7C96v19",
+        "minBios": null,
+        "biosUnlisted": true,
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -396,15 +401,15 @@
             "observedAt": "2026-12-22T04:00:23Z"
           },
           {
-            "id": "mb-msi-a520m-a-pro",
+            "id": "mb-pcyes-b450-pcyb450-rz564",
             "type": "motherboard",
-            "name": "MSI A520M-A Pro",
+            "name": "PCYes B450",
             "pair": false,
-            "priceId": "mb-msi-a520m-a-pro-amazon-brasil",
-            "priceCents": 40110,
-            "pixPriceCents": 38065,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:45Z"
+            "priceId": "mb-pcyes-b450-pcyb450-rz564-terabyte",
+            "priceCents": 39999,
+            "pixPriceCents": 33999,
+            "store": "Terabyte",
+            "observedAt": "2026-12-22T21:04:00Z"
           },
           {
             "id": "ram-sgmax-sgm16gl2666cl21d",
@@ -479,13 +484,14 @@
       "budgetCents": 800000,
       "recommended": 56709,
       "build": {
-        "totalCents": 697679,
+        "totalCents": 697568,
         "requiredWatts": 338,
         "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
         "boxedCooler": null,
         "gpuLengthUnverified": null,
-        "minBios": "7C96v19",
+        "minBios": null,
+        "biosUnlisted": true,
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -499,15 +505,15 @@
             "observedAt": "2026-12-22T04:00:23Z"
           },
           {
-            "id": "mb-msi-a520m-a-pro",
+            "id": "mb-pcyes-b450-pcyb450-rz564",
             "type": "motherboard",
-            "name": "MSI A520M-A Pro",
+            "name": "PCYes B450",
             "pair": false,
-            "priceId": "mb-msi-a520m-a-pro-amazon-brasil",
-            "priceCents": 40110,
-            "pixPriceCents": 38065,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:45Z"
+            "priceId": "mb-pcyes-b450-pcyb450-rz564-terabyte",
+            "priceCents": 39999,
+            "pixPriceCents": 33999,
+            "store": "Terabyte",
+            "observedAt": "2026-12-22T21:04:00Z"
           },
           {
             "id": "ram-sgmax-sgm16gl2666cl21d",
@@ -588,6 +594,23 @@
       "integratedGraphics": false,
       "boards": [
         {
+          "id": "mb-pcyes-b450-pcyb450-rz564",
+          "type": "motherboard",
+          "name": "PCYes B450",
+          "pair": false,
+          "priceId": "mb-pcyes-b450-pcyb450-rz564-terabyte",
+          "priceCents": 39999,
+          "pixPriceCents": 33999,
+          "store": "Terabyte",
+          "observedAt": "2026-12-22T21:04:00Z",
+          "memory": "DDR4",
+          "minBios": null,
+          "biosUnlisted": true,
+          "source": "manufacturer",
+          "sourceUrl": "https://www.pcyes.com.br/placa-mae-pcyes-b450-am4-ddr4-m2-nvme-micro-atx-pcyb450rz564-270436",
+          "checkedAt": "2026-12-22"
+        },
+        {
           "id": "mb-msi-a520m-a-pro",
           "type": "motherboard",
           "name": "MSI A520M-A Pro",
@@ -599,24 +622,9 @@
           "observedAt": "2026-12-22T04:00:45Z",
           "memory": "DDR4",
           "minBios": "7C96v19",
+          "biosUnlisted": false,
           "source": "manufacturer",
           "sourceUrl": "https://www.msi.com/Motherboard/A520M-A-PRO/support#cpu",
-          "checkedAt": "2026-12-22"
-        },
-        {
-          "id": "mb-pcyes-b450-pcyb450-rz564",
-          "type": "motherboard",
-          "name": "PCYes B450",
-          "pair": false,
-          "priceId": "mb-pcyes-b450-pcyb450-rz564-kabum",
-          "priceCents": 42990,
-          "pixPriceCents": null,
-          "store": "KaBuM!",
-          "observedAt": "2026-12-22T05:07:33Z",
-          "memory": "DDR4",
-          "minBios": null,
-          "source": "manufacturer",
-          "sourceUrl": "https://www.pcyes.com.br/placa-mae-pcyes-b450-am4-ddr4-m2-nvme-micro-atx-pcyb450rz564-270436",
           "checkedAt": "2026-12-22"
         },
         {
@@ -628,9 +636,10 @@
           "priceCents": 47058,
           "pixPriceCents": 39999,
           "store": "Terabyte",
-          "observedAt": "2026-12-22T06:53:00Z",
+          "observedAt": "2026-12-22T21:04:00Z",
           "memory": "DDR4",
           "minBios": null,
+          "biosUnlisted": false,
           "source": "manufacturer",
           "sourceUrl": "https://www.aorus.com/ph/motherboards/a520m-k-v2-rev-10/support/cpu-support",
           "checkedAt": "2026-12-22"
@@ -647,6 +656,7 @@
           "observedAt": "2026-12-20T15:46:23Z",
           "memory": "DDR4",
           "minBios": "2423",
+          "biosUnlisted": false,
           "source": "manufacturer",
           "sourceUrl": "https://www.asus.com/Motherboards-Components/Motherboards/All-series/PRIME-B550M-A/HelpDesk_CPU/",
           "checkedAt": "2026-12-22"
@@ -673,6 +683,7 @@
           "observedAt": "2026-12-20T15:46:27Z",
           "memory": "DDR5",
           "minBios": "7E28vA0",
+          "biosUnlisted": false,
           "source": "manufacturer",
           "sourceUrl": "https://www.msi.com/Motherboard/PRO-B650M-B/support#cpu",
           "checkedAt": "2026-12-22"
@@ -699,6 +710,7 @@
           "observedAt": "2026-12-20T15:46:27Z",
           "memory": "DDR5",
           "minBios": "7E28vA6",
+          "biosUnlisted": false,
           "source": "manufacturer",
           "sourceUrl": "https://www.msi.com/Motherboard/PRO-B650M-B/support#cpu",
           "checkedAt": "2026-12-22"
@@ -718,13 +730,14 @@
           "type": "motherboard",
           "name": "PCYes B450",
           "pair": false,
-          "priceId": "mb-pcyes-b450-pcyb450-rz564-kabum",
-          "priceCents": 42990,
-          "pixPriceCents": null,
-          "store": "KaBuM!",
-          "observedAt": "2026-12-22T05:07:33Z",
+          "priceId": "mb-pcyes-b450-pcyb450-rz564-terabyte",
+          "priceCents": 39999,
+          "pixPriceCents": 33999,
+          "store": "Terabyte",
+          "observedAt": "2026-12-22T21:04:00Z",
           "memory": "DDR4",
           "minBios": null,
+          "biosUnlisted": true,
           "source": "store",
           "sourceUrl": "https://www.kabum.com.br/produto/1087532/-placa-mae-gamer-pcyes-b450-m-atx-amd-am4-ddr4-nvme-m-2-black",
           "checkedAt": "2026-12-22"
@@ -738,9 +751,10 @@
           "priceCents": 47058,
           "pixPriceCents": 39999,
           "store": "Terabyte",
-          "observedAt": "2026-12-22T06:53:00Z",
+          "observedAt": "2026-12-22T21:04:00Z",
           "memory": "DDR4",
           "minBios": null,
+          "biosUnlisted": false,
           "source": "manufacturer",
           "sourceUrl": "https://www.aorus.com/ph/motherboards/a520m-k-v2-rev-10/support/cpu-support",
           "checkedAt": "2026-12-22"
@@ -780,6 +794,7 @@
           "observedAt": "2026-12-22T05:06:00Z",
           "memory": "DDR4",
           "minBios": null,
+          "biosUnlisted": false,
           "source": "store",
           "sourceUrl": "https://www.kabum.com.br/produto/692458/placa-mae-husky-nexus-h610-lga-1700-12-13-gen-m-2-nvme-sata-ddr4-3200mhz-micro-atx-hdmi-vga-hpm610",
           "checkedAt": "2026-12-22"
@@ -796,6 +811,7 @@
           "observedAt": "2026-12-22T05:06:00Z",
           "memory": "DDR4",
           "minBios": null,
+          "biosUnlisted": false,
           "source": "manufacturer",
           "sourceUrl": "https://www.gigabyte.com/Motherboard/H610M-K-DDR4-rev-10/sp",
           "checkedAt": "2026-12-22"
@@ -827,7 +843,7 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 532673,
+          "totalCents": 529682,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -855,7 +871,7 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 507085,
+          "totalCents": 504094,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -885,7 +901,7 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 605908,
+          "totalCents": 602917,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RTX 5060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -913,7 +929,7 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 532673,
+          "totalCents": 529682,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -943,7 +959,7 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 605908,
+          "totalCents": 602917,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RTX 5060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -971,7 +987,7 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 507085,
+          "totalCents": 504094,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1001,7 +1017,7 @@
         "tier": 7,
         "basis": "Geração RTX 30, com 170 W e 12 GB. Fica abaixo da RTX 4060 nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 601202,
+          "totalCents": 598211,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RTX 3060 12 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1029,7 +1045,7 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 532673,
+          "totalCents": 529682,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1059,7 +1075,7 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 507085,
+          "totalCents": 504094,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1086,7 +1102,7 @@
         "tier": 4,
         "basis": "Placa intermediária de 2017, com 185 W e 8 GB",
         "pc": {
-          "totalCents": 277673,
+          "totalCents": 274682,
           "cpu": "Ryzen 3 3200G",
           "gpu": "Vinik RX 580 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1118,7 +1134,7 @@
         "tier": 3,
         "basis": "4 núcleos Zen+ até 4,0 GHz, com 4 MB de cache L3 e vídeo integrado Radeon Vega 8",
         "pc": {
-          "totalCents": 169570,
+          "totalCents": 166579,
           "cpu": "Ryzen 3 3200G",
           "gpu": null,
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1180,7 +1196,7 @@
         "tier": 6,
         "basis": "6 núcleos Zen 3 até 4,2 GHz, com 16 MB de cache L3",
         "pc": {
-          "totalCents": 253156,
+          "totalCents": 253045,
           "cpu": "Ryzen 5 5500",
           "gpu": "PCYES RX 550 4 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1210,7 +1226,7 @@
         "tier": 3,
         "basis": "4 núcleos Zen+ até 4,0 GHz, com 4 MB de cache L3 e vídeo integrado Radeon Vega 8",
         "pc": {
-          "totalCents": 169570,
+          "totalCents": 166579,
           "cpu": "Ryzen 3 3200G",
           "gpu": null,
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1242,7 +1258,7 @@
         "tier": 6,
         "basis": "6 núcleos Zen 3 até 4,2 GHz, com 16 MB de cache L3",
         "pc": {
-          "totalCents": 253156,
+          "totalCents": 253045,
           "cpu": "Ryzen 5 5500",
           "gpu": "PCYES RX 550 4 GB",
           "ram": "Kingston 8 GB DDR4 3200",

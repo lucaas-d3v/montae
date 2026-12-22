@@ -315,6 +315,7 @@ function parseCpuSupport(value: unknown, path: string): CpuSupport | null {
     cpu_id: str(o, 'cpu_id', path),
     status: cpuSupportStatus(o, 'status', path),
     min_bios: optStr(o, 'min_bios', path),
+    bios_unlisted: bool(o, 'bios_unlisted', path),
     source: supportSource(o, 'source', path),
     source_url: str(o, 'source_url', path),
     checked_at: str(o, 'checked_at', path),

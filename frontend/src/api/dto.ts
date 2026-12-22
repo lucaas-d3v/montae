@@ -179,6 +179,8 @@ export interface CpuSupport {
   status: CpuSupportStatus
   /** Versão mínima da BIOS; `null` quando a lista não exige uma. */
   min_bios: string | null
+  /** A fonte aceita o processador, mas não publica a partir de qual BIOS. */
+  bios_unlisted: boolean
   source: SupportSource
   source_url: string
   checked_at: string

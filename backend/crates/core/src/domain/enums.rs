@@ -64,6 +64,23 @@ string_enum!(
     }
 );
 
+string_enum!(
+    /// O que a lista de processadores de uma placa-mãe diz sobre um processador.
+    CpuSupportStatus {
+        Supported => "supported",
+        BetaBiosOnly => "beta_bios_only",
+        NotListed => "not_listed",
+    }
+);
+
+string_enum!(
+    /// Quem publicou o dado. Uma lista do fabricante vale mais que a ficha de um anúncio.
+    SupportSource {
+        Manufacturer => "manufacturer",
+        Store => "store",
+    }
+);
+
 /// Validade de um preço no instante consultado. A ordem vai da melhor para a pior situação, para
 /// que o maior valor represente o preço mais antigo de uma montagem.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]

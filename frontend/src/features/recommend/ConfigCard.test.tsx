@@ -56,8 +56,8 @@ describe('ConfigCard', () => {
     setup(recommended)
     expect(screen.getByRole('article', { name: 'Opção 1' })).toBeTruthy()
     expect(screen.getByText('OPÇÃO 01')).toBeTruthy()
-    expect(screen.getByText('R$ 1.784,60')).toBeTruthy()
-    expect(screen.getByText('Sobram R$ 3.215,40 do orçamento')).toBeTruthy()
+    expect(screen.getByText('R$ 2.621,49')).toBeTruthy()
+    expect(screen.getByText('Sobram R$ 2.378,51 do orçamento')).toBeTruthy()
   })
 
   it('mostra os oito slots e os três estados independentes', () => {
@@ -73,7 +73,7 @@ describe('ConfigCard', () => {
   it('o preço de cada peça vem do catálogo e fica ausente sem ele', () => {
     setup(recommended, { catalogById: new Map() })
     expect(screen.queryByText(/KaBuM!|Amazon Brasil/)).toBeNull()
-    expect(screen.getByText('R$ 1.784,60')).toBeTruthy()
+    expect(screen.getByText('R$ 2.621,49')).toBeTruthy()
   })
 
   it('cada peça diz se estava indisponível ou sem estoque informado', () => {
@@ -96,7 +96,7 @@ describe('ConfigCard', () => {
     setup({ ...recommended, total_price_cents: null, known_subtotal_cents: 120_000, financial_status: 'indeterminate' })
     expect(screen.getAllByText('Custo indeterminado').length).toBeGreaterThan(0)
     expect(screen.getByText('Subtotal conhecido: R$ 1.200,00')).toBeTruthy()
-    expect(screen.queryByText('R$ 1.784,60')).toBeNull()
+    expect(screen.queryByText('R$ 2.621,49')).toBeNull()
   })
 
   it('sem GPU, explica que o processador tem vídeo integrado', () => {
@@ -162,15 +162,20 @@ describe('Por que essas peças?', () => {
     expect(screen.getByText(assessment.method)).toBeTruthy()
     expect(screen.getByText(`${assessment.code}: ${assessment.reason}`)).toBeTruthy()
     expect(screen.getByText(`${assessment.required_watts} W exigidos de ${assessment.psu_watts} W nominais`)).toBeTruthy()
-    expect(screen.getByText(`${assessment.published_watts} W`)).toBeTruthy()
-    expect(screen.getByText(`${assessment.allowance_watts} W`)).toBeTruthy()
+    for (const watts of [assessment.published_watts, assessment.allowance_watts]) expect(screen.getAllByText(`${watts} W`).length).toBeGreaterThan(0)
     expect(screen.getAllByText('estimativa do modelo').length).toBeGreaterThan(0)
     expect(screen.getAllByText('valor publicado').length).toBeGreaterThan(0)
   })
 
   it('explica cada verificação em português', () => {
     setup(recommended, { expanded: true })
-    expect(screen.getByText('O socket do processador e o da placa-mãe são iguais.')).toBeTruthy()
+    expect(screen.getByText('O processador está na lista da placa-mãe, a partir de uma versão da BIOS.')).toBeTruthy()
+  })
+
+  it('mostra a BIOS mínima e a fonte da conferência do processador', () => {
+    setup(recommended, { expanded: true })
+    expect(screen.getByText(new RegExp(`BIOS ${recommended.cpu_support?.min_bios} ou mais nova`))).toBeTruthy()
+    expect(screen.getByRole('link', { name: /lista do fabricante da placa-mãe/ }).getAttribute('href')).toBe(recommended.cpu_support?.source_url)
   })
 
   it('código desconhecido cai no texto da API', () => {
@@ -228,7 +233,7 @@ describe('CompareView', () => {
     expect(screen.getByText('Duas configurações lado a lado')).toBeTruthy()
     expect(screen.getByText('OPÇÃO 01')).toBeTruthy()
     expect(screen.getByText('OPÇÃO 02')).toBeTruthy()
-    expect(screen.getByText('R$ 1.784,60')).toBeTruthy()
+    expect(screen.getByText('R$ 2.621,49')).toBeTruthy()
     for (const title of ['Preço total', 'Em relação ao orçamento', 'Compatibilidade', 'Adequação da fonte', 'Estado financeiro', 'Processador', 'Placa-mãe', 'Memória RAM', 'Armazenamento', 'Placa de vídeo', 'Cooler', 'Gabinete', 'Fonte']) {
       expect(screen.getByRole('columnheader', { name: new RegExp(`^${title}`) })).toBeTruthy()
     }

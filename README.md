@@ -81,16 +81,18 @@ Com o backend no ar, a documentação interativa fica em <http://127.0.0.1:8080/
   e total dentro do orçamento. As demais aparecem com ressalva e o motivo.
 - Dinheiro é sempre centavo inteiro. Preço ausente nunca vira zero.
 - Preço com mais de 7 dias ganha aviso. Com mais de 30, a peça deixa de ser recomendada.
-- O motor confere soquete, tipo de memória, soquete e capacidade do cooler, formato da placa-mãe no gabinete e
+- O motor confere soquete, a lista de processadores da placa-mãe (com a BIOS mínima), altura do cooler no gabinete, tipo
+  de memória, soquete e capacidade do cooler, formato da placa-mãe no gabinete e
   interface da placa de vídeo.
 - A potência da fonte é uma **estimativa** com 30% de folga, não uma medição.
 
-Em 2026-12-22, o PC mais barato recomendado custava R$ 3.513,46.
+Em 2026-12-22, o PC mais barato recomendado custava R$ 2.621,49.
 
 ## O que ele ainda não confere
 
-- **Tamanho das peças.** Há montagem recomendada com cooler mais alto do que o gabinete aceita (B11).
-- **Versão da BIOS.** A placa pode precisar de atualização para aceitar o processador (B12).
+- **Tamanho da placa de vídeo e da fonte** no gabinete (B18).
+- **Placas X99:** nenhuma tem lista de processadores com fonte, então aparecem como não confirmadas e ficam fora das
+  recomendações (B19).
 - Canais de memória, altura da memória e tipo de conexão do SSD.
 
 A lista completa, com provas, está em `docs/BACKLOG.md` e `docs/process/AUDITORIA_2026-12-22.md`.

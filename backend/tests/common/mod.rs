@@ -5,8 +5,10 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Request, StatusCode};
 use montador_backend::catalog::{Catalog, CatalogParts};
-use montador_backend::domain::component::{Component, Specs};
-use montador_backend::domain::enums::{ComponentType, Currency, Platform};
+use montador_backend::domain::component::{Component, CpuSupport, Specs};
+use montador_backend::domain::enums::{
+    ComponentType, CpuSupportStatus, Currency, Platform, SupportSource,
+};
 use montador_backend::domain::price::PriceRecord;
 use tower::ServiceExt;
 
@@ -65,8 +67,58 @@ pub fn make_price_in(id: &str, cents: u64, currency: Currency) -> PriceRecord {
     price
 }
 
+pub fn support(cpu_id: &str, status: CpuSupportStatus, min_bios: Option<&str>) -> CpuSupport {
+    CpuSupport {
+        cpu_id: cpu_id.to_owned(),
+        status,
+        min_bios: min_bios.map(str::to_owned),
+        source: SupportSource::Manufacturer,
+        source_url: "https://exemplo.com/lista-de-cpus".to_owned(),
+        checked_at: "2026-12-22".to_owned(),
+    }
+}
+
+/// Completa os dados que o motor exige e que não são o assunto da maioria dos testes: a lista de
+/// processadores de cada placa sem lista e as medidas de cooler e gabinete sem medida.
+pub fn complete_fit_data(components: &mut [Component]) {
+    let cpus: Vec<Component> = components
+        .iter()
+        .filter(|c| c.component_type == ComponentType::Cpu)
+        .cloned()
+        .collect();
+    let with_default = |component: &mut Component, key: &str, value: &str| {
+        if component.specs.get(key).is_none() {
+            component.specs = component
+                .specs
+                .iter()
+                .chain([(key, value)])
+                .map(|(k, v)| (k.to_owned(), v.to_owned()))
+                .collect();
+        }
+    };
+    for component in components {
+        match component.component_type {
+            ComponentType::Motherboard if component.cpu_support.is_empty() => {
+                component.cpu_support = cpus
+                    .iter()
+                    .filter(|cpu| {
+                        (cpu.socket.is_some() && component.socket.is_some())
+                            || (cpu.platform != Platform::Unknown
+                                && component.platform != Platform::Unknown)
+                    })
+                    .map(|cpu| support(&cpu.id, CpuSupportStatus::Supported, None))
+                    .collect();
+            }
+            ComponentType::Cooler => with_default(component, "height_mm", "100"),
+            ComponentType::Case => with_default(component, "max_cooler_height_mm", "160"),
+            _ => {}
+        }
+    }
+}
+
 /// A janela larga mantém atuais os preços sintéticos de 2024.
-pub fn make_catalog(components: Vec<Component>, prices: Vec<PriceRecord>) -> Catalog {
+pub fn make_catalog(mut components: Vec<Component>, prices: Vec<PriceRecord>) -> Catalog {
+    complete_fit_data(&mut components);
     Catalog::new(CatalogParts {
         components,
         prices,
@@ -203,6 +255,7 @@ impl Standard {
             .map(|&(id, cents)| make_price_in(id, cents, self.price_currency))
             .collect();
         prices.extend(self.extra_prices);
+        complete_fit_data(&mut components);
         (components, prices)
     }
 }

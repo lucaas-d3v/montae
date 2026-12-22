@@ -6,6 +6,7 @@ import {
   CATALOG_STATES,
   COMPAT_STATUSES,
   COMPONENT_TYPES,
+  CPU_SUPPORT_STATUSES,
   CURRENCIES,
   FINANCIAL_STATUSES,
   OFFER_ORIGINS,
@@ -15,11 +16,13 @@ import {
   PRICE_FRESHNESS,
   PSU_ADEQUACIES,
   RECOMMENDATION_STATUSES,
+  SUPPORT_SOURCES,
   type ApiErrorBody,
   type BuildConfigOut,
   type CatalogInfoOut,
   type CatalogResponse,
   type ComponentOut,
+  type CpuSupport,
   type HealthResponse,
   type MountCheckResponse,
   type MountRecommendResponse,
@@ -144,6 +147,8 @@ const optCurrency = optEnumOf(CURRENCIES)
 const compatStatus = enumOf(COMPAT_STATUSES)
 const optCompatStatus = optEnumOf(COMPAT_STATUSES)
 const psuAdequacy = enumOf(PSU_ADEQUACIES)
+const cpuSupportStatus = enumOf(CPU_SUPPORT_STATUSES)
+const supportSource = enumOf(SUPPORT_SOURCES)
 const recommendationStatus = enumOf(RECOMMENDATION_STATUSES)
 const pickKind = enumOf(PICK_KINDS)
 const financialStatus = enumOf(FINANCIAL_STATUSES)
@@ -252,6 +257,20 @@ function parseRuleCheck(value: unknown, path: string): RuleCheck {
   }
 }
 
+/** Ausente em backend antigo vale `null`: sem dado, sem aviso. */
+function parseCpuSupport(value: unknown, path: string): CpuSupport | null {
+  if (value === null || value === undefined) return null
+  const o = obj(value, path)
+  return {
+    cpu_id: str(o, 'cpu_id', path),
+    status: cpuSupportStatus(o, 'status', path),
+    min_bios: optStr(o, 'min_bios', path),
+    source: supportSource(o, 'source', path),
+    source_url: str(o, 'source_url', path),
+    checked_at: str(o, 'checked_at', path),
+  }
+}
+
 function parseEstimate(value: unknown, path: string): PowerComponentEstimate {
   const o = obj(value, path)
   return {
@@ -291,6 +310,7 @@ export function parseCheckResponse(value: unknown): MountCheckResponse {
   return {
     compatibility: optCompatStatus(o, 'compatibility', path),
     compatibility_checks: arr(o, 'compatibility_checks', path, parseRuleCheck),
+    cpu_support: parseCpuSupport(o['cpu_support'], `${path}.cpu_support`),
     missing_component_types: arr(o, 'missing_component_types', path, (entry, itemPath) => componentType({ entry }, 'entry', itemPath)),
     psu_assessment: psu === null || psu === undefined ? null : parsePowerAssessment(psu, `${path}.psu_assessment`),
     spec_conflict_component_ids: strArray(o, 'spec_conflict_component_ids', path),
@@ -313,6 +333,7 @@ export function parseBuildConfig(value: unknown, path = 'config'): BuildConfigOu
     compatibility: compatStatus(o, 'compatibility', path),
     compatibility_notes: strArray(o, 'compatibility_notes', path),
     compatibility_checks: arr(o, 'compatibility_checks', path, parseRuleCheck),
+    cpu_support: parseCpuSupport(o['cpu_support'], `${path}.cpu_support`),
     psu_adequacy: psuAdequacy(o, 'psu_adequacy', path),
     psu_assessment: parsePowerAssessment(o['psu_assessment'], `${path}.psu_assessment`),
     recommendation_status: recommendationStatus(o, 'recommendation_status', path),

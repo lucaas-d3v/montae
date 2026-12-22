@@ -141,6 +141,21 @@
   text-decoration-thickness: 2px;
 }
 
+.notice {
+  display: flex;
+  gap: var(--space-3);
+  max-width: 70ch;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--ink-warning);
+  font-size: var(--text-sm);
+}
+
+.notice svg {
+  flex: none;
+  margin-top: 0.15em;
+  color: var(--ink-warning);
+}
+
 .totals {
   display: flex;
   flex-direction: column;

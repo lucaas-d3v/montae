@@ -16,7 +16,7 @@ use crate::compatibility::power::{
     psu_wattage,
 };
 use crate::compatibility::rules::{
-    check_case, check_cooler, check_cpu_motherboard, check_gpu, check_ram,
+    check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu, check_ram,
     cpu_has_integrated_graphics,
 };
 use crate::domain::compat::{CompatResult, RuleCheck};
@@ -396,6 +396,8 @@ struct Space<'a> {
     psus: Vec<(Part<'a>, PsuWattage)>,
     ram_checks: Vec<Vec<CompatResult>>,
     case_checks: Vec<Vec<CompatResult>>,
+    /// Por cooler e, dentro dele, por gabinete.
+    cooler_case_checks: Vec<Vec<CompatResult>>,
     /// A placa de vídeo foi fixada: entra na montagem mesmo com CPU que documenta iGPU.
     gpu_pinned: bool,
 }
@@ -474,6 +476,15 @@ impl<'a> Space<'a> {
                     .collect()
             })
             .collect();
+        let cooler_case_checks = coolers
+            .iter()
+            .map(|cooler| {
+                cases
+                    .iter()
+                    .map(|case| check_cooler_case(Some(cooler.component), Some(case.component)))
+                    .collect()
+            })
+            .collect();
         Self {
             cpus,
             storages,
@@ -485,6 +496,7 @@ impl<'a> Space<'a> {
             cases,
             ram_checks,
             case_checks,
+            cooler_case_checks,
             gpu_pinned,
         }
     }
@@ -593,11 +605,12 @@ impl<'a> Space<'a> {
                         }
                         for storage in self.storages.iter().filter(|part| pass.admits(part)) {
                             let storage_outside = ram_outside || !storage.recommendable;
-                            for (cooler, cooler_check) in self
+                            for ((cooler, cooler_check), fits) in self
                                 .coolers
                                 .iter()
                                 .zip(&cooler_checks)
-                                .filter(|(part, _)| pass.admits(part))
+                                .zip(&self.cooler_case_checks)
+                                .filter(|((part, _), _)| pass.admits(part))
                             {
                                 let cooler_outside = storage_outside || !cooler.recommendable;
                                 if cooler_check.status == CompatStatus::Incompatible {
@@ -606,16 +619,20 @@ impl<'a> Space<'a> {
                                     }
                                     continue;
                                 }
-                                for (case, case_check) in self
+                                for ((case, case_check), height_check) in self
                                     .cases
                                     .iter()
                                     .zip(&self.case_checks[board_index])
-                                    .filter(|(part, _)| pass.admits(part))
+                                    .zip(fits)
+                                    .filter(|((part, _), _)| pass.admits(part))
                                 {
                                     let case_outside = cooler_outside || !case.recommendable;
-                                    if case_check.status == CompatStatus::Incompatible {
+                                    if let Some(check) = [case_check, height_check]
+                                        .into_iter()
+                                        .find(|check| check.status == CompatStatus::Incompatible)
+                                    {
                                         if pass.owns(case_outside) {
-                                            out.rejected.push(incompatible(case_check.reason));
+                                            out.rejected.push(incompatible(check.reason));
                                         }
                                         continue;
                                     }
@@ -637,6 +654,7 @@ impl<'a> Space<'a> {
                                         Some(ram_check.status),
                                         Some(cooler_check.status),
                                         Some(case_check.status),
+                                        Some(height_check.status),
                                         gpu_check.map(|check| check.status),
                                     ];
                                     let unknown_checks = checks
@@ -982,6 +1000,10 @@ pub fn materialize<'a>(
             "case",
             check_case(Some(selection.motherboard), Some(selection.case)),
         ),
+        RuleCheck::from_compat(
+            "cooler_case",
+            check_cooler_case(Some(selection.cooler), Some(selection.case)),
+        ),
     ];
     if selection.gpu.is_some() {
         checks.push(RuleCheck::from_compat("gpu", check_gpu(selection.gpu)));
@@ -1067,6 +1089,7 @@ pub fn materialize<'a>(
         incomparable_price_component_ids: costs.incomparable,
         spec_conflict_component_ids,
         owned_component_ids,
+        cpu_support: selection.motherboard.cpu_support_for(selection.cpu),
         recommendation_status,
     }
 }

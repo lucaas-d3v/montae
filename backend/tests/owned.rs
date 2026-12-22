@@ -7,7 +7,7 @@ mod common;
 use std::collections::{BTreeSet, HashSet};
 
 use axum::http::StatusCode;
-use common::{make_catalog, make_price, with_socket, with_specs};
+use common::{complete_fit_data, make_catalog, make_price, with_socket, with_specs};
 use montador_backend::api::app::build_app;
 use montador_backend::catalog::{Catalog, CatalogParts};
 use montador_backend::compatibility::rules::cpu_has_integrated_graphics;
@@ -62,7 +62,7 @@ fn board(id: &str, socket: &str, platform: Platform) -> Component {
 }
 
 fn parts() -> (Vec<Component>, Vec<PriceRecord>) {
-    let components = vec![
+    let mut components = vec![
         cpu("cpu-a", "AM5", Platform::AmdAm5, "no"),
         cpu("cpu-b", "AM5", Platform::AmdAm5, "yes"),
         board("mb-a", "AM5", Platform::AmdAm5),
@@ -123,6 +123,7 @@ fn parts() -> (Vec<Component>, Vec<PriceRecord>) {
     .into_iter()
     .map(|(id, cents)| make_price(id, cents))
     .collect();
+    complete_fit_data(&mut components);
     (components, prices)
 }
 

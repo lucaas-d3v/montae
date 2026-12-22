@@ -120,6 +120,22 @@ export interface RuleCheck {
   code: string
 }
 
+export const CPU_SUPPORT_STATUSES = ['supported', 'beta_bios_only', 'not_listed'] as const
+export type CpuSupportStatus = (typeof CPU_SUPPORT_STATUSES)[number]
+export const SUPPORT_SOURCES = ['manufacturer', 'store'] as const
+export type SupportSource = (typeof SUPPORT_SOURCES)[number]
+
+/** O que a lista da placa-mãe diz do processador. */
+export interface CpuSupport {
+  cpu_id: string
+  status: CpuSupportStatus
+  /** Versão mínima da BIOS; `null` quando a lista não exige uma. */
+  min_bios: string | null
+  source: SupportSource
+  source_url: string
+  checked_at: string
+}
+
 export interface PowerComponentEstimate {
   component_id: string
   component_type: ComponentType
@@ -159,6 +175,8 @@ export interface BuildConfigOut {
   compatibility: CompatStatus
   compatibility_notes: string[]
   compatibility_checks: RuleCheck[]
+  /** `null` sem dado para o par processador e placa-mãe, ou em backend antigo. */
+  cpu_support: CpuSupport | null
   psu_adequacy: PsuAdequacy
   psu_assessment: PowerAssessment
   recommendation_status: RecommendationStatus
@@ -234,6 +252,8 @@ export interface MountCheckResponse {
   /** `null` quando as peças presentes ainda não permitem nenhuma verificação. */
   compatibility: CompatStatus | null
   compatibility_checks: RuleCheck[]
+  /** `null` sem dado para o par processador e placa-mãe, ou em backend antigo. */
+  cpu_support: CpuSupport | null
   missing_component_types: ComponentType[]
   /** Só vem com a montagem completa ou quando a fonte já é insuficiente. */
   psu_assessment: PowerAssessment | null

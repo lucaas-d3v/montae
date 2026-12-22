@@ -13,8 +13,8 @@ use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::config::default_catalog_path;
 use montador_backend::domain::enums::{
-    CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, OfferOrigin, Platform,
-    PsuAdequacy, RecommendationStatus,
+    CatalogState, CompatStatus, ComponentType, CpuSupportStatus, Currency, FinancialStatus,
+    OfferOrigin, Platform, PsuAdequacy, RecommendationStatus,
 };
 use montador_backend::domain::mount::MountRequest;
 use montador_backend::domain::price::{is_valid_price_id, parse_utc_micros};
@@ -301,8 +301,8 @@ fn shipped_catalog_counts_at_2026_12_21_match_expected_4000_and_5000() {
         .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
         .count()
     };
-    assert_eq!(rec_count(400_000), 208);
-    assert_eq!(rec_count(500_000), 1278);
+    assert_eq!(rec_count(400_000), 81);
+    assert_eq!(rec_count(500_000), 431);
 }
 
 #[test]
@@ -322,8 +322,58 @@ fn shipped_catalog_recommends_under_3000_at_2026_12_22() {
         .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
         .count()
     };
-    assert_eq!(rec_count(250_000), 515);
-    assert_eq!(rec_count(300_000), 1744);
-    assert_eq!(rec_count(400_000), 9188);
-    assert_eq!(rec_count(500_000), 12235);
+    assert_eq!(rec_count(260_000), 0);
+    assert_eq!(rec_count(270_000), 4);
+    assert_eq!(rec_count(300_000), 78);
+    assert_eq!(rec_count(400_000), 1537);
+    assert_eq!(rec_count(500_000), 2160);
+}
+
+/// Encaixar não basta: toda recomendação tem processador na lista da placa e cooler que cabe.
+#[test]
+fn shipped_recommendations_only_use_supported_cpus_and_coolers_that_fit() {
+    let catalog = shipped();
+    let result = generate_at(
+        &catalog,
+        &MountRequest::new(1_500_000),
+        DEFAULT_MAX_COMBOS,
+        observed_at(&catalog),
+    )
+    .unwrap();
+    let recommended: Vec<_> = result
+        .configs
+        .iter()
+        .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+        .collect();
+    assert!(recommended.len() > 3_000);
+    let millimeters = |value: Option<&str>| value.unwrap().parse::<u32>().unwrap();
+    for config in recommended {
+        let support = config.cpu_support.expect("sem dado não há recomendação");
+        assert_eq!(support.status, CpuSupportStatus::Supported, "{}", config.id);
+        assert_eq!(support.cpu_id, config.cpu.id);
+        assert!(
+            millimeters(config.cooler.specs.get("height_mm"))
+                <= millimeters(config.case.specs.get("max_cooler_height_mm")),
+            "{}",
+            config.id
+        );
+        assert_ne!(config.cpu.id, "cpu-amd-ryzen-3-3200g");
+        assert_ne!(config.cpu.socket.as_deref(), Some("LGA2011-3"));
+    }
+}
+
+/// O limite de combinações não pode ser o que decide: as recomendações vêm da primeira passagem.
+#[test]
+fn shipped_recommendations_do_not_depend_on_the_search_limit() {
+    let catalog = shipped();
+    let now = observed_at(&catalog);
+    let count = |limit| {
+        generate_at(&catalog, &MountRequest::new(1_500_000), limit, now)
+            .unwrap()
+            .configs
+            .iter()
+            .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
+            .count()
+    };
+    assert_eq!(count(DEFAULT_MAX_COMBOS), count(400_000));
 }

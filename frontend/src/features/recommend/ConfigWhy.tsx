@@ -6,7 +6,9 @@ import { Disclosure } from '../../components/ui/Disclosure'
 import { ExternalLink } from '../../components/ui/ExternalLink'
 import { Icon } from '../../components/ui/Icon'
 import { StatusPill } from '../../components/ui/StatusPill'
+import { formatDateBR } from '../../lib/dates'
 import { BASIS_LABELS, CATEGORY_LABELS, COMPAT_LABELS, FINANCIAL_LABELS, PSU_LABELS, checkText, reviewReasonLabel, ruleLabel } from '../../lib/labels'
+import { biosNotice } from '../../lib/bios'
 import { offerHref } from '../../api/client'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { componentPrice, formatMoney, importText, pixText } from '../catalog/price'
@@ -106,6 +108,7 @@ function CriteriaList({ config }: { config: BuildConfigOut }) {
 }
 
 function CompatChecks({ config }: { config: BuildConfigOut }) {
+  const notice = biosNotice(config.cpu_support, config.owned_component_ids.includes(config.motherboard.id))
   return (
     <div className={styles.block}>
       <h4 className={styles.heading}>Verificações de compatibilidade</h4>
@@ -123,6 +126,13 @@ function CompatChecks({ config }: { config: BuildConfigOut }) {
           </li>
         ))}
       </ul>
+      {notice ? <p className={styles.checkText}>{notice}</p> : null}
+      {config.cpu_support ? (
+        <p className={styles.note}>
+          Processador conferido em {formatDateBR(config.cpu_support.checked_at)} na{' '}
+          <ExternalLink href={config.cpu_support.source_url}>{config.cpu_support.source === 'manufacturer' ? 'lista do fabricante da placa-mãe' : 'página da loja'}</ExternalLink>.
+        </p>
+      ) : null}
       {config.compatibility_notes.length > 0 ? (
         <p className={styles.note}>Notas: {config.compatibility_notes.join('; ')}</p>
       ) : null}

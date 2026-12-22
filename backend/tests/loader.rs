@@ -5,7 +5,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::{LoadOutcome, load_catalog, load_catalog_or_unavailable};
-use montador_backend::domain::enums::{CatalogState, Currency, OfferOrigin, Platform};
+use montador_backend::domain::enums::{
+    CatalogState, CpuSupportStatus, Currency, OfferOrigin, Platform, SupportSource,
+};
 use serde_json::{Value, json};
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
@@ -506,4 +508,71 @@ fn import_tax_and_api_origin_are_validated() {
     assert_rejected(&data, "import_tax_cents must be lower than price_cents");
     data["prices"][0]["import_tax_cents"] = json!(-1);
     assert_rejected(&data, "import_tax_cents must be a non-negative");
+}
+
+/// Uma placa-mãe com a lista de processadores e o processador que ela cita.
+fn payload_with_cpu_support(entry: Value) -> Value {
+    let mut payload = valid_payload();
+    payload["components"].as_array_mut().unwrap().push(json!({
+        "id": "mb1",
+        "component_type": "motherboard",
+        "name": "Placa de teste",
+        "cpu_support": [entry],
+    }));
+    payload
+}
+
+fn cpu_support_entry() -> Value {
+    json!({
+        "cpu_id": "cpu1",
+        "status": "supported",
+        "min_bios": "F10",
+        "source": "manufacturer",
+        "source_url": "https://example.test/cpus",
+        "checked_at": "2026-12-22",
+    })
+}
+
+#[test]
+fn cpu_support_is_loaded_with_its_source() {
+    let catalog = load(&payload_with_cpu_support(cpu_support_entry())).unwrap();
+    let entry = &catalog.component_by_id("mb1").unwrap().cpu_support[0];
+    assert_eq!(entry.cpu_id, "cpu1");
+    assert_eq!(entry.status, CpuSupportStatus::Supported);
+    assert_eq!(entry.min_bios.as_deref(), Some("F10"));
+    assert_eq!(entry.source, SupportSource::Manufacturer);
+}
+
+#[test]
+fn cpu_support_mistakes_are_rejected() {
+    for (field, value, fragment) in [
+        ("cpu_id", json!("cpu-errada"), "references unknown cpu"),
+        ("cpu_id", json!("mb1"), "references unknown cpu"),
+        ("status", json!("talvez"), "status must be one of"),
+        ("status", json!("beta_bios_only"), "min_bios only applies"),
+        ("source", json!("forum"), "source must be one of"),
+        (
+            "source_url",
+            json!("cpus"),
+            "source_url must be an absolute",
+        ),
+        (
+            "checked_at",
+            json!("22/12/2026"),
+            "checked_at must be an ISO",
+        ),
+        ("extra", json!("x"), "unknown key"),
+    ] {
+        let mut entry = cpu_support_entry();
+        entry[field] = value;
+        assert_rejected(&payload_with_cpu_support(entry), fragment);
+    }
+
+    let mut twice = payload_with_cpu_support(cpu_support_entry());
+    twice["components"][1]["cpu_support"] = json!([cpu_support_entry(), cpu_support_entry()]);
+    assert_rejected(&twice, "duplicate cpu_support");
+
+    let mut on_cpu = valid_payload();
+    on_cpu["components"][0]["cpu_support"] = json!([cpu_support_entry()]);
+    assert_rejected(&on_cpu, "only applies to motherboards");
 }

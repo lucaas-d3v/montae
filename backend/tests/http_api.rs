@@ -214,7 +214,10 @@ async fn recommend_returns_ranked_eligible_config() {
         .iter()
         .map(|check| check["rule"].as_str().unwrap())
         .collect();
-    assert_eq!(rules, ["cpu_motherboard", "ram", "cooler", "case"]);
+    assert_eq!(
+        rules,
+        ["cpu_motherboard", "ram", "cooler", "case", "cooler_case"]
+    );
     assert!(config["gpu"].is_null());
     assert_eq!(config["cpu"]["id"], "cpu1");
     assert_eq!(config["ram"][0]["id"], "ram1");
@@ -271,7 +274,17 @@ async fn recommend_serializes_complete_gpu_cooler_and_case_build() {
         .iter()
         .map(|check| check["rule"].as_str().unwrap())
         .collect();
-    assert_eq!(rules, ["cpu_motherboard", "ram", "cooler", "case", "gpu"]);
+    assert_eq!(
+        rules,
+        [
+            "cpu_motherboard",
+            "ram",
+            "cooler",
+            "case",
+            "cooler_case",
+            "gpu"
+        ]
+    );
 }
 
 #[tokio::test]

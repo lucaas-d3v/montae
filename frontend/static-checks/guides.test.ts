@@ -12,7 +12,7 @@ const pages = guidePages(data)
 
 describe('páginas de busca', () => {
   it('existem só para valores com montagem própria', () => {
-    expect(pages.map((page) => page.slug)).toEqual(['pc-ate-2500-reais', 'pc-ate-3000-reais', 'pc-ate-4000-reais', 'pc-ate-6000-reais', 'pc-ate-8000-reais'])
+    expect(pages.map((page) => page.slug)).toEqual(['pc-ate-2700-reais', 'pc-ate-3000-reais', 'pc-ate-4000-reais', 'pc-ate-6000-reais', 'pc-ate-8000-reais'])
     const builds = data.budgets.map(({ build }) => build.parts.map((part) => part.id).join('|'))
     expect(new Set(builds).size).toBe(builds.length)
   })

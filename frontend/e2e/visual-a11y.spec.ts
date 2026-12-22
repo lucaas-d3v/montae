@@ -23,7 +23,7 @@ const SCREENS: Screen[] = [
   { name: 'orcamento-vazio', url: '/montar/orcamento', ready: (page) => heading(page, 'Seu PC pelo valor que você tem') },
   { name: 'orcamento-5000', url: '/montar/orcamento?orcamento=500000', ready: async (page) => { await expect(sheet(page).getByRole('link', { name: /^Ver na / }).first()).toBeVisible() } },
   { name: 'orcamento-1000-sem-recomendacao', url: '/montar/orcamento?orcamento=100000', ready: (page) => heading(page, 'Com R$ 1.000 ainda não dá') },
-  { name: 'guia-2500', url: '/pc-ate-2500-reais', ready: (page) => heading(page, /^PC até R\$ 2\.500/) },
+  { name: 'guia-2700', url: '/pc-ate-2700-reais', ready: (page) => heading(page, /^PC até R\$ 2\.700/) },
   { name: 'guia-3000', url: '/pc-ate-3000-reais', ready: (page) => heading(page, /^PC até R\$ 3\.000/) },
   { name: 'guia-4000', url: '/pc-ate-4000-reais', ready: (page) => heading(page, /^PC até R\$ 4\.000/) },
   { name: 'pecas', url: '/montar/pecas?tipo=motherboard', ready: (page) => heading(page, 'Montar por peças') },

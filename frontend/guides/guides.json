@@ -1,22 +1,23 @@
 {
   "budgets": [
     {
-      "budgetCents": 250000,
-      "recommended": 515,
+      "budgetCents": 270000,
+      "recommended": 4,
       "build": {
-        "totalCents": 249191,
-        "requiredWatts": 150,
+        "totalCents": 262149,
+        "requiredWatts": 215,
         "psuWatts": 600,
+        "minBios": "7C96v19",
         "parts": [
           {
-            "id": "cpu-amd-ryzen-3-3200g",
+            "id": "cpu-amd-ryzen-5-5500",
             "type": "cpu",
-            "name": "Ryzen 3 3200G",
-            "priceId": "cpu-amd-ryzen-3-3200g-amazon-brasil",
-            "priceCents": 40757,
-            "pixPriceCents": null,
+            "name": "Ryzen 5 5500",
+            "priceId": "cpu-amd-ryzen-5-5500-amazon-brasil",
+            "priceCents": 61900,
+            "pixPriceCents": 59998,
             "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:14Z"
+            "observedAt": "2026-12-22T04:00:23Z"
           },
           {
             "id": "mb-msi-a520m-a-pro",
@@ -29,24 +30,34 @@
             "observedAt": "2026-12-22T04:00:45Z"
           },
           {
-            "id": "ram-sgmax-sgm16gl2666cl21d",
+            "id": "ram-kingston-kvr32n22s8-8",
             "type": "ram",
-            "name": "SGMAX 16 GB DDR4 2666",
-            "priceId": "ram-sgmax-sgm16gl2666cl21d-kabum",
-            "priceCents": 81978,
-            "pixPriceCents": 69681,
+            "name": "Kingston 8 GB DDR4 3200",
+            "priceId": "ram-kingston-kvr32n22s8-8-kabum-cavuca",
+            "priceCents": 44147,
+            "pixPriceCents": 44147,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:37:51Z"
+            "observedAt": "2026-12-22T03:39:18Z"
           },
           {
-            "id": "ssd-wd-green-480g",
+            "id": "ssd-s3-plus-s3ssdc120",
             "type": "storage",
-            "name": "SSD WD Green 480 GB",
-            "priceId": "ssd-wd-green-480g-amazon-brasil",
-            "priceCents": 49800,
-            "pixPriceCents": 47310,
+            "name": "SSD S3+ 120 GB",
+            "priceId": "ssd-s3-plus-s3ssdc120-kabum",
+            "priceCents": 16900,
+            "pixPriceCents": 16900,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:39:31Z"
+          },
+          {
+            "id": "gpu-pcyes-rx550-4gb-edge",
+            "type": "gpu",
+            "name": "PCYES RX 550 4 GB",
+            "priceId": "gpu-pcyes-rx550-4gb-edge-amazon-brasil",
+            "priceCents": 62546,
+            "pixPriceCents": null,
             "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:31Z"
+            "observedAt": "2026-12-22T04:00:39Z"
           },
           {
             "id": "cooler-brazilpc-cl-823",
@@ -83,11 +94,12 @@
     },
     {
       "budgetCents": 300000,
-      "recommended": 1744,
+      "recommended": 78,
       "build": {
         "totalCents": 299602,
         "requiredWatts": 390,
         "psuWatts": 600,
+        "minBios": "7C96v19",
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -174,11 +186,12 @@
     },
     {
       "budgetCents": 400000,
-      "recommended": 9188,
+      "recommended": 1537,
       "build": {
         "totalCents": 370333,
         "requiredWatts": 390,
         "psuWatts": 600,
+        "minBios": "7C96v19",
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -265,11 +278,12 @@
     },
     {
       "budgetCents": 600000,
-      "recommended": 12969,
+      "recommended": 2298,
       "build": {
         "totalCents": 592433,
         "requiredWatts": 299,
         "psuWatts": 600,
+        "minBios": "7C96v19",
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -356,11 +370,12 @@
     },
     {
       "budgetCents": 800000,
-      "recommended": 19822,
+      "recommended": 3792,
       "build": {
         "totalCents": 625333,
         "requiredWatts": 299,
         "psuWatts": 600,
+        "minBios": "7C96v19",
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",

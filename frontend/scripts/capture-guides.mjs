@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs'
 
 const api = process.argv[2]
-const BUDGETS_CENTS = [250_000, 300_000, 400_000, 600_000, 800_000]
+const BUDGETS_CENTS = [270_000, 300_000, 400_000, 600_000, 800_000]
 
 async function json(path, init) {
   const response = await fetch(`${api}${path}`, init)
@@ -46,6 +46,7 @@ for (const budgetCents of BUDGETS_CENTS) {
       totalCents: config.total_price_cents,
       requiredWatts: config.psu_assessment.required_watts,
       psuWatts: config.psu_assessment.psu_watts,
+      minBios: config.cpu_support?.min_bios ?? null,
       parts: parts.filter(Boolean).map(({ id }) => part(id)),
     },
   })

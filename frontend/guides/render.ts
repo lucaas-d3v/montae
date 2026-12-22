@@ -1,6 +1,7 @@
 /** Páginas estáticas de busca, geradas no build a partir de guides.json (capturado do motor). */
 import { normalizeApiBase, offerUrl } from '../src/api/offerUrl.ts'
 import { AFFILIATE_DISCLOSURE } from '../src/features/catalog/affiliate.ts'
+import { biosNotice } from '../src/lib/bios.ts'
 import { formatBRL } from '../src/lib/money.ts'
 
 export interface GuidePart {
@@ -18,6 +19,8 @@ export interface GuideBuild {
   totalCents: number
   requiredWatts: number
   psuWatts: number
+  /** BIOS mínima que a placa-mãe exige para o processador. */
+  minBios: string | null
   parts: GuidePart[]
 }
 
@@ -144,19 +147,21 @@ function partItem(part: GuidePart, apiBase: string): string {
 
 function buildSection({ build, budgetCents }: GuidePage, apiBase: string): string {
   const observed = oldestObservation(build)
+  const notice = biosNotice({ min_bios: build.minBios })
   const pix = build.parts.reduce((sum, part) => sum + (part.pixPriceCents ?? part.priceCents), 0)
   return `
       <section class="sheet" aria-label="A montagem">
         <h2>${escapeHtml(mainParts(build))}</h2>
         <ul class="parts">${build.parts.map((part) => partItem(part, apiBase)).join('')}
-        </ul>
+        </ul>${notice ? `
+        <p class="notice">${escapeHtml(notice)}</p>` : ''}
         <p class="total"><span>Total</span> <strong>${formatBRL(build.totalCents)}</strong></p>${pix < build.totalCents ? `
         <p class="pix"><span>Pagando no PIX</span> <span>${formatBRL(pix)}</span></p>` : ''}
         <p class="date">Preços vistos em <time datetime="${observed}">${dateBR(observed)}</time>. Eles podem ter mudado.</p>
         <p><a class="cta" href="/montar/orcamento?orcamento=${budgetCents}">Ver com os preços de agora</a></p>
       </section>
       <h2>Por que esta</h2>
-      <p>Conferimos soquete, tipo de memória, cooler, formato da placa-mãe no gabinete e interface da placa de vídeo pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral. A nota é uma avaliação nossa, não um teste. O tamanho das peças a gente não confere: olhe na página da loja.</p>`
+      <p>Conferimos soquete, a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete e interface da placa de vídeo pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral. A nota é uma avaliação nossa, não um teste. O tamanho da placa de vídeo a gente não confere: olhe na página da loja.</p>`
 }
 
 const TYPE_ARTICLES: Record<string, string> = { cpu: 'do processador', motherboard: 'da placa-mãe', ram: 'da memória', storage: 'do SSD', gpu: 'da placa de vídeo', cooler: 'do cooler', case: 'do gabinete', psu: 'da fonte' }

@@ -35,14 +35,15 @@ export function Component() {
 
         <h2 id="compatibilidade">O que conferimos entre as peças</h2>
         <ul>
-          <li>Processador e placa-mãe: soquete.</li>
+          <li>Processador e placa-mãe: soquete e a lista de processadores aceitos pela placa. Quando ela exige uma versão mínima da BIOS, avisamos junto do PC.</li>
           <li>Memória e placa-mãe: tipo, quantidade de encaixes e suporte a memória ECC registrada.</li>
           <li>Cooler e processador: soquete e, quando a ficha informa, capacidade de resfriamento.</li>
           <li>Gabinete e placa-mãe: formato.</li>
+          <li>Cooler e gabinete: altura.</li>
           <li>Placa de vídeo: interface PCI Express.</li>
         </ul>
         <p>Se a ficha mostra que duas peças não funcionam juntas, o PC é descartado. Se falta informação, ele aparece como não confirmado: não damos como certo o que não vimos.</p>
-        <p><strong>Não conferimos</strong> o tamanho da placa de vídeo e do cooler, a altura da memória, os canais de memória nem o tipo de conexão do SSD. Olhe essas medidas na página da loja antes de comprar.</p>
+        <p><strong>Não conferimos</strong> o tamanho da placa de vídeo, a altura da memória, os canais de memória nem o tipo de conexão do SSD. Olhe essas medidas na página da loja antes de comprar.</p>
 
         <h2 id="fonte">Como avaliamos a fonte</h2>
         <p>É uma estimativa, não uma medição. Somamos o consumo publicado do processador e da placa de vídeo com valores fixos para o resto (placa-mãe 30 W; cada memória, SSD, cooler e gabinete 5 W) e acrescentamos 30% de folga. A fonte precisa ter pelo menos essa potência. Picos rápidos de consumo não entram na conta.</p>

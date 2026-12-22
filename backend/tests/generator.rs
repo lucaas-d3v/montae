@@ -122,6 +122,7 @@ fn valid_build_has_exact_total_and_confirmed_compatibility() {
             ("ram", CompatStatus::Confirmed),
             ("cooler", CompatStatus::Confirmed),
             ("case", CompatStatus::Confirmed),
+            ("cooler_case", CompatStatus::Confirmed),
         ]
     );
     assert!(result.rejected.is_empty());
@@ -938,7 +939,10 @@ fn complete_recommended_configuration_has_every_required_component() {
         RecommendationStatus::Recommended
     );
     let rules: BTreeSet<&str> = config.checks.iter().map(|c| c.rule).collect();
-    assert_eq!(rules, set(&["cpu_motherboard", "ram", "cooler", "case"]));
+    assert_eq!(
+        rules,
+        set(&["cpu_motherboard", "ram", "cooler", "case", "cooler_case"])
+    );
 }
 
 // ---- test_ranking.py

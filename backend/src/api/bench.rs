@@ -7,6 +7,7 @@ use super::errors::ApiError;
 use super::validation::is_json_content_type;
 use crate::catalog::Catalog;
 use crate::domain::compat::RuleCheck;
+use crate::domain::component::CpuSupport;
 use crate::domain::enums::{CompatStatus, ComponentType};
 use crate::domain::power::PowerAssessment;
 use crate::mounting::bench::{BenchError, assess};
@@ -24,6 +25,7 @@ struct CheckRequest {
 struct CheckResponse<'a> {
     compatibility: Option<CompatStatus>,
     compatibility_checks: Vec<RuleCheck>,
+    cpu_support: Option<&'a CpuSupport>,
     missing_component_types: Vec<ComponentType>,
     psu_assessment: Option<PowerAssessment<'a>>,
     spec_conflict_component_ids: Vec<&'a str>,
@@ -60,6 +62,7 @@ pub fn check(catalog: &Catalog, headers: &HeaderMap, body: &[u8]) -> Result<Vec<
     Ok(serde_json::to_vec(&CheckResponse {
         compatibility: assessment.compatibility,
         compatibility_checks: assessment.checks,
+        cpu_support: assessment.cpu_support,
         missing_component_types: assessment.missing_component_types,
         psu_assessment: assessment.psu_assessment,
         spec_conflict_component_ids: assessment.spec_conflict_component_ids,

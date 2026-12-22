@@ -39,6 +39,7 @@ export function makeCheck(overrides: Partial<MountCheckResponse> = {}): MountChe
   return {
     compatibility: null,
     compatibility_checks: [],
+    cpu_support: null,
     missing_component_types: ['motherboard', 'ram', 'storage', 'gpu', 'cooler', 'case', 'psu'],
     psu_assessment: null,
     spec_conflict_component_ids: [],

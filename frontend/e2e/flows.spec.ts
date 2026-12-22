@@ -439,7 +439,7 @@ test.describe('Rotas', () => {
 })
 
 test.describe('Páginas de busca', () => {
-  for (const budget of [250_000, 300_000, 800_000]) {
+  for (const budget of [270_000, 300_000, 800_000]) {
     test(`o guia de ${budget / 100} reais mostra a montagem do motor e abre na consulta`, async ({ page, request }) => {
       const real = await realRecommend(request, budget)
       await page.goto('/')
@@ -455,7 +455,7 @@ test.describe('Páginas de busca', () => {
   test('robots.txt, sitemap e og:image usam a URL pública', async ({ request }) => {
     expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /r/')
     const sitemap = await (await request.get('/sitemap.xml')).text()
-    expect(sitemap).toContain('/pc-ate-2500-reais</loc>')
+    expect(sitemap).toContain('/pc-ate-2700-reais</loc>')
     expect(sitemap).toContain('/pc-ate-3000-reais</loc>')
     expect(sitemap).toContain('/pc-ate-4000-reais</loc>')
     expect(await (await request.get('/catalogo/cpu-amd-ryzen-5-5500')).text()).toContain('<title>Ryzen 5 5500: preço e ficha')

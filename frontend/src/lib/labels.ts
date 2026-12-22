@@ -179,6 +179,7 @@ export const RULE_LABELS: Record<string, string> = {
   ram: 'Memória × placa-mãe',
   cooler: 'Cooler × processador',
   case: 'Gabinete × placa-mãe',
+  cooler_case: 'Cooler × gabinete',
   gpu: 'Placa de vídeo',
   psu: 'Fonte',
 }
@@ -336,9 +337,12 @@ export const HEADLINE_SPECS: Record<ComponentType, readonly string[]> = {
  * Código desconhecido cai no `reason` da API; o status vem sempre do motor.
  */
 export const CHECK_CODE_TEXT: Record<string, string> = {
-  socket_match: 'O socket do processador e o da placa-mãe são iguais.',
+  cpu_supported: 'O processador está na lista da placa-mãe.',
+  cpu_supported_min_bios: 'O processador está na lista da placa-mãe, a partir de uma versão da BIOS.',
+  cpu_beta_bios_only: 'A placa-mãe só aceita este processador com uma BIOS de teste (beta). Não recomendamos.',
+  cpu_not_listed: 'O encaixe é o mesmo, mas o fabricante não lista este processador para a placa-mãe.',
+  missing_cpu_support_data: 'O encaixe é o mesmo, mas não achamos uma lista que confirme este processador na placa-mãe.',
   socket_mismatch: 'O socket do processador e o da placa-mãe são diferentes.',
-  platform_match: 'Processador e placa-mãe pertencem à mesma plataforma.',
   platform_mismatch: 'Processador e placa-mãe pertencem a plataformas diferentes.',
   missing_socket_data: 'Faltam dados de socket ou de plataforma para comparar as duas peças.',
   ram_compatible: 'O tipo de memória coincide com o da placa, sem exceder os slots informados e sem impedimento de ECC.',
@@ -355,6 +359,9 @@ export const CHECK_CODE_TEXT: Record<string, string> = {
   case_form_match: 'O gabinete aceita o formato da placa-mãe.',
   case_form_mismatch: 'O gabinete não aceita o formato da placa-mãe.',
   missing_case_form_factor_data: 'Faltam dados de formato da placa-mãe ou do gabinete.',
+  cooler_height_ok: 'A altura do cooler cabe no gabinete.',
+  cooler_too_tall: 'O cooler é mais alto do que o gabinete aceita.',
+  missing_cooler_height_data: 'Falta a altura do cooler ou o limite do gabinete.',
   gpu_interface_ok: 'A placa de vídeo documenta interface PCI Express.',
   missing_gpu_interface: 'A placa de vídeo não documenta a interface.',
   unsupported_gpu_interface: 'A interface documentada pela placa de vídeo não é PCI Express.',

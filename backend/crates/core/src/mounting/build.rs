@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 
 use crate::domain::compat::RuleCheck;
-use crate::domain::component::Component;
+use crate::domain::component::{Component, CpuSupport};
 use crate::domain::enums::{
     CompatStatus, Currency, FinancialStatus, PriceFreshness, PsuAdequacy, RecommendationStatus,
 };
@@ -42,6 +42,8 @@ pub struct BuildConfig<'a> {
     pub spec_conflict_component_ids: Vec<&'a str>,
     /// Peças selecionadas que a pessoa já tem, na ordem da seleção. Não entram em preço nenhum.
     pub owned_component_ids: Vec<&'a str>,
+    /// O que a placa-mãe diz do processador, com a BIOS mínima; `None` sem dado.
+    pub cpu_support: Option<&'a CpuSupport>,
     pub recommendation_status: RecommendationStatus,
 }
 

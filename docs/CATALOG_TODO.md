@@ -27,8 +27,8 @@ foi inventado: o que não pôde ser conferido ficou fora do catálogo ativo.
    foi conferida: TBP de 132 W, fonte mínima de 450 W, conector de 8 pinos.
 4. **Ryzen 5 5600:** não havia oferta do próprio KaBuM!, só de marketplace. A ficha oficial já foi conferida:
    AM4, 6 núcleos, 65 W, DDR4 e sem gráficos integrados. Entrou o Ryzen 5 5500, vendido pelo KaBuM!.
-5. **Fichas da MSI:** `mb-msi-a520m-a-pro` e `mb-msi-pro-b650m-b` usam a ficha do anúncio, porque msi.com respondeu
-   HTTP 403 ao acesso automático. A ficha da PRO B650M-B não informa o chipset, e ele ficou ausente.
+5. **Fichas da MSI:** `mb-msi-a520m-a-pro` e `mb-msi-pro-b650m-b` usam a ficha do anúncio. A lista de processadores e a
+   BIOS mínima (`cpu_support`) foram lidas em msi.com em 2026-12-22. O chipset da PRO B650M-B continua ausente da ficha.
 6. **AM5 e DDR5 ainda são escassos:** há uma placa AM5 e um módulo DDR5 (16 GB, R$ 2.659,99 na observação). Mais
    opções aumentam as recomendações com Ryzen 7600 e 8500G.
 7. **Intel LGA1700/LGA1851:** nenhuma peça no catálogo ativo.
@@ -46,3 +46,9 @@ foi inventado: o que não pôde ser conferido ficou fora do catálogo ativo.
 2026-11-01). `gpu-pcyes-rx550-4gb-edge` foi reativada em 2026-12-22 com oferta verificada na Amazon Brasil. Para
 reativar uma peça, mova o componente para `data/catalog.json` com um preço verificado e rode `make test`: o teste de
 curadoria rejeita componente ativo sem preço e CPU ou placa-mãe com plataforma `unknown`.
+
+## Lista de processadores da placa-mãe
+
+Toda placa-mãe nova precisa de `cpu_support` para entrar em recomendação: um item por processador do catálogo com o mesmo
+soquete, com `status`, `min_bios` quando a fonte exige, `source` (`manufacturer` ou `store`), `source_url` e `checked_at`.
+Sem o item, o par fica "não confirmado". Todo cooler precisa de `height_mm`, e todo gabinete, de `max_cooler_height_mm`.

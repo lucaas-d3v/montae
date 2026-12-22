@@ -86,12 +86,12 @@ export function configSummary(config: BuildConfigOut): string {
 }
 
 /** Texto simples para colar em conversa. */
-export function listText(title: string, rows: readonly SheetRow[], totalCents: number | null, url: string): string {
+export function listText(title: string, rows: readonly SheetRow[], totalCents: number | null, url: string, notice: string | null = null): string {
   const lines = rows.map((row) =>
     row.owned
       ? `${row.category}: ${row.name}, você já tem`
       : `${row.category}: ${row.name}${row.cents !== null ? `, ${formatBRL(row.cents)}${row.entry?.price_store ? ` na ${row.entry.price_store}` : ''}` : ''}`,
   )
   const totalLabel = rows.some((row) => row.owned) ? 'Falta comprar' : 'Total'
-  return [title, ...lines, totalCents !== null ? `${totalLabel}: ${formatBRL(totalCents)}` : null, url].filter(Boolean).join('\n')
+  return [title, ...lines, totalCents !== null ? `${totalLabel}: ${formatBRL(totalCents)}` : null, notice, url].filter(Boolean).join('\n')
 }

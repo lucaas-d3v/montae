@@ -57,10 +57,10 @@
       "specs": {
         "chipset": "Intel X99",
         "ram_type": "DDR4",
-        "ram_slots": "8",
+        "ram_slots": "4",
         "max_ram_gb": "128"
       },
-      "notes": "Descrição informa 8 slots DDR4, até 128 GB, chipset X99 e suporte a Xeon E5-2600 v3/v4. O título diz Micro ATX, mas a especificação diz ATX; o formato não foi registrado por conflito.",
+      "notes": "O anúncio informa 8 slots DDR4, mas a Machinist informa 4 (https://www.juxieshi.com.cn/en/product/131.html), e vale o fabricante. Descrição informa até 128 GB, chipset X99 e suporte a Xeon E5-2600 v3/v4. O título diz Micro ATX, mas a especificação diz ATX; o formato não foi registrado por conflito.",
       "spec_conflicts": [
         "Título diz Micro ATX, mas a especificação diz ATX; form_factor não foi registrado."
       ],
@@ -655,7 +655,7 @@
         "cooling_capacity_watts": "180",
         "fan_size_mm": "120"
       },
-      "notes": "Air cooler com fan de 120 mm, capacidade térmica de 180 W e compatibilidade com os sockets Intel e AMD listados no anúncio. Fonte técnica: https://www.kabum.com.br/produto/471811/air-cooler-redragon-rind-preto-cc-1054-rgb-120mm",
+      "notes": "Air cooler com fan de 120 mm, capacidade térmica de 180 W e compatibilidade com os sockets Intel e AMD listados no anúncio. Fonte técnica: https://www.kabum.com.br/produto/471811/air-cooler-redragon-rind-preto-cc-1054-rgb-120mm A Redragon informa 130 x 135 x 157 mm sem dizer qual medida é a altura, então ela não foi registrada.",
       "image_url": "/img/products/cooler-redragon-rind-cc-1054.jpg",
       "image_source_url": "https://www.kabum.com.br/produto/471811/air-cooler-redragon-rind-preto-cc-1054-rgb-120mm",
       "image_verified_at": "2026-10-27"
@@ -669,10 +669,10 @@
       "platform": "unknown",
       "socket": null,
       "specs": {
-        "form_factor": "ATX, Micro-ATX",
+        "form_factor": "Micro-ATX, Mini-ITX",
         "includes_psu": "no"
       },
-      "notes": "Gabinete mini tower sem fonte, com suporte documentado a placas ATX e Micro-ATX. Fonte técnica: https://www.kabum.com.br/produto/52044/gabinete-zalman-atx-mini-tower-sem-fonte-zm-t2-plus-black",
+      "notes": "Gabinete mini tower sem fonte. A Zalman documenta placas Micro-ATX e Mini-ITX; o título do anúncio diz ATX, mas a ficha oficial não inclui esse formato. Fonte técnica: https://www.zalman.com/EN/Product/ProductDetail.do?productSeq=277",
       "image_url": "/img/products/case-zalman-zm-t2-plus.jpg",
       "image_source_url": "https://www.kabum.com.br/produto/52044/gabinete-zalman-atx-mini-tower-sem-fonte-zm-t2-plus-black",
       "image_verified_at": "2026-10-27"
@@ -780,7 +780,24 @@
         "m2_slots": "1",
         "form_factor": "Micro-ATX"
       },
-      "notes": "Socket AM4 e chipset AMD A520, 2 slots DDR4 em canal duplo (até 64 GB, UDIMM não-ECC), 1 slot M.2 e formato micro-ATX conforme a ficha do anúncio. A página oficial da MSI recusou acesso automático (HTTP 403) em 2026-12-20. Fonte técnica: https://www.kabum.com.br/produto/280890"
+      "notes": "Socket AM4 e chipset AMD A520, 2 slots DDR4 em canal duplo (até 64 GB, UDIMM não-ECC), 1 slot M.2 e formato micro-ATX conforme a ficha do anúncio. A página oficial da MSI recusou acesso automático (HTTP 403) em 2026-12-20. Fonte técnica: https://www.kabum.com.br/produto/280890",
+      "cpu_support": [
+        {
+          "cpu_id": "cpu-amd-ryzen-5-5500",
+          "status": "supported",
+          "min_bios": "7C96v19",
+          "source": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/A520M-A-PRO/support#cpu",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "cpu_id": "cpu-amd-ryzen-3-3200g",
+          "status": "beta_bios_only",
+          "source": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/A520M-A-PRO/support#cpu",
+          "checked_at": "2026-12-22"
+        }
+      ]
     },
     {
       "id": "mb-asus-prime-b550m-a",
@@ -799,7 +816,24 @@
         "m2_slots": "2",
         "form_factor": "Micro-ATX"
       },
-      "notes": "Socket AM4 e chipset AMD B550, 4 slots DDR4 em canal duplo (até 128 GB), 2 slots M.2 e formato mATX (24,4 × 24,4 cm) conforme a ficha técnica da ASUS. Fonte técnica: https://www.asus.com/br/motherboards-components/motherboards/prime/prime-b550m-a/techspec/"
+      "notes": "Socket AM4 e chipset AMD B550, 4 slots DDR4 em canal duplo (até 128 GB), 2 slots M.2 e formato mATX (24,4 × 24,4 cm) conforme a ficha técnica da ASUS. Fonte técnica: https://www.asus.com/br/motherboards-components/motherboards/prime/prime-b550m-a/techspec/",
+      "cpu_support": [
+        {
+          "cpu_id": "cpu-amd-ryzen-5-5500",
+          "status": "supported",
+          "min_bios": "2423",
+          "source": "manufacturer",
+          "source_url": "https://www.asus.com/Motherboards-Components/Motherboards/All-series/PRIME-B550M-A/HelpDesk_CPU/",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "cpu_id": "cpu-amd-ryzen-3-3200g",
+          "status": "not_listed",
+          "source": "manufacturer",
+          "source_url": "https://www.asus.com/Motherboards-Components/Motherboards/All-series/PRIME-B550M-A/HelpDesk_CPU/",
+          "checked_at": "2026-12-22"
+        }
+      ]
     },
     {
       "id": "mb-msi-pro-b650m-b",
@@ -816,7 +850,25 @@
         "m2_slots": "1",
         "form_factor": "Micro-ATX"
       },
-      "notes": "Socket AM5, 2 slots DDR5 (até 128 GB, não-ECC sem buffer), 1 slot M.2 e formato mATX conforme a ficha do anúncio, que não informa o chipset. A página oficial da MSI recusou acesso automático (HTTP 403) em 2026-12-20. Fonte técnica: https://www.kabum.com.br/produto/685202"
+      "notes": "Socket AM5, 2 slots DDR5 (até 128 GB, não-ECC sem buffer), 1 slot M.2 e formato mATX conforme a ficha do anúncio, que não informa o chipset. A página oficial da MSI recusou acesso automático (HTTP 403) em 2026-12-20. Fonte técnica: https://www.kabum.com.br/produto/685202",
+      "cpu_support": [
+        {
+          "cpu_id": "cpu-amd-ryzen-5-7600",
+          "status": "supported",
+          "min_bios": "7E28vA0",
+          "source": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-B650M-B/support#cpu",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "cpu_id": "cpu-amd-ryzen-5-8500g",
+          "status": "supported",
+          "min_bios": "7E28vA6",
+          "source": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-B650M-B/support#cpu",
+          "checked_at": "2026-12-22"
+        }
+      ]
     },
     {
       "id": "ram-lexar-ld4au008g-b3200gsst",
@@ -948,9 +1000,10 @@
       "socket": null,
       "specs": {
         "form_factor": "Micro-ATX, Mini-ITX",
-        "max_gpu_length_mm": "260"
+        "max_gpu_length_mm": "260",
+        "max_cooler_height_mm": "140"
       },
-      "notes": "Suporte a placas Micro-ATX e Mini-ITX, fonte ATX e placa de vídeo de até 260 mm conforme a ficha do anúncio, que não informa fonte inclusa. Fonte técnica: https://www.kabum.com.br/produto/1073073"
+      "notes": "Suporte a placas Micro-ATX e Mini-ITX, fonte ATX e placa de vídeo de até 260 mm conforme a ficha do anúncio, que não informa fonte inclusa. Fonte técnica: https://www.kabum.com.br/produto/1073073 Cooler de até 140 mm de altura conforme a Keytime: https://www.keytime.com.br/produtos/edge/kty045"
     },
     {
       "id": "case-squad-qg200",
@@ -961,9 +1014,10 @@
       "platform": "unknown",
       "socket": null,
       "specs": {
-        "form_factor": "Micro-ATX, Mini-ITX"
+        "form_factor": "Micro-ATX, Mini-ITX",
+        "max_cooler_height_mm": "160"
       },
-      "notes": "Suporte a placas Micro-ATX e Mini-ITX e fonte ATX conforme a ficha do anúncio, que não informa fonte inclusa. Fonte técnica: https://www.kabum.com.br/produto/1056523"
+      "notes": "Suporte a placas Micro-ATX e Mini-ITX e fonte ATX conforme a ficha do anúncio, que não informa fonte inclusa. Fonte técnica: https://www.kabum.com.br/produto/1056523 Cooler de até 160 mm de altura conforme a mesma ficha da KaBuM!, lida em 2026-12-22; não achamos ficha do fabricante."
     },
     {
       "id": "cpu-amd-ryzen-3-3200g",

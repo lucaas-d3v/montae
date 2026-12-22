@@ -64,12 +64,27 @@ describe('Montagem por orçamento', () => {
     expect(location()).toContain('opcao=cheapest')
   })
 
+  it('avisa a BIOS mínima junto da montagem, e muda o texto se a placa já é da pessoa', async () => {
+    const config = recommendFixture.picks[0]?.config
+    const minBios = config?.cpu_support?.min_bios
+    expect(minBios).toBeTruthy()
+    stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    const { unmount } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=cheapest' })
+    expect(await screen.findByText(`Antes de comprar, pergunte ao vendedor se a placa-mãe já vem com a BIOS ${minBios} ou mais nova. Com uma versão antiga, o PC pode não ligar com este processador.`)).toBeTruthy()
+    unmount()
+
+    const owned = { ...config, owned_component_ids: [config?.motherboard.id] }
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, picks: [{ kind: 'cheapest', config: owned }] }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: `/montar/orcamento?orcamento=500000&ja_tenho=${config?.motherboard.id}` })
+    expect(await screen.findByText(/^Confira se a sua placa-mãe tem a BIOS/)).toBeTruthy()
+  })
+
   it('o total no PIX soma o valor normal nas peças sem PIX e diz quais são', async () => {
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=cheapest' })
     const sheet = await screen.findByRole('article', { name: 'O PC mais barato' })
-    expect(await within(sheet).findByText('R$ 1.753,48')).toBeTruthy()
-    expect(within(sheet).getByText(/a loja não informa outro: processador, fonte\./)).toBeTruthy()
+    expect(await within(sheet).findByText('R$ 2.571,35')).toBeTruthy()
+    expect(within(sheet).getByText(/a loja não informa outro: placa de vídeo, fonte\./)).toBeTruthy()
   })
 
   it('valor baixo demais: diz quanto falta e mostra o PC mais barato', async () => {

@@ -6,7 +6,7 @@ use serde_json::value::RawValue;
 use super::recommend::format_day_month_br;
 use crate::catalog::{Catalog, PriceReport, PriceState};
 use crate::domain::compat::RuleCheck;
-use crate::domain::component::{Component, Specs};
+use crate::domain::component::{Component, CpuSupport, Specs};
 use crate::domain::enums::{
     CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, OfferOrigin, Platform,
     PriceFreshness, PsuAdequacy, RecommendationStatus,
@@ -255,6 +255,8 @@ pub struct BuildConfigOut<'a> {
     compatibility: CompatStatus,
     compatibility_notes: &'a [&'static str],
     compatibility_checks: &'a [RuleCheck],
+    /// O que a lista da placa-mãe diz do processador; `min_bios` precisa chegar a quem compra.
+    cpu_support: Option<&'a CpuSupport>,
     psu_adequacy: PsuAdequacy,
     psu_assessment: &'a PowerAssessment<'a>,
     recommendation_status: RecommendationStatus,
@@ -300,6 +302,7 @@ impl<'a> From<&'a BuildConfig<'a>> for BuildConfigOut<'a> {
             compatibility: config.compatibility,
             compatibility_notes: &config.compatibility_notes,
             compatibility_checks: &config.checks,
+            cpu_support: config.cpu_support,
             psu_adequacy: config.psu_adequacy(),
             psu_assessment: &config.psu_assessment,
             recommendation_status: config.recommendation_status,

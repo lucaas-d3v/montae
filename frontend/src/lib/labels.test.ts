@@ -72,7 +72,7 @@ describe('fallbacks', () => {
     expect(ruleLabel('nova_regra')).toBe('nova_regra')
     expect(ruleLabel(null)).toBe('Geral')
     expect(checkText('novo', 'texto da api')).toBe('texto da api')
-    expect(checkText('socket_match', 'socket match')).toBe(CHECK_CODE_TEXT['socket_match'])
+    expect(checkText('cpu_supported', 'cpu is in the board support list')).toBe(CHECK_CODE_TEXT['cpu_supported'])
   })
 
   it('especificações têm rótulo e unidade', () => {

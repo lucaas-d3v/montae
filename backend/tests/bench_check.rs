@@ -83,9 +83,13 @@ fn only_pairs_that_are_present_are_checked() {
     let catalog = standard();
     assert_eq!(
         codes(&catalog, &["mb1", "cpu1"]),
-        [("cpu_motherboard", "socket_match")]
+        [("cpu_motherboard", "cpu_supported")]
     );
     assert_eq!(codes(&catalog, &["cpu1", "ram1", "case1"]), []);
+    assert_eq!(
+        codes(&catalog, &["cooler1", "case1"]),
+        [("cooler_case", "cooler_height_ok")]
+    );
 }
 
 #[test]
@@ -192,9 +196,17 @@ async fn endpoint_answers_in_the_documented_shape() {
             "compatibility_checks": [{
                 "rule": "cpu_motherboard",
                 "status": "confirmed",
-                "reason": "socket match",
-                "code": "socket_match"
+                "reason": "cpu is in the board support list",
+                "code": "cpu_supported"
             }],
+            "cpu_support": {
+                "cpu_id": "cpu1",
+                "status": "supported",
+                "min_bios": null,
+                "source": "manufacturer",
+                "source_url": "https://exemplo.com/lista-de-cpus",
+                "checked_at": "2026-12-22"
+            },
             "missing_component_types": ["ram", "storage", "cooler", "case", "psu"],
             "psu_assessment": null,
             "spec_conflict_component_ids": []

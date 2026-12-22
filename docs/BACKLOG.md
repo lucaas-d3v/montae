@@ -14,14 +14,16 @@ onde falta suporte, a interface diz isso em vez de simular o recurso.
 | B9 | **Resolvido em M1 (C-12):** toda GPU é combinada com CPUs sem gráficos integrados. | Nenhum. | Nenhuma mudança necessária. |
 | B6 | Autorização ou licença das fotos comerciais. | As fotos foram movidas de `frontend/public/` para `assets/product-images-unlicensed/` e não entram no build. A interface usa ilustrações por categoria. | Com autorização comprovada, seguir o `README.md` dessa pasta. |
 | B7 | **Resolvido em 22/12/2026:** o `README.md` foi reescrito para o backend Rust e o frontend React, e os comandos citados foram executados. | Nenhum. | Nenhuma mudança necessária. |
-| B10 | Gabinete Zalman ZM-T2 Plus com formato errado: o catálogo diz `ATX, Micro-ATX`, e o fabricante diz Micro-ATX e Mini-ITX (F1). | `/mount/check` confirma uma placa ATX que não cabe, e a ficha publicada mostra ATX. Fora das recomendações só porque está sem estoque. | Nenhuma mudança necessária. |
-| B11 | Altura do cooler não é conferida (F2). O Keytime Edge aceita até 140 mm; o Hyper 212 tem 152 mm e o Redragon Rind, 157 mm. | **Afeta o que o site recomenda hoje:** de R$ 9.250 a R$ 15.000, a opção "Melhor" usa um cooler que não cabe. Em R$ 15.000, 1.656 das 4.176 montagens têm esse problema. | Mostrar o novo resultado da API. Até lá, a folha não deveria dizer sem ressalva que as peças "funcionam juntas". |
-| B12 | BIOS mínima não é informada (F3). A ASUS valida o Ryzen 5 5500 na PRIME B550M-A desde a BIOS 2423. | A pessoa pode receber uma placa que não liga com o processador sem atualizar a BIOS. | Mostrar o aviso quando a API trouxer o dado. |
-| B13 | `mb-machinist-pr9-x99` com `ram_slots: 8`; o fabricante informa 4 (F4). | Ficha errada. Sem efeito nas recomendações: a placa já fica fora por conflito de ficha. | Nenhuma mudança necessária. |
+| B10 | **Resolvido em 22/12/2026:** o Zalman ZM-T2 Plus foi corrigido para Micro-ATX e Mini-ITX, conforme o fabricante (F1). Nenhum gabinete ativo aceita ATX. | Nenhum. | Nenhuma mudança necessária. |
+| B11 | **Resolvido em 22/12/2026:** a regra `cooler_case` compara a altura do cooler com o limite do gabinete (F2). O Redragon Rind não tem a altura identificada na ficha e fica como não confirmado. | Nenhum. | Nenhuma mudança necessária. |
+| B12 | **Resolvido em 22/12/2026:** cada placa-mãe tem `cpu_support`, com BIOS mínima, fonte e data (F3). Soquete igual sem esse dado não confirma mais. | Nenhum. | O aviso aparece na folha, na bancada, na avaliação e nos guias. |
+| B13 | **Resolvido em 22/12/2026:** `mb-machinist-pr9-x99` passou para `ram_slots: 4`, conforme o fabricante (F4). | Nenhum. | Nenhuma mudança necessária. |
 | B14 | Link com orçamento inválido abre a página sem explicar o problema (S1). | A pessoa vê o campo vazio, ou o último valor da sessão, sem saber que o link falhou. | Avisar que o valor do link não é válido. |
 | B15 | Textos confusos (S2): "backend está em execução" na falha de rede, "Passa R$ 3.513,46 dos seus R$ 0" e nenhum aviso para valor absurdo, como R$ 999.999.999.999. | Confunde quem não é técnico. | Trocar os textos e avisar sobre valor fora do comum. |
 | B16 | O backend Python não abre o catálogo desde `e6c4c12`: ele só lê `format_version` 1. `make rollback` e `make compare` falham, e 6 testes de `make test-py` também. | Não há rollback para o Python, ao contrário do que diz `docs/MIGRATION_RUST.md`. | Nenhuma mudança necessária. Decidir entre ensinar o formato 2 ao Python ou remover `app/`. |
 | B17 | O contrato não diz que as peças dentro de `configs` e `picks` vêm sem preço, por decisão do código (M2). | Quem usa a API precisa buscar os preços em `/catalog/components` e descobre isso sozinho. | Nenhuma mudança necessária. |
+| B18 | Comprimento da placa de vídeo e da fonte não é conferido. O Keytime Edge aceita placa de até 260 mm e o Squad QG200, 280 mm, mas as placas não têm `length_mm`. A ficha do QG200 na KaBuM! se contradiz no limite da fonte: 140 mm na tabela e 160 mm na descrição. | A pessoa precisa conferir a medida na loja; as páginas dizem isso. | Mostrar a verificação quando a API trouxer. |
+| B19 | Placas X99 sem lista de processadores aceitos. A regra já aceita a fonte `store`: falta uma placa cujo fabricante ou anúncio cite os modelos de Xeon. | Nenhum Xeon é recomendado desde 22/12/2026; as peças continuam no catálogo e na bancada como não confirmadas. | Nenhuma mudança necessária. |
 
 ## Observações encontradas durante o trabalho
 
@@ -43,5 +45,5 @@ afiliado dependem de dados no catálogo e de decisão comercial. Cotação em te
 
 - **Site estático:** criar no Render, conforme `docs/DEPLOY_ESTATICO.md`. O formato já é testado no E2E.
 - **Domínio próprio:** depois dele, trocar `VITE_SITE_URL` e refazer `public/og.png`.
-- **Peças baratas:** o menor PC recomendado custa R$ 3.513,46. As ofertas importadas entram por `tools/ofertas.py`.
+- **Peças baratas:** o menor PC recomendado custa R$ 2.621,49. As ofertas importadas entram por `tools/ofertas.py`.
 - **Medição de visitas:** escolher um serviço sem cookie e atualizar `/privacidade` no mesmo PR.

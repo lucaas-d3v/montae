@@ -5,18 +5,19 @@ mod common;
 
 use std::collections::BTreeMap;
 
-use common::{Standard, make_catalog, make_price, with_specs};
+use common::{Standard, make_catalog, make_price, support, with_specs};
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::catalog::{Catalog, CatalogParts};
 use montador_backend::compatibility::power::evaluate_psu_adequacy;
 use montador_backend::compatibility::rules::{
-    check_case, check_cooler, check_cpu_motherboard, check_gpu, check_ram,
+    check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu, check_ram,
     cpu_has_integrated_graphics,
 };
 use montador_backend::config::default_catalog_path;
 use montador_backend::domain::component::Component;
 use montador_backend::domain::enums::{
-    CompatStatus, ComponentType, Currency, Platform, PsuAdequacy, RecommendationStatus,
+    CompatStatus, ComponentType, CpuSupportStatus, Currency, Platform, PsuAdequacy,
+    RecommendationStatus,
 };
 use montador_backend::domain::mount::MountRequest;
 use montador_backend::domain::price::{PriceRecord, parse_utc_micros};
@@ -292,23 +293,29 @@ fn generated_catalog(seed: u64) -> Catalog {
     }
     for index in 0..1 + rng.below(2) {
         let socket = sockets[rng.below(4) as usize];
+        let height = if rng.chance(75) { "100" } else { "155" };
         add(
             &mut rng,
             with_specs(
                 &format!("cooler{index}"),
                 ComponentType::Cooler,
-                &[("socket", socket), ("cooling_capacity_watts", "150")],
+                &[
+                    ("socket", socket),
+                    ("cooling_capacity_watts", "150"),
+                    ("height_mm", height),
+                ],
             ),
         );
     }
     for index in 0..1 + rng.below(2) {
         let form = if rng.chance(85) { "ATX" } else { "Mini-ITX" };
+        let limit = if rng.chance(60) { "160" } else { "140" };
         add(
             &mut rng,
             with_specs(
                 &format!("case{index}"),
                 ComponentType::Case,
-                &[("form_factor", form)],
+                &[("form_factor", form), ("max_cooler_height_mm", limit)],
             ),
         );
     }
@@ -322,6 +329,26 @@ fn generated_catalog(seed: u64) -> Catalog {
                 &[("wattage", wattage)],
             ),
         );
+    }
+
+    let cpus: Vec<String> = components
+        .iter()
+        .filter(|c| c.component_type == ComponentType::Cpu)
+        .map(|c| c.id.clone())
+        .collect();
+    for board in components
+        .iter_mut()
+        .filter(|c| c.component_type == ComponentType::Motherboard)
+    {
+        for cpu in &cpus {
+            let status = match rng.below(20) {
+                0 => continue,
+                1 => CpuSupportStatus::NotListed,
+                2 => CpuSupportStatus::BetaBiosOnly,
+                _ => CpuSupportStatus::Supported,
+            };
+            board.cpu_support.push(support(cpu, status, None));
+        }
     }
 
     Catalog::new(CatalogParts {
@@ -395,6 +422,11 @@ fn reference(catalog: &Catalog) -> (Vec<String>, BTreeMap<String, u64>) {
                             }
                             for case in &cases {
                                 let check = check_case(Some(board), Some(case));
+                                if incompatible(check.status) {
+                                    reject(format!("incompatible:{}", check.reason));
+                                    continue;
+                                }
+                                let check = check_cooler_case(Some(cooler), Some(case));
                                 if incompatible(check.status) {
                                     reject(format!("incompatible:{}", check.reason));
                                     continue;

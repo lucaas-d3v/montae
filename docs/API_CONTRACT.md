@@ -259,8 +259,8 @@ Exemplo de configuração recomendada:
         {
           "rule": "cpu_motherboard",
           "status": "confirmed",
-          "reason": "socket match",
-          "code": "socket_match"
+          "reason": "cpu is supported from a minimum bios version",
+          "code": "cpu_supported_min_bios"
         },
         {
           "rule": "ram",
@@ -279,8 +279,22 @@ Exemplo de configuração recomendada:
           "status": "confirmed",
           "reason": "case form factor compatible",
           "code": "case_form_match"
+        },
+        {
+          "rule": "cooler_case",
+          "status": "confirmed",
+          "reason": "cooler fits the case height",
+          "code": "cooler_height_ok"
         }
       ],
+      "cpu_support": {
+        "cpu_id": "cpu1",
+        "status": "supported",
+        "min_bios": "7C96v19",
+        "source": "manufacturer",
+        "source_url": "https://fabricante.exemplo/lista-de-cpus",
+        "checked_at": "2026-12-22"
+      },
       "psu_adequacy": "adequate_by_model",
       "psu_assessment": {
         "psu_component_id": "psu1",
@@ -557,6 +571,11 @@ Cada oferta em `prices` expõe `freshness`, cada componente em destaque expõe `
 configuração expõe `price_freshness` (o pior estado entre as peças selecionadas),
 `oldest_price_observed_at`, `price_notice` e `aging_price_component_ids`.
 
+### Formato de `cpu_support`
+
+O que a placa-mãe diz do processador da montagem; `null` quando não há dado. `min_bios` é a versão mínima da BIOS, e a
+interface precisa mostrá-la: com uma versão anterior, o PC pode não ligar. `source` é `manufacturer` ou `store`.
+
 ### Formato de `compatibility_checks`
 
 Cada verificação tem:
@@ -570,16 +589,22 @@ Cada verificação tem:
 }
 ```
 
-`rule` pode ser `cpu_motherboard`, `ram`, `cooler`, `case` ou `gpu`. PSU não é
+`rule` pode ser `cpu_motherboard`, `ram`, `cooler`, `case`, `cooler_case` ou `gpu`. PSU não é
 uma verificação de compatibilidade de componente: sua adequação fica em
 `psu_assessment`. Os campos `reason` e `code` são diagnósticos; não substituem o
 status.
 
 ## Regras de compatibilidade
 
-- CPU × motherboard: compara socket quando ambos existem. Se não houver socket
-  em ambos, usa plataforma somente quando as duas são conhecidas. Sem dados
-  suficientes, retorna `unknown`.
+- CPU × motherboard: primeiro compara o socket quando ambos existem ou, sem ele,
+  a plataforma quando as duas são conhecidas. Diferença é `incompatible`.
+  Encaixar não confirma: quem confirma é o `cpu_support` da placa, a lista de
+  processadores que ela aceita, com fonte e data.
+  - `supported` é `confirmed` (`cpu_supported`, ou `cpu_supported_min_bios`
+    quando a fonte exige uma versão da BIOS);
+  - `beta_bios_only` é `unknown` (`cpu_beta_bios_only`), então não é recomendado;
+  - `not_listed` é `incompatible` (`cpu_not_listed`);
+  - processador ausente da lista é `unknown` (`missing_cpu_support_data`).
 - RAM × motherboard: compara `ram_type`/`memory_type` quando ambos existem
   (case-insensitive). Verifica `ram_slots`/`memory_slots` quando presentes.
   Para módulos `ecc_type: "registered"`/RDIMM, exige suporte explícito
@@ -599,6 +624,8 @@ status.
   `incompatible`.
 - Gabinete × placa-mãe: form factors normalizados com hierarquia ATX > Micro-ATX
   > Mini-ITX. Um gabinete ATX aceita placas menores; o inverso não é presumido.
+- Cooler × gabinete (`cooler_case`): `height_mm` do cooler não pode passar de
+  `max_cooler_height_mm` do gabinete. Sem uma das medidas, `unknown`.
 - `incompatible` nunca aparece em `configs` nem em `review_candidates`; gera uma
   rejeição interna. Dados ausentes rebaixam para revisão, não viram
   incompatibilidade.
@@ -645,8 +672,9 @@ Response `200`:
 {
   "compatibility": "confirmed",
   "compatibility_checks": [
-    { "rule": "cpu_motherboard", "status": "confirmed", "reason": "socket match", "code": "socket_match" }
+    { "rule": "cpu_motherboard", "status": "confirmed", "reason": "cpu is in the board support list", "code": "cpu_supported" }
   ],
+  "cpu_support": { "cpu_id": "cpu1", "status": "supported", "min_bios": null, "source": "manufacturer", "source_url": "https://fabricante.exemplo/lista-de-cpus", "checked_at": "2026-12-22" },
   "missing_component_types": ["ram", "storage", "cooler", "case", "psu"],
   "psu_assessment": null,
   "spec_conflict_component_ids": []

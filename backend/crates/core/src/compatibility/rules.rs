@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use crate::domain::compat::CompatResult;
 use crate::domain::component::Component;
-use crate::domain::enums::{CompatStatus, ComponentType, Platform};
+use crate::domain::enums::{CompatStatus, ComponentType, CpuSupportStatus, Platform};
 use crate::py::text::{casefold, split_whitespace, strip};
 
 pub use crate::py::text::parse_non_negative_int;
@@ -54,25 +54,46 @@ pub fn check_cpu_motherboard(
             "unexpected_component_type",
         );
     }
-    if let (Some(cpu_socket), Some(board_socket)) = (&cpu.socket, &motherboard.socket) {
-        return if cpu_socket == board_socket {
-            confirmed("socket match", "socket_match")
-        } else {
-            incompatible("socket mismatch", "socket_mismatch")
-        };
+    let same_socket = match (&cpu.socket, &motherboard.socket) {
+        (Some(cpu_socket), Some(board_socket)) if cpu_socket != board_socket => {
+            return incompatible("socket mismatch", "socket_mismatch");
+        }
+        (Some(_), Some(_)) => true,
+        _ => false,
+    };
+    // A plataforma só é alternativa ao soquete quando os dois lados a conhecem.
+    let same_platform = !same_socket
+        && cpu.platform != Platform::Unknown
+        && motherboard.platform != Platform::Unknown;
+    if same_platform && cpu.platform != motherboard.platform {
+        return incompatible("platform mismatch", "platform_mismatch");
     }
-    // A plataforma só é alternativa quando os dois lados a conhecem.
-    if cpu.platform != Platform::Unknown && motherboard.platform != Platform::Unknown {
-        return if cpu.platform == motherboard.platform {
-            confirmed("platform match", "platform_match")
-        } else {
-            incompatible("platform mismatch", "platform_mismatch")
-        };
+    // Encaixar não é funcionar: quem confirma é a lista de processadores da placa.
+    match motherboard.cpu_support_for(cpu) {
+        Some(entry) => match entry.status {
+            CpuSupportStatus::Supported if entry.min_bios.is_some() => confirmed(
+                "cpu is supported from a minimum bios version",
+                "cpu_supported_min_bios",
+            ),
+            CpuSupportStatus::Supported => {
+                confirmed("cpu is in the board support list", "cpu_supported")
+            }
+            CpuSupportStatus::BetaBiosOnly => {
+                unknown("cpu is supported only by a beta bios", "cpu_beta_bios_only")
+            }
+            CpuSupportStatus::NotListed => {
+                incompatible("cpu is not in the board support list", "cpu_not_listed")
+            }
+        },
+        None if same_socket || same_platform => unknown(
+            "socket matches, but there is no cpu support data for this board",
+            "missing_cpu_support_data",
+        ),
+        None => unknown(
+            "insufficient data for socket/platform",
+            "missing_socket_data",
+        ),
     }
-    unknown(
-        "insufficient data for socket/platform",
-        "missing_socket_data",
-    )
 }
 
 pub fn check_ram(motherboard: Option<&Component>, ram_list: &[&Component]) -> CompatResult {
@@ -284,6 +305,37 @@ pub fn check_case(motherboard: Option<&Component>, case: Option<&Component>) -> 
         confirmed("case form factor compatible", "case_form_match")
     } else {
         incompatible("case form factor incompatible", "case_form_mismatch")
+    }
+}
+
+/// O cooler precisa caber na largura do gabinete. Sem uma das medidas, o resultado é desconhecido.
+pub fn check_cooler_case(cooler: Option<&Component>, case: Option<&Component>) -> CompatResult {
+    let (Some(cooler), Some(case)) = (cooler, case) else {
+        return unknown(
+            "missing component for cooler height check",
+            "missing_component",
+        );
+    };
+    if cooler.component_type != ComponentType::Cooler || case.component_type != ComponentType::Case
+    {
+        return unknown(
+            "unexpected component types for cooler height check",
+            "unexpected_component_type",
+        );
+    }
+    let height = get_spec(cooler, &["height_mm"]).and_then(parse_non_negative_int);
+    let limit = get_spec(case, &["max_cooler_height_mm"]).and_then(parse_non_negative_int);
+    match (height, limit) {
+        (Some(height), Some(limit)) if height <= limit => {
+            confirmed("cooler fits the case height", "cooler_height_ok")
+        }
+        (Some(_), Some(_)) => {
+            incompatible("cooler is taller than the case allows", "cooler_too_tall")
+        }
+        _ => unknown(
+            "insufficient data for cooler height",
+            "missing_cooler_height_data",
+        ),
     }
 }
 

@@ -73,6 +73,16 @@ class Precos(unittest.TestCase):
         self.check("s")
         self.assertEqual(self.catalog.read_text(), before)
 
+    def test_an_amazon_price_is_never_typed(self):
+        catalog = ofertas.load(self.catalog)
+        price = next(p for p in catalog["prices"] if p["component_id"] == RX)
+        price.update(store="Amazon Brasil", origin="api")
+        catalog["prices"] = [price]
+        self.catalog.write_text(json.dumps(catalog))
+        before = self.catalog.read_text()
+        self.assertIn("API oficial", self.check("1,00", "1,00", "s"))
+        self.assertEqual(self.catalog.read_text(), before)
+
     def test_recommended_builds_come_first(self):
         rows = precos.queue(ofertas.load(self.catalog), True)
         used = [row[2] for row in rows]

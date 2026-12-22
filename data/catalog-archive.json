@@ -2691,22 +2691,137 @@
       "image_url": null,
       "image_source_url": null,
       "image_verified_at": null
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2620-v3",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2620 v3 2,4 GHz 15 MB Cache LGA 2011-3 - SR207",
+      "short_name": "Xeon E5-2620 v3",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "6",
+        "threads": "12",
+        "base_clock_ghz": "2.4",
+        "cache_mb": "15",
+        "memory_types": "DDR4",
+        "tdp_watts": "85",
+        "integrated_graphics": "no"
+      },
+      "notes": "TDP de 85 W, 6 núcleos, 15 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 83352). Sem gráficos integrados conforme a ficha da Intel. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/83352/specifications.html",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2620-v3.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27",
+      "performance_tier": 2,
+      "performance_basis": "6 núcleos de 2014, com 2,4 GHz de base"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2637-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2637 v4 3,5 GHz 15 MB Cache LGA 2011-3",
+      "short_name": "Xeon E5-2637 v4",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "4",
+        "threads": "8",
+        "base_clock_ghz": "3.5",
+        "cache_mb": "15",
+        "memory_types": "DDR4",
+        "tdp_watts": "135",
+        "integrated_graphics": "no"
+      },
+      "notes": "TDP de 135 W, 4 núcleos, 15 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 92983). Sem gráficos integrados conforme a ficha da Intel. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/92983/specifications.html",
+      "image_url": "/img/products/cpu-intel-xeon-e5-2637-v4.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27",
+      "performance_tier": 3,
+      "performance_basis": "4 núcleos de 2016, com 3,5 GHz de base"
+    },
+    {
+      "id": "mb-shangzhaoyuan-x99-pr9",
+      "component_type": "motherboard",
+      "name": "SHANGZHAOYUAN X99 PR9 LGA 2011-3 placa-mãe para Intel Xeon E5 V3 V4, DDR4 até 128 GB, PCIe 3.0, M.2, SATA 3.0, USB 3.0, Gigabit LAN",
+      "short_name": "Shangzhaoyuan X99 PR9",
+      "brand": "SHANGZHAOYUAN",
+      "platform": "intel_x99",
+      "socket": "LGA2011-3",
+      "specs": {
+        "ram_type": "DDR4",
+        "max_ram_gb": "128",
+        "pcie_version": "3.0",
+        "sata_version": "3.0",
+        "usb_version": "3.0",
+        "m2_slots": "1"
+      },
+      "notes": "Descrição informa LGA2011-3, DDR4 até 128 GB, PCIe 3.0, M.2, SATA 3.0 e USB 3.0. Quantidade de slots de memória e suporte a ECC não foram documentados no anúncio.",
+      "image_url": "/img/products/mb-shangzhaoyuan-x99-pr9.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "mb-machinist-x99-pr9-amazon",
+      "component_type": "motherboard",
+      "name": "MACHINIST X99 PR9 placa-mãe LGA 2011-3 para Intel Xeon E5 V3 V4, DDR4, SATA, NVMe, M.2",
+      "short_name": "Machinist X99 PR9 (Amazon)",
+      "brand": "MACHINIST",
+      "platform": "intel_x99",
+      "socket": "LGA2011-3",
+      "specs": {
+        "ram_type": "DDR4",
+        "m2_slots": "1"
+      },
+      "notes": "Anúncio informa LGA2011-3, DDR4, SATA, NVMe e slot M.2. Quantidade de slots de memória, capacidade máxima e suporte a ECC não foram documentados.",
+      "image_url": "/img/products/mb-machinist-x99-pr9-amazon.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "mb-x99h-b85-4x-ddr4-reg-ecc",
+      "component_type": "motherboard",
+      "name": "Placa-mãe X99H B85 LGA 2011-3 com 4 slots DDR4 REG ECC, M.2, PCIe e SATA 3.0",
+      "short_name": "X99H B85",
+      "brand": "X99H",
+      "platform": "intel_x99",
+      "socket": "LGA2011-3",
+      "specs": {
+        "chipset": "B85",
+        "ram_type": "DDR4",
+        "ram_slots": "4",
+        "ecc_support": "registered",
+        "m2_slots": "1",
+        "pcie_version": "3.0",
+        "sata_version": "3.0"
+      },
+      "notes": "Título informa LGA2011-3, 4 slots DDR4 REG ECC, M.2, PCIe e SATA 3.0. Capacidade máxima de memória não foi documentada no anúncio.",
+      "image_url": "/img/products/mb-x99h-b85-4x-ddr4-reg-ecc.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "ram-ecc-reg-16gb-ddr4-2133",
+      "component_type": "ram",
+      "name": "Memória ECC REG 16 GB DDR4 PC4-2133P para servidor e X99",
+      "short_name": "RAM ECC 16 GB DDR4 2133",
+      "brand": null,
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR4",
+        "capacity_gb": "16",
+        "speed_mhz": "2133",
+        "form_factor": "RDIMM",
+        "ecc_type": "registered"
+      },
+      "notes": "RDIMM DDR4 REG-ECC PC4-2133P de 16 GB. Exige placa-mãe com suporte explícito a ECC registrada; marca, latência e tensão não foram documentadas no anúncio.",
+      "image_url": "/img/products/ram-ecc-reg-16gb-ddr4-2133.jpg",
+      "image_source_url": null,
+      "image_verified_at": "2026-10-27"
     }
   ],
   "prices": [
-    {
-      "id": "psu-msi-mag-a650bn-amazon-brasil",
-      "component_id": "psu-msi-mag-a650bn",
-      "store": "Amazon Brasil",
-      "price_cents": 32990,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B0CXQDHYZL",
-      "in_stock": true,
-      "observed_at": "2026-10-25T17:52:00Z",
-      "origin": "manual",
-      "source": "Amazon Brasil - página do produto (preço principal exibido)",
-      "note": "Preço principal do buybox; disponibilidade observada: Em estoque. Em 2026-12-20 a página exibia \"Nenhuma oferta em destaque disponível\"; preço não renovado e componente arquivado."
-    },
     {
       "id": "case-husky-dome-100-kabum",
       "component_id": "case-husky-dome-100",

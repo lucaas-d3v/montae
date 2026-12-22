@@ -4,7 +4,7 @@
 
 | Item | Situação em 22/12/2026 |
 | --- | --- |
-| Preços da KaBuM! (54), da Amazon (18) e da Terabyte (2) | Observados de 20 a 22/12/2026; os primeiros ganham aviso em 27/12/2026 e **vencem em 19/01/2027** |
+| Preços da KaBuM! (61) e da Terabyte (12) | Observados de 20 a 22/12/2026; os primeiros ganham aviso em 27/12/2026 e **vencem em 19/01/2027** |
 | Fonte autorizada de preços | Decisão pendente (`docs/ROADMAP.md`, seção 12) |
 | Janela de validade | Até 7 dias sem aviso; de 8 a 30 dias recomendável com aviso; acima de 30 dias não recomenda |
 
@@ -17,8 +17,8 @@ até 23%. **Olhar só o vencimento em 30 dias não basta.**
 ## Passo a passo
 
 1. Rode `python3 tools/precos.py conferir --abrir`. Ele abre um anúncio por vez, pergunta o preço e grava data, estoque e
-   nota a cada resposta. Começa pelas ofertas dos PCs recomendados nos guias, que sustentam o site: em 22/12/2026 eram 16
-   das 74. Com `--todas`, continua no resto do catálogo. `python3 tools/precos.py listar` só mostra a fila.
+   nota a cada resposta. Começa pelas ofertas dos PCs recomendados nos guias, que sustentam o site: em 22/12/2026 eram 15
+   das 73. Com `--todas`, continua no resto do catálogo. `python3 tools/precos.py listar` só mostra a fila.
    - **Preço normal:** o total no cartão, ou as parcelas, como `10x349,87`.
    - **PIX:** o valor à vista. Responda `0` se a loja não mostrar.
    - **`e`:** esgotado. O último preço fica guardado.
@@ -32,9 +32,9 @@ até 23%. **Olhar só o vencimento em 30 dias não basta.**
 7. Publique, porque o catálogo faz parte da imagem. **Só atualizar o arquivo não muda a produção.**
 8. Confira `GET /health` no endereço público.
 
-**Regras de coleta:** use só o que a loja permite. Nunca contorne bloqueio, CAPTCHA ou `robots.txt`. Não automatize a
-Amazon sem decidir antes o uso da API oficial: as políticas do Programa de Associados restringem a exibição de preço
-obtido fora dela. Não invente especificação: se a página não publica, deixe o campo ausente.
+**Regras de coleta:** use só o que a loja permite. Nunca contorne bloqueio, CAPTCHA ou `robots.txt`. **Não cadastre
+preço da Amazon**, nem à mão nem por robô: sem a API oficial, as regras do Programa de Associados proíbem mostrá-lo, e o
+carregador recusa o catálogo (`docs/AFFILIATES.md`). Não invente especificação: se a página não publica, deixe o campo ausente.
 
 ## Códigos de `make check-prices`
 

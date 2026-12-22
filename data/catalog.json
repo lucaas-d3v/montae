@@ -1,6 +1,6 @@
 {
   "format_version": 2,
-  "updated_at": "2026-12-22T21:04:30Z",
+  "updated_at": "2026-12-22T22:04:24Z",
   "components": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",
@@ -382,114 +382,6 @@
       "image_verified_at": "2026-10-27"
     },
     {
-      "id": "cpu-intel-xeon-e5-2620-v3",
-      "component_type": "cpu",
-      "name": "Processador Intel Xeon E5-2620 v3 2,4 GHz 15 MB Cache LGA 2011-3 - SR207",
-      "short_name": "Xeon E5-2620 v3",
-      "brand": "Intel",
-      "platform": "intel_xeon_lga2011_3",
-      "socket": "LGA2011-3",
-      "specs": {
-        "cores": "6",
-        "threads": "12",
-        "base_clock_ghz": "2.4",
-        "cache_mb": "15",
-        "memory_types": "DDR4",
-        "tdp_watts": "85",
-        "integrated_graphics": "no"
-      },
-      "notes": "TDP de 85 W, 6 núcleos, 15 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 83352). Sem gráficos integrados conforme a ficha da Intel. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/83352/specifications.html",
-      "image_url": "/img/products/cpu-intel-xeon-e5-2620-v3.jpg",
-      "image_source_url": null,
-      "image_verified_at": "2026-10-27",
-      "performance_tier": 2,
-      "performance_basis": "6 núcleos de 2014, com 2,4 GHz de base"
-    },
-    {
-      "id": "cpu-intel-xeon-e5-2637-v4",
-      "component_type": "cpu",
-      "name": "Processador Intel Xeon E5-2637 v4 3,5 GHz 15 MB Cache LGA 2011-3",
-      "short_name": "Xeon E5-2637 v4",
-      "brand": "Intel",
-      "platform": "intel_xeon_lga2011_3",
-      "socket": "LGA2011-3",
-      "specs": {
-        "cores": "4",
-        "threads": "8",
-        "base_clock_ghz": "3.5",
-        "cache_mb": "15",
-        "memory_types": "DDR4",
-        "tdp_watts": "135",
-        "integrated_graphics": "no"
-      },
-      "notes": "TDP de 135 W, 4 núcleos, 15 MB de cache, socket FCLGA2011-3 e suporte a DDR4 conforme a ficha técnica da Intel (ARK, SKU 92983). Sem gráficos integrados conforme a ficha da Intel. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/92983/specifications.html",
-      "image_url": "/img/products/cpu-intel-xeon-e5-2637-v4.jpg",
-      "image_source_url": null,
-      "image_verified_at": "2026-10-27",
-      "performance_tier": 3,
-      "performance_basis": "4 núcleos de 2016, com 3,5 GHz de base"
-    },
-    {
-      "id": "mb-shangzhaoyuan-x99-pr9",
-      "component_type": "motherboard",
-      "name": "SHANGZHAOYUAN X99 PR9 LGA 2011-3 placa-mãe para Intel Xeon E5 V3 V4, DDR4 até 128 GB, PCIe 3.0, M.2, SATA 3.0, USB 3.0, Gigabit LAN",
-      "short_name": "Shangzhaoyuan X99 PR9",
-      "brand": "SHANGZHAOYUAN",
-      "platform": "intel_x99",
-      "socket": "LGA2011-3",
-      "specs": {
-        "ram_type": "DDR4",
-        "max_ram_gb": "128",
-        "pcie_version": "3.0",
-        "sata_version": "3.0",
-        "usb_version": "3.0",
-        "m2_slots": "1"
-      },
-      "notes": "Descrição informa LGA2011-3, DDR4 até 128 GB, PCIe 3.0, M.2, SATA 3.0 e USB 3.0. Quantidade de slots de memória e suporte a ECC não foram documentados no anúncio.",
-      "image_url": "/img/products/mb-shangzhaoyuan-x99-pr9.jpg",
-      "image_source_url": null,
-      "image_verified_at": "2026-10-27"
-    },
-    {
-      "id": "mb-machinist-x99-pr9-amazon",
-      "component_type": "motherboard",
-      "name": "MACHINIST X99 PR9 placa-mãe LGA 2011-3 para Intel Xeon E5 V3 V4, DDR4, SATA, NVMe, M.2",
-      "short_name": "Machinist X99 PR9 (Amazon)",
-      "brand": "MACHINIST",
-      "platform": "intel_x99",
-      "socket": "LGA2011-3",
-      "specs": {
-        "ram_type": "DDR4",
-        "m2_slots": "1"
-      },
-      "notes": "Anúncio informa LGA2011-3, DDR4, SATA, NVMe e slot M.2. Quantidade de slots de memória, capacidade máxima e suporte a ECC não foram documentados.",
-      "image_url": "/img/products/mb-machinist-x99-pr9-amazon.jpg",
-      "image_source_url": null,
-      "image_verified_at": "2026-10-27"
-    },
-    {
-      "id": "mb-x99h-b85-4x-ddr4-reg-ecc",
-      "component_type": "motherboard",
-      "name": "Placa-mãe X99H B85 LGA 2011-3 com 4 slots DDR4 REG ECC, M.2, PCIe e SATA 3.0",
-      "short_name": "X99H B85",
-      "brand": "X99H",
-      "platform": "intel_x99",
-      "socket": "LGA2011-3",
-      "specs": {
-        "chipset": "B85",
-        "ram_type": "DDR4",
-        "ram_slots": "4",
-        "ecc_support": "registered",
-        "m2_slots": "1",
-        "pcie_version": "3.0",
-        "sata_version": "3.0"
-      },
-      "notes": "Título informa LGA2011-3, 4 slots DDR4 REG ECC, M.2, PCIe e SATA 3.0. Capacidade máxima de memória não foi documentada no anúncio.",
-      "image_url": "/img/products/mb-x99h-b85-4x-ddr4-reg-ecc.jpg",
-      "image_source_url": null,
-      "image_verified_at": "2026-10-27"
-    },
-    {
       "id": "mb-revenger-g-x99c-50v4",
       "component_type": "motherboard",
       "name": "Placa-mãe Revenger G-X99C-50V4 Micro-ATX X99 LGA 2011-V3 DDR4 2666 MHz com M.2 NVMe",
@@ -535,26 +427,6 @@
       "image_verified_at": "2026-10-27"
     },
     {
-      "id": "ram-ecc-reg-16gb-ddr4-2133",
-      "component_type": "ram",
-      "name": "Memória ECC REG 16 GB DDR4 PC4-2133P para servidor e X99",
-      "short_name": "RAM ECC 16 GB DDR4 2133",
-      "brand": null,
-      "platform": "unknown",
-      "socket": null,
-      "specs": {
-        "ram_type": "DDR4",
-        "capacity_gb": "16",
-        "speed_mhz": "2133",
-        "form_factor": "RDIMM",
-        "ecc_type": "registered"
-      },
-      "notes": "RDIMM DDR4 REG-ECC PC4-2133P de 16 GB. Exige placa-mãe com suporte explícito a ECC registrada; marca, latência e tensão não foram documentadas no anúncio.",
-      "image_url": "/img/products/ram-ecc-reg-16gb-ddr4-2133.jpg",
-      "image_source_url": null,
-      "image_verified_at": "2026-10-27"
-    },
-    {
       "id": "ssd-wd-green-sn3000-500",
       "component_type": "storage",
       "name": "SSD Western Digital WD Green SN3000 500 GB NVMe PCIe Gen4 M.2 2280 até 5.000 MB/s - WDS500G4G0E",
@@ -584,9 +456,10 @@
       "specs": {
         "capacity_gb": "500",
         "interface": "NVMe PCIe Gen4",
-        "form_factor": "M.2 2280"
+        "form_factor": "M.2 2280",
+        "read_mb_s": "5000"
       },
-      "notes": "SSD NVMe PCIe Gen4, M.2 2280, 500 GB. O anúncio não informa velocidades.",
+      "notes": "SSD NVMe PCIe Gen4, M.2 2280, 500 GB, leitura de até 5.000 MB/s conforme a ficha da Terabyte: https://www.terabyteshop.com.br/produto/31563/ssd-kingston-nv3-500gb-m2-nvme-2280-pcie-40-leitura-5000mbs-e-gravacao-3000mbs-snv3s500g",
       "image_url": "/img/products/ssd-kingston-nv3-500.jpg",
       "image_source_url": null,
       "image_verified_at": "2026-10-27"
@@ -1192,7 +1065,7 @@
         "power_draw_watts": "50",
         "recommended_psu_watts": "400"
       },
-      "notes": "Barramento PCIe 3.0 x8 e 4 GB GDDR5 128-bit conforme ficha do produto; potência típica de placa (TBP) de 50 W da Radeon RX 550 conforme ficha oficial da AMD (https://www.amd.com/en/products/specifications/graphics.html). Reativada do arquivo em 2026-12-22 com oferta da Amazon Brasil. Comprimento não registrado: as lojas se contradizem (145, 170 e 190 mm). A AMD recomenda fonte de pelo menos 400 W: https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-600-500-400/radeon-rx-500-series/radeon-rx-550.html",
+      "notes": "Barramento PCIe 3.0 x8 e 4 GB GDDR5 128-bit conforme ficha do produto; potência típica de placa (TBP) de 50 W da Radeon RX 550 conforme ficha oficial da AMD (https://www.amd.com/en/products/specifications/graphics.html). Comprimento não registrado: as lojas se contradizem (145, 170 e 190 mm). A AMD recomenda fonte de pelo menos 400 W: https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-600-500-400/radeon-rx-500-series/radeon-rx-550.html",
       "performance_tier": 1,
       "performance_basis": "Placa de entrada de 2017, com 50 W e 4 GB"
     },
@@ -1912,136 +1785,6 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 319,99; vendido por KaBuM!."
     },
     {
-      "id": "cpu-intel-xeon-e5-2620-v3-amazon-brasil",
-      "component_id": "cpu-intel-xeon-e5-2620-v3",
-      "store": "Amazon Brasil",
-      "price_cents": 66345,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B00TPG6DCO",
-      "in_stock": true,
-      "observed_at": "2026-12-20T15:38:32Z",
-      "origin": "manual",
-      "source": "Amazon Brasil - página do produto (preço principal exibido)",
-      "note": "Preço principal do buybox; disponibilidade observada: Estimativa de envio de 4 a 5 dias."
-    },
-    {
-      "id": "cpu-intel-xeon-e5-2637-v4-amazon-brasil",
-      "component_id": "cpu-intel-xeon-e5-2637-v4",
-      "store": "Amazon Brasil",
-      "price_cents": 74978,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B01DTYQ78C",
-      "in_stock": true,
-      "observed_at": "2026-12-20T15:38:37Z",
-      "origin": "manual",
-      "source": "Amazon Brasil - página do produto (preço principal exibido)",
-      "note": "Preço principal do buybox; disponibilidade observada: Estimativa de envio de 4 a 5 dias."
-    },
-    {
-      "id": "mb-shangzhaoyuan-x99-pr9-amazon-brasil",
-      "component_id": "mb-shangzhaoyuan-x99-pr9",
-      "store": "Amazon Brasil",
-      "price_cents": 53200,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B0C33R9T8P",
-      "in_stock": true,
-      "observed_at": "2026-12-20T15:38:42Z",
-      "origin": "manual",
-      "source": "Amazon Brasil - página do produto (preço principal exibido)",
-      "note": "Preço principal do buybox; disponibilidade observada: Somente 1 em estoque."
-    },
-    {
-      "id": "mb-machinist-x99-pr9-amazon-amazon-brasil",
-      "component_id": "mb-machinist-x99-pr9-amazon",
-      "store": "Amazon Brasil",
-      "price_cents": 45600,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B0CRDYJTSQ",
-      "in_stock": true,
-      "observed_at": "2026-12-20T15:38:46Z",
-      "origin": "manual",
-      "source": "Amazon Brasil - página do produto (preço principal exibido)",
-      "note": "Preço principal do buybox; disponibilidade observada: Somente 1 em estoque."
-    },
-    {
-      "id": "mb-x99h-b85-4x-ddr4-reg-ecc-amazon-brasil",
-      "component_id": "mb-x99h-b85-4x-ddr4-reg-ecc",
-      "store": "Amazon Brasil",
-      "price_cents": 60169,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B0H4HR4SH4",
-      "in_stock": true,
-      "observed_at": "2026-12-20T15:38:51Z",
-      "origin": "manual",
-      "source": "Amazon Brasil - página do produto (preço principal exibido)",
-      "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
-    },
-    {
-      "id": "ram-kingston-fury-beast-kf432c16bb-8-amazon-brasil",
-      "component_id": "ram-kingston-fury-beast-kf432c16bb-8",
-      "store": "Amazon Brasil",
-      "price_cents": 56999,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B097K5J1SB",
-      "in_stock": true,
-      "observed_at": "2026-12-20T15:38:56Z",
-      "origin": "manual",
-      "source": "Amazon Brasil - página do produto (preço principal exibido)",
-      "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
-    },
-    {
-      "id": "ram-ecc-reg-16gb-ddr4-2133-amazon-brasil",
-      "component_id": "ram-ecc-reg-16gb-ddr4-2133",
-      "store": "Amazon Brasil",
-      "price_cents": 54327,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B0GTVRY5GZ",
-      "in_stock": true,
-      "observed_at": "2026-12-20T15:39:01Z",
-      "origin": "manual",
-      "source": "Amazon Brasil - página do produto (preço principal exibido)",
-      "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
-    },
-    {
-      "id": "ssd-wd-green-sn3000-500-amazon-brasil",
-      "component_id": "ssd-wd-green-sn3000-500",
-      "store": "Amazon Brasil",
-      "price_cents": 58709,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B0DMHS9HQ4",
-      "in_stock": true,
-      "observed_at": "2026-12-20T15:39:06Z",
-      "origin": "manual",
-      "source": "Amazon Brasil - página do produto (preço principal exibido)",
-      "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
-    },
-    {
-      "id": "ssd-kingston-nv3-500-amazon-brasil",
-      "component_id": "ssd-kingston-nv3-500",
-      "store": "Amazon Brasil",
-      "price_cents": 66974,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B0DBR9RZLV",
-      "in_stock": true,
-      "observed_at": "2026-12-20T15:39:11Z",
-      "origin": "manual",
-      "source": "Amazon Brasil - página do produto (preço principal exibido)",
-      "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
-    },
-    {
-      "id": "psu-gamemax-gs600-amazon-brasil",
-      "component_id": "psu-gamemax-gs600",
-      "store": "Amazon Brasil",
-      "price_cents": 25881,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B07V3S6CTN",
-      "in_stock": true,
-      "observed_at": "2026-12-20T15:39:22Z",
-      "origin": "manual",
-      "source": "Amazon Brasil - página do produto (preço principal exibido)",
-      "note": "Preço principal do buybox; disponibilidade observada: Em estoque."
-    },
-    {
       "id": "mb-revenger-g-x99c-50v4-kabum",
       "component_id": "mb-revenger-g-x99c-50v4",
       "store": "KaBuM!",
@@ -2372,20 +2115,6 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 114,99; vendido por KaBuM!."
     },
     {
-      "id": "cpu-amd-ryzen-3-3200g-amazon-brasil",
-      "component_id": "cpu-amd-ryzen-3-3200g",
-      "store": "Amazon Brasil",
-      "price_cents": 40757,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B07STGHZK8",
-      "in_stock": true,
-      "observed_at": "2026-12-22T04:00:14Z",
-      "origin": "manual",
-      "sold_by": "store",
-      "source": "Amazon Brasil - página do produto (preço principal exibido)",
-      "note": "Preço principal do buybox; vendido e enviado por Amazon.com.br; disponibilidade observada: Em estoque."
-    },
-    {
       "id": "cpu-amd-ryzen-3-3200g-kabum",
       "component_id": "cpu-amd-ryzen-3-3200g",
       "store": "KaBuM!",
@@ -2399,21 +2128,6 @@
       "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 439,99; vendido por KaBuM!. Campanha \"OFERTAS KABUM\" anunciada até 31/12/2026; preço anterior exibido: R$ 526,31."
-    },
-    {
-      "id": "cpu-amd-ryzen-5-5500-amazon-brasil",
-      "component_id": "cpu-amd-ryzen-5-5500",
-      "store": "Amazon Brasil",
-      "price_cents": 61900,
-      "pix_price_cents": 59998,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B09VCJ171S",
-      "in_stock": true,
-      "observed_at": "2026-12-22T04:00:23Z",
-      "origin": "manual",
-      "sold_by": "store",
-      "source": "Amazon Brasil - página do produto (preço regular exibido)",
-      "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 599,98; vendido e enviado por Amazon.com.br; disponibilidade observada: Em estoque."
     },
     {
       "id": "ram-kingston-kvr32n22s8-8-kabum-cavuca",
@@ -2431,21 +2145,6 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 441,47; vendedor no marketplace: Cavuca."
     },
     {
-      "id": "ssd-adata-su650-240g-amazon-brasil",
-      "component_id": "ssd-adata-su650-240g",
-      "store": "Amazon Brasil",
-      "price_cents": 27998,
-      "pix_price_cents": 26598,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B07HYPWY9R",
-      "in_stock": true,
-      "observed_at": "2026-12-22T04:00:27Z",
-      "origin": "manual",
-      "sold_by": "partner",
-      "source": "Amazon Brasil - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 265,98; vendido e enviado por QuantumLD; disponibilidade observada: Em estoque."
-    },
-    {
       "id": "ssd-adata-su650-240g-kabum",
       "component_id": "ssd-adata-su650-240g",
       "store": "KaBuM!",
@@ -2461,65 +2160,6 @@
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 289,99; vendedor no marketplace: TERABYTE."
     },
     {
-      "id": "ssd-wd-green-480g-amazon-brasil",
-      "component_id": "ssd-wd-green-480g",
-      "store": "Amazon Brasil",
-      "price_cents": 49800,
-      "pix_price_cents": 47310,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B09TN1VKZL",
-      "in_stock": true,
-      "observed_at": "2026-12-22T04:00:31Z",
-      "origin": "manual",
-      "sold_by": "partner",
-      "source": "Amazon Brasil - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 473,10; vendido e enviado por magazine ttnt; disponibilidade observada: Em estoque."
-    },
-    {
-      "id": "ssd-kingston-sa400s37-480g-amazon-brasil",
-      "component_id": "ssd-kingston-sa400s37-480g",
-      "store": "Amazon Brasil",
-      "price_cents": 55999,
-      "pix_price_cents": 53199,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B01N0TQPQB",
-      "in_stock": true,
-      "observed_at": "2026-12-22T04:00:34Z",
-      "origin": "manual",
-      "sold_by": "partner",
-      "source": "Amazon Brasil - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 531,99; vendido e enviado por magazine ttnt; disponibilidade observada: Em estoque."
-    },
-    {
-      "id": "gpu-pcyes-rx550-4gb-edge-amazon-brasil",
-      "component_id": "gpu-pcyes-rx550-4gb-edge",
-      "store": "Amazon Brasil",
-      "price_cents": 62546,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B0CV2C7WTB",
-      "in_stock": true,
-      "observed_at": "2026-12-22T04:00:39Z",
-      "origin": "manual",
-      "sold_by": "store",
-      "source": "Amazon Brasil - página do produto (preço principal exibido)",
-      "note": "Preço principal do buybox; vendido e enviado por Amazon.com.br; disponibilidade observada: Em estoque."
-    },
-    {
-      "id": "gpu-vinik-rx580-8gb-amazon-brasil",
-      "component_id": "gpu-vinik-rx580-8gb",
-      "store": "Amazon Brasil",
-      "price_cents": 99999,
-      "pix_price_cents": 94999,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B0HGJQWNKT",
-      "in_stock": true,
-      "observed_at": "2026-12-22T04:00:41Z",
-      "origin": "manual",
-      "sold_by": "partner",
-      "source": "Amazon Brasil - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 949,99; vendido por UP LINK DISTRIBUIDORA, enviado pela Amazon; disponibilidade observada: Em estoque."
-    },
-    {
       "id": "gpu-vinik-rx580-8gb-kabum",
       "component_id": "gpu-vinik-rx580-8gb",
       "store": "KaBuM!",
@@ -2533,21 +2173,6 @@
       "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 999,99; vendedor no marketplace: UP DISTRIBUIDORA."
-    },
-    {
-      "id": "mb-msi-a520m-a-pro-amazon-brasil",
-      "component_id": "mb-msi-a520m-a-pro",
-      "store": "Amazon Brasil",
-      "price_cents": 40110,
-      "pix_price_cents": 38065,
-      "currency": "BRL",
-      "url": "https://www.amazon.com.br/dp/B08HHMCCXV",
-      "in_stock": true,
-      "observed_at": "2026-12-22T04:00:45Z",
-      "origin": "manual",
-      "sold_by": "partner",
-      "source": "Amazon Brasil - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 380,65; vendido por Shop Favs, enviado pela Amazon; disponibilidade observada: Somente 5 em estoque."
     },
     {
       "id": "cpu-intel-core-i3-12100-kabum",
@@ -2862,6 +2487,126 @@
       "sold_by": "store",
       "source": "Terabyte - página do produto (preço regular exibido)",
       "note": "Preço regular registrado (12x de R$ 33,33 sem juros); valor à vista/PIX exibido: R$ 339,99; vendido por TerabyteShop; a página mostrava 50 unidades."
+    },
+    {
+      "id": "psu-gamemax-gs600-terabyte",
+      "component_id": "psu-gamemax-gs600",
+      "store": "Terabyte",
+      "price_cents": 24705,
+      "pix_price_cents": 20999,
+      "currency": "BRL",
+      "url": "https://www.terabyteshop.com.br/produto/17493/fonte-gamemax-gs600-600w-80-plus-white-pfc-ativo",
+      "in_stock": true,
+      "observed_at": "2026-12-22T22:01:23Z",
+      "origin": "manual",
+      "sold_by": "store",
+      "source": "Terabyte - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado (12x de R$ 20,59 sem juros); valor à vista/PIX exibido: R$ 209,99; vendido por TerabyteShop; a página mostrava 713 unidades."
+    },
+    {
+      "id": "psu-gamemax-gs600-kabum",
+      "component_id": "psu-gamemax-gs600",
+      "store": "KaBuM!",
+      "price_cents": 23403,
+      "pix_price_cents": 21999,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/173965/fonte-gamemax-gs600-600w-80plus-white-pfc-ativo-preta",
+      "in_stock": true,
+      "observed_at": "2026-12-22T22:00:04Z",
+      "origin": "manual",
+      "sold_by": "partner",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado (9x de R$ 26,00 sem juros); valor à vista/PIX exibido: R$ 219,99; vendedor no marketplace: NegociuN."
+    },
+    {
+      "id": "gpu-pcyes-rx550-4gb-edge-terabyte",
+      "component_id": "gpu-pcyes-rx550-4gb-edge",
+      "store": "Terabyte",
+      "price_cents": 79988,
+      "pix_price_cents": 67990,
+      "currency": "BRL",
+      "url": "https://www.terabyteshop.com.br/produto/28714/placa-de-video-pcyes-amd-radeon-rx-550-4gb-gddr5-128-bit-pvex5504gbdf",
+      "in_stock": true,
+      "observed_at": "2026-12-22T22:02:59Z",
+      "origin": "manual",
+      "sold_by": "store",
+      "source": "Terabyte - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado (12x de R$ 66,66 sem juros); valor à vista/PIX exibido: R$ 679,90; vendido por TerabyteShop; a página mostrava 13 unidades."
+    },
+    {
+      "id": "gpu-pcyes-rx550-4gb-edge-kabum-miranda",
+      "component_id": "gpu-pcyes-rx550-4gb-edge",
+      "store": "KaBuM!",
+      "price_cents": 73090,
+      "pix_price_cents": 69445,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/538966/placa-de-video-gpu-rx-550-4gb-gddr5-128-bits-projeto-edge-pvex5504gbdf?seller_offer_id=1572509",
+      "in_stock": true,
+      "observed_at": "2026-12-22T22:04:24Z",
+      "origin": "manual",
+      "sold_by": "partner",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado (10x de R$ 73,09 sem juros); valor à vista/PIX exibido: R$ 694,45; vendedor no marketplace: MIRANDA, com entrega do KaBuM!. O link leva à oferta deste vendedor: sem o número dela, a página abre a de outro."
+    },
+    {
+      "id": "ssd-kingston-nv3-500-terabyte",
+      "component_id": "ssd-kingston-nv3-500",
+      "store": "Terabyte",
+      "price_cents": 88224,
+      "pix_price_cents": 74990,
+      "currency": "BRL",
+      "url": "https://www.terabyteshop.com.br/produto/31563/ssd-kingston-nv3-500gb-m2-nvme-2280-pcie-40-leitura-5000mbs-e-gravacao-3000mbs-snv3s500g",
+      "in_stock": true,
+      "observed_at": "2026-12-22T22:03:16Z",
+      "origin": "manual",
+      "sold_by": "store",
+      "source": "Terabyte - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado (12x de R$ 73,52 sem juros); valor à vista/PIX exibido: R$ 749,90; vendido por TerabyteShop; a página mostrava 843 unidades."
+    },
+    {
+      "id": "ssd-kingston-sa400s37-480g-terabyte",
+      "component_id": "ssd-kingston-sa400s37-480g",
+      "store": "Terabyte",
+      "price_cents": 70576,
+      "pix_price_cents": 59990,
+      "currency": "BRL",
+      "url": "https://www.terabyteshop.com.br/produto/19382/ssd-kingston-a400-480gb-sata-iii-leitura-500mbs-gravacao-450mbs-sa400s37480g-imp",
+      "in_stock": true,
+      "observed_at": "2026-12-22T22:03:19Z",
+      "origin": "manual",
+      "sold_by": "store",
+      "source": "Terabyte - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado (12x de R$ 58,81 sem juros); valor à vista/PIX exibido: R$ 599,90; vendido por TerabyteShop; a página mostrava 96 unidades."
+    },
+    {
+      "id": "ssd-wd-green-480g-kabum",
+      "component_id": "ssd-wd-green-480g",
+      "store": "KaBuM!",
+      "price_cents": 75980,
+      "pix_price_cents": 72190,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/377491/ssd-480gb-wd-green-sata-3-2-5-pol-leitura-545-mbps-e-gravacao-430mbps-wds480g3g0a",
+      "in_stock": true,
+      "observed_at": "2026-12-22T22:03:45Z",
+      "origin": "manual",
+      "sold_by": "partner",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado (10x de R$ 75,98 sem juros); valor à vista/PIX exibido: R$ 721,90; vendedor no marketplace: EQUIPECLUB."
+    },
+    {
+      "id": "ssd-wd-green-sn3000-500-kabum",
+      "component_id": "ssd-wd-green-sn3000-500",
+      "store": "KaBuM!",
+      "price_cents": 93660,
+      "pix_price_cents": 73056,
+      "currency": "BRL",
+      "url": "https://www.kabum.com.br/produto/934694/ssd-m-2-2280-wd-green-sn3000-500gb-nvme-wds500g4g0e",
+      "in_stock": true,
+      "observed_at": "2026-12-22T22:03:52Z",
+      "origin": "manual",
+      "sold_by": "partner",
+      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
+      "note": "Preço regular registrado (10x de R$ 93,66 sem juros); valor à vista/PIX exibido: R$ 730,56; vendedor no marketplace: BFTECH."
     }
   ]
 }

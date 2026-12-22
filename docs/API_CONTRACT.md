@@ -130,12 +130,13 @@ Quando uma peça tem várias ofertas, o destaque e o motor usam a mais barata en
 validade; sem nenhuma assim, a mais barata das restantes. `price_id` identifica essa oferta em `/r/{price_id}`.
 `import_tax_cents` é `null` em oferta nacional; em oferta importada, é o imposto **estimado já somado** em
 `price_cents` (ver `docs/process/OFERTAS.md`). `origin` é `manual` (página da loja) ou `api` (API oficial de afiliados).
+Oferta da Amazon só vale com `origin: "api"`: o catálogo com preço dela digitado à mão é recusado (`docs/AFFILIATES.md`).
 `sold_by` diz quem vende: `store` (a própria loja), `partner` (vendedor parceiro dentro dela) ou `null` (a página não deixa
 claro). `store_price_id` e `store_pix_price_id` são as ofertas escolhidas com `store_sold_only`, no cartão e no PIX, ou `null`.
 O endpoint não tem paginação.
 
-O snapshot embarcado possui **74 componentes, 3 kits e 83 preços**: 11 CPUs, 17 placas-mãe, 12 memórias, 12 SSDs, 6 fontes,
-8 GPUs, 4 coolers e 4 gabinetes, com 57 preços da KaBuM!, 18 da Amazon Brasil e 8 da Terabyte. Dois pares de memória
+O snapshot embarcado possui **68 componentes, 3 kits e 73 preços**: 9 CPUs, 14 placas-mãe, 11 memórias, 12 SSDs, 6 fontes,
+8 GPUs, 4 coolers e 4 gabinetes, com 61 preços da KaBuM! e 12 da Terabyte. Dois pares de memória
 (`pair_of`) somam 2 itens e 3 preços calculados à resposta. O teste de integração exige
 pelo menos 49 componentes e confere a integridade referencial.
 

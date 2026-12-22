@@ -10,6 +10,8 @@ const KABUM_STORE: &str = "KaBuM!";
 const KABUM_DOMAIN: &str = "kabum.com.br";
 const KABUM_AWIN_MID: &str = "17729";
 const KABUM_AWIN_AFFID: &str = "3196224";
+/// Encurtadores da própria Amazon.
+const AMAZON_SHORT_HOSTS: [&str; 2] = ["amzn.to", "a.co"];
 
 /// Tamanho máximo de um id de preço, que aparece em `/r/{price_id}`.
 pub const MAX_PRICE_ID_LEN: usize = 120;
@@ -157,6 +159,12 @@ impl PriceRecord {
         {
             return Err("import_tax_cents must be lower than price_cents".to_owned());
         }
+        if is_amazon(&self.store, self.url.as_deref()) && self.origin != Some(OfferOrigin::Api) {
+            return Err(
+                "Amazon price and stock must come from its official API (origin \"api\"), never typed by hand; see docs/AFFILIATES.md"
+                    .to_owned(),
+            );
+        }
         if let Some(affiliate_url) = &self.affiliate_url {
             if Some(affiliate_url) == self.url.as_ref() {
                 return Err(
@@ -168,6 +176,18 @@ impl PriceRecord {
         }
         Ok(())
     }
+}
+
+/// O Programa de Associados só deixa mostrar preço e estoque da Amazon vindos de link servido por
+/// ela ou da API oficial. O link também conta: trocar só o nome da loja não contorna a regra.
+fn is_amazon(store: &str, url: Option<&str>) -> bool {
+    store
+        .split(|c: char| !c.is_alphanumeric())
+        .any(|word| word.eq_ignore_ascii_case("amazon"))
+        || url.and_then(host_of).is_some_and(|host| {
+            host.split('.').any(|label| label == "amazon")
+                || AMAZON_SHORT_HOSTS.contains(&host.as_str())
+        })
 }
 
 /// `affiliate_url` só vale com HTTPS, sem credenciais e no domínio do anúncio (ou subdomínio), ou

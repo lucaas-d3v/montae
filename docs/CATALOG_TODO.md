@@ -1,15 +1,16 @@
 # Catálogo — pendências de dados
 
-Estado em 2026-12-22, depois da rodada de peças de entrada (`feat/pc-barato`) sobre a curadoria de 2026-12-20. Nada aqui
+Estado em 2026-12-22, depois da rodada de peças de entrada (`feat/pc-barato`) sobre a curadoria de 2026-12-20 e da saída
+das ofertas da Amazon. Nada aqui
 foi inventado: o que não pôde ser conferido ficou fora do catálogo ativo.
 
 ## Como os dados atuais foram obtidos
 
 - **Preços:** página de cada produto, observada em 2026-12-20 (lote original) e 2026-12-22 (peças e ofertas mais baratas
   para montagens abaixo de R$ 3.000). No KaBuM!, o preço regular, o preço PIX, o vendedor, a disponibilidade e a campanha
-  promocional vêm dos dados da própria página; na Amazon Brasil, o preço parcelado/principal do buybox, o valor à vista no
-  PIX quando exibido, o vendedor e o texto de disponibilidade. O horário exato está em `observed_at`. Terabyte e Pichau
-  retornaram HTTP 403 com desafio Cloudflare em 2026-12-22 e foram puladas.
+  promocional vêm dos dados da própria página; na Terabyte, o total no cartão, o valor no PIX, o vendedor e as unidades que
+  a página mostra. O horário exato está em `observed_at`. Oferta da Amazon não entra sem a API oficial dela
+  (`docs/AFFILIATES.md`).
 - **Especificações:** ficha oficial da AMD (CPUs Ryzen e consumo das Radeon), da NVIDIA (consumo das GeForce), da
   ASUS (PRIME B550M-A), da Kingston (KVR32N22S8/8), da ADATA (SU650), da Western Digital / SanDisk (WD Green) e da Intel
   ARK (Xeon). O que veio só da ficha do anúncio está dito em `notes`.
@@ -35,8 +36,9 @@ foi inventado: o que não pôde ser conferido ficou fora do catálogo ativo.
    BIOS mínima. LGA1851 não tem peça.
 8. **Peças descartadas por falta de dado:** o cooler Husky Alisius 200 (a ficha diz "Todas as CPUs (exceto LGA2011)",
    sem lista de sockets) e o gabinete Fortrek GO12 (a ficha não informa os formatos de placa aceitos).
-9. **`psu-msi-mag-a650bn`:** em 2026-12-20 a Amazon não exibia oferta em destaque. O componente e o preço de
-   2026-10-25 foram para o arquivo.
+9. **Peças que perderam oferta mais barata com a saída da Amazon:** o Ryzen 3 3200G estava esgotado na Terabyte e na
+   Pichau em 2026-12-22, e o PC mais barato do modo Seguro subiu de R$ 1.820,00 para R$ 1.875,58 no cartão (no PIX, de
+   R$ 1.620,52 para R$ 1.652,94). O WD Green 480 GB só apareceu a R$ 759,80. Vale procurar de novo.
 10. **Cooler da caixa com altura de terceiros:** a AMD não publica a altura do Wraith Stealth. O valor de 54 mm vem da
     medição do LanOC; outras medições vão de 51 a 60 mm, e o menor limite dos gabinetes ativos é 140 mm.
 11. **PCYes B450:** o fabricante declara as séries Ryzen 1000 a 5000. O Ryzen 3 3200G é citado pelo nome só em outro
@@ -44,9 +46,10 @@ foi inventado: o que não pôde ser conferido ficou fora do catálogo ativo.
 
 ## Arquivo
 
-`data/catalog-archive.json` guarda 127 componentes (102 CPUs, 6 SSDs, 5 placas-mãe, 5 memórias, 2 GPUs, 3 fontes,
-3 gabinetes e 1 cooler) e 2 preços históricos: a MSI A650BN (2026-10-25) e `case-husky-dome-100` (observado em
-2026-11-01). `gpu-pcyes-rx550-4gb-edge` foi reativada em 2026-12-22 com oferta verificada na Amazon Brasil. Para
+`data/catalog-archive.json` guarda 133 componentes (104 CPUs, 8 placas-mãe, 6 SSDs, 6 memórias, 3 fontes, 3 gabinetes,
+2 GPUs e 1 cooler) e 1 preço histórico, o de `case-husky-dome-100` (observado em 2026-11-01). Seis peças foram para lá em
+2026-12-22 porque só tinham oferta da Amazon: dois Xeon E5 (2620 v3 e 2637 v4), três placas X99 e uma memória ECC de
+16 GB. O motor nunca recomendava nenhuma delas. Para
 reativar uma peça, mova o componente para `data/catalog.json` com um preço verificado e rode `make test`: o teste de
 curadoria rejeita componente ativo sem preço e CPU ou placa-mãe com plataforma `unknown`.
 

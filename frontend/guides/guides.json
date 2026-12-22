@@ -2,9 +2,9 @@
   "budgets": [
     {
       "budgetCents": 200000,
-      "recommended": 224,
+      "recommended": 135,
       "build": {
-        "totalCents": 199479,
+        "totalCents": 176736,
         "requiredWatts": 150,
         "gpuRecommendedPsuWatts": null,
         "psuWatts": 400,
@@ -18,11 +18,11 @@
             "type": "cpu",
             "name": "Ryzen 3 3200G",
             "pair": false,
-            "priceId": "cpu-amd-ryzen-3-3200g-amazon-brasil",
-            "priceCents": 40757,
-            "pixPriceCents": null,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:14Z"
+            "priceId": "cpu-amd-ryzen-3-3200g-kabum",
+            "priceCents": 46315,
+            "pixPriceCents": 43999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T03:39:17Z"
           },
           {
             "id": "mb-pcyes-b450-pcyb450-rz564",
@@ -47,15 +47,15 @@
             "observedAt": "2026-12-22T03:39:18Z"
           },
           {
-            "id": "ssd-wd-green-480g",
+            "id": "ssd-spectrum-warp-240g",
             "type": "storage",
-            "name": "SSD WD Green 480 GB",
+            "name": "SSD Spectrum Warp 240 GB",
             "pair": false,
-            "priceId": "ssd-wd-green-480g-amazon-brasil",
-            "priceCents": 49800,
-            "pixPriceCents": 47310,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:31Z"
+            "priceId": "ssd-spectrum-warp-240g-kabum",
+            "priceCents": 21499,
+            "pixPriceCents": 21499,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T02:18:00Z"
           },
           {
             "id": "case-squad-vault-sgno100",
@@ -84,9 +84,9 @@
     },
     {
       "budgetCents": 250000,
-      "recommended": 1764,
+      "recommended": 1254,
       "build": {
-        "totalCents": 237310,
+        "totalCents": 243655,
         "requiredWatts": 150,
         "gpuRecommendedPsuWatts": null,
         "psuWatts": 400,
@@ -100,11 +100,11 @@
             "type": "cpu",
             "name": "Ryzen 3 3200G",
             "pair": false,
-            "priceId": "cpu-amd-ryzen-3-3200g-amazon-brasil",
-            "priceCents": 40757,
-            "pixPriceCents": null,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:14Z"
+            "priceId": "cpu-amd-ryzen-3-3200g-kabum",
+            "priceCents": 46315,
+            "pixPriceCents": 43999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T03:39:17Z"
           },
           {
             "id": "mb-pcyes-b450-pcyb450-rz564",
@@ -129,15 +129,15 @@
             "observedAt": "2026-12-20T15:37:51Z"
           },
           {
-            "id": "ssd-wd-green-480g",
+            "id": "ssd-hawking-hkpsa-480",
             "type": "storage",
-            "name": "SSD WD Green 480 GB",
+            "name": "SSD Hawking 480 GB",
             "pair": false,
-            "priceId": "ssd-wd-green-480g-amazon-brasil",
-            "priceCents": 49800,
-            "pixPriceCents": 47310,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:31Z"
+            "priceId": "ssd-hawking-hkpsa-480-terabyte",
+            "priceCents": 50587,
+            "pixPriceCents": 42999,
+            "store": "Terabyte",
+            "observedAt": "2026-12-22T19:20:00Z"
           },
           {
             "id": "case-squad-vault-sgno100",
@@ -166,13 +166,13 @@
     },
     {
       "budgetCents": 300000,
-      "recommended": 5904,
+      "recommended": 4035,
       "build": {
-        "totalCents": 298602,
+        "totalCents": 282361,
         "requiredWatts": 390,
         "gpuRecommendedPsuWatts": 500,
         "psuWatts": 600,
-        "boxedCooler": null,
+        "boxedCooler": "AMD Wraith Stealth",
         "gpuLengthUnverified": {
           "max_length_mm": 250
         },
@@ -180,15 +180,15 @@
         "biosUnlisted": true,
         "parts": [
           {
-            "id": "cpu-amd-ryzen-5-5500",
+            "id": "cpu-amd-ryzen-3-3200g",
             "type": "cpu",
-            "name": "Ryzen 5 5500",
+            "name": "Ryzen 3 3200G",
             "pair": false,
-            "priceId": "cpu-amd-ryzen-5-5500-amazon-brasil",
-            "priceCents": 61900,
-            "pixPriceCents": 59998,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:23Z"
+            "priceId": "cpu-amd-ryzen-3-3200g-kabum",
+            "priceCents": 46315,
+            "pixPriceCents": 43999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T03:39:17Z"
           },
           {
             "id": "mb-pcyes-b450-pcyb450-rz564",
@@ -213,37 +213,26 @@
             "observedAt": "2026-12-22T03:39:18Z"
           },
           {
-            "id": "ssd-s3-plus-s3ssdc120",
+            "id": "ssd-spectrum-warp-240g",
             "type": "storage",
-            "name": "SSD S3+ 120 GB",
+            "name": "SSD Spectrum Warp 240 GB",
             "pair": false,
-            "priceId": "ssd-s3-plus-s3ssdc120-kabum",
-            "priceCents": 16900,
-            "pixPriceCents": 16900,
+            "priceId": "ssd-spectrum-warp-240g-kabum",
+            "priceCents": 21499,
+            "pixPriceCents": 21499,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:39:31Z"
+            "observedAt": "2026-12-22T02:18:00Z"
           },
           {
             "id": "gpu-vinik-rx580-8gb",
             "type": "gpu",
             "name": "Vinik RX 580 8 GB",
             "pair": false,
-            "priceId": "gpu-vinik-rx580-8gb-amazon-brasil",
+            "priceId": "gpu-vinik-rx580-8gb-kabum",
             "priceCents": 99999,
-            "pixPriceCents": 94999,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:41Z"
-          },
-          {
-            "id": "cooler-brazilpc-cl-823",
-            "type": "cooler",
-            "name": "Brazil PC CL-823",
-            "pair": false,
-            "priceId": "cooler-brazilpc-cl-823-kabum",
-            "priceCents": 2777,
-            "pixPriceCents": 2499,
+            "pixPriceCents": 99999,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:47:01Z"
+            "observedAt": "2026-12-22T03:39:20Z"
           },
           {
             "id": "case-squad-vault-sgno100",
@@ -261,20 +250,20 @@
             "type": "psu",
             "name": "Gamemax GS600 600 W",
             "pair": false,
-            "priceId": "psu-gamemax-gs600-amazon-brasil",
-            "priceCents": 25881,
-            "pixPriceCents": null,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-20T15:39:22Z"
+            "priceId": "psu-gamemax-gs600-kabum",
+            "priceCents": 23403,
+            "pixPriceCents": 21999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T22:00:04Z"
           }
         ]
       }
     },
     {
       "budgetCents": 400000,
-      "recommended": 26206,
+      "recommended": 21688,
       "build": {
-        "totalCents": 369333,
+        "totalCents": 376329,
         "requiredWatts": 390,
         "gpuRecommendedPsuWatts": 500,
         "psuWatts": 600,
@@ -290,11 +279,11 @@
             "type": "cpu",
             "name": "Ryzen 5 5500",
             "pair": false,
-            "priceId": "cpu-amd-ryzen-5-5500-amazon-brasil",
-            "priceCents": 61900,
-            "pixPriceCents": 59998,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:23Z"
+            "priceId": "cpu-amd-ryzen-5-5500-kabum",
+            "priceCents": 70587,
+            "pixPriceCents": 59999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:08Z"
           },
           {
             "id": "mb-pcyes-b450-pcyb450-rz564",
@@ -319,26 +308,26 @@
             "observedAt": "2026-12-20T15:37:51Z"
           },
           {
-            "id": "ssd-wd-green-480g",
+            "id": "ssd-hawking-hkpsa-480",
             "type": "storage",
-            "name": "SSD WD Green 480 GB",
+            "name": "SSD Hawking 480 GB",
             "pair": false,
-            "priceId": "ssd-wd-green-480g-amazon-brasil",
-            "priceCents": 49800,
-            "pixPriceCents": 47310,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:31Z"
+            "priceId": "ssd-hawking-hkpsa-480-terabyte",
+            "priceCents": 50587,
+            "pixPriceCents": 42999,
+            "store": "Terabyte",
+            "observedAt": "2026-12-22T19:20:00Z"
           },
           {
             "id": "gpu-vinik-rx580-8gb",
             "type": "gpu",
             "name": "Vinik RX 580 8 GB",
             "pair": false,
-            "priceId": "gpu-vinik-rx580-8gb-amazon-brasil",
+            "priceId": "gpu-vinik-rx580-8gb-kabum",
             "priceCents": 99999,
-            "pixPriceCents": 94999,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:41Z"
+            "pixPriceCents": 99999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T03:39:20Z"
           },
           {
             "id": "cooler-brazilpc-cl-823",
@@ -367,20 +356,20 @@
             "type": "psu",
             "name": "Gamemax GS600 600 W",
             "pair": false,
-            "priceId": "psu-gamemax-gs600-amazon-brasil",
-            "priceCents": 25881,
-            "pixPriceCents": null,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-20T15:39:22Z"
+            "priceId": "psu-gamemax-gs600-kabum",
+            "priceCents": 23403,
+            "pixPriceCents": 21999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T22:00:04Z"
           }
         ]
       }
     },
     {
       "budgetCents": 600000,
-      "recommended": 36885,
+      "recommended": 35689,
       "build": {
-        "totalCents": 596032,
+        "totalCents": 597642,
         "requiredWatts": 299,
         "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
@@ -394,11 +383,11 @@
             "type": "cpu",
             "name": "Ryzen 5 5500",
             "pair": false,
-            "priceId": "cpu-amd-ryzen-5-5500-amazon-brasil",
-            "priceCents": 61900,
-            "pixPriceCents": 59998,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:23Z"
+            "priceId": "cpu-amd-ryzen-5-5500-kabum",
+            "priceCents": 70587,
+            "pixPriceCents": 59999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:08Z"
           },
           {
             "id": "mb-pcyes-b450-pcyb450-rz564",
@@ -423,15 +412,15 @@
             "observedAt": "2026-12-20T15:37:51Z"
           },
           {
-            "id": "ssd-spectrum-warp-240g",
+            "id": "ssd-s3-plus-s3ssdc120",
             "type": "storage",
-            "name": "SSD Spectrum Warp 240 GB",
+            "name": "SSD S3+ 120 GB",
             "pair": false,
-            "priceId": "ssd-spectrum-warp-240g-kabum",
-            "priceCents": 21499,
-            "pixPriceCents": 21499,
+            "priceId": "ssd-s3-plus-s3ssdc120-kabum",
+            "priceCents": 16900,
+            "pixPriceCents": 16900,
             "store": "KaBuM!",
-            "observedAt": "2026-12-22T02:18:00Z"
+            "observedAt": "2026-12-20T15:39:31Z"
           },
           {
             "id": "gpu-pcyes-rtx4060-8gb",
@@ -471,20 +460,20 @@
             "type": "psu",
             "name": "Gamemax GS600 600 W",
             "pair": false,
-            "priceId": "psu-gamemax-gs600-amazon-brasil",
-            "priceCents": 25881,
-            "pixPriceCents": null,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-20T15:39:22Z"
+            "priceId": "psu-gamemax-gs600-kabum",
+            "priceCents": 23403,
+            "pixPriceCents": 21999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T22:00:04Z"
           }
         ]
       }
     },
     {
       "budgetCents": 800000,
-      "recommended": 56709,
+      "recommended": 56499,
       "build": {
-        "totalCents": 697568,
+        "totalCents": 704564,
         "requiredWatts": 338,
         "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
@@ -498,11 +487,11 @@
             "type": "cpu",
             "name": "Ryzen 5 5500",
             "pair": false,
-            "priceId": "cpu-amd-ryzen-5-5500-amazon-brasil",
-            "priceCents": 61900,
-            "pixPriceCents": 59998,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:23Z"
+            "priceId": "cpu-amd-ryzen-5-5500-kabum",
+            "priceCents": 70587,
+            "pixPriceCents": 59999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-20T15:46:08Z"
           },
           {
             "id": "mb-pcyes-b450-pcyb450-rz564",
@@ -527,15 +516,15 @@
             "observedAt": "2026-12-20T15:37:51Z"
           },
           {
-            "id": "ssd-wd-green-480g",
+            "id": "ssd-hawking-hkpsa-480",
             "type": "storage",
-            "name": "SSD WD Green 480 GB",
+            "name": "SSD Hawking 480 GB",
             "pair": false,
-            "priceId": "ssd-wd-green-480g-amazon-brasil",
-            "priceCents": 49800,
-            "pixPriceCents": 47310,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-22T04:00:31Z"
+            "priceId": "ssd-hawking-hkpsa-480-terabyte",
+            "priceCents": 50587,
+            "pixPriceCents": 42999,
+            "store": "Terabyte",
+            "observedAt": "2026-12-22T19:20:00Z"
           },
           {
             "id": "gpu-msi-rtx5060-ventus-2x-oc",
@@ -575,11 +564,11 @@
             "type": "psu",
             "name": "Gamemax GS600 600 W",
             "pair": false,
-            "priceId": "psu-gamemax-gs600-amazon-brasil",
-            "priceCents": 25881,
-            "pixPriceCents": null,
-            "store": "Amazon Brasil",
-            "observedAt": "2026-12-20T15:39:22Z"
+            "priceId": "psu-gamemax-gs600-kabum",
+            "priceCents": 23403,
+            "pixPriceCents": 21999,
+            "store": "KaBuM!",
+            "observedAt": "2026-12-22T22:00:04Z"
           }
         ]
       }
@@ -615,11 +604,11 @@
           "type": "motherboard",
           "name": "MSI A520M-A Pro",
           "pair": false,
-          "priceId": "mb-msi-a520m-a-pro-amazon-brasil",
-          "priceCents": 40110,
-          "pixPriceCents": 38065,
-          "store": "Amazon Brasil",
-          "observedAt": "2026-12-22T04:00:45Z",
+          "priceId": "mb-msi-a520m-a-pro-kabum",
+          "priceCents": 42221,
+          "pixPriceCents": 37999,
+          "store": "KaBuM!",
+          "observedAt": "2026-12-20T15:46:19Z",
           "memory": "DDR4",
           "minBios": "7C96v19",
           "biosUnlisted": false,
@@ -843,7 +832,7 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 529682,
+          "totalCents": 532762,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -871,7 +860,7 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 504094,
+          "totalCents": 507174,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -901,7 +890,7 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 602917,
+          "totalCents": 605997,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RTX 5060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -929,7 +918,7 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 529682,
+          "totalCents": 532762,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -959,7 +948,7 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 602917,
+          "totalCents": 605997,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RTX 5060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -987,7 +976,7 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 504094,
+          "totalCents": 507174,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1017,7 +1006,7 @@
         "tier": 7,
         "basis": "Geração RTX 30, com 170 W e 12 GB. Fica abaixo da RTX 4060 nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 598211,
+          "totalCents": 601291,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RTX 3060 12 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1045,7 +1034,7 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 529682,
+          "totalCents": 532762,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1075,7 +1064,7 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 504094,
+          "totalCents": 507174,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1087,11 +1076,11 @@
         "type": "gpu",
         "name": "Vinik RX 580 8 GB",
         "pair": false,
-        "priceId": "gpu-vinik-rx580-8gb-amazon-brasil",
+        "priceId": "gpu-vinik-rx580-8gb-kabum",
         "priceCents": 99999,
-        "pixPriceCents": 94999,
-        "store": "Amazon Brasil",
-        "observedAt": "2026-12-22T04:00:41Z",
+        "pixPriceCents": 99999,
+        "store": "KaBuM!",
+        "observedAt": "2026-12-22T03:39:20Z",
         "specs": {
           "interface": "PCIe 3.0 x16",
           "memory_gb": "8",
@@ -1102,7 +1091,7 @@
         "tier": 4,
         "basis": "Placa intermediária de 2017, com 185 W e 8 GB",
         "pc": {
-          "totalCents": 274682,
+          "totalCents": 277762,
           "cpu": "Ryzen 3 3200G",
           "gpu": "Vinik RX 580 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1116,11 +1105,11 @@
         "type": "cpu",
         "name": "Ryzen 3 3200G",
         "pair": false,
-        "priceId": "cpu-amd-ryzen-3-3200g-amazon-brasil",
-        "priceCents": 40757,
-        "pixPriceCents": null,
-        "store": "Amazon Brasil",
-        "observedAt": "2026-12-22T04:00:14Z",
+        "priceId": "cpu-amd-ryzen-3-3200g-kabum",
+        "priceCents": 46315,
+        "pixPriceCents": 43999,
+        "store": "KaBuM!",
+        "observedAt": "2026-12-22T03:39:17Z",
         "specs": {
           "cores": "4",
           "threads": "4",
@@ -1134,7 +1123,7 @@
         "tier": 3,
         "basis": "4 núcleos Zen+ até 4,0 GHz, com 4 MB de cache L3 e vídeo integrado Radeon Vega 8",
         "pc": {
-          "totalCents": 166579,
+          "totalCents": 172137,
           "cpu": "Ryzen 3 3200G",
           "gpu": null,
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1178,11 +1167,11 @@
         "type": "cpu",
         "name": "Ryzen 5 5500",
         "pair": false,
-        "priceId": "cpu-amd-ryzen-5-5500-amazon-brasil",
-        "priceCents": 61900,
-        "pixPriceCents": 59998,
-        "store": "Amazon Brasil",
-        "observedAt": "2026-12-22T04:00:23Z",
+        "priceId": "cpu-amd-ryzen-5-5500-kabum",
+        "priceCents": 70587,
+        "pixPriceCents": 59999,
+        "store": "KaBuM!",
+        "observedAt": "2026-12-20T15:46:08Z",
         "specs": {
           "cores": "6",
           "threads": "12",
@@ -1196,7 +1185,7 @@
         "tier": 6,
         "basis": "6 núcleos Zen 3 até 4,2 GHz, com 16 MB de cache L3",
         "pc": {
-          "totalCents": 253045,
+          "totalCents": 272276,
           "cpu": "Ryzen 5 5500",
           "gpu": "PCYES RX 550 4 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1208,11 +1197,11 @@
         "type": "cpu",
         "name": "Ryzen 3 3200G",
         "pair": false,
-        "priceId": "cpu-amd-ryzen-3-3200g-amazon-brasil",
-        "priceCents": 40757,
-        "pixPriceCents": null,
-        "store": "Amazon Brasil",
-        "observedAt": "2026-12-22T04:00:14Z",
+        "priceId": "cpu-amd-ryzen-3-3200g-kabum",
+        "priceCents": 46315,
+        "pixPriceCents": 43999,
+        "store": "KaBuM!",
+        "observedAt": "2026-12-22T03:39:17Z",
         "specs": {
           "cores": "4",
           "threads": "4",
@@ -1226,7 +1215,7 @@
         "tier": 3,
         "basis": "4 núcleos Zen+ até 4,0 GHz, com 4 MB de cache L3 e vídeo integrado Radeon Vega 8",
         "pc": {
-          "totalCents": 166579,
+          "totalCents": 172137,
           "cpu": "Ryzen 3 3200G",
           "gpu": null,
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1240,11 +1229,11 @@
         "type": "cpu",
         "name": "Ryzen 5 5500",
         "pair": false,
-        "priceId": "cpu-amd-ryzen-5-5500-amazon-brasil",
-        "priceCents": 61900,
-        "pixPriceCents": 59998,
-        "store": "Amazon Brasil",
-        "observedAt": "2026-12-22T04:00:23Z",
+        "priceId": "cpu-amd-ryzen-5-5500-kabum",
+        "priceCents": 70587,
+        "pixPriceCents": 59999,
+        "store": "KaBuM!",
+        "observedAt": "2026-12-20T15:46:08Z",
         "specs": {
           "cores": "6",
           "threads": "12",
@@ -1258,7 +1247,7 @@
         "tier": 6,
         "basis": "6 núcleos Zen 3 até 4,2 GHz, com 16 MB de cache L3",
         "pc": {
-          "totalCents": 253045,
+          "totalCents": 272276,
           "cpu": "Ryzen 5 5500",
           "gpu": "PCYES RX 550 4 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1475,36 +1464,6 @@
       "fullName": "Fonte Gigabyte P650G PG5 650W 80 Plus Gold PFC Ativo Preto - 28200-P65G5-1CBRR"
     },
     {
-      "id": "cpu-intel-xeon-e5-2620-v3",
-      "type": "cpu",
-      "name": "Xeon E5-2620 v3",
-      "fullName": "Processador Intel Xeon E5-2620 v3 2,4 GHz 15 MB Cache LGA 2011-3 - SR207"
-    },
-    {
-      "id": "cpu-intel-xeon-e5-2637-v4",
-      "type": "cpu",
-      "name": "Xeon E5-2637 v4",
-      "fullName": "Processador Intel Xeon E5-2637 v4 3,5 GHz 15 MB Cache LGA 2011-3"
-    },
-    {
-      "id": "mb-shangzhaoyuan-x99-pr9",
-      "type": "motherboard",
-      "name": "Shangzhaoyuan X99 PR9",
-      "fullName": "SHANGZHAOYUAN X99 PR9 LGA 2011-3 placa-mãe para Intel Xeon E5 V3 V4, DDR4 até 128 GB, PCIe 3.0, M.2, SATA 3.0, USB 3.0, Gigabit LAN"
-    },
-    {
-      "id": "mb-machinist-x99-pr9-amazon",
-      "type": "motherboard",
-      "name": "Machinist X99 PR9 (Amazon)",
-      "fullName": "MACHINIST X99 PR9 placa-mãe LGA 2011-3 para Intel Xeon E5 V3 V4, DDR4, SATA, NVMe, M.2"
-    },
-    {
-      "id": "mb-x99h-b85-4x-ddr4-reg-ecc",
-      "type": "motherboard",
-      "name": "X99H B85",
-      "fullName": "Placa-mãe X99H B85 LGA 2011-3 com 4 slots DDR4 REG ECC, M.2, PCIe e SATA 3.0"
-    },
-    {
       "id": "mb-revenger-g-x99c-50v4",
       "type": "motherboard",
       "name": "Revenger G-X99C",
@@ -1515,12 +1474,6 @@
       "type": "ram",
       "name": "Kingston Fury 8 GB DDR4 3200",
       "fullName": "Memória Kingston Fury Beast DIMM DDR4 8 GB 3200 MHz CL16 1,35 V 288 pinos - KF432C16BB/8"
-    },
-    {
-      "id": "ram-ecc-reg-16gb-ddr4-2133",
-      "type": "ram",
-      "name": "RAM ECC 16 GB DDR4 2133",
-      "fullName": "Memória ECC REG 16 GB DDR4 PC4-2133P para servidor e X99"
     },
     {
       "id": "ssd-wd-green-sn3000-500",

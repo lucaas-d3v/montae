@@ -94,6 +94,20 @@ function capacity(components: readonly ComponentOut[]): string | null {
   return value ? `${value} GB` : null
 }
 
+/** Com quem a pessoa vai comprar. `null` enquanto o catálogo não carrega ou se não falta comprar nada. */
+export function sellersText(rows: readonly SheetRow[]): string | null {
+  const offers = rows.flatMap((row) => (row.owned || row.boxed ? [] : [row.entry?.prices.find((offer) => offer.id === row.entry?.price_id) ?? null]))
+  if (offers.length === 0 || offers.includes(null)) return null
+  const partners = offers.filter((offer) => offer?.sold_by === 'partner').length
+  const unknown = offers.filter((offer) => offer?.sold_by === null).length
+  if (partners + unknown === 0) return offers.length === 1 ? 'A peça é vendida pela própria loja.' : 'Todas as peças são vendidas pela própria loja.'
+  const total = offers.length
+  return [
+    partners > 0 ? `${partners} de ${total} ${total === 1 ? 'peça é vendida' : 'peças são vendidas'} por parceiros dentro da loja: olhe a avaliação do vendedor antes de pagar.` : null,
+    unknown > 0 ? `Em ${unknown} de ${total}, não deu para saber quem vende.` : null,
+  ].filter((text) => text !== null).join(' ')
+}
+
 /** Só SSD novo conta: o que a pessoa já tem, ela conhece. */
 export function storageGb(config: BuildConfigOut): number | null {
   const owned = new Set(config.owned_component_ids)

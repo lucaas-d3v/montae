@@ -1,5 +1,12 @@
 use super::enums::Currency;
 
+/// Como a pessoa vai comprar: muda qual oferta vale para cada peça.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Buying {
+    pub pay_with_pix: bool,
+    pub store_sold_only: bool,
+}
+
 /// Pedido de montagem já validado.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MountRequest {
@@ -13,6 +20,8 @@ pub struct MountRequest {
     pub owned_component_ids: Vec<String>,
     /// Soma e escolhe ofertas pelo preço no PIX, quando a loja o informa.
     pub pay_with_pix: bool,
+    /// Só ofertas vendidas pela própria loja, no Brasil (`PriceRecord::from_the_store`).
+    pub store_sold_only: bool,
     /// Preservado no contrato. Como o preço é sempre o desempate, não altera a ordem observável.
     pub prefer_lower_price: bool,
 }
@@ -25,7 +34,14 @@ impl MountRequest {
             must_use_existing: Vec::new(),
             owned_component_ids: Vec::new(),
             pay_with_pix: false,
+            store_sold_only: false,
             prefer_lower_price: true,
+        }
+    }
+    pub const fn buying(&self) -> Buying {
+        Buying {
+            pay_with_pix: self.pay_with_pix,
+            store_sold_only: self.store_sold_only,
         }
     }
 }

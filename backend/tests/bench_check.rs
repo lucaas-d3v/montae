@@ -9,7 +9,7 @@ use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::config::default_catalog_path;
 use montador_backend::domain::enums::{CompatStatus, ComponentType, PsuAdequacy};
-use montador_backend::domain::mount::MountRequest;
+use montador_backend::domain::mount::{Buying, MountRequest};
 use montador_backend::mounting::bench::{BenchError, assess, exact_build, options};
 use montador_backend::mounting::generator::{materialize, search_at};
 use serde_json::json;
@@ -53,7 +53,7 @@ fn complete_builds_get_the_same_answer_as_the_engine() {
         assert_eq!(bench.gpu_length_unverified, config.gpu_length_unverified);
         assert_eq!(bench.psu_assessment.as_ref(), Some(&config.psu_assessment));
         assert!(bench.missing_component_types.is_empty());
-        let mut exact = exact_build(&catalog, &chosen, &[], false, now)
+        let mut exact = exact_build(&catalog, &chosen, &[], Buying::default(), now)
             .unwrap()
             .unwrap();
         // Sem orçamento, nada passa dele; o resto é igual ao do motor.
@@ -457,8 +457,9 @@ fn exact_build_only_exists_for_a_complete_and_possible_list() {
     let catalog = standard();
     let now = 0;
     let all = ids(&["cpu1", "mb1", "ram1", "st1", "cooler1", "case1", "psu1"]);
-    let build =
-        |list: &[String], owned: &[&str]| exact_build(&catalog, list, &ids(owned), false, now);
+    let build = |list: &[String], owned: &[&str]| {
+        exact_build(&catalog, list, &ids(owned), Buying::default(), now)
+    };
     let config = build(&all, &[]).unwrap().unwrap();
     assert_eq!(config.selected_components().len(), all.len());
     // A peça que a pessoa já tem fica na montagem, mas fora do total.
@@ -487,7 +488,7 @@ fn exact_build_only_exists_for_a_complete_and_possible_list() {
     assert_eq!(bench.compatibility, Some(CompatStatus::Incompatible));
     assert!(bench.missing_component_types.is_empty());
     assert_eq!(
-        exact_build(&catalog, &mismatched, &[], false, now).unwrap(),
+        exact_build(&catalog, &mismatched, &[], Buying::default(), now).unwrap(),
         None
     );
 }

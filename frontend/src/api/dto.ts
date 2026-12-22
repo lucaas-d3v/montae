@@ -42,6 +42,10 @@ export type OfferOrigin = (typeof OFFER_ORIGINS)[number]
 export const PRICE_FRESHNESS = ['fresh', 'aging', 'stale'] as const
 export type PriceFreshness = (typeof PRICE_FRESHNESS)[number]
 
+export const SELLERS = ['store', 'partner'] as const
+/** `store`: a própria loja. `partner`: um vendedor parceiro dentro dela. */
+export type SoldBy = (typeof SELLERS)[number]
+
 export interface PriceOut {
   /** Id estável do registro de preço; usado em `/r/{id}`. */
   id: string
@@ -61,6 +65,8 @@ export interface PriceOut {
   note: string | null
   /** `null` quando o catálogo não informa a origem, ou quando o backend de rollback não envia o campo. */
   origin: OfferOrigin | null
+  /** `null` quando a página não deixa claro quem vende. */
+  sold_by: SoldBy | null
 }
 
 /** Cooler que vem na caixa do processador, quando a página do produto diz isso. */
@@ -93,6 +99,9 @@ export interface ComponentOut {
   price_id: string | null
   /** A oferta usada quando a pessoa paga no PIX; pode ser de outra loja. */
   pix_price_id: string | null
+  /** As mesmas duas, só entre as ofertas vendidas pela própria loja. */
+  store_price_id: string | null
+  store_pix_price_id: string | null
   price_cents: number | null
   pix_price_cents: number | null
   /** Imposto estimado já somado em `price_cents`; `null` em oferta nacional. */
@@ -290,6 +299,7 @@ export interface MountRecommendRequest {
   owned_component_ids?: string[]
   /** Soma e escolhe ofertas pelo preço no PIX. */
   pay_with_pix?: boolean
+  store_sold_only?: boolean
 }
 
 /** `POST /api/v1/mount/check`: avaliação das peças escolhidas à mão, mesmo com a montagem incompleta. */

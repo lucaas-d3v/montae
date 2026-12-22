@@ -8,7 +8,8 @@ use std::path::{Path, PathBuf};
 use super::{Catalog, CatalogParts};
 use crate::domain::component::{Component, CpuSupport, IncludedCooler, Specs};
 use crate::domain::enums::{
-    CatalogState, ComponentType, CpuSupportStatus, Currency, OfferOrigin, Platform, SupportSource,
+    CatalogState, ComponentType, CpuSupportStatus, Currency, OfferOrigin, Platform, SoldBy,
+    SupportSource,
 };
 use crate::domain::price::{MAX_PRICE_ID_LEN, PriceRecord, is_valid_price_id, parse_utc_micros};
 use crate::py::datetime::{from_iso_format, is_canonical_date};
@@ -69,6 +70,7 @@ const PRICE_KEYS_V1: &[&str] = &[
     "shipping_note",
     "observed_at",
     "origin",
+    "sold_by",
     "source",
     "note",
 ];
@@ -87,6 +89,7 @@ const PRICE_KEYS_V2: &[&str] = &[
     "shipping_note",
     "observed_at",
     "origin",
+    "sold_by",
     "source",
     "note",
 ];
@@ -605,6 +608,20 @@ fn parse_price(
         Some(_) => return fail(format!("{context}.origin must be a string or null")),
     };
 
+    let sold_by = match lookup(data, "sold_by") {
+        None | Some(PyValue::Null) => None,
+        Some(PyValue::Str(value)) => match SoldBy::parse(value) {
+            Some(sold_by) => Some(sold_by),
+            None => {
+                return fail(format!(
+                    "{context}.sold_by must be one of: {}",
+                    allowed_values(SoldBy::ALL, SoldBy::as_str)
+                ));
+            }
+        },
+        Some(_) => return fail(format!("{context}.sold_by must be a string or null")),
+    };
+
     let mut record = PriceRecord::new(
         component_id,
         store,
@@ -623,6 +640,7 @@ fn parse_price(
     record.shipping_note = shipping_note;
     record.note = note;
     record.origin = origin;
+    record.sold_by = sold_by;
     record.pix_price_cents = pix_price_cents;
     record.import_tax_cents = import_tax_cents;
     if let Err(error) = record.validate() {

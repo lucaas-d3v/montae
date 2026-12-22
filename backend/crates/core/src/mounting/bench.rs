@@ -17,7 +17,7 @@ use crate::compatibility::rules::{
 use crate::domain::compat::RuleCheck;
 use crate::domain::component::{Component, CpuSupport, IncludedCooler, UnverifiedGpuLength};
 use crate::domain::enums::{CompatStatus, ComponentType, PsuAdequacy};
-use crate::domain::mount::MountRequest;
+use crate::domain::mount::{Buying, MountRequest};
 use crate::domain::power::PowerAssessment;
 
 /// Por que a lista de peças não pode ser avaliada.
@@ -248,7 +248,7 @@ pub fn exact_build<'a>(
     catalog: &'a Catalog,
     component_ids: &[String],
     owned_component_ids: &[String],
-    pay_with_pix: bool,
+    buying: Buying,
     now_utc_micros: i64,
 ) -> Result<Option<BuildConfig<'a>>, BenchError> {
     let bench = Bench::new(catalog, component_ids)?;
@@ -270,7 +270,8 @@ pub fn exact_build<'a>(
             .cloned()
             .collect(),
         owned_component_ids: owned.iter().map(|&id| id.clone()).collect(),
-        pay_with_pix,
+        pay_with_pix: buying.pay_with_pix,
+        store_sold_only: buying.store_sold_only,
         ..MountRequest::new(u128::MAX)
     };
     let found = search_at(catalog, &request, 0, now_utc_micros)

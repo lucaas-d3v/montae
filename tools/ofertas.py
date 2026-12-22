@@ -247,6 +247,8 @@ def save_offer(component_id, store, price_cents, url, affiliate_url, imported, u
         "in_stock": True,
         "observed_at": observed_at,
         "origin": origin,
+        # Nestas três lojas quem vende é sempre um lojista de dentro do site.
+        "sold_by": "partner",
         "source": f"{store} - " + ("API oficial de afiliados" if origin == "api" else "página do produto"),
     }
     if imported:

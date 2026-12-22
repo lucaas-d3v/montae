@@ -26,7 +26,7 @@ interface Settled {
 }
 
 function scopeOf(params: RecommendParams): string {
-  return `${params.budgetCents}|${pinKey(params.mustUseExisting)}|${pinKey(params.ownedComponentIds)}|${params.payWithPix ? 'pix' : ''}`
+  return `${params.budgetCents}|${pinKey(params.mustUseExisting)}|${pinKey(params.ownedComponentIds)}|${params.buying?.pix ? 'pix' : ''}|${params.buying?.safe ? 'seguro' : ''}`
 }
 
 /**

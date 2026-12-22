@@ -4,7 +4,7 @@ import { Badge } from '../../components/ui/Badge'
 import { ExternalLink } from '../../components/ui/ExternalLink'
 import { daysSince, formatDaysAgo } from '../../lib/dates'
 import { AFFILIATE_DISCLOSURE } from './affiliate'
-import { PRICE_STATE_LABELS, formatMoney, importText, offerPrice, pixText, priceNotice, priceStateOf } from './price'
+import { PRICE_STATE_LABELS, formatMoney, importText, offerPrice, pixText, priceNotice, priceStateOf, sellerText } from './price'
 import { provenanceText } from './provenance'
 import styles from './OfferList.module.css'
 
@@ -40,6 +40,7 @@ export function OfferList({ offers, now }: OfferListProps) {
               <div className={styles.head}>
                 <div>
                   <p className={styles.store}>{offer.store}</p>
+                  <p className={styles.meta}>{sellerText(offer.sold_by, offer.store)}</p>
                   <p className={`${styles.amount} num`}>{formatMoney(offer.price_cents, offer.currency)}</p>
                   {pix ? <p className={`${styles.meta} num`}>{pix}</p> : null}
                   {imported ? <p className={`${styles.meta} num`}>{imported}. O prazo de entrega costuma ser maior.</p> : null}

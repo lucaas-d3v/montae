@@ -5,7 +5,7 @@ mod common;
 use common::{DEFAULT_PRICES, Standard, make_catalog, make_price};
 use montador_backend::catalog::Catalog;
 use montador_backend::domain::enums::Currency;
-use montador_backend::domain::mount::MountRequest;
+use montador_backend::domain::mount::{Buying, MountRequest};
 use montador_backend::domain::price::{PriceRecord, parse_utc_micros};
 use montador_backend::mounting::generator::{materialize, search_at};
 
@@ -44,7 +44,15 @@ fn paying_with_pix_can_change_the_store() {
     let now = now(&catalog);
     let store = |pix| {
         catalog
-            .offer_for("cpu1", Currency::Brl, pix, now)
+            .offer_for(
+                "cpu1",
+                Currency::Brl,
+                Buying {
+                    pay_with_pix: pix,
+                    ..Buying::default()
+                },
+                now,
+            )
             .unwrap()
             .store
             .clone()

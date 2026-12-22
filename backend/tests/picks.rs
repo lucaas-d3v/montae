@@ -69,7 +69,13 @@ fn more_money_never_gives_a_worse_best_option() {
 fn larger_budgets_reach_a_better_graphics_card() {
     let catalog = shipped();
     let options = options(&catalog, 800_000);
-    assert!(options.last().unwrap().2.contains("gpu-msi-rtx5060-ventus-2x-oc"));
+    assert!(
+        options
+            .last()
+            .unwrap()
+            .2
+            .contains("gpu-msi-rtx5060-ventus-2x-oc")
+    );
     // O mais barato fica no vídeo integrado e no cooler da caixa.
     assert!(options[0].2.contains("cpu-amd-ryzen-3-3200g"));
     assert!(!options[0].2.contains("gpu-") && !options[0].2.contains("cooler-"));

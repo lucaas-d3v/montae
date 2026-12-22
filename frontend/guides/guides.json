@@ -12,6 +12,8 @@
         "gpuLengthUnverified": null,
         "minBios": null,
         "biosUnlisted": true,
+        "ramGb": 8,
+        "storageGb": 240,
         "parts": [
           {
             "id": "cpu-amd-ryzen-3-3200g",
@@ -80,6 +82,12 @@
             "observedAt": "2026-12-22T06:48:00Z"
           }
         ]
+      },
+      "tool": {
+        "totalCents": 194810,
+        "cpu": "Core i5-3470",
+        "gpu": "Vinik RX 580 8 GB",
+        "riskyKit": true
       }
     },
     {
@@ -94,6 +102,8 @@
         "gpuLengthUnverified": null,
         "minBios": null,
         "biosUnlisted": true,
+        "ramGb": 16,
+        "storageGb": 480,
         "parts": [
           {
             "id": "cpu-amd-ryzen-3-3200g",
@@ -162,6 +172,12 @@
             "observedAt": "2026-12-22T06:48:00Z"
           }
         ]
+      },
+      "tool": {
+        "totalCents": 223898,
+        "cpu": "Core i5-3470",
+        "gpu": "Vinik RX 580 8 GB",
+        "riskyKit": true
       }
     },
     {
@@ -178,6 +194,8 @@
         },
         "minBios": null,
         "biosUnlisted": true,
+        "ramGb": 8,
+        "storageGb": 240,
         "parts": [
           {
             "id": "cpu-amd-ryzen-3-3200g",
@@ -257,6 +275,12 @@
             "observedAt": "2026-12-22T22:00:04Z"
           }
         ]
+      },
+      "tool": {
+        "totalCents": 282487,
+        "cpu": "Ryzen 5 5500F",
+        "gpu": "Vinik RX 580 8 GB",
+        "riskyKit": true
       }
     },
     {
@@ -273,6 +297,8 @@
         },
         "minBios": null,
         "biosUnlisted": true,
+        "ramGb": 16,
+        "storageGb": 480,
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -363,20 +389,28 @@
             "observedAt": "2026-12-22T22:00:04Z"
           }
         ]
+      },
+      "tool": {
+        "totalCents": 349406,
+        "cpu": "Ryzen 5 5500F",
+        "gpu": "Vinik RX 580 8 GB",
+        "riskyKit": true
       }
     },
     {
       "budgetCents": 600000,
       "recommended": 35689,
       "build": {
-        "totalCents": 597642,
-        "requiredWatts": 299,
+        "totalCents": 576653,
+        "requiredWatts": 364,
         "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
         "boxedCooler": null,
         "gpuLengthUnverified": null,
         "minBios": null,
         "biosUnlisted": true,
+        "ramGb": 16,
+        "storageGb": 240,
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -412,26 +446,26 @@
             "observedAt": "2026-12-20T15:37:51Z"
           },
           {
-            "id": "ssd-s3-plus-s3ssdc120",
+            "id": "ssd-spectrum-warp-240g",
             "type": "storage",
-            "name": "SSD S3+ 120 GB",
+            "name": "SSD Spectrum Warp 240 GB",
             "pair": false,
-            "priceId": "ssd-s3-plus-s3ssdc120-kabum",
-            "priceCents": 16900,
-            "pixPriceCents": 16900,
+            "priceId": "ssd-spectrum-warp-240g-kabum",
+            "priceCents": 21499,
+            "pixPriceCents": 21499,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:39:31Z"
+            "observedAt": "2026-12-22T02:18:00Z"
           },
           {
-            "id": "gpu-pcyes-rtx4060-8gb",
+            "id": "gpu-pcyes-rx7600-8gb-edge",
             "type": "gpu",
-            "name": "RTX 4060 8 GB",
+            "name": "RX 7600 8 GB",
             "pair": false,
-            "priceId": "gpu-pcyes-rtx4060-8gb-kabum",
-            "priceCents": 354999,
-            "pixPriceCents": 344349,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:50Z"
+            "priceId": "gpu-pcyes-rx7600-8gb-edge-terabyte",
+            "priceCents": 329411,
+            "pixPriceCents": 279999,
+            "store": "Terabyte",
+            "observedAt": "2026-12-22T20:02:00Z"
           },
           {
             "id": "cooler-brazilpc-cl-823",
@@ -467,6 +501,12 @@
             "observedAt": "2026-12-22T22:00:04Z"
           }
         ]
+      },
+      "tool": {
+        "totalCents": 575318,
+        "cpu": "Ryzen 5 5500F",
+        "gpu": "RTX 4060 8 GB",
+        "riskyKit": true
       }
     },
     {
@@ -481,6 +521,8 @@
         "gpuLengthUnverified": null,
         "minBios": null,
         "biosUnlisted": true,
+        "ramGb": 16,
+        "storageGb": 480,
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -571,6 +613,12 @@
             "observedAt": "2026-12-22T22:00:04Z"
           }
         ]
+      },
+      "tool": {
+        "totalCents": 677641,
+        "cpu": "Ryzen 5 5500F",
+        "gpu": "RTX 5060 8 GB",
+        "riskyKit": true
       }
     }
   ],
@@ -832,11 +880,11 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 559811,
+          "totalCents": 564410,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "storage": "SSD Spectrum Warp 240 GB"
         }
       },
       {
@@ -860,11 +908,11 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 534223,
+          "totalCents": 538822,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "storage": "SSD Spectrum Warp 240 GB"
         }
       }
     ],
@@ -890,11 +938,11 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 633046,
+          "totalCents": 637645,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 5060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "storage": "SSD Spectrum Warp 240 GB"
         }
       },
       {
@@ -918,11 +966,11 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 559811,
+          "totalCents": 564410,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "storage": "SSD Spectrum Warp 240 GB"
         }
       }
     ],
@@ -948,11 +996,11 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 633046,
+          "totalCents": 637645,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 5060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "storage": "SSD Spectrum Warp 240 GB"
         }
       },
       {
@@ -976,11 +1024,11 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 534223,
+          "totalCents": 538822,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "storage": "SSD Spectrum Warp 240 GB"
         }
       }
     ],
@@ -1006,11 +1054,11 @@
         "tier": 7,
         "basis": "Geração RTX 30, com 170 W e 12 GB. Fica abaixo da RTX 4060 nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 601291,
+          "totalCents": 605890,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RTX 3060 12 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "storage": "SSD Spectrum Warp 240 GB"
         }
       },
       {
@@ -1034,11 +1082,11 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 559811,
+          "totalCents": 564410,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "storage": "SSD Spectrum Warp 240 GB"
         }
       }
     ],
@@ -1064,11 +1112,11 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 534223,
+          "totalCents": 538822,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "storage": "SSD Spectrum Warp 240 GB"
         }
       },
       {
@@ -1091,11 +1139,11 @@
         "tier": 4,
         "basis": "Placa intermediária de 2017, com 185 W e 8 GB",
         "pc": {
-          "totalCents": 277762,
+          "totalCents": 282361,
           "cpu": "Ryzen 3 3200G",
           "gpu": "Vinik RX 580 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "storage": "SSD Spectrum Warp 240 GB"
         }
       }
     ],
@@ -1185,11 +1233,11 @@
         "tier": 6,
         "basis": "6 núcleos Zen 3 até 4,2 GHz, com 16 MB de cache L3",
         "pc": {
-          "totalCents": 272276,
+          "totalCents": 276875,
           "cpu": "Ryzen 5 5500",
           "gpu": "PCYES RX 550 4 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "storage": "SSD Spectrum Warp 240 GB"
         }
       },
       {
@@ -1247,11 +1295,11 @@
         "tier": 6,
         "basis": "6 núcleos Zen 3 até 4,2 GHz, com 16 MB de cache L3",
         "pc": {
-          "totalCents": 272276,
+          "totalCents": 276875,
           "cpu": "Ryzen 5 5500",
           "gpu": "PCYES RX 550 4 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "storage": "SSD Spectrum Warp 240 GB"
         }
       },
       {

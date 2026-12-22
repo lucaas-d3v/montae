@@ -7,7 +7,7 @@ import { hitUrl } from '../src/lib/goatcounter.ts'
 import { AFFILIATE_DISCLOSURE } from '../src/features/catalog/affiliate.ts'
 import { notIncluded } from '../src/lib/extras.ts'
 import { CATEGORY_PLURAL, checkText } from '../src/lib/labels.ts'
-import { biosNotice, lengthNotice, pairNotice } from '../src/lib/notices.ts'
+import { biosNotice, lengthNotice, pairNotice, ramNotice, storageNotice } from '../src/lib/notices.ts'
 import { formatBRL } from '../src/lib/money.ts'
 import { listPath } from '../src/lib/url.ts'
 
@@ -37,7 +37,17 @@ export interface GuideBuild {
   minBios: string | null
   /** A fonte aceita o processador, mas não publica a versão da BIOS. */
   biosUnlisted: boolean
+  ramGb: number
+  storageGb: number
   parts: GuidePart[]
+}
+
+/** O melhor PC da ferramenta para o mesmo valor, no modo Econômico, quando não é o do guia. */
+export interface ToolBuild {
+  totalCents: number
+  cpu: string
+  gpu: string | null
+  riskyKit: boolean
 }
 
 export interface PartPage {
@@ -80,7 +90,7 @@ export interface GuidesData {
   parts: PartPage[]
   comparisons: [ComparedPart, ComparedPart][]
   cpus: CpuGuide[]
-  budgets: { budgetCents: number; recommended: number; build: GuideBuild }[]
+  budgets: { budgetCents: number; recommended: number; build: GuideBuild; tool: ToolBuild | null }[]
 }
 
 export interface GuideOptions {
@@ -115,6 +125,7 @@ export interface GuidePage {
   description: string
   intro: string
   build: GuideBuild
+  tool: ToolBuild | null
   budgetCents: number
 }
 
@@ -198,9 +209,16 @@ export function dateBR(iso: string): string {
   return new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso))
 }
 
-/** Data mais antiga entre os preços da montagem, em ISO. */
-export function oldestObservation(build: GuideBuild): string {
-  return build.parts.map((part) => part.observedAt).reduce((oldest, date) => (Date.parse(date) < Date.parse(oldest) ? date : oldest))
+/** Primeira e última visita às lojas entre os preços da montagem, em ISO. */
+function observations(build: GuideBuild): [first: string, last: string] {
+  const dates = build.parts.map((part) => part.observedAt).sort((left, right) => Date.parse(left) - Date.parse(right))
+  return [dates[0]!, dates[dates.length - 1]!]
+}
+
+/** "vistos em 22/12/2026" ou "vistos entre 20/12/2026 e 22/12/2026": cada peça tem a própria data. */
+export function seenText(build: GuideBuild, show: (iso: string) => string = dateBR): string {
+  const [first, last] = observations(build)
+  return dateBR(first) === dateBR(last) ? `vistos em ${show(first)}` : `vistos entre ${show(first)} e ${show(last)}`
 }
 
 function hasCard(build: GuideBuild): boolean {
@@ -208,9 +226,22 @@ function hasCard(build: GuideBuild): boolean {
 }
 
 /** "Ryzen 5 5500 e RTX 4060 8 GB" ou "Ryzen 3 3200G com vídeo integrado". */
+function mainNames(cpu: string, gpu: string | null): string {
+  return gpu === null ? `${cpu} com vídeo integrado` : `${cpu} e ${gpu}`
+}
+
 function mainParts(build: GuideBuild): string {
-  const names = build.parts.filter((part) => part.type === 'cpu' || part.type === 'gpu').map((part) => part.name)
-  return hasCard(build) ? names.join(' e ') : `${names.join(' e ')} com vídeo integrado`
+  const named = (type: string) => build.parts.find((part) => part.type === type)?.name ?? null
+  return mainNames(named('cpu') ?? '', named('gpu'))
+}
+
+/** O guia e a ferramenta podem mostrar PCs diferentes para o mesmo valor. A pessoa precisa saber por quê. */
+function toolText({ tool, budgetCents }: GuidePage): string {
+  const link = `<a href="/montar/orcamento?orcamento=${budgetCents}">`
+  if (tool === null) return `Com estes preços, a nossa ferramenta mostra este mesmo PC como o melhor até ${reais(budgetCents)}. ${link}Monte com o seu valor</a>.`
+  const other = `${escapeHtml(mainNames(tool.cpu, tool.gpu))}, por ${formatBRL(tool.totalCents)}`
+  const why = tool.riskyKit ? 'Ele usa um kit que sai mais barato que as peças avulsas, mas tem um risco, explicado antes do total. Este guia deixa esses kits de fora.' : 'Ele usa um kit de peças que este guia não considera.'
+  return `<strong>A ferramenta pode mostrar outro PC.</strong> Com estes preços, o melhor até ${reais(budgetCents)} no modo Econômico é ${other}. ${why} ${link}Ver na ferramenta</a>.`
 }
 
 const COUNT_WORDS = ['', 'Uma', 'Duas', 'Três', 'Quatro', 'Cinco', 'Seis', 'Sete', 'Oito', 'Nove']
@@ -308,17 +339,18 @@ export function searchPages(data: GuidesData): SearchPage[] {
 }
 
 export function guidePages(data: GuidesData): GuidePage[] {
-  return data.budgets.map(({ budgetCents, recommended, build }) => {
+  return data.budgets.map(({ budgetCents, recommended, build, tool }) => {
     const budget = reais(budgetCents)
     const found = `${recommended.toLocaleString('pt-BR')} ${recommended === 1 ? 'montagem que cabe' : 'montagens que cabem'}`
     return {
       slug: `pc-ate-${budgetCents / 100}-reais`,
       label: `PC até ${budget}`,
       title: `PC até ${budget}: ${mainParts(build)}`,
-      description: `O melhor PC completo que cabe em ${budget} pelos preços de ${dateBR(oldestObservation(build))}: ${build.parts.length} peças por ${formatBRL(build.totalCents)}, com o link de cada loja.`,
+      description: `${mainParts(build)}, ${build.ramGb} GB de RAM e SSD de ${build.storageGb} GB por ${formatBRL(build.totalCents)}. PC completo até ${budget}, com o preço e o link de cada loja.`,
       // A página é estática: a data deixa claro a quando a contagem se refere.
-      intro: `Com os preços vistos em ${dateBR(oldestObservation(build))}, encontramos ${found} até ${budget}. Esta é a de melhor nota, com todas as peças em estoque naquele momento.`,
+      intro: `Com preços ${seenText(build)}, encontramos ${found} até ${budget}. Esta é a melhor pela nossa nota, com todas as peças em estoque quando vimos.`,
       build,
+      tool,
       budgetCents,
     }
   })
@@ -345,10 +377,10 @@ function boxedCoolerItem(name: string): string {
           </li>`
 }
 
-function buildSection({ build, budgetCents }: GuidePage, apiBase: string): string {
-  const observed = oldestObservation(build)
+function buildSection(page: GuidePage, apiBase: string): string {
+  const { build, budgetCents } = page
   const named = (type: string) => build.parts.find((part) => part.type === type)?.name ?? ''
-  const notices = [biosNotice({ min_bios: build.minBios, bios_unlisted: build.biosUnlisted }), pairNotice(build.parts.some((part) => part.pair)), lengthNotice(build.gpuLengthUnverified, named('gpu'), named('case'))].filter((notice) => notice !== null)
+  const notices = [biosNotice({ min_bios: build.minBios, bios_unlisted: build.biosUnlisted }), pairNotice(build.parts.some((part) => part.pair)), lengthNotice(build.gpuLengthUnverified, named('gpu'), named('case')), storageNotice(build.storageGb), ramNotice(build.ramGb, hasCard(build))].filter((notice) => notice !== null)
   const pix = build.parts.reduce((sum, part) => sum + (part.pixPriceCents ?? part.priceCents), 0)
   return `
       <section class="sheet" aria-label="A montagem">
@@ -358,14 +390,14 @@ function buildSection({ build, budgetCents }: GuidePage, apiBase: string): strin
         <p class="notice">${escapeHtml(notice)}</p>`).join('')}
         <p class="total"><span>Total</span> <strong>${formatBRL(build.totalCents)}</strong></p>${pix < build.totalCents ? `
         <p class="pix"><span>Pagando no PIX</span> <span>${formatBRL(pix)}</span></p>` : ''}
-        <p class="date">Preços vistos em <time datetime="${observed}">${dateBR(observed)}</time>. Podem ter mudado, sujeitos à disponibilidade de estoque.</p>
+        <p class="date">Preços ${seenText(build, (iso) => `<time datetime="${iso}">${dateBR(iso)}</time>`)}. Podem ter mudado, sujeitos à disponibilidade de estoque.</p>
         <p><a class="cta" href="${escapeHtml(listPath(build.parts.map((part) => part.id), [], budgetCents))}">Ver esta lista com os preços de agora</a></p>
-        <p>Quer gastar menos? <a href="/montar/orcamento?orcamento=${budgetCents}">Monte com o seu valor</a>: o modo Econômico também mostra kits mais baratos, com o risco avisado.</p>
+        <p>${toolText(page)}</p>
       </section>
       <h2>Por que esta</h2>
-      <p>Conferimos soquete, a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga${build.gpuRecommendedPsuWatts !== null ? `, e o fabricante da placa de vídeo pede ${build.gpuRecommendedPsuWatts} W` : ''}. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da fonte a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>
+      <p>Conferimos soquete, a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga${build.gpuRecommendedPsuWatts !== null ? `, e o fabricante da placa de vídeo pede ${build.gpuRecommendedPsuWatts} W` : ''}. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral, sem pagar caro por pouco ganho. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da fonte a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>
       <h2>O que não entra nesta conta</h2>
-      <ul>${notIncluded().map((extra) => `
+      <ul>${notIncluded({ storageGb: build.storageGb }).map((extra) => `
         <li><strong>${escapeHtml(extra.label)}:</strong> ${escapeHtml(extra.text)}</li>`).join('')}
       </ul>`
 }

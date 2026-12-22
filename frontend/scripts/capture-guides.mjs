@@ -2,10 +2,12 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const api = process.argv[2]
+// O catálogo inteiro, com os kits de risco: é o que a ferramenta usa no modo Econômico.
+const toolApi = process.argv[3]
 const BUDGETS_CENTS = [200_000, 250_000, 300_000, 400_000, 600_000, 800_000]
 
-async function json(path, init) {
-  const response = await fetch(`${api}${path}`, init)
+async function json(path, init, base = api) {
+  const response = await fetch(`${base}${path}`, init)
   if (!response.ok) throw new Error(`${path}: ${response.status} ${await response.text()}`)
   return response.json()
 }
@@ -33,13 +35,15 @@ function part(id) {
 
 const budgets = []
 for (const budgetCents of BUDGETS_CENTS) {
-  const body = await json('/api/v1/mount/recommend?config_page_size=1&review_page_size=1', {
+  const recommend = (base) => json('/api/v1/mount/recommend?config_page_size=1&review_page_size=1', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ budget_cents: budgetCents }),
-  })
+  }, base)
+  const body = await recommend(api)
   // A última opção é a melhor dentro do valor (docs/DESEMPENHO.md).
   const config = body.picks[body.picks.length - 1]?.config
+  const tool = (await recommend(toolApi)).picks.at(-1)?.config
   if (!config) throw new Error(`o motor não recomenda nada até ${budgetCents} centavos: o guia desse valor não pode ser gerado`)
   const parts = [config.cpu, config.motherboard, ...config.ram, ...config.storage, config.gpu, config.cooler, config.case, config.psu]
   budgets.push({
@@ -54,8 +58,12 @@ for (const budgetCents of BUDGETS_CENTS) {
       gpuLengthUnverified: config.gpu_length_unverified,
       minBios: config.cpu_support?.min_bios ?? null,
       biosUnlisted: config.cpu_support?.bios_unlisted ?? false,
+      ramGb: Number(config.ram[0].specs.capacity_gb),
+      storageGb: Number(config.storage[0].specs.capacity_gb),
       parts: parts.filter(Boolean).map(({ id }) => part(id)),
     },
+    // `null`: a ferramenta mostra o mesmo PC.
+    tool: tool.id === config.id ? null : { totalCents: tool.total_price_cents, cpu: tool.cpu.short_name, gpu: tool.gpu?.short_name ?? null, riskyKit: (tool.kit?.risks ?? []).length > 0 },
   })
 }
 

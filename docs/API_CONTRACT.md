@@ -187,6 +187,8 @@ A resposta traz, além das listas completas:
 - `picks`, `cheapest_available` e `next_upgrade` só trazem `gpu_outpaces_cpu: true` quando as peças fixadas
   (`must_use_existing` ou `owned_component_ids`) não deixam alternativa. `configs` traz todas as montagens, na ordem de
   preço, com esse campo em cada uma: por isso a primeira pode não ser a `cheapest`.
+- `picks` e `next_upgrade` só trazem SSD com menos de 240 GB quando ele é o PC mais barato de todos (e, em `games`, sem
+  placa de vídeo) ou quando o orçamento ou as peças fixadas não deixam alternativa. `configs` continua com todos.
 - `cheapest_available`: só quando nada cabe no orçamento, a montagem recomendável mais barata do catálogo; senão, `null`.
 - `next_upgrade`: a montagem acima do orçamento que mais rende por real a mais que a melhor opção, ou `null`. `config` tem
   o formato de um item de `configs`, com `financial_status: "over_budget"`; `over_budget_cents` é quanto o total passa do

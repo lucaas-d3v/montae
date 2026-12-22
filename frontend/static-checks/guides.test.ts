@@ -39,6 +39,34 @@ describe('páginas de busca', () => {
     }
   })
 
+  it('nenhum guia com placa de vídeo economiza no SSD, nem o de placa atual na memória', () => {
+    const tiers = new Map(read<{ components: { id: string; performance_tier?: number }[] }>('../data/catalog.json').components.map((part) => [part.id, part.performance_tier ?? 0]))
+    for (const { build, budgetCents } of data.budgets) {
+      const gpu = build.parts.find((part) => part.type === 'gpu')
+      expect(build.storageGb, String(budgetCents)).toBeGreaterThanOrEqual(240)
+      if (gpu && (tiers.get(gpu.id) ?? 0) >= 7) expect(build.ramGb, String(budgetCents)).toBeGreaterThanOrEqual(16)
+    }
+  })
+
+  it('cada guia de orçamento diz as datas dos preços, avisa da pouca memória antes do total e explica a ferramenta', () => {
+    guides.forEach((guide, index) => {
+      const page = new DOMParser().parseFromString(renderGuide(pages[index]!, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
+      const dates = guide.build.parts.map((part) => Date.parse(part.observedAt))
+      const shown = [...page.querySelectorAll('.date time')].map((time) => Date.parse(time.getAttribute('datetime') ?? ''))
+      expect(shown[0]).toBe(Math.min(...dates))
+      if (shown.length > 1) expect(shown[1]).toBe(Math.max(...dates))
+      expect(pages[index]!.updatedAt).toBe(guide.build.parts.find((part) => Date.parse(part.observedAt) === Math.max(...dates))?.observedAt)
+
+      const sheet = page.querySelector('.sheet')?.textContent ?? ''
+      const little = guide.build.ramGb < 16 && guide.build.parts.some((part) => part.type === 'gpu')
+      expect(sheet.includes('muitos jogos novos pedem 16 GB'), guide.slug).toBe(little)
+      if (little) expect(sheet.indexOf('muitos jogos novos')).toBeLessThan(sheet.indexOf('Total'))
+      expect(sheet).toContain(guide.tool ? 'A ferramenta pode mostrar outro PC.' : 'mostra este mesmo PC')
+      if (guide.tool) expect(sheet).toContain(guide.tool.cpu)
+      expect(guide.description.length, guide.slug).toBeLessThanOrEqual(160)
+    })
+  })
+
   it.each(pages)('$slug tem metadados na URL configurada', (guide) => {
     const page = new DOMParser().parseFromString(renderGuide(guide, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
     const url = `${siteUrl}/${guide.slug}`

@@ -96,6 +96,8 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
 
     await page.goto('/privacidade')
     await expect(page.getByRole('heading', { name: 'Como contamos as visitas' })).toBeVisible()
+    // A visita anterior chega depois da tela pronta; zerar antes dela a somaria à próxima página.
+    await expect.poll(() => paths().at(-1)).toBe('/privacidade')
     counted.length = 0
     await page.goto('/pc-ate-3000-reais')
     await expect.poll(paths).toEqual(['/pc-ate-3000-reais'])

@@ -96,7 +96,7 @@ function SlotRow({ entry, catalogLoading }: { entry: ResolvedSlot; catalogLoadin
               type="button"
               className={styles.ownedToggle}
               aria-pressed={entry.owned}
-              aria-label={entry.owned ? `Marcar ${label.toLowerCase()} como vou comprar` : `Marcar ${label.toLowerCase()} como já tenho`}
+              aria-label={`${entry.owned ? 'Já tenho' : 'Vou comprar'}: marcar ${label.toLowerCase()} como ${entry.owned ? 'vou comprar' : 'já tenho'}`}
               onClick={() => dispatch({ type: 'toggleOwned', slot: entry.slot, name: component?.short_name ?? label })}
             >
               {entry.owned ? 'Já tenho' : 'Vou comprar'}

@@ -53,7 +53,7 @@ describe('BuildPanel', () => {
   it('marcar como já tenho tira a peça do total e separa as listas no link', async () => {
     const { store } = renderRoute(<BuildPanel />, { build: { slots: { cpu: 'cpu-a', psu: 'psu-a' }, budgetCents: 100_000 } })
     expect(await screen.findByText('Soma das peças')).toBeTruthy()
-    await userEvent.click(screen.getByRole('button', { name: 'Marcar fonte como já tenho' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Vou comprar: marcar fonte como já tenho' }))
     expect(store.getState().owned).toEqual(['psu'])
     expect(screen.getByText('Falta comprar')).toBeTruthy()
     expect(screen.getAllByText('R$ 699,99').length).toBeGreaterThan(0)
@@ -62,7 +62,7 @@ describe('BuildPanel', () => {
     const link = screen.getByRole('link', { name: /Completar a montagem/ })
     expect(link.getAttribute('href')).toBe('/montar/orcamento?orcamento=100000&pecas=cpu-a&ja_tenho=psu-a')
     // Alternar de volta devolve a peça ao total.
-    await userEvent.click(screen.getByRole('button', { name: 'Marcar fonte como vou comprar' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Já tenho: marcar fonte como vou comprar' }))
     expect(store.getState().owned).toEqual([])
     expect(screen.getByText('Soma das peças')).toBeTruthy()
     expect(screen.getAllByText('R$ 897,10').length).toBeGreaterThan(0)

@@ -420,21 +420,20 @@ fn owned_validation_mirrors_must_use_existing_and_rejects_overlap() {
     );
 }
 
+struct BruteExpected {
+    id: String,
+    total: Option<u128>,
+    recommendation: RecommendationStatus,
+    owned: Vec<String>,
+    compatibility: CompatStatus,
+    psu: PsuAdequacy,
+    financial: FinancialStatus,
+}
+
 /// Enumeração independente de todas as combinações, com total e recomendação calculados aqui,
 /// sem passar pela busca. Só a avaliação por combinação (`materialize`) é compartilhada, como em
 /// `search_equivalence`: o que se confere é poda, ordem, cortes e o custo zero da peça própria.
-fn brute_force(
-    catalog: &Catalog,
-    request: &MountRequest,
-) -> Vec<(
-    String,
-    Option<u128>,
-    RecommendationStatus,
-    Vec<String>,
-    CompatStatus,
-    PsuAdequacy,
-    FinancialStatus,
-)> {
+fn brute_force(catalog: &Catalog, request: &MountRequest) -> Vec<BruteExpected> {
     let by_type = |component_type: ComponentType| -> Vec<&Component> {
         catalog
             .components_of_type(component_type)
@@ -569,23 +568,23 @@ fn brute_force(
                                         && total <= request.budget_cents
                                         && !price_problem
                                         && !conflict;
-                                    expected.push((
-                                        config.id.clone(),
-                                        total_known.then_some(total),
-                                        if recommended {
+                                    expected.push(BruteExpected {
+                                        id: config.id.clone(),
+                                        total: total_known.then_some(total),
+                                        recommendation: if recommended {
                                             RecommendationStatus::Recommended
                                         } else {
                                             RecommendationStatus::Review
                                         },
-                                        selected
+                                        owned: selected
                                             .iter()
                                             .filter(|c| owned.contains(c.id.as_str()))
                                             .map(|c| c.id.clone())
                                             .collect(),
-                                        config.compatibility,
-                                        config.psu_adequacy(),
-                                        config.financial_status,
-                                    ));
+                                        compatibility: config.compatibility,
+                                        psu: config.psu_adequacy(),
+                                        financial: config.financial_status,
+                                    });
                                 }
                             }
                         }
@@ -611,22 +610,37 @@ fn search_with_owned_matches_brute_force() {
 
         let mut expected = brute_force(&catalog, &request);
         expected.sort_by(|left, right| {
-            RankKey::new(left.2, left.4, left.5, left.6, left.1)
-                .cmp(&RankKey::new(right.2, right.4, right.5, right.6, right.1))
-                .then_with(|| left.0.cmp(&right.0))
+            RankKey::new(
+                left.recommendation,
+                left.compatibility,
+                left.psu,
+                left.financial,
+                left.total,
+            )
+            .cmp(&RankKey::new(
+                right.recommendation,
+                right.compatibility,
+                right.psu,
+                right.financial,
+                right.total,
+            ))
+            .then_with(|| left.id.cmp(&right.id))
         });
 
         let found = search_at(&catalog, &request, 0, NOW).unwrap();
         assert!(!found.candidates.is_empty(), "{owned_ids:?}");
         assert_eq!(found.candidates.len(), expected.len(), "{owned_ids:?}");
         for (candidate, expected) in found.candidates.iter().zip(&expected) {
-            assert_eq!(candidate.id, expected.0, "{owned_ids:?}");
-            assert_eq!(candidate.total_cents, expected.1, "{owned_ids:?}");
-            assert_eq!(candidate.recommendation_status, expected.2, "{owned_ids:?}");
+            assert_eq!(candidate.id, expected.id, "{owned_ids:?}");
+            assert_eq!(candidate.total_cents, expected.total, "{owned_ids:?}");
+            assert_eq!(
+                candidate.recommendation_status, expected.recommendation,
+                "{owned_ids:?}"
+            );
             let config = materialize(&catalog, candidate, &request, NOW);
-            assert_eq!(config.owned_component_ids, expected.3, "{owned_ids:?}");
+            assert_eq!(config.owned_component_ids, expected.owned, "{owned_ids:?}");
             // A peça própria nunca aparece como problema de preço.
-            for id in &expected.3 {
+            for id in &expected.owned {
                 assert!(!config.missing_price_component_ids.contains(&id.as_str()));
                 assert!(!config.stale_price_component_ids.contains(&id.as_str()));
                 assert!(!config.unavailable_component_ids.contains(&id.as_str()));

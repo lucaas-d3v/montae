@@ -125,7 +125,7 @@ frontend/src/         telas, componentes e cliente da API
 frontend/e2e/         testes no navegador
 frontend/guides/      guias gerados no build
 data/                 catálogo ativo, peças arquivadas e buscas de ofertas
-tools/                conferência de preços, importação de ofertas e comparação dos backends
+tools/                conferência de preços, links de afiliado, importação de ofertas e comparação dos backends
 docs/                 contrato, design, processos e implantação
 ```
 

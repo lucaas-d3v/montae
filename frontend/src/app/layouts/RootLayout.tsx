@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
+import { countStoreClicks, countView } from '../../lib/analytics'
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
 
@@ -16,8 +17,19 @@ function useRouteFocus(): void {
   }, [pathname])
 }
 
+/** Uma visita por página, sem os filtros da busca. */
+function useVisitCount(): void {
+  const { pathname } = useLocation()
+  useEffect(() => countView(pathname, window.location.search), [pathname])
+  useEffect(() => {
+    document.addEventListener('click', countStoreClicks)
+    return () => document.removeEventListener('click', countStoreClicks)
+  }, [])
+}
+
 export function RootLayout() {
   useRouteFocus()
+  useVisitCount()
   return (
     <>
       <a href="#conteudo" className="skip-link">

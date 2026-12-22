@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ContactLink } from '../components/ContactLink'
+import { COUNTS_VISITS } from '../lib/analytics'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 /** Descreve o que o código faz hoje. Ao incluir analytics, contas ou banco de dados, esta página muda junto. */
@@ -10,12 +11,20 @@ export function Component() {
       <div className="prose">
         <header className="page-header">
           <h1>Privacidade</h1>
-          <p>O Montaê funciona sem cadastro e não pede nome, e-mail nem dados de pagamento. Esta página explica o pouco que passa por aqui. Atualizada em 21 de dezembro de 2026.</p>
+          <p>O Montaê funciona sem cadastro e não pede nome, e-mail nem dados de pagamento. Esta página explica o pouco que passa por aqui. Atualizada em 22 de dezembro de 2026.</p>
         </header>
 
         <h2 id="navegador">O que fica no seu navegador</h2>
         <p>As peças da bancada e o orçamento ficam no armazenamento da sessão do navegador (<code>sessionStorage</code>). Eles servem para a bancada continuar montada enquanto você navega, e somem quando você fecha a aba.</p>
-        <p>O Montaê não cria cookies e não usa ferramentas de análise, pixels ou anúncios.</p>
+        <p>O Montaê não cria cookies e não usa anúncios{COUNTS_VISITS ? '' : ', ferramentas de análise nem pixels'}.</p>
+
+        {COUNTS_VISITS ? (
+          <>
+            <h2 id="visitas">Como contamos as visitas</h2>
+            <p>Para saber quantas pessoas usam o site, uma imagem invisível avisa o <a href="https://www.goatcounter.com/privacy" target="_blank" rel="noopener">GoatCounter<span className="sr-only"> (abre em nova aba)</span></a> quando você abre uma página, recebe uma montagem ou sai para uma loja. Vão junto o endereço da página, sem orçamento nem peças, o site de onde você veio e o nome da campanha, se o link tiver um.</p>
+            <p>O GoatCounter recebe seu endereço IP e o tipo de navegador, como qualquer site que entrega uma imagem. Segundo a política dele, o IP não é guardado, e a visita é reconhecida por até 8 horas por um código que não identifica você. Se o seu navegador envia o sinal de "não rastrear", essa contagem só acontece nos guias, como o de PC até R$ 2.000.</p>
+          </>
+        ) : null}
 
         <h2 id="servidor">O que chega ao servidor</h2>
         <p>Para recomendar e verificar peças, o site envia ao motor o orçamento e os identificadores das peças escolhidas. Eles são usados para calcular a resposta e não são guardados em banco de dados nem ligados a você.</p>

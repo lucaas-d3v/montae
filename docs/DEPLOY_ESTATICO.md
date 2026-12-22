@@ -44,6 +44,9 @@ No site estático, em Environment, acrescente a variável e salve com **Save, re
 | --- | --- |
 | `VITE_SITE_URL` | `ENDERECO_DO_SITE` |
 
+Para contar visitas, crie antes um site em [goatcounter.com](https://www.goatcounter.com) e acrescente `VITE_GOATCOUNTER` com o
+código escolhido, como `montae`. É opcional: sem ela, nada é contado. O texto de `/privacidade` acompanha.
+
 As variáveis `VITE_` entram nos arquivos durante o build. Mudou uma, precisa de build novo.
 
 ### 3. A regra de rota
@@ -64,7 +67,7 @@ No site estático, em Headers. O caminho `/*` vale para todas as páginas, inclu
 
 | Path | Name | Value |
 | --- | --- | --- |
-| `/*` | `Content-Security-Policy` | `default-src 'self'; connect-src https://montae.onrender.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` |
+| `/*` | `Content-Security-Policy` | `default-src 'self'; connect-src https://montae.onrender.com; img-src 'self' data: https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` |
 | `/*` | `X-Content-Type-Options` | `nosniff` |
 | `/*` | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 

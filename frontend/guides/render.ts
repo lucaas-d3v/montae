@@ -1,6 +1,7 @@
 /** Páginas estáticas de busca, geradas no build a partir de guides.json (capturado do motor). */
 import { assemblyPage } from './assembly.ts'
 import { normalizeApiBase, offerUrl } from '../src/api/offerUrl.ts'
+import { hitUrl } from '../src/lib/goatcounter.ts'
 import { AFFILIATE_DISCLOSURE } from '../src/features/catalog/affiliate.ts'
 import { notIncluded } from '../src/lib/extras.ts'
 import { checkText } from '../src/lib/labels.ts'
@@ -70,6 +71,8 @@ export interface GuideOptions {
   cssHref: string
   /** `VITE_API_BASE`. Vazia: os botões de loja usam `/r/` na própria origem. */
   apiBase?: string
+  /** Endereço de contagem, de `goatcounterUrl`. `null`: a página não conta visitas. */
+  countUrl?: string | null
 }
 
 export interface AppPage {
@@ -187,7 +190,7 @@ function boardsBody(cpu: CpuGuide, apiBase: string): string {
         <h2>Placas-mãe para ${name}</h2>
         <ul class="parts">${cpu.boards.map((board) => boardItem(board, apiBase)).join('')}
         </ul>
-        <p class="date">Preços vistos a partir de <time datetime="${observed}">${dateBR(observed)}</time>. Eles podem ter mudado.</p>
+        <p class="date">Preços vistos a partir de <time datetime="${observed}">${dateBR(observed)}</time>. Podem ter mudado, sujeitos à disponibilidade de estoque.</p>
         <p><a class="cta" href="/montar/orcamento?pecas=${encodeURIComponent(cpu.id)}">Montar um PC com ele</a></p>
       </section>
       <h2>O que mais vai com ele</h2>
@@ -290,7 +293,7 @@ function buildSection({ build, budgetCents }: GuidePage, apiBase: string): strin
         <p class="notice">${escapeHtml(notice)}</p>`).join('')}
         <p class="total"><span>Total</span> <strong>${formatBRL(build.totalCents)}</strong></p>${pix < build.totalCents ? `
         <p class="pix"><span>Pagando no PIX</span> <span>${formatBRL(pix)}</span></p>` : ''}
-        <p class="date">Preços vistos em <time datetime="${observed}">${dateBR(observed)}</time>. Eles podem ter mudado.</p>
+        <p class="date">Preços vistos em <time datetime="${observed}">${dateBR(observed)}</time>. Podem ter mudado, sujeitos à disponibilidade de estoque.</p>
         <p><a class="cta" href="/montar/orcamento?orcamento=${budgetCents}">Ver com os preços de agora</a></p>
       </section>
       <h2>Por que esta</h2>
@@ -330,7 +333,7 @@ export function renderAppPage(indexHtml: string, page: AppPage, siteUrl: string)
   return replace(html, /<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${description}" />`)
 }
 
-export function renderGuide(page: SearchPage, all: SearchPage[], { siteUrl, cssHref, apiBase }: GuideOptions): string {
+export function renderGuide(page: SearchPage, all: SearchPage[], { siteUrl, cssHref, apiBase, countUrl = null }: GuideOptions): string {
   const url = `${siteUrl}/${page.slug}`
   const title = escapeHtml(page.title)
   const description = escapeHtml(page.description)
@@ -373,7 +376,8 @@ export function renderGuide(page: SearchPage, all: SearchPage[], { siteUrl, cssH
     </main>
     <footer>
       <p>${escapeHtml(AFFILIATE_DISCLOSURE)}</p>
-      <p><a href="/como-funciona">Como funciona</a> &nbsp; <a href="/afiliados">Aviso de afiliados</a> &nbsp; <a href="/privacidade">Privacidade</a></p>
+      <p><a href="/como-funciona">Como funciona</a> &nbsp; <a href="/afiliados">Aviso de afiliados</a> &nbsp; <a href="/privacidade">Privacidade</a></p>${countUrl === null ? '' : `
+      <img src="${escapeHtml(hitUrl(countUrl, { path: `/${page.slug}` }))}" alt="" width="1" height="1" referrerpolicy="no-referrer" />`}
     </footer>
   </body>
 </html>

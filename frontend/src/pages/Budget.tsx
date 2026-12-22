@@ -16,6 +16,7 @@ import { BudgetForm } from '../features/recommend/BudgetForm'
 import { configLabel, configToBuildSlots, configToOwnedSlots } from '../features/recommend/configHelpers'
 import { RecommendResults } from '../features/recommend/RecommendResults'
 import { useRecommend } from '../features/recommend/useRecommend'
+import { countEvent } from '../lib/analytics'
 import { isPlausibleBudget } from '../lib/money'
 import { catalogWithPix } from '../features/catalog/price'
 import { listPath, readIds, readInt, readPage, readPix, withParams } from '../lib/url'
@@ -81,6 +82,15 @@ export function Component() {
   const dispatch = useBuildDispatch()
   const navigate = useNavigate()
   const resultsRef = useRef<HTMLDivElement>(null)
+
+  // Uma contagem por orçamento respondido: trocar de página ou de opção não conta de novo.
+  const outcome = result.status === 'success' && result.data ? (result.data.picks.length > 0 ? 'montagem' : 'montagem-sem-resultado') : null
+  const counted = useRef<number | null>(null)
+  useEffect(() => {
+    if (outcome === null || counted.current === budgetCents) return
+    counted.current = budgetCents
+    countEvent(outcome)
+  }, [outcome, budgetCents])
 
   // O orçamento consultado fica visível na bancada.
   useEffect(() => {

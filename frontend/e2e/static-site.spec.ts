@@ -10,6 +10,16 @@ const data = JSON.parse(readFileSync(join(import.meta.dirname, '../guides/guides
 // O clique na loja é real até a porta da loja: nada além desta máquina resolve, então nenhum anúncio é visitado.
 test.use({ launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost'] } })
 
+/** O contador não é visitado: a resposta é forjada aqui, e só chega se a CSP do guia deixar a imagem carregar. */
+const counted: URL[] = []
+test.beforeEach(async ({ context }) => {
+  counted.length = 0
+  await context.route('https://montae-e2e.goatcounter.com/**', async (route) => {
+    counted.push(new URL(route.request().url()))
+    await route.fulfill({ contentType: 'image/gif', body: Buffer.from('R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==', 'base64') })
+  })
+})
+
 test.describe('Site estático em outra origem, com a CSP do guia', () => {
   test.use({ baseURL: SITE_ORIGIN })
 
@@ -71,6 +81,24 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
     }
     await page.locator('.parts .name a').first().click()
     await expect(page.getByRole('heading', { name: 'Onde comprar' })).toBeVisible()
+    expect(errors).toEqual([])
+  })
+
+  test('conta visitas, montagem e ida à loja sem levar orçamento nem peças', async ({ page }) => {
+    const errors = collectPageErrors(page)
+    await page.goto('/montar/orcamento?orcamento=300000&utm_source=tiktok&utm_campaign=pc-barato')
+    const store = sheet(page).getByRole('link', { name: /^Ver na / }).first()
+    await store.click()
+    const paths = () => counted.map((url) => url.searchParams.get('p'))
+    await expect.poll(paths).toEqual(['/montar/orcamento', 'montagem', 'ir-para-loja'])
+    expect(counted[0]?.searchParams.get('q')).toBe('utm_source=tiktok&utm_campaign=pc-barato')
+    expect(counted.map(String).join()).not.toContain('300000')
+
+    await page.goto('/privacidade')
+    await expect(page.getByRole('heading', { name: 'Como contamos as visitas' })).toBeVisible()
+    counted.length = 0
+    await page.goto('/pc-ate-3000-reais')
+    await expect.poll(paths).toEqual(['/pc-ate-3000-reais'])
     expect(errors).toEqual([])
   })
 

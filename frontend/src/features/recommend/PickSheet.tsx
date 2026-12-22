@@ -246,7 +246,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
             As peças chegaram? <a href="/como-montar-pc">Veja como montar o PC</a>
           </p>
           <p className={styles.fine}>
-            {seenAt ? `Preços vistos nas lojas em ${formatDateBR(seenAt)}. Eles podem ter mudado. ` : ''}
+            {seenAt ? `Preços vistos nas lojas em ${formatDateBR(seenAt)}. Podem ter mudado, sujeitos à disponibilidade de estoque. ` : ''}
             {pix && pix.withoutPix.length > 0 ? `No PIX, entram pelo preço normal, porque a loja não informa outro: ${pix.withoutPix.join(', ')}. ` : ''}
             {AFFILIATE_DISCLOSURE}
           </p>

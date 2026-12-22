@@ -93,6 +93,12 @@ describe('páginas de busca', () => {
     }
   })
 
+  it('só conta visitas quando há um endereço de contagem', () => {
+    const image = (countUrl: string | null) => new DOMParser().parseFromString(renderGuide(pages[0]!, pages, { siteUrl, cssHref: '/assets/g.css', countUrl }), 'text/html').querySelector('img')
+    expect(image(null)).toBeNull()
+    expect(image('https://montae.goatcounter.com/count')?.getAttribute('src')).toBe('https://montae.goatcounter.com/count?p=%2Fpc-ate-2000-reais')
+  })
+
   it('sitemap lista as páginas e robots.txt bloqueia /r/', () => {
     const sitemap = renderSitemap(pages, appPages(data), siteUrl)
     for (const page of pages) expect(sitemap).toContain(`<loc>${siteUrl}/${page.slug}</loc>`)

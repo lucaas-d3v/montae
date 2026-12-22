@@ -307,7 +307,7 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
         })}
       </ul>
       <p className={styles.note}>
-        Ao abrir a loja você sai do Montaê. O preço e a disponibilidade podem ter mudado desde a observação. {AFFILIATE_DISCLOSURE}
+        Ao abrir a loja você sai do Montaê. O preço pode ter mudado desde a observação e está sujeito à disponibilidade de estoque. {AFFILIATE_DISCLOSURE}
       </p>
     </div>
   )

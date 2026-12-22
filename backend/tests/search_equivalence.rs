@@ -110,7 +110,7 @@ fn requests() -> Vec<MountRequest> {
 fn real_catalog_paths_agree() {
     let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
     let mut request = MountRequest::new(300_000);
-    assert!(assert_equivalent(&catalog, &request, 5_000) > 4_000);
+    assert!(assert_equivalent(&catalog, &request, 5_000) > 3_000);
     request.budget_cents = 100_000;
     assert_equivalent(&catalog, &request, 5_000);
 }

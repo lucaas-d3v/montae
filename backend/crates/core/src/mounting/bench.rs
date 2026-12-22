@@ -364,8 +364,8 @@ pub fn options<'a>(
                     PsuAdequacy::Insufficient => checks.push(RuleCheck {
                         rule: "psu",
                         status: CompatStatus::Incompatible,
-                        reason: "psu wattage is below the estimated need",
-                        code: "psu_wattage_insufficient",
+                        reason: "psu wattage is below what these parts need",
+                        code: psu.code,
                     }),
                     PsuAdequacy::AdequateByModel | PsuAdequacy::Confirmed
                         if component_type == ComponentType::Psu =>

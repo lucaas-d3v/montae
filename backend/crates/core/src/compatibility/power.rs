@@ -57,22 +57,37 @@ pub fn psu_wattage(psu: &Component) -> PsuWattage {
     }
 }
 
-/// Decisão de `psu-v1`. Um limite inferior acima da fonte é insuficiente mesmo com dados ausentes,
+/// Potência mínima de fonte pedida pelo fabricante da placa de vídeo. Cobre os picos rápidos, que a soma de
+/// consumo não enxerga. Sem o dado publicado, vale só a estimativa.
+pub fn recommended_psu_watts(component: &Component) -> Option<u64> {
+    if component.component_type != ComponentType::Gpu {
+        return None;
+    }
+    get_spec(component, &["recommended_psu_watts"]).and_then(parse_non_negative_int)
+}
+
+/// Decisão de `psu-v2`. Um limite inferior acima da fonte é insuficiente mesmo com dados ausentes,
 /// porque um dado ausente só pode acrescentar carga.
 pub fn classify_adequacy(
     wattage: PsuWattage,
     required_watts: u128,
+    gpu_recommended_watts: Option<u64>,
     has_missing_power: bool,
 ) -> PsuAdequacy {
     match wattage {
         PsuWattage::Absent | PsuWattage::Unparseable => PsuAdequacy::Unknown,
-        PsuWattage::Watts(watts) if u128::from(watts) < required_watts => PsuAdequacy::Insufficient,
+        PsuWattage::Watts(watts)
+            if u128::from(watts) < required_watts
+                || gpu_recommended_watts.is_some_and(|minimum| watts < minimum) =>
+        {
+            PsuAdequacy::Insufficient
+        }
         PsuWattage::Watts(_) if has_missing_power => PsuAdequacy::Unknown,
         PsuWattage::Watts(_) => PsuAdequacy::AdequateByModel,
     }
 }
 
-/// Avalia a fonte com a margem padrão de `psu-v1`.
+/// Avalia a fonte com a margem padrão de `psu-v2`.
 pub fn evaluate_psu_adequacy<'a>(
     psu: Option<&'a Component>,
     components: &[&'a Component],
@@ -81,7 +96,7 @@ pub fn evaluate_psu_adequacy<'a>(
         .expect("a margem padrão está dentro do limite")
 }
 
-/// Avalia a fonte de forma independente da compatibilidade dos componentes (`psu-v1`).
+/// Avalia a fonte de forma independente da compatibilidade dos componentes (`psu-v2`).
 ///
 /// 1. Cada componente, exceto a fonte, contribui com o valor publicado ou, para
 ///    placa-mãe/RAM/armazenamento/cooler/gabinete/outros, com a allowance documentada.
@@ -89,6 +104,7 @@ pub fn evaluate_psu_adequacy<'a>(
 ///    salvo se o limite inferior com margem já exceder a potência nominal.
 /// 3. A margem é somada à estimativa e comparada à potência nominal, sem inventar eficiência ou
 ///    picos transitórios.
+/// 4. A fonte também precisa atingir a potência mínima pedida pelo fabricante da placa de vídeo.
 ///
 /// `Confirmed` nunca é emitido: todo resultado positivo é uma estimativa.
 pub fn evaluate_psu_adequacy_with_margin<'a>(
@@ -151,6 +167,9 @@ pub fn evaluate_psu_adequacy_with_margin<'a>(
 
     let subtotal = published_total + allowance_total;
     let total_required = required_watts(subtotal, safety_margin_percent)?;
+    let recommended = components
+        .iter()
+        .find_map(|component| recommended_psu_watts(component));
 
     let build = |psu_watts: Option<u64>,
                  adequacy: PsuAdequacy,
@@ -170,6 +189,7 @@ pub fn evaluate_psu_adequacy_with_margin<'a>(
         subtotal_watts: subtotal,
         safety_margin_watts: margin_watts(subtotal, safety_margin_percent),
         required_watts: total_required,
+        gpu_recommended_psu_watts: recommended,
         power_data_complete: missing.is_empty(),
         missing_component_ids: missing,
         estimates,
@@ -220,8 +240,15 @@ pub fn evaluate_psu_adequacy_with_margin<'a>(
         PsuWattage::Watts(watts) => watts,
     };
 
-    let adequacy = classify_adequacy(wattage, total_required, !missing.is_empty());
+    let adequacy = classify_adequacy(wattage, total_required, recommended, !missing.is_empty());
     let (reason, code) = match adequacy {
+        PsuAdequacy::Insufficient if u128::from(psu_watts) >= total_required => (
+            format!(
+                "psu wattage {psu_watts} W is below the {} W the graphics card maker asks for",
+                recommended.unwrap_or_default()
+            ),
+            "psu_below_gpu_recommendation",
+        ),
         PsuAdequacy::Insufficient => {
             let qualifier = if missing.is_empty() {
                 ""

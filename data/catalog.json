@@ -688,9 +688,10 @@
       "specs": {
         "interface": "PCIe 3.0 x16",
         "memory_gb": "4",
-        "power_draw_watts": "50"
+        "power_draw_watts": "50",
+        "recommended_psu_watts": "400"
       },
-      "notes": "Placa com conector PCIe e sem conector de alimentação 6-pin listado; consumo típico baixo. Fonte técnica: https://www.kabum.com.br/produto/191118/placa-de-video-afox-rx-550-amd-radeon-4gb-gddr5-128-bits-afrx550-4096d5h4-v5",
+      "notes": "Placa com conector PCIe e sem conector de alimentação 6-pin listado; consumo típico baixo. Fonte técnica: https://www.kabum.com.br/produto/191118/placa-de-video-afox-rx-550-amd-radeon-4gb-gddr5-128-bits-afrx550-4096d5h4-v5 A AMD recomenda fonte de pelo menos 400 W: https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-600-500-400/radeon-rx-500-series/radeon-rx-550.html",
       "image_url": "/img/products/gpu-rx550-4gb.jpg",
       "image_source_url": "https://www.kabum.com.br/produto/191118/placa-de-video-afox-rx-550-amd-radeon-4gb-gddr5-128-bits-afrx550-4096d5h4-v5",
       "image_verified_at": "2026-10-27",
@@ -925,9 +926,10 @@
         "memory_gb": "8",
         "memory_type": "GDDR5",
         "power_draw_watts": "185",
-        "length_mm": "226"
+        "length_mm": "226",
+        "recommended_psu_watts": "500"
       },
-      "notes": "Interface PCI Express 3.0 x16, 8 GB GDDR5 e conector de 6 pinos conforme a ficha do anúncio. Consumo pela potência típica de placa (TBP) de 185 W da Radeon RX 580 na ficha da AMD: https://www.amd.com/en/products/specifications/graphics.html Comprimento de 226 mm conforme as dimensões da ficha do anúncio (226 x 114 x 44 mm).",
+      "notes": "Interface PCI Express 3.0 x16, 8 GB GDDR5 e conector de 6 pinos conforme a ficha do anúncio. Consumo pela potência típica de placa (TBP) de 185 W da Radeon RX 580 na ficha da AMD: https://www.amd.com/en/products/specifications/graphics.html Comprimento de 226 mm conforme as dimensões da ficha do anúncio (226 x 114 x 44 mm). A AMD recomenda fonte de pelo menos 500 W: https://amd.com/en/support/graphics/radeon-500-series/radeon-rx-500-series/radeon-rx-580",
       "performance_tier": 4,
       "performance_basis": "Placa intermediária de 2017, com 185 W e 8 GB"
     },
@@ -944,7 +946,8 @@
         "memory_gb": "12",
         "memory_type": "GDDR6",
         "power_draw_watts": "170",
-        "length_mm": "227"
+        "length_mm": "227",
+        "recommended_psu_watts": "550"
       },
       "notes": "Interface PCI Express 4.0, 12 GB GDDR6 e conector de 8 pinos conforme a ficha do anúncio. Consumo pela potência da placa (Graphics Card Power) de 170 W da GeForce RTX 3060 na página da NVIDIA, que pede fonte de 550 W: https://www.nvidia.com/pt-br/geforce/graphics-cards/30-series/rtx-3060-3060ti/ Comprimento de 227 mm conforme as dimensões da ficha do anúncio (227 x 125 x 45 mm).",
       "performance_tier": 8,
@@ -963,7 +966,8 @@
         "memory_gb": "8",
         "memory_type": "GDDR6",
         "power_draw_watts": "115",
-        "length_mm": "216"
+        "length_mm": "216",
+        "recommended_psu_watts": "550"
       },
       "notes": "Interface PCI Express 4.0 x8, 8 GB GDDR6 e conector de 8 pinos conforme a ficha do anúncio. Consumo pela potência total gráfica (TGP) de 115 W da GeForce RTX 4060 na página da NVIDIA, que pede fonte de 550 W: https://www.nvidia.com/pt-br/geforce/graphics-cards/40-series/rtx-4060-4060ti/ Comprimento de 216 mm, sem o espelho, conforme a ficha do anúncio (216 x 112 x 44 mm).",
       "performance_tier": 10,
@@ -1104,9 +1108,10 @@
         "interface": "PCIe 3.0 x8",
         "memory_gb": "4",
         "memory_type": "GDDR5",
-        "power_draw_watts": "50"
+        "power_draw_watts": "50",
+        "recommended_psu_watts": "400"
       },
-      "notes": "Barramento PCIe 3.0 x8 e 4 GB GDDR5 128-bit conforme ficha do produto; potência típica de placa (TBP) de 50 W da Radeon RX 550 conforme ficha oficial da AMD (https://www.amd.com/en/products/specifications/graphics.html). Reativada do arquivo em 2026-12-22 com oferta da Amazon Brasil. Comprimento não registrado: as lojas se contradizem (145, 170 e 190 mm).",
+      "notes": "Barramento PCIe 3.0 x8 e 4 GB GDDR5 128-bit conforme ficha do produto; potência típica de placa (TBP) de 50 W da Radeon RX 550 conforme ficha oficial da AMD (https://www.amd.com/en/products/specifications/graphics.html). Reativada do arquivo em 2026-12-22 com oferta da Amazon Brasil. Comprimento não registrado: as lojas se contradizem (145, 170 e 190 mm). A AMD recomenda fonte de pelo menos 400 W: https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-600-500-400/radeon-rx-500-series/radeon-rx-550.html",
       "performance_tier": 1,
       "performance_basis": "Placa de entrada de 2017, com 50 W e 4 GB"
     },
@@ -1122,9 +1127,10 @@
         "interface": "PCIe 3.0 x16",
         "memory_gb": "8",
         "memory_type": "GDDR5",
-        "power_draw_watts": "185"
+        "power_draw_watts": "185",
+        "recommended_psu_watts": "500"
       },
-      "notes": "Interface PCI Express 3.0 x16 e 8 GB GDDR5 256-bit (2048SP, Dual Fan) conforme a ficha do anúncio. Consumo pela potência típica de placa (TBP) de 185 W da Radeon RX 580 na ficha oficial da AMD: https://www.amd.com/en/products/specifications/graphics.html Comprimento não registrado: o anúncio traz zeros e as outras lojas só informam a caixa (30 x 20 x 8 cm).",
+      "notes": "Interface PCI Express 3.0 x16 e 8 GB GDDR5 256-bit (2048SP, Dual Fan) conforme a ficha do anúncio. Consumo pela potência típica de placa (TBP) de 185 W da Radeon RX 580 na ficha oficial da AMD: https://www.amd.com/en/products/specifications/graphics.html Comprimento não registrado: o anúncio traz zeros e as outras lojas só informam a caixa (30 x 20 x 8 cm). A AMD recomenda fonte de pelo menos 500 W: https://amd.com/en/support/graphics/radeon-500-series/radeon-rx-500-series/radeon-rx-580",
       "performance_tier": 4,
       "performance_basis": "Placa intermediária de 2017, com 185 W e 8 GB"
     },

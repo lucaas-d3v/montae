@@ -85,7 +85,7 @@ export const PSU_LABELS: Record<PsuAdequacy, StatusLabel> = {
     tone: 'success',
     icon: 'estimate',
     description:
-      'A metodologia psu-v1 (valores publicados, allowances de modelo e margem de 30%) indica potência suficiente. É uma estimativa, não uma medição.',
+      'A metodologia psu-v2 (valores publicados, allowances de modelo, margem de 30% e a fonte mínima que a placa de vídeo pede) indica potência suficiente. É uma estimativa, não uma medição.',
   },
   confirmed: {
     label: 'Fonte confirmada',
@@ -243,6 +243,7 @@ export const SPEC_LABELS: Record<string, string> = {
   read_mb_s: 'Leitura',
   write_mb_s: 'Escrita',
   power_draw_watts: 'Consumo',
+  recommended_psu_watts: 'Fonte mínima recomendada',
   cooling_capacity_watts: 'Capacidade térmica',
   includes_psu: 'Inclui fonte',
   capacity_gb: 'Capacidade',
@@ -270,6 +271,7 @@ const SPEC_UNITS: Record<string, string> = {
   read_mb_s: ' MB/s',
   write_mb_s: ' MB/s',
   power_draw_watts: ' W',
+  recommended_psu_watts: ' W',
   cooling_capacity_watts: ' W',
   capacity_gb: ' GB',
   memory_gb: ' GB',
@@ -320,7 +322,7 @@ export const SPEC_GROUPS: ReadonlyArray<{ title: string; keys: readonly string[]
   },
   {
     title: 'Energia',
-    keys: ['tdp_watts', 'power_draw_watts', 'wattage', 'efficiency', 'pfc', 'standard', 'voltage', 'cooling_capacity_watts', 'includes_psu'],
+    keys: ['tdp_watts', 'power_draw_watts', 'recommended_psu_watts', 'wattage', 'efficiency', 'pfc', 'standard', 'voltage', 'cooling_capacity_watts', 'includes_psu'],
   },
   {
     title: 'Físico e conexões',

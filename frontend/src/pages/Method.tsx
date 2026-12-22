@@ -47,7 +47,7 @@ export function Component() {
         <p><strong>Não conferimos</strong> o tamanho da fonte, a altura da memória, os canais de memória nem o tipo de conexão do SSD. Olhe essas medidas na página da loja antes de comprar.</p>
 
         <h2 id="fonte">Como avaliamos a fonte</h2>
-        <p>É uma estimativa, não uma medição. Somamos o consumo publicado do processador e da placa de vídeo com valores fixos para o resto (placa-mãe 30 W; cada memória, SSD, cooler e gabinete 5 W) e acrescentamos 30% de folga. A fonte precisa ter pelo menos essa potência. Picos rápidos de consumo não entram na conta.</p>
+        <p>É uma estimativa, não uma medição. Somamos o consumo publicado do processador e da placa de vídeo com valores fixos para o resto (placa-mãe 30 W; cada memória, SSD, cooler e gabinete 5 W) e acrescentamos 30% de folga. A fonte precisa ter pelo menos essa potência. Quando o fabricante da placa de vídeo publica uma potência mínima de fonte, ela também vale: a conta não enxerga picos rápidos de consumo, e essa recomendação cobre.</p>
         <p>Sem o consumo publicado de alguma peça, a fonte aparece como não avaliada.</p>
 
         <h2 id="precos">Preços</h2>

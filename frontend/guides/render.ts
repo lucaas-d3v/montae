@@ -18,6 +18,7 @@ export interface GuidePart {
 export interface GuideBuild {
   totalCents: number
   requiredWatts: number
+  gpuRecommendedPsuWatts: number | null
   psuWatts: number
   /** Cooler que vem na caixa do processador; com ele, `parts` não tem cooler. */
   boxedCooler: string | null
@@ -177,7 +178,7 @@ function buildSection({ build, budgetCents }: GuidePage, apiBase: string): strin
         <p><a class="cta" href="/montar/orcamento?orcamento=${budgetCents}">Ver com os preços de agora</a></p>
       </section>
       <h2>Por que esta</h2>
-      <p>Conferimos soquete, a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da fonte a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>`
+      <p>Conferimos soquete, a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga${build.gpuRecommendedPsuWatts !== null ? `, e o fabricante da placa de vídeo pede ${build.gpuRecommendedPsuWatts} W` : ''}. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da fonte a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>`
 }
 
 const TYPE_ARTICLES: Record<string, string> = { cpu: 'do processador', motherboard: 'da placa-mãe', ram: 'da memória', storage: 'do SSD', gpu: 'da placa de vídeo', cooler: 'do cooler', case: 'do gabinete', psu: 'da fonte' }

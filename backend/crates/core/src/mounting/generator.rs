@@ -13,7 +13,7 @@ use super::ranking::RankKey;
 use crate::catalog::Catalog;
 use crate::compatibility::power::{
     PowerContribution, PsuWattage, classify_adequacy, evaluate_psu_adequacy, power_contribution,
-    psu_wattage,
+    psu_wattage, recommended_psu_watts,
 };
 use crate::compatibility::rules::{
     GpuCaseFit, check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu,
@@ -257,6 +257,8 @@ struct Part<'a> {
     component: &'a Component,
     watts: u64,
     power_missing: bool,
+    /// Só em placa de vídeo com a recomendação publicada.
+    recommended_psu_watts: Option<u64>,
     cents: u64,
     price_missing: bool,
     stale: bool,
@@ -293,6 +295,7 @@ impl<'a> Part<'a> {
             component,
             watts,
             power_missing,
+            recommended_psu_watts: recommended_psu_watts(component),
             // Peça que a pessoa já tem custa zero e o preço dela não entra em nenhum critério:
             // sem preço, vencido ou sem estoque não impede a recomendação. O conflito de ficha
             // continua valendo, então segue fora das recomendáveis.
@@ -773,8 +776,12 @@ impl<'a> Space<'a> {
                                             case: case.component,
                                             psu: psu.component,
                                         };
-                                        let psu_adequacy =
-                                            classify_adequacy(*wattage, required, power_missing);
+                                        let psu_adequacy = classify_adequacy(
+                                            *wattage,
+                                            required,
+                                            gpu.and_then(|part| part.recommended_psu_watts),
+                                            power_missing,
+                                        );
                                         if psu_adequacy == PsuAdequacy::Insufficient {
                                             // O texto só é montado no caminho raro em que será usado.
                                             let powered = powered_components(&selection);

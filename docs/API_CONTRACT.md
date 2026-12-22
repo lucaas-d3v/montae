@@ -312,13 +312,14 @@ Exemplo de configuração recomendada:
         "adequacy": "adequate_by_model",
         "reason": "psu wattage 500 W meets the required 241 W (185 W estimate + 30% headroom)",
         "code": "psu_wattage_sufficient",
-        "method": "psu-v1",
+        "method": "psu-v2",
         "safety_margin_percent": 30,
         "published_watts": 135,
         "allowance_watts": 50,
         "subtotal_watts": 185,
         "safety_margin_watts": 56,
         "required_watts": 241,
+        "gpu_recommended_psu_watts": null,
         "power_data_complete": true,
         "missing_component_ids": [],
         "estimates": [
@@ -506,9 +507,9 @@ não apaga uma compatibilidade de socket/memória confirmada.
 
 - `adequate_by_model`: a estimativa documentada — valores publicados, allowances
   de modelo e margem de 30% — indica potência suficiente. Este é o estado
-  positivo produzido pela metodologia `psu-v1` atual.
+  positivo produzido pela metodologia `psu-v2` atual.
 - `confirmed`: reservado a evidência direta do consumo real ou do comportamento
-  elétrico da fonte. `psu-v1` não coleta esse tipo de evidência e, portanto, não
+  elétrico da fonte. `psu-v2` não coleta esse tipo de evidência e, portanto, não
   emite `confirmed`; ele nunca deve ser usado para mascarar uma estimativa.
 - `unknown`: faltam dados essenciais (por exemplo, consumo de CPU/GPU ou potência
   nominal da fonte) para concluir.
@@ -518,7 +519,7 @@ não apaga uma compatibilidade de socket/memória confirmada.
 As contagens de diagnóstico do motor separam esses quatro estados; um resultado
 estimado não é contabilizado como `confirmed` nem como `unknown`.
 
-`psu_assessment` expõe a metodologia `psu-v1`:
+`psu_assessment` expõe a metodologia `psu-v2`:
 
 - `psu_component_id` e `psu_watts`: fonte escolhida e potência nominal publicada;
 - `published_watts`: soma dos valores publicados de CPU/GPU e demais
@@ -526,6 +527,9 @@ estimado não é contabilizado como `confirmed` nem como `unknown`.
 - `allowance_watts`: soma das allowances de modelo (não são specs do produto);
 - `subtotal_watts`, `safety_margin_percent`, `safety_margin_watts` e
   `required_watts`: estimativa, margem de 30% e total exigido;
+- `gpu_recommended_psu_watts`: potência mínima de fonte publicada pelo fabricante da placa de vídeo
+  (`recommended_psu_watts` no catálogo), ou `null`. A fonte precisa atingir as duas; abaixo só desta, a avaliação é
+  `insufficient` com `code: "psu_below_gpu_recommendation"`;
 - `power_data_complete` e `missing_component_ids`: dados críticos ausentes;
 - `estimates`: por componente, `watts`, `basis` (`published` ou
   `model_estimate`) e `source`.
@@ -645,8 +649,8 @@ status.
   `ecc_support` na motherboard; sem esse dado, retorna `unknown`. Se a placa
   documentar que não suporta ECC registrada, retorna `incompatible`.
 - PSU: não é uma checagem de compatibilidade de componente. A adequação usa
-  `psu-v1` (valores publicados de CPU/GPU, allowances documentadas, margem de
-  30% e comparação com a potência nominal). Se o limite inferior conhecido já
+  `psu-v2` (valores publicados de CPU/GPU, allowances documentadas, margem de
+  30%, mínimo pedido pelo fabricante da placa de vídeo e comparação com a potência nominal). Se o limite inferior conhecido já
   exceder a fonte, a montagem é rejeitada como `psu_insufficient`; se faltar
   consumo crítico, a adequação fica `unknown` sem inventar TDP.
 - GPU: exigida quando a CPU não documenta gráficos integrados. A interface deve

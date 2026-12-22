@@ -264,3 +264,41 @@ fn huge_published_values_do_not_overflow() {
         PsuAdequacy::Insufficient
     );
 }
+
+#[test]
+fn the_graphics_card_maker_recommendation_is_a_floor() {
+    let parts = [
+        with_specs("cpu1", Cpu, &[("tdp_watts", "65")]),
+        make_component("mb1", Motherboard),
+        with_specs(
+            "gpu1",
+            Gpu,
+            &[
+                ("power_draw_watts", "115"),
+                ("recommended_psu_watts", "550"),
+            ],
+        ),
+    ];
+    let refs: Vec<_> = parts.iter().collect();
+    let assess = |watts: &str| {
+        let psu = with_specs("psu1", Psu, &[("wattage", watts)]);
+        let result = evaluate_psu_adequacy(Some(&psu), &refs);
+        assert_eq!(result.required_watts, 273);
+        assert_eq!(result.gpu_recommended_psu_watts, Some(550));
+        (result.adequacy, result.code)
+    };
+    // A soma do consumo caberia em 400 W, mas a NVIDIA pede 550 W.
+    assert_eq!(
+        assess("400"),
+        (PsuAdequacy::Insufficient, "psu_below_gpu_recommendation")
+    );
+    assert_eq!(
+        assess("550"),
+        (PsuAdequacy::AdequateByModel, "psu_wattage_sufficient")
+    );
+    // Abaixo da própria estimativa, é ela que explica.
+    assert_eq!(
+        assess("200"),
+        (PsuAdequacy::Insufficient, "psu_wattage_insufficient")
+    );
+}

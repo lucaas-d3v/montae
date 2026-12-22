@@ -42,7 +42,7 @@
 3. **Moedas diferentes**: geram custo indeterminado; não são somadas nem
    tratadas como zero.
 4. **Consumo da PSU**: não há mais estimativa fixa inventada. A metodologia
-   `psu-v1` usa valores publicados de CPU/GPU, allowances documentadas para o
+   `psu-v2` usa valores publicados de CPU/GPU, allowances documentadas para o
    restante do sistema e margem de 30%; sem dados críticos, a PSU é `unknown`.
 5. **Compatibilidade desconhecida**: não é mais aceita como confirmada. A
    configuração é emitida com `compatibility: "unknown"` e não é recomendada.

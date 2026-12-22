@@ -168,6 +168,8 @@ export interface PowerAssessment {
   subtotal_watts: number
   safety_margin_watts: number
   required_watts: number
+  /** O mínimo que o fabricante da placa de vídeo pede para a fonte, quando publicado. */
+  gpu_recommended_psu_watts: number | null
   power_data_complete: boolean
   missing_component_ids: string[]
   estimates: PowerComponentEstimate[]

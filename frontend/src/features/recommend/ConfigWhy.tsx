@@ -179,6 +179,7 @@ function PsuBreakdown({ config, catalogById }: { config: BuildConfigOut; catalog
         items={[
           { term: 'Nominal da fonte', value: psuWatts !== null ? `${psuWatts} W` : 'Não informada' },
           { term: 'Exigido (required)', value: `${assessment.required_watts} W` },
+          ...(assessment.gpu_recommended_psu_watts !== null ? [{ term: 'Mínimo da placa de vídeo', value: `${assessment.gpu_recommended_psu_watts} W` }] : []),
           { term: 'Valores publicados', value: `${assessment.published_watts} W` },
           { term: 'Allowances do modelo', value: `${assessment.allowance_watts} W` },
           { term: 'Subtotal', value: `${assessment.subtotal_watts} W` },

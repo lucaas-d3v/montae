@@ -6,6 +6,7 @@
       "build": {
         "totalCents": 189661,
         "requiredWatts": 150,
+        "gpuRecommendedPsuWatts": null,
         "psuWatts": 600,
         "boxedCooler": "AMD Wraith Stealth",
         "gpuLengthUnverified": null,
@@ -80,6 +81,7 @@
       "build": {
         "totalCents": 249294,
         "requiredWatts": 150,
+        "gpuRecommendedPsuWatts": null,
         "psuWatts": 600,
         "boxedCooler": "AMD Wraith Stealth",
         "gpuLengthUnverified": null,
@@ -154,6 +156,7 @@
       "build": {
         "totalCents": 299602,
         "requiredWatts": 390,
+        "gpuRecommendedPsuWatts": 500,
         "psuWatts": 600,
         "boxedCooler": null,
         "gpuLengthUnverified": {
@@ -250,6 +253,7 @@
       "build": {
         "totalCents": 370333,
         "requiredWatts": 390,
+        "gpuRecommendedPsuWatts": 500,
         "psuWatts": 600,
         "boxedCooler": null,
         "gpuLengthUnverified": {
@@ -342,10 +346,11 @@
     },
     {
       "budgetCents": 600000,
-      "recommended": 6552,
+      "recommended": 6399,
       "build": {
         "totalCents": 592433,
         "requiredWatts": 299,
+        "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
         "boxedCooler": null,
         "gpuLengthUnverified": null,
@@ -436,10 +441,11 @@
     },
     {
       "budgetCents": 800000,
-      "recommended": 10008,
+      "recommended": 8808,
       "build": {
         "totalCents": 625333,
         "requiredWatts": 299,
+        "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
         "boxedCooler": null,
         "gpuLengthUnverified": null,

@@ -322,6 +322,7 @@ function parsePowerAssessment(value: unknown, path: string): PowerAssessment {
     subtotal_watts: num(o, 'subtotal_watts', path),
     safety_margin_watts: num(o, 'safety_margin_watts', path),
     required_watts: num(o, 'required_watts', path),
+    gpu_recommended_psu_watts: optNum(o, 'gpu_recommended_psu_watts', path),
     power_data_complete: bool(o, 'power_data_complete', path),
     missing_component_ids: strArray(o, 'missing_component_ids', path),
     estimates: arr(o, 'estimates', path, parseEstimate),

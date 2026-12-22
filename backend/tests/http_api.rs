@@ -195,7 +195,7 @@ async fn recommend_returns_ranked_eligible_config() {
     assert_eq!(config["compatibility_notes"], json!([]));
     assert_eq!(config["psu_adequacy"], "adequate_by_model");
     assert_eq!(config["psu_assessment"]["adequacy"], "adequate_by_model");
-    assert_eq!(config["psu_assessment"]["method"], "psu-v1");
+    assert_eq!(config["psu_assessment"]["method"], "psu-v2");
     assert_eq!(config["recommendation_status"], "recommended");
     assert_eq!(config["financial_status"], "within_budget");
     assert_eq!(config["known_subtotal_cents"], 280_000);

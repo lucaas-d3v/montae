@@ -7,6 +7,7 @@ import { formatDateBR } from '../../lib/dates'
 import { formatBRL } from '../../lib/money'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { importText, priceNotice } from '../catalog/price'
+import { psuText } from './psuReason'
 import { configNotices, configSummary, listText, pixTotal, sheetRows, wholeReais, type SheetRow } from './pickSummary'
 import { configComponentIds } from './configHelpers'
 import { SwapOptions } from './SwapOptions'
@@ -204,7 +205,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
         <>
           <p className={styles.checks}>
             {config.compatibility === 'confirmed' ? 'As fichas das peças confirmam que elas funcionam juntas. ' : null}
-            {power.psu_watts !== null && power.required_watts > 0 && ENOUGH.includes(power.adequacy) ? `A fonte tem ${power.psu_watts} W; estimamos que o PC precise de ${power.required_watts} W, já com folga.` : null}
+            {power.psu_watts !== null && power.required_watts > 0 && ENOUGH.includes(power.adequacy) ? psuText(power) : null}
           </p>
           <div className={styles.actions}>
             {onEdit ? (

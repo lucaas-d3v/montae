@@ -181,7 +181,7 @@ fn shipped_catalog_recommends_real_configs_at_5000() {
     for config in recommended {
         assert_eq!(config.compatibility, CompatStatus::Confirmed);
         assert_eq!(config.psu_adequacy(), PsuAdequacy::AdequateByModel);
-        assert_eq!(config.psu_assessment.method, "psu-v1");
+        assert_eq!(config.psu_assessment.method, "psu-v2");
         assert_eq!(config.psu_assessment.code, "psu_wattage_sufficient");
         assert_eq!(config.financial_status, FinancialStatus::WithinBudget);
         assert!(config.missing_price_component_ids.is_empty());

@@ -109,7 +109,7 @@ fn valid_build_has_exact_total_and_confirmed_compatibility() {
     assert!(config.stale_price_component_ids.is_empty());
     assert!(config.power_missing_component_ids().is_empty());
     assert_eq!(config.psu_adequacy(), PsuAdequacy::AdequateByModel);
-    assert_eq!(config.psu_assessment.method, "psu-v1");
+    assert_eq!(config.psu_assessment.method, "psu-v2");
     assert_eq!(
         config.recommendation_status,
         RecommendationStatus::Recommended

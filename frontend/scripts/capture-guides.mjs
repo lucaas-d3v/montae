@@ -45,6 +45,7 @@ for (const budgetCents of BUDGETS_CENTS) {
     build: {
       totalCents: config.total_price_cents,
       requiredWatts: config.psu_assessment.required_watts,
+      gpuRecommendedPsuWatts: config.psu_assessment.gpu_recommended_psu_watts,
       psuWatts: config.psu_assessment.psu_watts,
       boxedCooler: config.cooler === null ? (config.cpu.included_cooler?.name ?? null) : null,
       gpuLengthUnverified: config.gpu_length_unverified,

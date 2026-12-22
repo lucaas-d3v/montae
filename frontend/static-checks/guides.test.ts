@@ -24,9 +24,12 @@ describe('páginas de busca', () => {
   it('os preços são os do catálogo, somam o total e cabem no orçamento', () => {
     for (const { build, budgetCents } of data.budgets) {
       for (const part of build.parts) {
-        const price = catalog.prices.find((candidate) => candidate.id === part.priceId)
-        expect(price).toMatchObject({ component_id: part.id, price_cents: part.priceCents, store: part.store })
-        expect(price?.pix_price_cents ?? null).toBe(part.pixPriceCents)
+        // O catálogo só guarda o preço de um pente; o par é o dobro.
+        const single = (id: string) => (part.pair ? id.replace(/-x2$/, '') : id)
+        const units = part.pair ? 2 : 1
+        const price = catalog.prices.find((candidate) => candidate.id === single(part.priceId))
+        expect(price).toMatchObject({ component_id: single(part.id), price_cents: part.priceCents / units, store: part.store })
+        expect(price?.pix_price_cents ?? null).toBe(part.pixPriceCents === null ? null : part.pixPriceCents / units)
         expect(Date.parse(price?.observed_at ?? '')).toBe(Date.parse(part.observedAt))
       }
       expect(build.parts.reduce((sum, part) => sum + part.priceCents, 0)).toBe(build.totalCents)

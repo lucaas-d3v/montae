@@ -32,8 +32,9 @@ def expires(price):
 def queue(catalog, include_all):
     """Primeiro as ofertas dos PCs recomendados, porque sem elas o site fica sem resposta; depois, por vencimento."""
     guides = load(GUIDES)
-    used = {part["priceId"] for budget in guides["budgets"] for part in budget["build"]["parts"]}
-    names = {component["id"]: component["short_name"] for component in catalog["components"]}
+    # Dois pentes usam a oferta de um: o id do guia termina em "-x2".
+    used = {part["priceId"].removesuffix("-x2") for budget in guides["budgets"] for part in budget["build"]["parts"]}
+    names = {component["id"]: component["short_name"] for component in catalog["components"] if "pair_of" not in component}
     rows = [(price, names[price["component_id"]], price["id"] in used) for price in catalog["prices"]]
     return sorted((row for row in rows if include_all or row[2]), key=lambda row: (not row[2], expires(row[0])))
 

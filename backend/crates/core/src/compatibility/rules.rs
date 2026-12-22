@@ -126,8 +126,19 @@ pub fn check_ram(motherboard: Option<&Component>, ram_list: &[&Component]) -> Co
 
     let slots =
         get_spec(motherboard, &["ram_slots", "memory_slots"]).and_then(parse_non_negative_int);
-    if slots.is_some_and(|slots| rams.len() as u64 > slots) {
+    let modules: u64 = rams
+        .iter()
+        .map(|ram| {
+            get_spec(ram, &["modules"])
+                .and_then(parse_non_negative_int)
+                .unwrap_or(1)
+        })
+        .sum();
+    if slots.is_some_and(|slots| modules > slots) {
         return incompatible("exceeds memory slots", "memory_slots_exceeded");
+    }
+    if slots.is_none() && modules > 1 {
+        return unknown("insufficient data for memory slots", "missing_memory_slots");
     }
 
     // ECC registrada (RDIMM) não é intercambiável com UDIMM comum: só é compatível quando a placa

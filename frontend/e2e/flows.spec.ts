@@ -198,6 +198,18 @@ test.describe('Montagem por orçamento', () => {
     await expect(page.getByText('Todas as peças são vendidas pela própria loja.')).toBeVisible()
   })
 
+  test('com dois pentes iguais, a lista manda comprar as 2 unidades no mesmo anúncio', async ({ page }) => {
+    await page.goto('/montar/orcamento?orcamento=300000&modo=seguro&opcao=best')
+    await expect(sheet(page).getByText('2x Lexar 8 GB DDR4 3200').first()).toBeVisible()
+    await expect(sheet(page).getByText(/ponha 2 unidades no carrinho, do mesmo anúncio/)).toBeVisible()
+    const href = await sheet(page).locator('a[href^="/r/"][href$="-x2"]').getAttribute('href')
+    const offer = await page.request.get(href ?? '', { maxRedirects: 0 })
+    expect(offer.status()).toBe(302)
+    await page.goto('/montar/orcamento?orcamento=250000&modo=seguro')
+    await expect(sheet(page)).toBeVisible()
+    await expect(sheet(page).getByText(/ponha 2 unidades no carrinho/)).toHaveCount(0)
+  })
+
   test('a lista diz o que fica fora da conta e leva ao guia de montagem', async ({ page }) => {
     await page.goto('/montar/orcamento?orcamento=200000')
     const extras = sheet(page).locator('section').filter({ has: page.getByRole('heading', { name: 'O que não entra nesta conta' }) })

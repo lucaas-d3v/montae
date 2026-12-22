@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { biosNotice, lengthNotice } from './notices'
+import { biosNotice, lengthNotice, pairNotice } from './notices'
 
 describe('avisos antes de comprar', () => {
   it('sem exigência, não avisa', () => {
@@ -20,5 +20,12 @@ describe('avisos antes de comprar', () => {
 
   it('quem já tem a placa mede, não pergunta ao vendedor', () => {
     expect(lengthNotice({ max_length_mm: 260 }, 'RX 580', 'Edge', true)).toMatch(/^Meça o comprimento da sua RX 580\./)
+  })
+
+  it('manda comprar os dois pentes juntos, sem prometer dual channel', () => {
+    expect(pairNotice(false)).toBeNull()
+    expect(pairNotice(true, true)).toBeNull()
+    expect(pairNotice(true)).toMatch(/2 unidades no carrinho, do mesmo anúncio, na mesma compra/)
+    expect(pairNotice(true)).toMatch(/mais provável/)
   })
 })

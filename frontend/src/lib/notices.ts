@@ -10,6 +10,12 @@ export function biosNotice(support: { min_bios: string | null } | null, boardOwn
     : `Antes de comprar, pergunte ao vendedor se a placa-mãe já vem com ${version}. Com uma versão antiga, o PC pode não ligar com este processador.`
 }
 
+/** Aviso de dois pentes iguais. O dobro do preço só vale se os dois saírem do mesmo anúncio. */
+export function pairNotice(isPair: boolean, owned = false): string | null {
+  if (owned || !isPair) return null
+  return 'São dois pentes de memória iguais: ponha 2 unidades no carrinho, do mesmo anúncio, na mesma compra. Assim é mais provável que funcionem bem juntos, em dual channel. Confira no manual da placa-mãe em quais encaixes eles vão.'
+}
+
 /**
  * Aviso de placa de vídeo sem comprimento conferido. `null` quando não há o que conferir.
  * `limit.max_length_mm` é o limite do gabinete, quando a ficha dele informa.

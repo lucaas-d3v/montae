@@ -113,6 +113,8 @@ pub struct Component {
     pub cpu_support: Vec<CpuSupport>,
     /// Só para processador. `None` quer dizer que o cooler precisa ser comprado.
     pub included_cooler: Option<IncludedCooler>,
+    /// Só para memória: o id do pente de que este item são dois iguais, do mesmo anúncio.
+    pub pair_of: Option<String>,
 }
 
 impl Component {
@@ -139,7 +141,34 @@ impl Component {
             performance_basis: None,
             cpu_support: Vec::new(),
             included_cooler: None,
+            pair_of: None,
         }
+    }
+
+    /// Dois pentes iguais, comprados juntos: a ficha é a de um, com o dobro da capacidade.
+    pub fn pair(id: impl Into<String>, single: &Component) -> Result<Self, String> {
+        if single.component_type != ComponentType::Ram || single.pair_of.is_some() {
+            return Err(format!("{} is not a single memory module", single.id));
+        }
+        let capacity: u32 = single
+            .specs
+            .get("capacity_gb")
+            .and_then(|value| value.parse().ok())
+            .ok_or_else(|| format!("{} has no capacity_gb to double", single.id))?;
+        let doubled = capacity.saturating_mul(2).to_string();
+        let specs = single
+            .specs
+            .iter()
+            .chain([("capacity_gb", doubled.as_str()), ("modules", "2")])
+            .collect();
+        Ok(Self {
+            id: id.into(),
+            name: format!("2x {}", single.name),
+            short_name: Some(format!("2x {}", single.display_name())),
+            specs,
+            pair_of: Some(single.id.clone()),
+            ..single.clone()
+        })
     }
 
     pub fn cpu_support_for(&self, cpu: &Component) -> Option<&CpuSupport> {

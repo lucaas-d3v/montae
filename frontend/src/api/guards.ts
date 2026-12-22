@@ -214,6 +214,7 @@ export function parseComponent(value: unknown, path = 'component'): ComponentOut
     image_source_url: optStr(o, 'image_source_url', path),
     image_verified_at: optStr(o, 'image_verified_at', path),
     included_cooler: parseIncludedCooler(o['included_cooler'], `${path}.included_cooler`),
+    pair_of: optStr(o, 'pair_of', path),
     price_id: optStr(o, 'price_id', path),
     pix_price_id: optStr(o, 'pix_price_id', path),
     store_price_id: optStr(o, 'store_price_id', path),

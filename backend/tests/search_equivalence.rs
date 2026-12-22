@@ -229,6 +229,28 @@ fn search_limit_counts_the_same_combinations() {
 }
 
 #[test]
+fn owned_parts_agree_between_search_and_materialization() {
+    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let pick = |component_type: montador_backend::domain::enums::ComponentType| {
+        catalog
+            .components_of_type(component_type)
+            .next()
+            .map(|component| component.id.clone())
+            .expect("catálogo real com a peça")
+    };
+    let mut request = MountRequest::new(10_000_000);
+    request.owned_component_ids = vec![
+        pick(montador_backend::domain::enums::ComponentType::Storage),
+        pick(montador_backend::domain::enums::ComponentType::Case),
+        pick(montador_backend::domain::enums::ComponentType::Psu),
+    ];
+    request.must_use_existing = vec![pick(montador_backend::domain::enums::ComponentType::Cpu)];
+    assert!(assert_equivalent(&catalog, &request, 50_000) > 0);
+    // Com limite apertado, a peça própria sem preço continua recomendável na primeira passagem.
+    assert_equivalent(&catalog, &request, 1);
+}
+
+#[test]
 fn availability_states_agree() {
     let (components, mut prices) = Standard::default().parts();
     prices[0].in_stock = Some(false);

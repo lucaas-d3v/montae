@@ -40,6 +40,8 @@ pub struct BuildConfig<'a> {
     pub availability_unknown_component_ids: Vec<&'a str>,
     pub incomparable_price_component_ids: Vec<&'a str>,
     pub spec_conflict_component_ids: Vec<&'a str>,
+    /// Peças selecionadas que a pessoa já tem, na ordem da seleção. Não entram em preço nenhum.
+    pub owned_component_ids: Vec<&'a str>,
     pub recommendation_status: RecommendationStatus,
 }
 

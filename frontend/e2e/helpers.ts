@@ -1,18 +1,19 @@
 import { expect, type APIRequestContext, type Page } from '@playwright/test'
 
-export const BACKEND = 'http://127.0.0.1:18080'
-export const APP_WITHOUT_CATALOG = 'http://127.0.0.1:14174'
+export const BACKEND = process.env['E2E_BACKEND'] ?? 'http://127.0.0.1:18080'
+export const APP_WITHOUT_CATALOG = process.env['E2E_APP_WITHOUT_CATALOG'] ?? 'http://127.0.0.1:14174'
 
 export interface PageInfo {
   total: number
 }
 
 export interface RecommendSummary {
-  picks: Array<{ kind: string; config: { id: string; total_price_cents: number | null; cpu: { id: string; short_name: string } } }>
-  cheapest_available: { total_price_cents: number | null } | null
+  picks: Array<{ kind: string; config: { id: string; total_price_cents: number | null; owned_component_ids?: string[]; cpu: { id: string; short_name: string } } }>
+  cheapest_available: { total_price_cents: number | null; owned_component_ids?: string[] } | null
   configs: Array<{
     id: string
     total_price_cents: number | null
+    owned_component_ids?: string[]
     cpu: { id: string; name: string; short_name: string }
     psu_assessment: { required_watts: number; psu_watts: number | null; method: string }
     compatibility_checks: Array<{ code: string; reason: string }>
@@ -24,10 +25,23 @@ export interface RecommendSummary {
 }
 
 /** Consulta o backend de teste, no mesmo instante de referência da tela; nenhuma contagem é fixada no teste. */
-export async function realRecommend(request: APIRequestContext, budgetCents: number, pageSize = 10): Promise<RecommendSummary> {
-  const response = await request.post(`${BACKEND}/api/v1/mount/recommend?config_page_size=${pageSize}&review_page_size=${pageSize}`, { data: { budget_cents: budgetCents } })
+export async function realRecommend(
+  request: APIRequestContext,
+  budgetCents: number,
+  pageSize = 10,
+  pins?: { mustUseExisting?: string[]; ownedComponentIds?: string[] },
+): Promise<RecommendSummary> {
+  const data: Record<string, unknown> = { budget_cents: budgetCents }
+  if (pins?.mustUseExisting && pins.mustUseExisting.length > 0) data['must_use_existing'] = pins.mustUseExisting
+  if (pins?.ownedComponentIds && pins.ownedComponentIds.length > 0) data['owned_component_ids'] = pins.ownedComponentIds
+  const response = await request.post(`${BACKEND}/api/v1/mount/recommend?config_page_size=${pageSize}&review_page_size=${pageSize}`, { data })
   expect(response.ok()).toBe(true)
   return (await response.json()) as RecommendSummary
+}
+
+/** Formatação pt-BR de centavos, como a tela mostra (sem fixar o prefixo). */
+export function brl(cents: number): string {
+  return (cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })
 }
 
 export interface RealComponent {

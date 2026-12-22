@@ -25,6 +25,10 @@ export function useBuildSlots(): BuildSlots {
   return useBuildSelector((state) => state.slots)
 }
 
+export function useBuildOwned(): Slot[] {
+  return useBuildSelector((state) => state.owned)
+}
+
 export function useBuildBudget(): number | null {
   return useBuildSelector((state) => state.budgetCents)
 }

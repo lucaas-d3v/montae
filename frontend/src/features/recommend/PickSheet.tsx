@@ -43,8 +43,8 @@ function PriceBar({ rows, totalCents }: { rows: readonly SheetRow[]; totalCents:
   )
 }
 
-function rowNotes(entry: ComponentOut | null): string[] {
-  if (!entry || entry.price_currency === null) return []
+function rowNotes(entry: ComponentOut | null, owned = false): string[] {
+  if (owned || !entry || entry.price_currency === null) return []
   return [
     importText(entry.import_tax_cents, entry.price_currency),
     entry.price_freshness === 'aging' ? priceNotice(entry.price_updated_at) : null,
@@ -53,7 +53,7 @@ function rowNotes(entry: ComponentOut | null): string[] {
 }
 
 function oldestDate(rows: readonly SheetRow[]): string | null {
-  const dates = rows.flatMap((row) => (row.entry?.price_updated_at ? [row.entry.price_updated_at] : []))
+  const dates = rows.flatMap((row) => (!row.owned && row.entry?.price_updated_at ? [row.entry.price_updated_at] : []))
   return dates.length > 0 ? dates.reduce((a, b) => (a < b ? a : b)) : null
 }
 
@@ -100,16 +100,16 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
             <span className={styles.category}>{row.category}</span>
             <span className={styles.name}>
               {sample ? row.name : <Link to={`/catalogo/${encodeURIComponent(row.id)}`}>{row.name}</Link>}
-              {rowNotes(row.entry).map((note) => (
+              {rowNotes(row.entry, row.owned).map((note) => (
                 <span key={note} className={styles.rowNote}>
                   {note}
                 </span>
               ))}
             </span>
-            <span className={`${styles.price} num`}>{row.cents !== null ? formatBRL(row.cents) : 'Sem preço'}</span>
+            <span className={`${styles.price} num`}>{row.owned ? 'Você já tem' : row.cents !== null ? formatBRL(row.cents) : 'Sem preço'}</span>
             {sample ? null : (
               <span className={styles.store}>
-                {row.entry?.price_id && row.entry.price_url ? (
+                {!row.owned && row.entry?.price_id && row.entry.price_url ? (
                   <a href={offerHref(row.entry.price_id)} target="_blank" rel="sponsored noopener">
                     Ver na {row.entry.price_store}
                     <span className="sr-only">
@@ -125,7 +125,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
 
       <div className={styles.totals}>
         <p className={styles.total}>
-          <span>Total</span>
+          <span>{config.owned_component_ids.length > 0 ? 'Falta comprar' : 'Total'}</span>
           <strong className="num">{total !== null ? formatBRL(total) : 'Sem preço completo'}</strong>
         </p>
         {pix ? (

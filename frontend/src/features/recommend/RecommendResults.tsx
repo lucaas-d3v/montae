@@ -116,7 +116,7 @@ export function RecommendResults({
           <div className={styles.sectionHead}>
             <h2 id="titulo-minimo">Com {wholeReais(budgetCents)} ainda não dá</h2>
             <p className={styles.sectionHint}>
-              O PC completo mais barato que conseguimos confirmar custa {formatBRL(cheapest.total_price_cents)}. Faltam {formatBRL(cheapest.total_price_cents - budgetCents)}.
+              {cheapest.owned_component_ids.length > 0 ? 'Com o que você já tem, completar o PC custa pelo menos' : 'O PC completo mais barato que conseguimos confirmar custa'} {formatBRL(cheapest.total_price_cents)}. Faltam {formatBRL(cheapest.total_price_cents - budgetCents)}.
             </p>
           </div>
           <PickSheet title="O PC mais barato" headingLevel={3} config={cheapest} budgetCents={budgetCents} catalogById={catalogById} onEdit={() => onEdit(cheapest)} />

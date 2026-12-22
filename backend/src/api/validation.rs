@@ -323,15 +323,18 @@ fn validate_currency(value: Option<&PyValue>, errors: &mut Vec<PyValue>) -> Curr
     Currency::Brl
 }
 
-fn validate_existing(value: Option<&PyValue>, errors: &mut Vec<PyValue>) -> Vec<String> {
-    const FIELD: &str = "must_use_existing";
+fn validate_existing(
+    value: Option<&PyValue>,
+    field: &'static str,
+    errors: &mut Vec<PyValue>,
+) -> Vec<String> {
     let Some(value) = value else {
         return Vec::new();
     };
     let PyValue::Array(items) = value else {
         errors.push(error(
             "list_type",
-            loc("body", &[PyValue::str(FIELD)]),
+            loc("body", &[PyValue::str(field)]),
             "Input should be a valid list",
             value.clone(),
         ));
@@ -346,62 +349,122 @@ fn validate_existing(value: Option<&PyValue>, errors: &mut Vec<PyValue>) -> Vec<
             item_errors = true;
             errors.push(error(
                 "string_type",
-                loc("body", &[PyValue::str(FIELD), PyValue::int(index)]),
+                loc("body", &[PyValue::str(field), PyValue::int(index)]),
                 "Input should be a valid string",
                 item.clone(),
             ));
         }
     }
     if !item_errors && ids.iter().any(|id| is_blank(id)) {
-        const MESSAGE: &str = "must_use_existing ids must be non-empty strings";
+        let message = format!("{field} ids must be non-empty strings");
         errors.push(error_with_ctx(
             "value_error",
-            loc("body", &[PyValue::str(FIELD)]),
-            &format!("Value error, {MESSAGE}"),
+            loc("body", &[PyValue::str(field)]),
+            &format!("Value error, {message}"),
             value.clone(),
-            PyValue::object([("error", PyValue::str(MESSAGE))]),
+            PyValue::object([("error", PyValue::str(&message))]),
         ));
     }
     ids
 }
 
 /// Peças fixadas que o catálogo ou o motor não aceitam, no mesmo formato dos outros erros de campo.
-pub fn existing_parts_error(error_kind: &MountOptionError, ids: &[String]) -> ApiError {
-    const FIELD: &str = "must_use_existing";
-    let item = |index: usize, id: &str, message: &str| {
+pub fn existing_parts_error(
+    error_kind: &MountOptionError,
+    must_use_existing: &[String],
+    owned_component_ids: &[String],
+) -> ApiError {
+    fn item(field: &'static str, index: usize, id: &str, message: &str) -> PyValue {
         error(
             "value_error",
-            loc("body", &[PyValue::str(FIELD), PyValue::int(index)]),
+            loc("body", &[PyValue::str(field), PyValue::int(index)]),
             message,
             PyValue::str(id),
         )
+    }
+    fn position(ids: &[String], id: &str) -> usize {
+        ids.iter().position(|other| other == id).unwrap_or(0)
+    }
+    const MUST: &str = "must_use_existing";
+    const OWNED: &str = "owned_component_ids";
+    let more_than_one = |ids: &[String], same: &[String]| -> Vec<PyValue> {
+        same.iter()
+            .skip(1)
+            .map(|id| {
+                item(
+                    MUST,
+                    position(ids, id),
+                    id,
+                    "Só é possível usar uma peça por categoria.",
+                )
+            })
+            .collect()
     };
-    let position = |id: &str| ids.iter().position(|other| other == id).unwrap_or(0);
     let errors: Vec<PyValue> = match error_kind {
         MountOptionError::UnknownIds(unknown) => unknown
             .iter()
-            .map(|(index, id)| item(*index, id, "Peça não encontrada no catálogo."))
+            .map(|(index, id)| item(MUST, *index, id, "Peça não encontrada no catálogo."))
             .collect(),
         MountOptionError::DuplicateIds(duplicates) => duplicates
             .iter()
-            .map(|(index, id)| item(*index, id, "Peça repetida."))
+            .map(|(index, id)| item(MUST, *index, id, "Peça repetida."))
             .collect(),
-        MountOptionError::MoreThanOne { ids: same, .. } => same
+        MountOptionError::MoreThanOne { ids: same, .. } => more_than_one(must_use_existing, same),
+        MountOptionError::NotABuildPart(id) => vec![item(
+            MUST,
+            position(must_use_existing, id),
+            id,
+            "Esta peça não faz parte de uma montagem.",
+        )],
+        MountOptionError::OwnedUnknownIds(unknown) => unknown
+            .iter()
+            .map(|(index, id)| item(OWNED, *index, id, "Peça não encontrada no catálogo."))
+            .collect(),
+        MountOptionError::OwnedDuplicateIds(duplicates) => duplicates
+            .iter()
+            .map(|(index, id)| item(OWNED, *index, id, "Peça repetida."))
+            .collect(),
+        MountOptionError::OwnedMoreThanOne { ids: same, .. } => same
             .iter()
             .skip(1)
             .map(|id| {
                 item(
-                    position(id),
+                    OWNED,
+                    position(owned_component_ids, id),
                     id,
                     "Só é possível usar uma peça por categoria.",
                 )
             })
             .collect(),
-        MountOptionError::NotABuildPart(id) => vec![item(
-            position(id),
+        MountOptionError::OwnedNotABuildPart(id) => vec![item(
+            OWNED,
+            position(owned_component_ids, id),
             id,
             "Esta peça não faz parte de uma montagem.",
         )],
+        MountOptionError::InBothLists(both) => both
+            .iter()
+            .map(|(index, id)| {
+                item(
+                    OWNED,
+                    *index,
+                    id,
+                    "A mesma peça não pode estar nas duas listas.",
+                )
+            })
+            .collect(),
+        MountOptionError::ConflictingPins { ids, .. } => ids
+            .iter()
+            .skip(1)
+            .map(|id| {
+                item(
+                    OWNED,
+                    position(owned_component_ids, id),
+                    id,
+                    "Só é possível usar uma peça por categoria.",
+                )
+            })
+            .collect(),
     };
     ApiError::validation(dumps(&PyValue::Array(errors)))
 }
@@ -423,10 +486,11 @@ fn validate_prefer_lower_price(value: Option<&PyValue>, errors: &mut Vec<PyValue
 }
 
 fn validate_body(input: &BodyInput, errors: &mut Vec<PyValue>) -> MountRequest {
-    const KNOWN: [&str; 4] = [
+    const KNOWN: [&str; 5] = [
         "budget_cents",
         "currency",
         "must_use_existing",
+        "owned_component_ids",
         "prefer_lower_price",
     ];
     let not_an_object = |value: PyValue, errors: &mut Vec<PyValue>| {
@@ -460,7 +524,13 @@ fn validate_body(input: &BodyInput, errors: &mut Vec<PyValue>) -> MountRequest {
 
     let budget_cents = validate_budget(value.get("budget_cents"), value, errors);
     let currency = validate_currency(value.get("currency"), errors);
-    let must_use_existing = validate_existing(value.get("must_use_existing"), errors);
+    let must_use_existing =
+        validate_existing(value.get("must_use_existing"), "must_use_existing", errors);
+    let owned_component_ids = validate_existing(
+        value.get("owned_component_ids"),
+        "owned_component_ids",
+        errors,
+    );
     let prefer_lower_price = validate_prefer_lower_price(value.get("prefer_lower_price"), errors);
     for (name, item) in fields {
         if !KNOWN.contains(&name.as_str()) {
@@ -476,6 +546,7 @@ fn validate_body(input: &BodyInput, errors: &mut Vec<PyValue>) -> MountRequest {
         budget_cents,
         currency,
         must_use_existing,
+        owned_component_ids,
         prefer_lower_price,
     }
 }

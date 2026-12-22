@@ -25,12 +25,15 @@ export function ConfigSlots({ config, catalogById }: ConfigSlotsProps) {
             ) : (
               row.components.map((component) => {
                 const entry = catalogById.get(component.id)
+                const owned = config.owned_component_ids.includes(component.id)
                 return (
                   <div key={component.id}>
                     <Link className={styles.name} to={`/catalogo/${encodeURIComponent(component.id)}`}>
                       {component.short_name}
                     </Link>
-                    {entry ? (
+                    {owned ? (
+                      <p className={`${styles.price} num`}>Você já tem</p>
+                    ) : entry ? (
                       <p className={`${styles.price} num`}>
                         {entry.price_cents !== null && entry.price_currency ? (
                           <>
@@ -43,8 +46,8 @@ export function ConfigSlots({ config, catalogById }: ConfigSlotsProps) {
                         )}
                       </p>
                     ) : null}
-                    {entry && entry.price_cents !== null && entry.price_in_stock === false ? <p className={styles.stock}>Indisponível na última verificação</p> : null}
-                    {entry && entry.price_cents !== null && entry.price_in_stock === null ? <p className={styles.stock}>Estoque não informado</p> : null}
+                    {!owned && entry && entry.price_cents !== null && entry.price_in_stock === false ? <p className={styles.stock}>Indisponível na última verificação</p> : null}
+                    {!owned && entry && entry.price_cents !== null && entry.price_in_stock === null ? <p className={styles.stock}>Estoque não informado</p> : null}
                   </div>
                 )
               })

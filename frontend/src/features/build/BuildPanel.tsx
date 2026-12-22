@@ -13,11 +13,11 @@ import { recommendPath } from '../../lib/url'
 import { useCatalog } from '../catalog/catalogStore'
 import { formatMoney, importText, pixText, priceNotice } from '../catalog/price'
 import { BenchCheckResult } from './BenchCheckResult'
-import { benchIds } from './buildReducer'
+import { benchOwnedIds, benchToBuyIds } from './buildReducer'
 import { benchVerdict } from './benchVerdict'
 import { computeSubtotal, resolveSlots, type ResolvedSlot } from './subtotal'
 import { useBenchCheck } from './useBenchCheck'
-import { useBuildAnnouncement, useBuildBudget, useBuildDispatch, useBuildOrigin, useBuildSlots, useCanUndo } from './useBuild'
+import { useBuildAnnouncement, useBuildBudget, useBuildDispatch, useBuildOrigin, useBuildOwned, useBuildSlots, useCanUndo } from './useBuild'
 import styles from './BuildPanel.module.css'
 
 const EMPTY_INDEX: ReadonlyMap<string, ComponentOut> = new Map()
@@ -41,9 +41,9 @@ function SlotRow({ entry, catalogLoading }: { entry: ResolvedSlot; catalogLoadin
             </Link>
           </>
         ) : null}
-        {entry.state === 'no_price' ? <Badge>Sem preço</Badge> : null}
-        {entry.priceCents !== null && component?.price_in_stock === false ? <Badge tone="error">Indisponível</Badge> : null}
-        {entry.priceCents !== null && component && component.price_in_stock === null ? <Badge tone="warning">Estoque não informado</Badge> : null}
+        {!entry.owned && entry.state === 'no_price' ? <Badge>Sem preço</Badge> : null}
+        {!entry.owned && entry.priceCents !== null && component?.price_in_stock === false ? <Badge tone="error">Indisponível</Badge> : null}
+        {!entry.owned && entry.priceCents !== null && component && component.price_in_stock === null ? <Badge tone="warning">Estoque não informado</Badge> : null}
         {entry.state === 'insufficient' && !catalogLoading ? <Badge tone="warning">Dados insuficientes</Badge> : null}
         {entry.state !== 'empty' ? (
           <span className={styles.slotActions}>
@@ -74,22 +74,33 @@ function SlotRow({ entry, catalogLoading }: { entry: ResolvedSlot; catalogLoadin
             ) : (
               <span className={`${styles.slotMissing} mono`}>{entry.componentId}</span>
             )}
-            {component && component.price_cents !== null && component.price_currency ? (
+            {entry.owned && component ? (
+              <span className={`${styles.slotPrice} num`}>Você já tem</span>
+            ) : component && component.price_cents !== null && component.price_currency ? (
               <span className={`${styles.slotPrice} num`}>
                 {formatMoney(component.price_cents, component.price_currency)}
                 {component.price_store ? ` · ${component.price_store}` : ''}
                 {component.price_freshness === 'stale' ? ' · desatualizado' : ''}
               </span>
             ) : null}
-            {component?.price_currency && component.pix_price_cents !== null ? (
+            {!entry.owned && component?.price_currency && component.pix_price_cents !== null ? (
               <span className={`${styles.slotMeta} num`}>{pixText(component.pix_price_cents, component.price_currency)}</span>
             ) : null}
-            {component?.price_currency && component.import_tax_cents !== null ? (
+            {!entry.owned && component?.price_currency && component.import_tax_cents !== null ? (
               <span className={`${styles.slotMeta} num`}>{importText(component.import_tax_cents, component.price_currency)}</span>
             ) : null}
-            {component && component.price_cents !== null && component.price_freshness === 'aging' ? (
+            {!entry.owned && component && component.price_cents !== null && component.price_freshness === 'aging' ? (
               <span className={styles.slotMeta}>{priceNotice(component.price_updated_at)}</span>
             ) : null}
+            <button
+              type="button"
+              className={styles.ownedToggle}
+              data-owned={entry.owned}
+              aria-label={`${entry.owned ? 'Já tenho' : 'Vou comprar'}: marcar ${label.toLowerCase()} como ${entry.owned ? 'vou comprar' : 'já tenho'}`}
+              onClick={() => dispatch({ type: 'toggleOwned', slot: entry.slot, name: component?.short_name ?? label })}
+            >
+              {entry.owned ? 'Já tenho' : 'Vou comprar'}
+            </button>
           </div>
         </div>
       )}
@@ -103,6 +114,7 @@ function SlotRow({ entry, catalogLoading }: { entry: ResolvedSlot; catalogLoadin
  */
 export function BuildPanel() {
   const slots = useBuildSlots()
+  const owned = useBuildOwned()
   const budget = useBuildBudget()
   const origin = useBuildOrigin()
   const canUndo = useCanUndo()
@@ -115,7 +127,7 @@ export function BuildPanel() {
   const bodyId = useId()
 
   const byId = catalog.status === 'ready' ? catalog.byId : EMPTY_INDEX
-  const resolved = useMemo(() => resolveSlots(slots, byId), [slots, byId])
+  const resolved = useMemo(() => resolveSlots(slots, byId, owned), [slots, byId, owned])
   const subtotal = useMemo(() => computeSubtotal(resolved), [resolved])
   const catalogLoading = catalog.status === 'idle' || catalog.status === 'loading'
   const hasParts = subtotal.filledCount > 0
@@ -147,7 +159,7 @@ export function BuildPanel() {
     return () => document.removeEventListener('keydown', onKey)
   }, [open])
 
-  const seenDates = resolved.flatMap((entry) => (entry.component?.price_updated_at ? [entry.component.price_updated_at] : []))
+  const seenDates = resolved.flatMap((entry) => (!entry.owned && entry.component?.price_updated_at ? [entry.component.price_updated_at] : []))
   const oldestSeen = seenDates.length > 0 ? seenDates.reduce((a, b) => (a < b ? a : b)) : null
   const subtotalText = hasParts ? formatBRL(subtotal.knownCents) : '—'
   const difference = budget !== null && subtotal.complete ? budget - subtotal.knownCents : null
@@ -200,7 +212,7 @@ export function BuildPanel() {
             <dd className="num">{budget !== null ? formatBRL(budget) : <Link to="/montar/orcamento">Definir</Link>}</dd>
           </div>
           <div className={styles.moneyRow}>
-            <dt>Soma das peças</dt>
+            <dt>{subtotal.ownedCount > 0 ? 'Falta comprar' : 'Soma das peças'}</dt>
             <dd className={`num ${styles.subtotal}`}>{subtotalText}</dd>
           </div>
           {difference !== null ? (
@@ -225,7 +237,10 @@ export function BuildPanel() {
             <Icon name="alert" size={14} /> Inclui {subtotal.unknownStockCount} {subtotal.unknownStockCount === 1 ? 'peça sem estoque informado' : 'peças sem estoque informado'}.
           </p>
         ) : null}
-        <p className={styles.fineprint}>{oldestSeen ? `Preços vistos nas lojas desde ${formatDateBR(oldestSeen)}. Confira antes de comprar.` : 'Soma dos preços vistos nas lojas. Confira antes de comprar.'}</p>
+        <p className={styles.fineprint}>
+          {oldestSeen ? `Preços vistos nas lojas desde ${formatDateBR(oldestSeen)}. Confira antes de comprar.` : 'Soma dos preços vistos nas lojas. Confira antes de comprar.'}
+          {subtotal.ownedCount > 0 ? ' Peças marcadas como já tenho não entram na soma.' : null}
+        </p>
 
         {catalog.status === 'error' ? (
           <Alert tone="error" live="none">
@@ -243,7 +258,7 @@ export function BuildPanel() {
           {hasParts ? (
             origin.type === 'config' ? (
               <Alert tone="info" live="none" title="Montagem do Montaê, sem alterações">
-                <Link to={`/montar/orcamento?orcamento=${origin.budgetCents}&config=${encodeURIComponent(origin.configId)}`}>Ver a avaliação</Link>. Trocar uma peça desfaz esse vínculo.
+                <Link to={`${recommendPath(origin.budgetCents, [], benchOwnedIds(slots, owned))}&config=${encodeURIComponent(origin.configId)}`}>Ver a avaliação</Link>. Trocar uma peça desfaz esse vínculo.
               </Alert>
             ) : (
               <BenchCheckResult check={check} byId={byId} />
@@ -253,7 +268,7 @@ export function BuildPanel() {
 
         <div className={styles.actions}>
           {origin.type === 'manual' && hasParts ? (
-            <ButtonLink size="sm" to={recommendPath(budget, benchIds(slots))} iconEnd="arrow-right">
+            <ButtonLink size="sm" to={recommendPath(budget, benchToBuyIds(slots, owned), benchOwnedIds(slots, owned))} iconEnd="arrow-right">
               Completar a montagem
             </ButtonLink>
           ) : (

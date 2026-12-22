@@ -19,49 +19,57 @@ export interface ResolvedSlot {
   component: ComponentOut | null
   state: SlotState
   priceCents: number | null
+  /** A pessoa já tem esta peça: ela não entra no subtotal nem nos avisos de preço/estoque. */
+  owned: boolean
 }
 
 export function hasInsufficientData(component: ComponentOut): boolean {
   return component.spec_conflicts.length > 0 || Object.keys(component.specs).length === 0
 }
 
-export function resolveSlots(slots: BuildSlots, byId: ReadonlyMap<string, ComponentOut>): ResolvedSlot[] {
+export function resolveSlots(slots: BuildSlots, byId: ReadonlyMap<string, ComponentOut>, owned: readonly Slot[] = []): ResolvedSlot[] {
   return SLOT_ORDER.map((slot) => {
     const componentId = slots[slot] ?? null
-    if (componentId === null) return { slot, componentId, component: null, state: 'empty', priceCents: null }
+    const isOwned = componentId !== null && owned.includes(slot)
+    if (componentId === null) return { slot, componentId, component: null, state: 'empty', priceCents: null, owned: false }
     const component = byId.get(componentId) ?? null
-    if (!component) return { slot, componentId, component, state: 'insufficient', priceCents: null }
+    if (!component) return { slot, componentId, component, state: 'insufficient', priceCents: null, owned: isOwned }
     const priceCents = comparablePriceCents(component)
     const state: SlotState = hasInsufficientData(component) ? 'insufficient' : priceCents === null ? 'no_price' : 'selected'
-    return { slot, componentId, component, state, priceCents }
+    return { slot, componentId, component, state, priceCents, owned: isOwned }
   })
 }
 
 export interface BuildSubtotal {
-  /** Soma dos preços registrados em BRL, em centavos inteiros. */
+  /** Soma dos preços registrados em BRL das peças que faltam comprar, em centavos inteiros. */
   knownCents: number
   /** Quantas peças entraram na soma. */
   pricedCount: number
-  /** Peças selecionadas sem preço utilizável; com alguma, o subtotal é incompleto. */
+  /** Peças que vão comprar sem preço utilizável; com alguma, o subtotal é incompleto. */
   missingCount: number
+  /** Peças marcadas como já tenho: ficam na bancada, fora da soma e dos avisos. */
+  ownedCount: number
   filledCount: number
   complete: boolean
-  /** Peças com preço cuja oferta estava esgotada na última verificação; entram na soma, com aviso. */
+  /** Peças que vão comprar com preço cuja oferta estava esgotada; entram na soma, com aviso. */
   unavailableCount: number
-  /** Peças com preço sem estoque informado; desconhecido não vale como disponível. */
+  /** Peças que vão comprar com preço sem estoque informado; desconhecido não vale como disponível. */
   unknownStockCount: number
 }
 
 export function computeSubtotal(resolved: readonly ResolvedSlot[]): BuildSubtotal {
   const filled = resolved.filter((entry) => entry.componentId !== null)
-  const priced = filled.flatMap((entry) => (entry.priceCents === null ? [] : [entry.priceCents]))
-  const pricedStock = filled.filter((entry) => entry.priceCents !== null).map((entry) => entry.component?.price_in_stock ?? null)
+  const toBuy = filled.filter((entry) => !entry.owned)
+  const pricedEntries = toBuy.filter((entry) => entry.priceCents !== null)
+  const priced = pricedEntries.flatMap((entry) => (entry.priceCents === null ? [] : [entry.priceCents]))
+  const pricedStock = pricedEntries.map((entry) => entry.component?.price_in_stock ?? null)
   return {
     knownCents: sumCents(priced),
     pricedCount: priced.length,
-    missingCount: filled.length - priced.length,
+    missingCount: toBuy.length - priced.length,
+    ownedCount: filled.length - toBuy.length,
     filledCount: filled.length,
-    complete: filled.length > 0 && priced.length === filled.length,
+    complete: filled.length > 0 && priced.length === toBuy.length,
     unavailableCount: pricedStock.filter((stock) => stock === false).length,
     unknownStockCount: pricedStock.filter((stock) => stock === null).length,
   }

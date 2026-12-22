@@ -42,7 +42,8 @@ const REQUIRED_ORDER: [ComponentType; 7] = [
     ComponentType::Case,
 ];
 
-/// `must_use_existing` que o motor não pode honrar. Os índices são as posições na lista do pedido.
+/// Peças fixadas (`must_use` ou já tenho) que o motor não pode honrar. Os índices são as posições
+/// na lista do pedido de cada variante.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MountOptionError {
     UnknownIds(Vec<(usize, String)>),
@@ -54,6 +55,21 @@ pub enum MountOptionError {
     },
     /// O componente existe, mas a categoria não faz parte de uma montagem.
     NotABuildPart(String),
+    /// As mesmas validações de `must_use_existing`, para `owned_component_ids`.
+    OwnedUnknownIds(Vec<(usize, String)>),
+    OwnedDuplicateIds(Vec<(usize, String)>),
+    OwnedMoreThanOne {
+        component_type: ComponentType,
+        ids: Vec<String>,
+    },
+    OwnedNotABuildPart(String),
+    /// O mesmo ID nas duas listas fixadas; o índice é o da lista de peças já tenho.
+    InBothLists(Vec<(usize, String)>),
+    /// Categorias repetidas entre as duas listas, com IDs diferentes (`must`, depois já tenho).
+    ConflictingPins {
+        component_type: ComponentType,
+        ids: Vec<String>,
+    },
 }
 
 /// Resolve as peças fixadas, na ordem do pedido.
@@ -96,6 +112,52 @@ fn resolve_pins<'a>(
         }
     }
     Ok(pins)
+}
+
+/// Resolve as duas listas fixadas. Além das validações de cada uma, um ID não pode estar nas duas
+/// listas, e as duas juntas respeitam uma peça por categoria.
+fn resolve_fixated<'a>(
+    catalog: &'a Catalog,
+    must_use_existing: &[String],
+    owned_component_ids: &[String],
+) -> Result<(Vec<&'a Component>, Vec<&'a Component>), MountOptionError> {
+    let must = resolve_pins(catalog, must_use_existing)?;
+    let owned = resolve_pins(catalog, owned_component_ids).map_err(|error| match error {
+        MountOptionError::UnknownIds(unknown) => MountOptionError::OwnedUnknownIds(unknown),
+        MountOptionError::DuplicateIds(duplicates) => {
+            MountOptionError::OwnedDuplicateIds(duplicates)
+        }
+        MountOptionError::MoreThanOne {
+            component_type,
+            ids,
+        } => MountOptionError::OwnedMoreThanOne {
+            component_type,
+            ids,
+        },
+        MountOptionError::NotABuildPart(id) => MountOptionError::OwnedNotABuildPart(id),
+        other => other,
+    })?;
+    let both: Vec<(usize, String)> = owned_component_ids
+        .iter()
+        .enumerate()
+        .filter(|(_, id)| must_use_existing.iter().any(|must_id| must_id == *id))
+        .map(|(index, id)| (index, id.clone()))
+        .collect();
+    if !both.is_empty() {
+        return Err(MountOptionError::InBothLists(both));
+    }
+    for owned_pin in &owned {
+        if let Some(must_pin) = must
+            .iter()
+            .find(|pin| pin.component_type == owned_pin.component_type)
+        {
+            return Err(MountOptionError::ConflictingPins {
+                component_type: owned_pin.component_type,
+                ids: vec![must_pin.id.clone(), owned_pin.id.clone()],
+            });
+        }
+    }
+    Ok((must, owned))
 }
 
 /// Os componentes de uma combinação.
@@ -206,7 +268,13 @@ struct Part<'a> {
 }
 
 impl<'a> Part<'a> {
-    fn new(catalog: &Catalog, component: &'a Component, currency: Currency, now: i64) -> Self {
+    fn new(
+        catalog: &Catalog,
+        component: &'a Component,
+        currency: Currency,
+        now: i64,
+        owned: bool,
+    ) -> Self {
         let (watts, power_missing) = match power_contribution(component) {
             PowerContribution::Published { watts, .. } | PowerContribution::Allowance { watts } => {
                 (watts, false)
@@ -223,19 +291,27 @@ impl<'a> Part<'a> {
             component,
             watts,
             power_missing,
-            cents: price.map_or(0, |price| price.price_cents),
-            price_missing: price.is_none(),
-            stale,
-            unavailable,
-            availability_unknown,
-            incomparable: price.is_none()
+            // Peça que a pessoa já tem custa zero e o preço dela não entra em nenhum critério:
+            // sem preço, vencido ou sem estoque não impede a recomendação. O conflito de ficha
+            // continua valendo, então segue fora das recomendáveis.
+            cents: if owned {
+                0
+            } else {
+                price.map_or(0, |price| price.price_cents)
+            },
+            price_missing: !owned && price.is_none(),
+            stale: !owned && stale,
+            unavailable: !owned && unavailable,
+            availability_unknown: !owned && availability_unknown,
+            incomparable: !owned
+                && price.is_none()
                 && catalog.has_price_in_other_currency(&component.id, currency),
             conflict,
-            recommendable: price.is_some()
-                && !stale
-                && !unavailable
-                && !availability_unknown
-                && !conflict,
+            recommendable: if owned {
+                !conflict
+            } else {
+                price.is_some() && !stale && !unavailable && !availability_unknown && !conflict
+            },
         }
     }
 }
@@ -245,10 +321,19 @@ fn parts_of<'a>(
     component_type: ComponentType,
     currency: Currency,
     now: i64,
+    owned_ids: &HashSet<&str>,
 ) -> Vec<Part<'a>> {
     catalog
         .components_of_type(component_type)
-        .map(|component| Part::new(catalog, component, currency, now))
+        .map(|component| {
+            Part::new(
+                catalog,
+                component,
+                currency,
+                now,
+                owned_ids.contains(component.id.as_str()),
+            )
+        })
         .collect()
 }
 
@@ -325,8 +410,14 @@ struct Collector<'a> {
 }
 
 impl<'a> Space<'a> {
-    fn new(catalog: &'a Catalog, currency: Currency, now: i64, pins: &[&Component]) -> Self {
-        let parts = |component_type| parts_of(catalog, component_type, currency, now);
+    fn new(
+        catalog: &'a Catalog,
+        currency: Currency,
+        now: i64,
+        pins: &[&Component],
+        owned_ids: &HashSet<&str>,
+    ) -> Self {
+        let parts = |component_type| parts_of(catalog, component_type, currency, now, owned_ids);
         let mut cpus = parts(ComponentType::Cpu);
         let mut motherboards = parts(ComponentType::Motherboard);
         let mut rams = parts(ComponentType::Ram);
@@ -685,7 +776,18 @@ pub fn search_at<'a>(
     max_combos: u64,
     now_utc_micros: i64,
 ) -> Result<Search<'a>, MountOptionError> {
-    let pins = resolve_pins(catalog, &request.must_use_existing)?;
+    let (must_pins, owned_pins) = resolve_fixated(
+        catalog,
+        &request.must_use_existing,
+        &request.owned_component_ids,
+    )?;
+    let mut pins = must_pins;
+    pins.extend(owned_pins);
+    let owned_ids: HashSet<&str> = request
+        .owned_component_ids
+        .iter()
+        .map(String::as_str)
+        .collect();
     for required in REQUIRED_ORDER {
         if catalog.components_of_type(required).next().is_none() {
             return Ok(Search {
@@ -698,7 +800,7 @@ pub fn search_at<'a>(
         }
     }
 
-    let space = Space::new(catalog, request.currency, now_utc_micros, &pins);
+    let space = Space::new(catalog, request.currency, now_utc_micros, &pins, &owned_ids);
     // Reservar evita realocar e copiar a lista enquanto ela cresce.
     let mut out = Collector {
         candidates: Vec::with_capacity(space.capacity(max_combos)),
@@ -787,12 +889,14 @@ struct Costs<'a> {
 }
 
 /// O subtotal conhecido inclui só preços na moeda pedida. Preço ausente nunca vale zero no total, e
-/// preços em outras moedas não contam, não são convertidos e aparecem em `incomparable`.
+/// preços em outras moedas não contam, não são convertidos e aparecem em `incomparable`. Peças que
+/// a pessoa já tem são ignoradas por completo: não somam, não faltam e não vencem.
 fn calculate_costs<'a>(
     catalog: &'a Catalog,
     components: &[&'a Component],
     currency: Currency,
     now_utc_micros: i64,
+    owned_ids: &HashSet<&str>,
 ) -> Costs<'a> {
     let mut subtotal = Money::new(0, currency);
     let mut missing = Vec::new();
@@ -805,6 +909,9 @@ fn calculate_costs<'a>(
     let mut incomparable = Vec::new();
 
     for component in components {
+        if owned_ids.contains(component.id.as_str()) {
+            continue;
+        }
         let Some(price) = catalog.price_for(&component.id, currency, now_utc_micros) else {
             missing.push(component.id.as_str());
             if catalog.has_price_in_other_currency(&component.id, currency) {
@@ -892,7 +999,23 @@ pub fn materialize<'a>(
         .collect();
 
     let selected = selected_components(selection);
-    let costs = calculate_costs(catalog, &selected, request.currency, now_utc_micros);
+    let owned_ids: HashSet<&str> = request
+        .owned_component_ids
+        .iter()
+        .map(String::as_str)
+        .collect();
+    let owned_component_ids: Vec<&'a str> = selected
+        .iter()
+        .filter(|component| owned_ids.contains(component.id.as_str()))
+        .map(|component| component.id.as_str())
+        .collect();
+    let costs = calculate_costs(
+        catalog,
+        &selected,
+        request.currency,
+        now_utc_micros,
+        &owned_ids,
+    );
     let financial = financial_status(
         costs.total.map(|total| total.amount_cents),
         request.budget_cents,
@@ -943,6 +1066,7 @@ pub fn materialize<'a>(
         availability_unknown_component_ids: costs.availability_unknown,
         incomparable_price_component_ids: costs.incomparable,
         spec_conflict_component_ids,
+        owned_component_ids,
         recommendation_status,
     }
 }

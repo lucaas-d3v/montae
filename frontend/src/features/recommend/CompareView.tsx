@@ -79,7 +79,10 @@ export function CompareView({ entries, budgetCents, onRemove, onClear }: Compare
           </tr>
         </thead>
         <tbody>
-          <Row title="Preço total" values={configs.map((config) => <span key={config.id} className="num">{totalText(config)}</span>)} />
+          <Row
+            title={configs.some((config) => config.owned_component_ids.length > 0) ? 'Falta comprar' : 'Preço total'}
+            values={configs.map((config) => <span key={config.id} className="num">{totalText(config)}</span>)}
+          />
           <Row
             title="Em relação ao orçamento"
             values={configs.map((config) => {
@@ -116,9 +119,10 @@ export function CompareView({ entries, budgetCents, onRemove, onClear }: Compare
                   ) : (
                     <span key={cellIndex} className={styles.stack}>
                       {components.map((component) => (
-                        <Link key={component.id} to={`/catalogo/${encodeURIComponent(component.id)}`}>
-                          {component.short_name}
-                        </Link>
+                        <span key={component.id}>
+                          <Link to={`/catalogo/${encodeURIComponent(component.id)}`}>{component.short_name}</Link>
+                          {configs[cellIndex]?.owned_component_ids.includes(component.id) ? ' · você já tem' : null}
+                        </span>
                       ))}
                     </span>
                   ),

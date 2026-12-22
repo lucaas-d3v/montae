@@ -23,11 +23,12 @@ export function readIds(params: URLSearchParams, key: string): string[] {
     .filter((part) => part.length > 0)
 }
 
-/** Caminho de `/montar/orcamento` com orçamento e peças fixadas opcionais. */
-export function recommendPath(budgetCents: number | null, mustUseExisting: readonly string[] = []): string {
+/** Caminho de `/montar/orcamento` com orçamento, peças fixadas e peças já tenho opcionais. */
+export function recommendPath(budgetCents: number | null, mustUseExisting: readonly string[] = [], ownedComponentIds: readonly string[] = []): string {
   const params = new URLSearchParams()
   if (budgetCents !== null) params.set('orcamento', String(budgetCents))
   if (mustUseExisting.length > 0) params.set('pecas', mustUseExisting.join(','))
+  if (ownedComponentIds.length > 0) params.set('ja_tenho', ownedComponentIds.join(','))
   const qs = params.toString()
   return `/montar/orcamento${qs ? `?${qs}` : ''}`
 }

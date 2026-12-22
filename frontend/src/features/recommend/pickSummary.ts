@@ -27,19 +27,24 @@ export interface SheetRow {
   /** Oferta que o motor somou; `null` enquanto o catálogo não carrega. */
   entry: ComponentOut | null
   cents: number | null
+  /** A pessoa já tem esta peça: sem preço nem loja na folha. */
+  owned: boolean
 }
 
 export function sheetRows(config: BuildConfigOut, catalogById: ReadonlyMap<string, ComponentOut>): SheetRow[] {
+  const owned = new Set(config.owned_component_ids)
   return configSlotRows(config).flatMap((row) =>
     row.components.map((component) => {
       const entry = catalogById.get(component.id) ?? null
-      const price = entry ? componentPrice(entry) : null
+      const isOwned = owned.has(component.id)
+      const price = entry && !isOwned ? componentPrice(entry) : null
       return {
         id: component.id,
         category: CATEGORY_LABELS[row.slot],
         name: component.short_name,
         entry,
         cents: price?.currency === 'BRL' ? price.cents : null,
+        owned: isOwned,
       }
     }),
   )
@@ -57,6 +62,7 @@ export function pixTotal(rows: readonly SheetRow[]): PixTotal | null {
   let hasPix = false
   const withoutPix: string[] = []
   for (const row of rows) {
+    if (row.owned) continue
     if (row.cents === null) return null
     const pix = row.entry?.pix_price_cents ?? null
     if (pix === null) withoutPix.push(row.category.toLowerCase())
@@ -81,6 +87,11 @@ export function configSummary(config: BuildConfigOut): string {
 
 /** Texto simples para colar em conversa. */
 export function listText(title: string, rows: readonly SheetRow[], totalCents: number | null, url: string): string {
-  const lines = rows.map((row) => `${row.category}: ${row.name}${row.cents !== null ? `, ${formatBRL(row.cents)}${row.entry?.price_store ? ` na ${row.entry.price_store}` : ''}` : ''}`)
-  return [title, ...lines, totalCents !== null ? `Total: ${formatBRL(totalCents)}` : null, url].filter(Boolean).join('\n')
+  const lines = rows.map((row) =>
+    row.owned
+      ? `${row.category}: ${row.name}, você já tem`
+      : `${row.category}: ${row.name}${row.cents !== null ? `, ${formatBRL(row.cents)}${row.entry?.price_store ? ` na ${row.entry.price_store}` : ''}` : ''}`,
+  )
+  const totalLabel = rows.some((row) => row.owned) ? 'Falta comprar' : 'Total'
+  return [title, ...lines, totalCents !== null ? `${totalLabel}: ${formatBRL(totalCents)}` : null, url].filter(Boolean).join('\n')
 }

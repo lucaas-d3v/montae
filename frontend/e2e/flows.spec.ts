@@ -23,9 +23,9 @@ test.describe('Montagem por orçamento', () => {
     // Um kit é uma compra só.
     const bestKit = best?.config.kit
     await expect(sheet(page).getByRole('link', { name: /^Ver na / })).toHaveCount(bestKit ? 9 - bestKit.component_ids.length : 8)
-    await page.getByRole('tab', { name: /Mais barato/ }).click()
+    await page.getByRole('tab', { name: /Mais em conta/ }).click()
     await expect(page).toHaveURL(/opcao=cheapest/)
-    await expect(sheet(page).getByRole('heading', { name: 'O PC mais barato' })).toBeVisible()
+    await expect(sheet(page).getByRole('heading', { name: 'O PC mais em conta' })).toBeVisible()
 
     await showAll(page)
     const recommended = page.getByRole('region', { name: /Cabem no orçamento/ })
@@ -57,6 +57,22 @@ test.describe('Montagem por orçamento', () => {
     await expect(review.getByRole('article').first()).toBeVisible()
     await expect(review.getByText(real.review_candidates[0]?.review_reasons[0]?.message ?? '').first()).toBeVisible()
     expect(errors).toEqual([])
+  })
+
+  test('com dinheiro de sobra, o PC mais barato fica em uma linha com o risco, e o link mostra tudo', async ({ page, request }) => {
+    const real = await realRecommend(request, 1_000_000)
+    const cheapest = real.cheapest_within_budget
+    if (!cheapest?.kit || !cheapest.total_price_cents) throw new Error('o catálogo de referência mudou: o teste precisa de um kit no PC mais barato')
+    expect(real.picks.map((pick) => pick.config.id)).not.toContain(cheapest.id)
+    await page.goto('/montar/orcamento?orcamento=1000000')
+    const link = page.getByRole('link', { name: 'Ver o PC mais barato' })
+    const line = page.getByRole('paragraph').filter({ has: link })
+    await expect(line).toContainText(/Tem risco: .+ Sai por/)
+    await expect(line).toContainText(brl(cheapest.total_price_cents))
+    await link.click()
+    const list = page.getByRole('article', { name: 'Lista de compras' })
+    for (const text of cheapest.kit.risks) await expect(list).toContainText(text)
+    await expect(list.locator('p > strong')).toContainText(brl(cheapest.total_price_cents))
   })
 
   test('valor baixo demais: diz quanto falta e mostra o PC mais barato', async ({ page, request }) => {
@@ -158,14 +174,14 @@ test.describe('Montagem por orçamento', () => {
   })
 
   test('no PIX, o total, as lojas e a troca usam o preço à vista', async ({ page, request }) => {
-    await page.goto('/montar/orcamento?orcamento=200000&opcao=cheapest')
+    await page.goto('/montar/orcamento?orcamento=300000&opcao=cheapest')
     const card = await sheet(page).locator('p > strong').innerText()
     await page.getByRole('checkbox', { name: /^Vou pagar no PIX/ }).check()
     await expect(page).toHaveURL(/pagar=pix/)
-    await page.getByRole('tab', { name: /Mais barato/ }).click()
+    await page.getByRole('tab', { name: /Mais em conta/ }).click()
     await expect(sheet(page).getByText('Total no PIX')).toBeVisible()
     const { components } = await realCatalog(request)
-    const response = await request.post('/api/v1/mount/recommend', { data: { budget_cents: 200_000, pay_with_pix: true } })
+    const response = await request.post('/api/v1/mount/recommend', { data: { budget_cents: 300_000, pay_with_pix: true } })
     const config = (await response.json()).picks[0].config
     await expect(sheet(page).locator('p > strong')).toContainText(brl(config.total_price_cents))
     expect(card).not.toContain(brl(config.total_price_cents))
@@ -187,7 +203,7 @@ test.describe('Montagem por orçamento', () => {
     await expect(sheet(page).getByText(/por parceiros dentro da loja/)).toBeVisible()
     await page.getByRole('radio', { name: /^Seguro/ }).check()
     await expect(page).toHaveURL(/modo=seguro/)
-    await page.getByRole('tab', { name: /Mais barato/ }).click()
+    await page.getByRole('tab', { name: /Mais em conta/ }).click()
     await expect(sheet(page).getByText('Todas as peças são vendidas pela própria loja.')).toBeVisible()
 
     const response = await request.post('/api/v1/mount/recommend', { data: { budget_cents: 300_000, store_sold_only: true } })

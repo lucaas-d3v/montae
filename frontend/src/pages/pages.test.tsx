@@ -154,12 +154,71 @@ describe('Montagem por orçamento', () => {
 
   it('o cooler que vem na caixa aparece na folha sem preço nem link', async () => {
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
-    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=cheapest' })
-    const sheet = await screen.findByRole('article', { name: 'O PC mais barato' })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=balanced' })
+    const sheet = await screen.findByRole('article', { name: 'O PC equilibrado' })
     const row = within(sheet).getByText('AMD Wraith Stealth').closest('li') as HTMLElement
     expect(within(row).getByText('Vem na caixa')).toBeTruthy()
     expect(within(row).queryByRole('link')).toBeNull()
-    expect(await within(sheet).findByText(formatBRL(recommendFixture.picks[0]!.config.total_price_cents))).toBeTruthy()
+    expect(await within(sheet).findByText(formatBRL(recommendFixture.picks.find((pick) => pick.kind === 'balanced')!.config.total_price_cents))).toBeTruthy()
+  })
+
+  it('o PC mais barato que não serve de opção fica em uma linha, com o risco antes do preço e o link', async () => {
+    const config = kitFixture.picks[0]!.config
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, cheapest_within_budget: config }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&modo=seguro' })
+    const link = await screen.findByRole('link', { name: 'Ver o PC mais barato' })
+    const text = link.closest('p')!.textContent!
+    expect(text).toContain(config.kit!.risk_summary)
+    expect(text.indexOf(config.kit!.risk_summary!)).toBeLessThan(text.indexOf(formatBRL(config.total_price_cents)))
+    const href = new URL(link.getAttribute('href')!, 'https://exemplo.test')
+    expect(href.pathname).toBe('/montar/lista')
+    expect(href.searchParams.get('pecas')).toBe(config.id.replaceAll('|', ','))
+    expect(href.searchParams.get('modo')).toBe('seguro')
+  })
+
+  it('sem PC mais barato à parte, inclusive em resposta antiga da API, a linha não aparece', async () => {
+    const { cheapest_within_budget: _, ...old } = recommendFixture
+    stubApi({ recommend: () => jsonResponse(old) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
+    await screen.findByRole('article', { name: 'O melhor PC até R$ 5.000' })
+    expect(screen.queryByRole('link', { name: 'Ver o PC mais barato' })).toBeNull()
+  })
+
+  it('a aba diz que o PC tem risco antes do preço, e só a dele', async () => {
+    const risky = { ...kitFixture.picks[0]!, kind: 'cheapest' }
+    const best = recommendFixture.picks.at(-1)!
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, picks: [risky, best] }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
+    expect(await screen.findByRole('tab', { name: /^Mais em conta\s*Tem risco\s*R\$.*Sem placa de vídeo$/ })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: /^Melhor/ }).textContent).not.toContain('Tem risco')
+  })
+
+  it('para jogos, o PC sem placa de vídeo avisa o que ele não roda; para trabalho, não', async () => {
+    const risky = { ...kitFixture.picks[0]!, kind: 'best' }
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, picks: [risky] }) })
+    const { unmount } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
+    expect(await screen.findByText(/^Este PC não tem placa de vídeo/)).toBeTruthy()
+    unmount()
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&uso=trabalho' })
+    await screen.findByRole('article', { name: 'O melhor PC até R$ 5.000' })
+    expect(screen.queryByText(/^Este PC não tem placa de vídeo/)).toBeNull()
+  })
+
+  it('o próximo passo e o valor mínimo citam o risco do kit antes do total', async () => {
+    const config = kitFixture.picks[0]!.config
+    const summary = config.kit!.risk_summary!
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, next_upgrade: { ...recommendFixture.next_upgrade, config } }) })
+    const { unmount } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
+    const step = await screen.findByText(/O PC completo sairia por/)
+    expect(step.textContent!.indexOf(summary)).toBeGreaterThanOrEqual(0)
+    expect(step.textContent!.indexOf(summary)).toBeLessThan(step.textContent!.indexOf('R$'))
+    unmount()
+
+    stubApi({ recommend: () => jsonResponse({ ...reviewFixture, cheapest_available: config }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=70000' })
+    const hint = await screen.findByText(/O PC completo custa/)
+    expect(hint.textContent!.indexOf(summary)).toBeGreaterThanOrEqual(0)
+    expect(hint.textContent!.indexOf(summary)).toBeLessThan(hint.textContent!.indexOf('R$'))
   })
 
   it('sugere o próximo passo acima do valor e leva a ele', async () => {

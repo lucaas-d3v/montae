@@ -89,7 +89,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
   }
 
   return (
-    <article className={styles.sheet} aria-label={title} data-sample={sample}>
+    <article className={styles.sheet} aria-label={title} data-sample={sample} data-print-root={sample ? undefined : ''}>
       <header className={styles.head}>
         <Heading className={styles.title}>{title}</Heading>
         <p className={styles.summary}>{configSummary(config)}</p>
@@ -166,6 +166,9 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
             <button type="button" className={styles.secondary} onClick={() => void share()}>
               <Icon name="share" size={16} /> Compartilhar
             </button>
+            <button type="button" className={styles.secondary} onClick={() => window.print()}>
+              <Icon name="printer" size={16} /> Imprimir ou salvar PDF
+            </button>
             <span role="status" className={styles.feedback}>
               {copied}
             </span>
@@ -175,6 +178,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
             {pix && pix.withoutPix.length > 0 ? `No PIX, entram pelo preço normal, porque a loja não informa outro: ${pix.withoutPix.join(', ')}. ` : ''}
             {AFFILIATE_DISCLOSURE}
           </p>
+          <p className={styles.printed}>Lista do Montaê. Preços e links atualizados: {window.location.href}</p>
         </>
       )}
     </article>

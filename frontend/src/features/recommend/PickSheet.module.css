@@ -303,3 +303,44 @@
     white-space: nowrap;
   }
 }
+
+.printed {
+  display: none;
+}
+
+@media print {
+  .sheet {
+    gap: 5mm;
+    padding: 0;
+    background: none;
+  }
+
+  .sheet::before,
+  .sheet::after,
+  .bar,
+  .barText,
+  .left,
+  .actions {
+    display: none;
+  }
+
+  .rows {
+    margin-inline: 0;
+  }
+
+  .row {
+    break-inside: avoid;
+    border-bottom: 1px solid var(--paper-line);
+  }
+
+  .notice {
+    break-inside: avoid;
+    max-width: none;
+  }
+
+  .printed {
+    display: block;
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
+  }
+}

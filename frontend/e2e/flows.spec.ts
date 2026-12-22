@@ -124,6 +124,20 @@ test.describe('Montagem por orçamento', () => {
     await expect(sheet(page)).toBeVisible()
   })
 
+  test('imprimir leva só a lista de compras, em uma página', async ({ page }) => {
+    await page.goto('/montar/orcamento?orcamento=400000')
+    await expect(sheet(page)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Imprimir ou salvar PDF' })).toBeVisible()
+    await page.emulateMedia({ media: 'print' })
+    await expect(sheet(page).getByText('Total', { exact: true })).toBeVisible()
+    await expect(sheet(page).getByText(/^Lista do Montaê/)).toBeVisible()
+    await expect(page.getByRole('banner')).toBeHidden()
+    await expect(page.getByRole('contentinfo')).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Trocar peças' })).toBeHidden()
+    const pdf = await page.pdf({ format: 'A4', preferCSSPageSize: false })
+    expect(pdf.toString('latin1').match(/\/Type \/Page\b/g)).toHaveLength(1)
+  })
+
   test('leva a configuração para a bancada, com desfazer', async ({ page, request }) => {
     const real = await realRecommend(request, 500_000)
     expect(real.configs.length, 'o catálogo de referência precisa de recomendação').toBeGreaterThan(0)

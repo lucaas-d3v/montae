@@ -458,10 +458,17 @@ pub fn recommend_at(
         None
     };
 
-    let chosen = picks::choose(&recommended);
+    let chosen = picks::choose(&recommended, request.usage);
     let upgrade = chosen
         .last()
-        .and_then(|best| picks::next_upgrade(best.candidate, &reviewed, request.budget_cents))
+        .and_then(|best| {
+            picks::next_upgrade(
+                best.candidate,
+                &reviewed,
+                request.budget_cents,
+                request.usage,
+            )
+        })
         .map(|upgrade| {
             let config = materialize(catalog, upgrade.candidate, request, now_utc_micros);
             (upgrade, config)
@@ -470,7 +477,7 @@ pub fn recommend_at(
         .into_iter()
         .map(|pick| {
             let config = materialize(catalog, pick.candidate, request, now_utc_micros);
-            let safer = picks::without_risk(pick.candidate, &found.candidates);
+            let safer = picks::without_risk(pick.candidate, &found.candidates, request.usage);
             (pick.kind, config, safer)
         })
         .collect();

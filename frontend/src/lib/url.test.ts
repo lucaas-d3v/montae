@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readInt, readPage, withParams } from './url'
+import { buyingParams, readBuying, readInt, readPage, recommendPath, withParams } from './url'
 
 describe('url', () => {
   const params = new URLSearchParams('orcamento=300000&config_page=2&ruim=abc&neg=-3&vazio=&zero=0')
@@ -18,6 +18,14 @@ describe('url', () => {
     expect(readPage(params, 'ausente')).toBe(1)
     expect(readPage(params, 'zero')).toBe(1)
     expect(readPage(params, 'ruim')).toBe(1)
+  })
+
+  it('o uso e o jeito de comprar vão e voltam pelo endereço', () => {
+    const work = { pix: false, safe: true, work: true }
+    const path = recommendPath(300_000, [], [], work)
+    expect(path).toBe('/montar/orcamento?orcamento=300000&modo=seguro&uso=trabalho')
+    expect(readBuying(new URLSearchParams(path.split('?')[1]))).toEqual(work)
+    expect(buyingParams(readBuying(new URLSearchParams('uso=outro')))).toEqual({ pagar: null, modo: null, uso: null })
   })
 
   it('atualiza sem alterar a original e remove valores vazios', () => {

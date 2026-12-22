@@ -336,6 +336,8 @@ export interface MountRecommendRequest {
   /** Soma e escolhe ofertas pelo preço no PIX. */
   pay_with_pix?: boolean
   store_sold_only?: boolean
+  /** Muda só quais montagens viram destaque. */
+  usage?: 'games' | 'work'
 }
 
 /** `POST /api/v1/mount/check`: avaliação das peças escolhidas à mão, mesmo com a montagem incompleta. */

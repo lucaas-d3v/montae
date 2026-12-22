@@ -205,6 +205,24 @@ test.describe('Montagem por orçamento', () => {
     await expect(page.getByText('Todas as peças são vendidas pela própria loja.')).toBeVisible()
   })
 
+  test('para estudo e trabalho, o melhor PC não gasta com placa de vídeo, e o endereço guarda a escolha', async ({ page, request }) => {
+    await page.goto('/montar/orcamento?orcamento=300000&opcao=best')
+    await expect(sheet(page).getByText('Placa de vídeo', { exact: true })).toBeVisible()
+    await page.getByRole('radio', { name: /^Estudo e trabalho/ }).check()
+    await expect(page).toHaveURL(/uso=trabalho/)
+    await page.getByRole('tab', { name: /^Melhor/ }).click()
+
+    const response = await request.post('/api/v1/mount/recommend', { data: { budget_cents: 300_000, usage: 'work' } })
+    const { picks } = (await response.json()) as { picks: { config: { total_price_cents: number; gpu: unknown } }[] }
+    const best = picks[picks.length - 1]?.config
+    expect(best?.gpu).toBeNull()
+    await expect(sheet(page).locator('p > strong')).toContainText(brl(best?.total_price_cents ?? 0))
+    await expect(sheet(page).getByText('Placa de vídeo', { exact: true })).toHaveCount(0)
+
+    await page.reload()
+    await expect(page.getByRole('radio', { name: /^Estudo e trabalho/ })).toBeChecked()
+  })
+
   test('o kit com risco só aparece no Econômico, com o risco antes do total, e segue até a bancada', async ({ page, request }) => {
     const real = await realRecommend(request, 300_000)
     const best = real.picks[real.picks.length - 1]?.config

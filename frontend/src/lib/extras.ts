@@ -13,6 +13,6 @@ export function notIncluded({ storageGb = null, boardOwned = false }: { storageG
     { label: 'Tela e acessórios', text: 'monitor, teclado, mouse e fone ou caixa de som.' },
     { label: 'Internet sem cabo', text: `não conferimos se ${boardOwned ? 'a sua' : 'esta'} placa-mãe tem Wi-Fi. Se não tiver, um adaptador USB resolve.` },
     { label: 'Sistema', text: 'a licença do Windows é paga à parte. O Linux é gratuito.' },
-    ...(storageGb !== null && storageGb < ROOMY_STORAGE_GB ? [{ label: 'Espaço para jogos', text: `com ${storageGb} GB cabem o sistema e alguns programas. Um segundo SSD pode ficar para depois.` }] : []),
+    ...(storageGb !== null && storageGb < ROOMY_STORAGE_GB ? [{ label: 'Espaço no SSD', text: `com ${storageGb} GB cabem o sistema e alguns programas. Um segundo SSD pode ficar para depois.` }] : []),
   ]
 }

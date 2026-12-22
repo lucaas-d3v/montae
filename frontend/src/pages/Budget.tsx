@@ -210,7 +210,7 @@ export function Component() {
         ) : null}
         {result.data && budgetCents !== null ? (
           <RecommendResults
-            key={`${budgetCents}|${pinKey(pins)}|${pinKey(ownedIds)}|${buying.pix}|${buying.safe}`}
+            key={`${budgetCents}|${pinKey(pins)}|${pinKey(ownedIds)}|${buying.pix}|${buying.safe}|${buying.work}`}
             data={result.data}
             budgetCents={budgetCents}
             catalogById={catalogById}

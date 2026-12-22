@@ -8,13 +8,39 @@ use serde::Serialize;
 
 use super::generator::{Candidate, Selection};
 use crate::domain::component::Component;
-use crate::domain::enums::{ComponentType, FinancialStatus, PsuAdequacy};
+use crate::domain::enums::{ComponentType, FinancialStatus, PsuAdequacy, Usage};
 
-const GPU_WEIGHT: u32 = 6;
-const CPU_WEIGHT: u32 = 2;
-const RAM_16_POINTS: u32 = 12;
-const STORAGE_480_POINTS: u32 = 8;
-const STORAGE_240_POINTS: u32 = 3;
+/// Quanto cada parte vale na nota, que vai de 0 a 100 (`docs/DESEMPENHO.md`).
+struct Weights {
+    /// Por ponto da classificação, de 0 a 10.
+    gpu: u32,
+    cpu: u32,
+    ram_16: u32,
+    storage_480: u32,
+    storage_240: u32,
+}
+
+const fn weights(usage: Usage) -> Weights {
+    match usage {
+        Usage::Games => Weights {
+            gpu: 6,
+            cpu: 2,
+            ram_16: 12,
+            storage_480: 8,
+            storage_240: 3,
+        },
+        // Navegador, planilha e aula em vídeo não usam placa de vídeo: ela só entra se o processador não
+        // tem vídeo integrado.
+        Usage::Work => Weights {
+            gpu: 0,
+            cpu: 6,
+            ram_16: 24,
+            storage_480: 16,
+            storage_240: 8,
+        },
+    }
+}
+
 /// Ganho mínimo para sugerir gastar mais: o de uma classe de placa de vídeo.
 const UPGRADE_MIN_POINTS: u32 = 6;
 /// Rendimento mínimo: pontos ganhos a cada R$ 1.000 a mais. Abaixo disso não vale sugerir.
@@ -48,23 +74,24 @@ fn capacity_gb(component: &Component) -> u32 {
 
 /// Nota de 0 a 100, ou `None` quando a CPU ou a GPU não tem classificação. Sem GPU, vale zero para
 /// vídeo: gráficos integrados não são comparados com placas dedicadas.
-pub fn score(selection: &Selection<'_>) -> Option<u32> {
+pub fn score(selection: &Selection<'_>, usage: Usage) -> Option<u32> {
+    let weights = weights(usage);
     let cpu = u32::from(selection.cpu.performance_tier?);
     let gpu = match selection.gpu {
         Some(gpu) => u32::from(gpu.performance_tier?),
         None => 0,
     };
     let ram = if capacity_gb(selection.ram) >= 16 {
-        RAM_16_POINTS
+        weights.ram_16
     } else {
         0
     };
     let storage = match capacity_gb(selection.storage) {
-        480.. => STORAGE_480_POINTS,
-        240.. => STORAGE_240_POINTS,
+        480.. => weights.storage_480,
+        240.. => weights.storage_240,
         _ => 0,
     };
-    Some(gpu * GPU_WEIGHT + cpu * CPU_WEIGHT + ram + storage)
+    Some(gpu * weights.gpu + cpu * weights.cpu + ram + storage)
 }
 
 /// Escolhe até três montagens, da mais barata para a mais cara. `recommended` vem em ordem crescente de
@@ -75,7 +102,7 @@ pub fn score(selection: &Selection<'_>) -> Option<u32> {
 ///   menos 16 GB de RAM e 480 GB de SSD.
 ///
 /// Uma opção só aparece se a nota for maior que a da anterior: pagar mais sem ganhar nada não é opção.
-pub fn choose<'c, 'a>(recommended: &[&'c Candidate<'a>]) -> Vec<Pick<'c, 'a>> {
+pub fn choose<'c, 'a>(recommended: &[&'c Candidate<'a>], usage: Usage) -> Vec<Pick<'c, 'a>> {
     let Some(&cheapest) = recommended.first() else {
         return Vec::new();
     };
@@ -87,7 +114,7 @@ pub fn choose<'c, 'a>(recommended: &[&'c Candidate<'a>]) -> Vec<Pick<'c, 'a>> {
         .iter()
         .filter_map(|&candidate| {
             Some((
-                score(&candidate.selection)?,
+                score(&candidate.selection, usage)?,
                 candidate.total_cents?,
                 candidate,
             ))
@@ -102,7 +129,7 @@ pub fn choose<'c, 'a>(recommended: &[&'c Candidate<'a>]) -> Vec<Pick<'c, 'a>> {
                 _ => Some(item),
             })
     };
-    let floor = score(&cheapest.selection).unwrap_or(0);
+    let floor = score(&cheapest.selection, usage).unwrap_or(0);
     let Some(&(best_score, best_total, best)) = top(u128::MAX, &|_| true) else {
         return picks;
     };
@@ -143,8 +170,10 @@ pub struct Upgrade<'c, 'a> {
 }
 
 /// CPU, RAM, SSD e placa de vídeo na mesma régua da nota.
-fn levels(selection: &Selection<'_>) -> Option<[(ComponentType, u32); 4]> {
+fn levels(selection: &Selection<'_>, usage: Usage) -> Option<[(ComponentType, u32); 4]> {
     let gpu = match selection.gpu {
+        // Fora dos jogos, trocar ou perder a placa de vídeo não é piorar.
+        _ if usage == Usage::Work => 0,
         // Uma placa da classe mais baixa ainda é melhor do que nenhuma.
         Some(gpu) => u32::from(gpu.performance_tier?) + 1,
         None => 0,
@@ -180,15 +209,16 @@ fn buyable(candidate: &Candidate<'_>) -> bool {
 pub fn without_risk<'c, 'a>(
     pick: &Candidate<'a>,
     candidates: &'c [Candidate<'a>],
+    usage: Usage,
 ) -> Option<&'c Candidate<'a>> {
     pick.kit.filter(|kit| !kit.risks.is_empty())?;
-    let wanted = levels(&pick.selection)?;
+    let wanted = levels(&pick.selection, usage)?;
     candidates
         .iter()
         .filter(|candidate| {
             candidate.kit.is_none_or(|kit| kit.risks.is_empty())
                 && buyable(candidate)
-                && levels(&candidate.selection).is_some_and(|levels| {
+                && levels(&candidate.selection, usage).is_some_and(|levels| {
                     levels
                         .iter()
                         .zip(&wanted)
@@ -210,9 +240,10 @@ pub fn next_upgrade<'c, 'a>(
     best: &Candidate<'a>,
     others: &[&'c Candidate<'a>],
     budget_cents: u128,
+    usage: Usage,
 ) -> Option<Upgrade<'c, 'a>> {
-    let best_levels = levels(&best.selection)?;
-    let best_score = score(&best.selection)?;
+    let best_levels = levels(&best.selection, usage)?;
+    let best_score = score(&best.selection, usage)?;
     let best_total = best.total_cents?;
     let limit = budget_cents.saturating_add(budget_cents / 100 * UPGRADE_MAX_OVER_PERCENT);
     let only_over_budget = |candidate: &Candidate<'_>| {
@@ -224,12 +255,12 @@ pub fn next_upgrade<'c, 'a>(
         .filter_map(|&candidate| {
             let total = candidate.total_cents.filter(|total| *total <= limit)?;
             let extra = total.checked_sub(best_total).filter(|extra| *extra > 0)?;
-            let gain = score(&candidate.selection)?
+            let gain = score(&candidate.selection, usage)?
                 .checked_sub(best_score)
                 .filter(|gain| *gain >= UPGRADE_MIN_POINTS)
                 .map(u128::from)?;
             let pays_off = gain * 100_000 >= extra * UPGRADE_MIN_POINTS_PER_1000_REAIS;
-            let keeps_everything = levels(&candidate.selection)?
+            let keeps_everything = levels(&candidate.selection, usage)?
                 .iter()
                 .zip(&best_levels)
                 .all(|((_, new), (_, old))| new >= old);
@@ -242,7 +273,7 @@ pub fn next_upgrade<'c, 'a>(
                 .then_with(|| left.1.cmp(&right.1))
                 .then_with(|| left.2.id.cmp(&right.2.id))
         })?;
-    let improved = levels(&candidate.selection)?
+    let improved = levels(&candidate.selection, usage)?
         .iter()
         .zip(&best_levels)
         .filter(|((_, new), (_, old))| new > old)

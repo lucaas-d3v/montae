@@ -23,22 +23,24 @@ export function readIds(params: URLSearchParams, key: string): string[] {
     .filter((part) => part.length > 0)
 }
 
-/** Como a pessoa vai comprar: muda a oferta que vale para cada peça. */
+/** Como a pessoa vai comprar e usar o PC. `pix` e `safe` mudam a oferta de cada peça; `work`, só quais PCs se destacam. */
 export interface Buying {
   /** `?pagar=pix` */
   pix: boolean
   /** `?modo=seguro`: só peças vendidas pela própria loja. */
   safe: boolean
+  /** `?uso=trabalho`: escolhe as opções sem dar valor à placa de vídeo. */
+  work: boolean
 }
 
-export const DEFAULT_BUYING: Buying = { pix: false, safe: false }
+export const DEFAULT_BUYING: Buying = { pix: false, safe: false, work: false }
 
 export function readBuying(params: URLSearchParams): Buying {
-  return { pix: params.get('pagar') === 'pix', safe: params.get('modo') === 'seguro' }
+  return { pix: params.get('pagar') === 'pix', safe: params.get('modo') === 'seguro', work: params.get('uso') === 'trabalho' }
 }
 
-export function buyingParams(buying: Buying): Record<'pagar' | 'modo', string | null> {
-  return { pagar: buying.pix ? 'pix' : null, modo: buying.safe ? 'seguro' : null }
+export function buyingParams(buying: Buying): Record<'pagar' | 'modo' | 'uso', string | null> {
+  return { pagar: buying.pix ? 'pix' : null, modo: buying.safe ? 'seguro' : null, uso: buying.work ? 'trabalho' : null }
 }
 
 /** Caminho de `/montar/orcamento` com orçamento, peças fixadas e peças já tenho opcionais. */

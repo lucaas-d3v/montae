@@ -46,6 +46,14 @@ string_enum!(Platform {
 });
 
 string_enum!(
+    /// Para que é o PC. Muda só quais montagens viram destaque, nunca o que pode ser recomendado.
+    Usage {
+        Games => "games",
+        Work => "work",
+    }
+);
+
+string_enum!(
     /// Moedas suportadas. Só BRL é usada pelo produto; as demais preservam a moeda original de um
     /// registro de preço. Nunca há conversão.
     Currency {

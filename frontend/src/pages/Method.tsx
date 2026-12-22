@@ -32,6 +32,7 @@ export function Component() {
 
         <h2 id="desempenho">A nota de desempenho</h2>
         <p>A nota soma placa de vídeo (60%), processador (20%), memória RAM (12%) e SSD (8%). Ela serve para comparar os PCs entre si, pensando em jogos e uso geral.</p>
+        <p>Se você escolher <strong>Estudo e trabalho</strong>, a placa de vídeo não conta: a nota soma processador (60%), memória RAM (24%) e SSD (16%). Uma placa só entra quando o processador precisa dela para ter imagem. Quem edita vídeo ou trabalha com 3D deve usar Jogos, porque esses programas usam a placa.</p>
         <p>A classificação de cada processador e placa de vídeo é uma avaliação nossa, feita a partir das fichas e de análises publicadas. Não é um teste nosso nem uma previsão de quadros por segundo. Para edição de vídeo ou servidor, a melhor escolha pode ser outra.</p>
 
         <h2 id="compatibilidade">O que conferimos entre as peças</h2>

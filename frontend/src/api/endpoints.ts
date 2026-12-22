@@ -62,11 +62,13 @@ export function recommendKey(params: RecommendParams): string {
     (params.ownedComponentIds ?? []).join(','),
     params.buying?.pix ? 'pix' : '',
     params.buying?.safe ? 'seguro' : '',
+    params.buying?.work ? 'trabalho' : '',
   ].join('|')
 }
 
 export function postRecommend(params: RecommendParams, signal?: AbortSignal): Promise<MountRecommendResponse> {
   const body: MountRecommendRequest = { budget_cents: params.budgetCents, ...buyingBody(params.buying ?? DEFAULT_BUYING) }
+  if (params.buying?.work) body.usage = 'work'
   if (params.mustUseExisting && params.mustUseExisting.length > 0) body.must_use_existing = params.mustUseExisting
   if (params.ownedComponentIds && params.ownedComponentIds.length > 0) body.owned_component_ids = params.ownedComponentIds
   return request(PATHS.recommend, parseRecommendResponse, {

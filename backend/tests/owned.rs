@@ -708,7 +708,10 @@ fn picks_and_ordering_use_the_total_without_owned() {
     sorted.sort_unstable();
     assert_eq!(totals, sorted);
 
-    let picks = montador_backend::mounting::picks::choose(&recommended);
+    let picks = montador_backend::mounting::picks::choose(
+        &recommended,
+        montador_backend::domain::enums::Usage::Games,
+    );
     assert!(!picks.is_empty());
     for pick in &picks {
         let config = materialize(&catalog, pick.candidate, &request, NOW);

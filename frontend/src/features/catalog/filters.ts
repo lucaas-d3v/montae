@@ -1,4 +1,4 @@
-import type { ComponentOut, ComponentType, Platform } from '../../api/dto'
+import { BUILD_STATUSES, type BuildStatus, type ComponentOut, type ComponentType, type Platform } from '../../api/dto'
 import { PLATFORM_LABELS, specValue } from '../../lib/labels'
 import { comparablePriceCents, componentPrice } from './price'
 
@@ -72,19 +72,36 @@ const vram: Facet = { param: 'vram', label: 'Memória de vídeo', values: spec('
 const wattage: Facet = { param: 'potencia', label: 'Potência', values: spec('wattage'), format: unitFormat('wattage'), numeric: true }
 const efficiency: Facet = { param: 'eficiencia', label: 'Eficiência', values: spec('efficiency') }
 
+/** Como cada situação aparece na URL e no filtro. */
+const STATUS_FILTER: Record<BuildStatus, { value: string; label: string }> = {
+  ready: { value: 'prontas', label: 'Entram num PC conferido' },
+  kit_only: { value: 'kit', label: 'Só em kit' },
+  unconfirmed: { value: 'sem-confirmacao', label: 'Sem PC confirmado' },
+  unavailable: { value: 'sem-oferta', label: 'Sem oferta agora' },
+}
+export const STATUS_PARAM = 'situacao'
+export const READY_FILTER = STATUS_FILTER.ready.value
+
+const buildStatus: Facet = {
+  param: STATUS_PARAM,
+  label: 'Situação',
+  values: (component) => (component.build_status ? [STATUS_FILTER[component.build_status].value] : []),
+  format: (value) => Object.values(STATUS_FILTER).find((status) => status.value === value)?.label ?? value,
+}
+
 export type CatalogCategory = ComponentType | 'all'
 
 export const FACETS: Record<CatalogCategory, readonly Facet[]> = {
-  all: [brand],
-  cpu: [socket, platform, cores, supportedMemory, brand],
-  motherboard: [socket, platform, chipset, memoryType, formFactor, brand],
-  ram: [memoryType, capacity, speed, ecc, brand],
-  storage: [storageInterface, capacity, formFactor, brand],
-  gpu: [vram, storageInterface, brand],
-  cooler: [brand],
-  case: [formFactor, brand],
-  psu: [wattage, efficiency, brand],
-  other: [brand],
+  all: [brand, buildStatus],
+  cpu: [socket, platform, cores, supportedMemory, brand, buildStatus],
+  motherboard: [socket, platform, chipset, memoryType, formFactor, brand, buildStatus],
+  ram: [memoryType, capacity, speed, ecc, brand, buildStatus],
+  storage: [storageInterface, capacity, formFactor, brand, buildStatus],
+  gpu: [vram, storageInterface, brand, buildStatus],
+  cooler: [brand, buildStatus],
+  case: [formFactor, brand, buildStatus],
+  psu: [wattage, efficiency, brand, buildStatus],
+  other: [brand, buildStatus],
 }
 
 export interface FacetOption {
@@ -117,7 +134,7 @@ export const SORT_OPTIONS = ['', 'nome', 'preco_asc', 'preco_desc'] as const
 export type SortOption = (typeof SORT_OPTIONS)[number]
 
 export const SORT_LABELS: Record<SortOption, string> = {
-  '': 'Ordem do catálogo',
+  '': 'Conferidas e mais baratas',
   nome: 'Nome (A–Z)',
   preco_asc: 'Preço crescente',
   preco_desc: 'Preço decrescente',
@@ -156,23 +173,29 @@ function matchesPrice(component: ComponentOut, price: PriceFilter): boolean {
   return true
 }
 
-/** Sem preço fica sempre depois dos preços conhecidos, nos dois sentidos, em ordem de nome. */
+/** Quanto a peça ajuda quem vai montar hoje, pelo que a API diz. Sem essa informação, por último. */
+function usefulness({ build_status: status }: ComponentOut): number {
+  return status === null ? BUILD_STATUSES.length : BUILD_STATUSES.indexOf(status)
+}
+
+/**
+ * A ordem padrão começa pelo que dá para montar hoje e segue com só em kit, sem confirmação e sem oferta, cada grupo
+ * do mais barato ao mais caro. Sem preço fica sempre depois dos preços conhecidos, nos dois sentidos, em ordem de nome.
+ */
 export function sortComponents(components: readonly ComponentOut[], sort: SortOption): ComponentOut[] {
   const byName = (a: ComponentOut, b: ComponentOut) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true })
   const list = [...components]
   if (sort === 'nome') return list.sort(byName)
-  if (sort === 'preco_asc' || sort === 'preco_desc') {
-    const direction = sort === 'preco_asc' ? 1 : -1
-    return list.sort((a, b) => {
-      const priceA = comparablePriceCents(a)
-      const priceB = comparablePriceCents(b)
-      if (priceA === null && priceB === null) return byName(a, b)
-      if (priceA === null) return 1
-      if (priceB === null) return -1
-      return (priceA - priceB) * direction || byName(a, b)
-    })
+  const direction = sort === 'preco_desc' ? -1 : 1
+  const byPrice = (a: ComponentOut, b: ComponentOut) => {
+    const priceA = comparablePriceCents(a)
+    const priceB = comparablePriceCents(b)
+    if (priceA === null && priceB === null) return byName(a, b)
+    if (priceA === null) return 1
+    if (priceB === null) return -1
+    return (priceA - priceB) * direction || byName(a, b)
   }
-  return list
+  return list.sort(sort === '' ? (a, b) => usefulness(a) - usefulness(b) || byPrice(a, b) : byPrice)
 }
 
 export function applyCatalogQuery(components: readonly ComponentOut[], query: CatalogQuery): ComponentOut[] {

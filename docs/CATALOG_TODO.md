@@ -21,7 +21,7 @@ foi inventado: o que não pôde ser conferido ficou fora do catálogo ativo.
    "Preço visto em 20/12, confira na loja". Depois de 30 dias (a partir de 2027-01-19) ficam `stale` e o motor para de recomendar.
    Sete preços são de campanhas que terminam em 28/12/2026 ou 31/12/2026, e um de campanha até 31/12/2027 (a nota de
    cada registro diz qual).
-2. **9 preços indisponíveis na observação** (`in_stock: false`): `mb-machinist-mr9a-pro`,
+2. **8 preços indisponíveis na observação** (`in_stock: false`):
    `ram-sgmax-sgm8gl2666l21d`, `ram-kingston-kvr32n22s8-8`, `ssd-sgmax-sgm480st`, `psu-msi-mag-a600dn`,
    `psu-gigabyte-p650g-pg5`, `ssd-prodrive-prosata301-240g`, `case-zalman-zm-t2-plus` e `gpu-rx550-4gb`.
 3. **Radeon RX 6600:** não havia anúncio em estoque no KaBuM! em 2026-12-20 (só RX 580 e RX 7600). A ficha oficial já
@@ -46,10 +46,13 @@ foi inventado: o que não pôde ser conferido ficou fora do catálogo ativo.
 
 ## Arquivo
 
-`data/catalog-archive.json` guarda 133 componentes (104 CPUs, 8 placas-mãe, 6 SSDs, 6 memórias, 3 fontes, 3 gabinetes,
+`data/catalog-archive.json` guarda 135 componentes (104 CPUs, 10 placas-mãe, 6 SSDs, 6 memórias, 3 fontes, 3 gabinetes,
 2 GPUs e 1 cooler) e 1 preço histórico, o de `case-husky-dome-100` (observado em 2026-11-01). Seis peças foram para lá em
 2026-12-22 porque só tinham oferta da Amazon: dois Xeon E5 (2620 v3 e 2637 v4), três placas X99 e uma memória ECC de
-16 GB. O motor nunca recomendava nenhuma delas. Para
+16 GB. O motor nunca recomendava nenhuma delas. No mesmo dia foram mais duas placas X99 que, além de
+não ter lista de processadores (B19), tinham outro impedimento: a `mb-machinist-mr9a-pro`, esgotada a R$ 897,00 e sem o
+tamanho da placa, e a `mb-aitek-delta-x99`, com ficha contraditória e sem página de fabricante para tirar a dúvida. As
+outras placas X99 ficaram: basta a lista de processadores, ou a página do fabricante no caso da Machinist PR9. Para
 reativar uma peça, mova o componente para `data/catalog.json` com um preço verificado e rode `make test`: o teste de
 curadoria rejeita componente ativo sem preço e CPU ou placa-mãe com plataforma `unknown`.
 

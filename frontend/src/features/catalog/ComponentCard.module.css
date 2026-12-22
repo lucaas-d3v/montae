@@ -33,6 +33,15 @@
   text-decoration: underline;
 }
 
+.quiet .name {
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+
+.quiet .name a:not(:hover) {
+  color: var(--color-text-secondary);
+}
+
 .specs {
   display: flex;
   flex-wrap: wrap;
@@ -57,7 +66,8 @@
   color: var(--color-text-secondary);
 }
 
-.conflict {
+.conflict,
+.unconfirmed {
   margin-top: var(--space-2);
 }
 

@@ -3,6 +3,7 @@
  * geram `GuardError` com o caminho do campo; campos extras são ignorados.
  */
 import {
+  BUILD_STATUSES,
   SELLERS,
   CATALOG_STATES,
   COMPAT_STATUSES,
@@ -152,6 +153,7 @@ const currency = enumOf(CURRENCIES)
 const optOrigin = optEnumOf(OFFER_ORIGINS)
 const optFreshness = optEnumOf(PRICE_FRESHNESS)
 const optCurrency = optEnumOf(CURRENCIES)
+const optBuildStatus = optEnumOf(BUILD_STATUSES)
 const compatStatus = enumOf(COMPAT_STATUSES)
 const optCompatStatus = optEnumOf(COMPAT_STATUSES)
 const psuAdequacy = enumOf(PSU_ADEQUACIES)
@@ -218,6 +220,7 @@ export function parseComponent(value: unknown, path = 'component'): ComponentOut
     included_cooler: parseIncludedCooler(o['included_cooler'], `${path}.included_cooler`),
     pair_of: optStr(o, 'pair_of', path),
     kit_ids: optStrArray(o, 'kit_ids', path),
+    build_status: optBuildStatus(o, 'build_status', path),
     price_id: optStr(o, 'price_id', path),
     pix_price_id: optStr(o, 'pix_price_id', path),
     store_price_id: optStr(o, 'store_price_id', path),

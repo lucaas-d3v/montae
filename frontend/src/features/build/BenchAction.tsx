@@ -1,6 +1,7 @@
 import type { ComponentOut } from '../../api/dto'
 import { Button, type ButtonProps } from '../../components/ui/Button'
 import { slotOf } from '../../lib/ids'
+import { unconfirmedNoteId } from '../catalog/buildStatus'
 import { useBuildDispatch, useSlotComponentId } from './useBuild'
 
 interface BenchActionProps {
@@ -32,6 +33,7 @@ function BenchActionButton({ component, slot, size }: BenchActionProps & { slot:
       size={size}
       variant={replacing || size === 'sm' ? 'secondary' : 'primary'}
       icon="plus"
+      aria-describedby={unconfirmedNoteId(component)}
       aria-label={`${replacing ? 'Substituir na bancada' : 'Adicionar à bancada'}: ${component.short_name}`}
       onClick={() => dispatch({ type: 'setSlot', slot, componentId: component.id, name: component.short_name })}
     >

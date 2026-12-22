@@ -8,14 +8,15 @@ use crate::catalog::{Catalog, PriceReport, PriceState};
 use crate::domain::compat::RuleCheck;
 use crate::domain::component::{Component, CpuSupport, IncludedCooler, Specs, UnverifiedGpuLength};
 use crate::domain::enums::{
-    CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, OfferOrigin, Platform,
-    PriceFreshness, PsuAdequacy, RecommendationStatus, SoldBy,
+    BuildStatus, CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, OfferOrigin,
+    Platform, PriceFreshness, PsuAdequacy, RecommendationStatus, SoldBy,
 };
 use crate::domain::kit::Kit;
 use crate::domain::mount::Buying;
 use crate::domain::power::PowerAssessment;
 use crate::domain::price::{PriceRecord, parse_utc_micros};
 use crate::mounting::build::BuildConfig;
+use crate::mounting::generator::build_status;
 use crate::mounting::picks::PickKind;
 
 #[derive(Serialize)]
@@ -124,6 +125,8 @@ pub struct ComponentOut<'a> {
     pair_of: Option<&'a str>,
     /// Kits do catálogo que trazem esta peça.
     kit_ids: Vec<&'a str>,
+    /// O que dá para fazer hoje com a peça; `null` dentro de uma montagem.
+    build_status: Option<BuildStatus>,
     /// Id da oferta em destaque, para `/r/{price_id}`.
     price_id: Option<&'a str>,
     /// A oferta que o motor usa quando a pessoa paga no PIX; pode ser de outra loja.
@@ -166,6 +169,7 @@ impl<'a> ComponentOut<'a> {
             included_cooler: component.included_cooler.as_ref(),
             pair_of: component.pair_of.as_deref(),
             kit_ids: Vec::new(),
+            build_status: None,
             price_id: None,
             pix_price_id: None,
             store_price_id: None,
@@ -204,6 +208,7 @@ impl<'a> ComponentOut<'a> {
             .filter(|kit| kit.contains(&component.id))
             .map(|kit| kit.id.as_str())
             .collect();
+        out.build_status = Some(build_status(catalog, component, now_utc_micros));
         let selected = catalog
             .price_for(&component.id, Currency::Brl, now_utc_micros)
             .or_else(|| catalog.prices_of(&component.id).next());

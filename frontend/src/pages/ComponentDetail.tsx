@@ -12,6 +12,7 @@ import { CatalogGate } from '../features/catalog/CatalogGate'
 import { ComponentImage } from '../features/catalog/ComponentImage'
 import { OfferList } from '../features/catalog/OfferList'
 import { SpecList } from '../features/catalog/SpecList'
+import { UnconfirmedNote } from '../features/catalog/UnconfirmedNote'
 import { CATEGORY_LABELS, CATEGORY_PLURAL, PLATFORM_LABELS } from '../lib/labels'
 import { recommendPath } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
@@ -37,9 +38,10 @@ function Detail({ component, catalogById, kits }: { component: ComponentOut; cat
             {component.socket ? <Badge>{component.socket}</Badge> : null}
             {component.platform === 'unknown' ? null : <Badge>{PLATFORM_LABELS[component.platform]}</Badge>}
           </div>
+          <UnconfirmedNote component={component} />
           <div className={styles.action}>
             <BenchAction component={component} size="md" />
-            {component.component_type !== 'other' && component.spec_conflicts.length === 0 ? <ButtonLink to={recommendPath(null, [component.id])}>Montar um PC com esta peça</ButtonLink> : null}
+            {component.build_status === 'ready' || component.build_status === 'kit_only' ? <ButtonLink to={recommendPath(null, [component.id])}>Montar um PC com esta peça</ButtonLink> : null}
           </div>
         </div>
       </header>

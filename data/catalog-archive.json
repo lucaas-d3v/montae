@@ -2819,6 +2819,51 @@
       "image_url": "/img/products/ram-ecc-reg-16gb-ddr4-2133.jpg",
       "image_source_url": null,
       "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "mb-machinist-mr9a-pro",
+      "component_type": "motherboard",
+      "name": "Placa Mãe E5-MR9A Pro Machinist Intel Xeon V3 e V4",
+      "short_name": "Machinist MR9A Pro",
+      "brand": "Machinist",
+      "platform": "intel_x99",
+      "socket": "LGA2011-3",
+      "specs": {
+        "chipset": "B85/C226/Q87",
+        "ram_type": "DDR4",
+        "ram_slots": "4",
+        "max_ram_gb": "128",
+        "memory_channels": "4",
+        "m2_slots": "2"
+      },
+      "notes": "Descrição informa 4 slots DDR4, até 128 GB, suporte a Xeon E5 v3/v4 e chipset B85/C226/Q87. Aceita memória desktop e de servidor, mas não detalha suporte a ECC registrada.",
+      "image_url": "/img/products/mb-machinist-mr9a-pro.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/918732/placa-mae-e5-mr9a-pro-machinist-intel-xeon-v3-e-v4",
+      "image_verified_at": "2026-10-27"
+    },
+    {
+      "id": "mb-aitek-delta-x99",
+      "component_type": "motherboard",
+      "name": "Placa Mãe X99 LGA 2011-3 DDR4 Xeon Micro-ATX Slot M.2 Eficiente",
+      "short_name": "Aitek Delta X99",
+      "brand": "Aitek",
+      "platform": "intel_x99",
+      "socket": "LGA2011-3",
+      "specs": {
+        "chipset": "Intel H81",
+        "ram_type": "DDR4",
+        "max_ram_gb": "64",
+        "memory_channels": "2",
+        "form_factor": "Micro-ATX",
+        "m2_slots": "1"
+      },
+      "notes": "Descrição informa até 64 GB DDR4, Micro-ATX, chipset H81 e suporte a Xeon E5 v3/v4. As especificações dizem 2 slots de memória, mas o FAQ diz 4; os slots não foram registrados por conflito.",
+      "spec_conflicts": [
+        "Especificações dizem 2 slots de memória, mas o FAQ diz 4; ram_slots não foi registrado."
+      ],
+      "image_url": "/img/products/mb-aitek-delta-x99.jpg",
+      "image_source_url": "https://www.kabum.com.br/produto/1074822/placa-mae-x99-lga-2011-3-ddr4-xeon-micro-atx-slot-m-2-eficiente",
+      "image_verified_at": "2026-10-27"
     }
   ],
   "prices": [

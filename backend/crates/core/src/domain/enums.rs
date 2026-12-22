@@ -151,6 +151,21 @@ string_enum!(RecommendationStatus {
     Review => "review",
 });
 
+string_enum!(
+    /// O que dá para fazer hoje com uma peça do catálogo, pelas mesmas regras da recomendação.
+    ///
+    /// `Ready`: à venda avulsa e entra em pelo menos uma montagem recomendada com tudo confirmado. `KitOnly`:
+    /// só entra em montagem recomendada comprada num kit, que pode ter risco. `Unconfirmed`: está à venda, mas
+    /// nenhuma montagem com ela pode ser recomendada.
+    /// `Unavailable`: nenhuma oferta em estoque e dentro da validade, nem avulsa nem em kit.
+    BuildStatus {
+        Ready => "ready",
+        KitOnly => "kit_only",
+        Unconfirmed => "unconfirmed",
+        Unavailable => "unavailable",
+    }
+);
+
 string_enum!(PowerValueBasis {
     Published => "published",
     ModelEstimate => "model_estimate",

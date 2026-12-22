@@ -424,6 +424,22 @@ describe('Catálogo', () => {
     expect(screen.getByText(/peças encontradas/).textContent).toContain(String(catalogFixture.components.length))
   })
 
+  it('abre pelos processadores que dá para usar, e o Xeon sem placa confirmada vem depois, com aviso ligado ao botão', async () => {
+    stubApi()
+    renderRoute(<CatalogPage />, { path: '/catalogo', route: '/catalogo?tipo=cpu' })
+    await screen.findByRole('tab', { name: /Processadores/ })
+    const cards = screen.getAllByRole('article')
+    expect(within(cards[0] as HTMLElement).getByRole('link').textContent).toBe('Ryzen 3 3200G')
+    expect(cards.map((card) => card.textContent?.includes('Sem PC confirmado')).indexOf(true)).toBe(cards.length - 1)
+    expect(screen.getByRole('status').textContent).toBe('9 peças encontradas, 5 entram num PC conferido')
+    const describedText = (name: RegExp) => {
+      const id = screen.getByRole('button', { name }).getAttribute('aria-describedby')
+      return id === null ? null : document.getElementById(id)?.textContent
+    }
+    expect(describedText(/Adicionar à bancada: Xeon E5-2650 v4/)).toContain('Ainda não confirmamos nenhum PC que funcione com ela')
+    expect(describedText(/Adicionar à bancada: Ryzen 3 3200G/)).toBeNull()
+  })
+
   it('oferece só categorias presentes nos dados', async () => {
     const { components, catalog, explanation } = catalogFixture
     stubApi({ catalog: () => jsonResponse({ components: components.filter((component) => component.component_type === 'gpu'), catalog, explanation }) })
@@ -585,6 +601,11 @@ describe('Detalhe do componente', () => {
     stubApi({ options: () => jsonResponse({ component_type: 'motherboard', options: [] }) })
     renderRoute(<ComponentDetailPage />, { path: '/catalogo/:id', route: '/catalogo/cpu-intel-xeon-e5-2650-v4' })
     expect(await screen.findByText(/Nenhuma placa-mãe do catálogo tem suporte confirmado/)).toBeTruthy()
+    // O aviso vem antes do botão, e não há atalho para uma montagem que não existe.
+    const warning = screen.getByText(/Ainda não confirmamos nenhum PC que funcione com ela/)
+    const add = screen.getByRole('button', { name: /^Adicionar à bancada/ })
+    expect(warning.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'Montar um PC com esta peça' })).toBeNull()
   })
 
   const route = (id: string) => ({ path: '/catalogo/:id', route: `/catalogo/${id}` })
@@ -691,10 +712,21 @@ describe('Início e Como funciona', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'O melhor PC que cabe no seu bolso' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Montar meu PC' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Monte a partir dela' }).getAttribute('href')).toBe('/montar/pecas')
-    const cpuCount = catalogFixture.components.filter((component) => component.component_type === 'cpu').length
+    // Só conta o que dá para comprar e usar, e o link abre exatamente essas peças.
+    const cpus = catalogFixture.components.filter((component) => component.component_type === 'cpu')
+    const ready = cpus.filter((component) => component.build_status === 'ready').length
+    expect(ready).toBeLessThan(cpus.length)
     const strip = await screen.findByRole('link', { name: /Processadores/ })
-    expect(strip.textContent).toContain(String(cpuCount))
-    expect(strip.getAttribute('href')).toBe('/catalogo?tipo=cpu')
+    expect(strip.textContent).toBe(`Processadores (${ready})`)
+    expect(strip.getAttribute('href')).toBe('/catalogo?tipo=cpu&situacao=prontas')
+  })
+
+  it('o link do início abre a lista com a mesma quantidade que ele promete', async () => {
+    stubApi()
+    renderRoute(<CatalogPage />, { path: '/catalogo', route: '/catalogo?tipo=cpu&situacao=prontas' })
+    const ready = catalogFixture.components.filter((component) => component.component_type === 'cpu' && component.build_status === 'ready').length
+    expect(await screen.findAllByRole('article')).toHaveLength(ready)
+    expect(screen.getByRole('status').textContent).toBe(`${ready} peças encontradas`)
   })
 
   it('o exemplo do início pede o modo Seguro, e o link abre o mesmo PC', async () => {

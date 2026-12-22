@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { biosNotice, lengthNotice, pairNotice } from './notices'
+import { biosNotice, lengthNotice, pairNotice, pairingNotice } from './notices'
 
 describe('avisos antes de comprar', () => {
   it('sem exigência, não avisa', () => {
     expect(biosNotice(null)).toBeNull()
     expect(biosNotice({ min_bios: null, bios_unlisted: false })).toBeNull()
     expect(lengthNotice(null, 'RX 580', 'Edge')).toBeNull()
+  })
+
+  it('avisa quando a placa de vídeo passa do processador, sem chamar de erro', () => {
+    expect(pairingNotice(false, 'RTX 5060', 'Ryzen 3 3200G')).toBeNull()
+    expect(pairingNotice(true, 'RTX 5060', 'Ryzen 3 3200G')).toMatch(/O PC funciona, .* economize na placa de vídeo\.$/)
+    expect(pairingNotice(true, 'RTX 5060', 'Ryzen 3 3200G', true)).toMatch(/a sua RTX 5060 em jogos\. .*processador mais forte\.$/)
   })
 
   it('avisa quando ninguém publica a BIOS', () => {

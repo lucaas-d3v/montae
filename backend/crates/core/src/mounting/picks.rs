@@ -54,6 +54,15 @@ const BALANCED_MIN_STORAGE_GB: u32 = 480;
 /// soma pontos: senão, uma placa cara compensaria um processador que a segura (`docs/DESEMPENHO.md`).
 const GPU_LEVELS_ABOVE_CPU: u32 = 4;
 
+/// A placa de vídeo passa do limite do processador, então parte do que ela custa não vira desempenho.
+/// `false` sem classificação de alguma das duas: não há o que afirmar.
+pub(super) fn gpu_outpaces_cpu(cpu: &Component, gpu: &Component) -> bool {
+    match (cpu.performance_tier, gpu.performance_tier) {
+        (Some(cpu), Some(gpu)) => u32::from(gpu) > u32::from(cpu) + GPU_LEVELS_ABOVE_CPU,
+        _ => false,
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PickKind {

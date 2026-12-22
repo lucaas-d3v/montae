@@ -352,6 +352,8 @@ export interface MountCheckResponse {
   /** `null` sem dado para o par processador e placa-mãe, ou em backend antigo. */
   cpu_support: CpuSupport | null
   gpu_length_unverified: UnverifiedGpuLength | null
+  /** A placa de vídeo passa do que o processador acompanha. */
+  gpu_outpaces_cpu: boolean
   missing_component_types: ComponentType[]
   /** Só vem com a montagem completa ou quando a fonte já é insuficiente. */
   psu_assessment: PowerAssessment | null

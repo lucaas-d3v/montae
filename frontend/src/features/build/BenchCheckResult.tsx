@@ -3,7 +3,7 @@ import type { ComponentOut } from '../../api/dto'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { CATEGORY_LABELS, inSentence } from '../../lib/labels'
-import { biosNotice, lengthNotice, pairNotice } from '../../lib/notices'
+import { biosNotice, lengthNotice, pairNotice, pairingNotice } from '../../lib/notices'
 import type { Slot } from '../../lib/ids'
 import type { BuildSlots } from './buildReducer'
 import { benchVerdict } from './benchVerdict'
@@ -43,6 +43,7 @@ export function BenchCheckResult({ check, byId, parts, owned }: { check: BenchCh
   const name = (slot: Slot) => byId.get(parts[slot] ?? '')?.short_name ?? inSentence(CATEGORY_LABELS[slot])
   const notices = [
     biosNotice(data.cpu_support, owned.includes('motherboard')),
+    pairingNotice(data.gpu_outpaces_cpu, name('gpu'), name('cpu'), owned.includes('gpu')),
     pairNotice(Boolean(byId.get(parts.ram ?? '')?.pair_of), owned.includes('ram')),
     lengthNotice(data.gpu_length_unverified, name('gpu'), name('case'), owned.includes('gpu')),
   ].filter((notice): notice is string => notice !== null)

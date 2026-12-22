@@ -33,3 +33,11 @@ export function lengthNotice(limit: { max_length_mm: number | null } | null, gpu
     ? `${ask} Não achamos quanto espaço o gabinete ${caseName} tem para ela.`
     : `${ask} ${gpuOwned ? 'O' : 'A loja não informa, e o'} gabinete ${caseName} aceita placa de até ${limit.max_length_mm} mm.`
 }
+
+/** Aviso de placa de vídeo além do que o processador acompanha. Não é erro: o PC funciona. */
+export function pairingNotice(outpaces: boolean, gpuName: string, cpuName: string, gpuOwned = false): string | null {
+  if (!outpaces) return null
+  return gpuOwned
+    ? `Pela nossa nota de desempenho, o ${cpuName} não acompanha a sua ${gpuName} em jogos. O PC funciona, mas ela rende mais com um processador mais forte.`
+    : `Pela nossa nota de desempenho, o ${cpuName} não acompanha a ${gpuName} em jogos. O PC funciona, mas parte do que você paga na placa não vira desempenho. Escolha um processador mais forte ou economize na placa de vídeo.`
+}

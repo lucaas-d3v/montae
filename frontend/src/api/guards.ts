@@ -383,6 +383,7 @@ export function parseCheckResponse(value: unknown): MountCheckResponse {
     config: o['config'] === null || o['config'] === undefined ? null : parseBuildConfig(o['config'], `${path}.config`),
     cpu_support: parseCpuSupport(o['cpu_support'], `${path}.cpu_support`),
     gpu_length_unverified: parseUnverifiedLength(o['gpu_length_unverified'], `${path}.gpu_length_unverified`),
+    gpu_outpaces_cpu: bool(o, 'gpu_outpaces_cpu', path),
     missing_component_types: componentTypes(o, 'missing_component_types', path),
     psu_assessment: psu === null || psu === undefined ? null : parsePowerAssessment(psu, `${path}.psu_assessment`),
     spec_conflict_component_ids: strArray(o, 'spec_conflict_component_ids', path),

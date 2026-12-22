@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 
 use super::build::BuildConfig;
 use super::generator::{materialize, search_at, unverified_length};
+use super::picks::gpu_outpaces_cpu;
 use crate::catalog::Catalog;
 use crate::compatibility::power::evaluate_psu_adequacy;
 use crate::compatibility::rules::{
@@ -47,6 +48,8 @@ pub struct BenchAssessment<'a> {
     pub cpu_support: Option<&'a CpuSupport>,
     /// Placa de vídeo e gabinete escolhidos, sem medida para conferir.
     pub gpu_length_unverified: Option<UnverifiedGpuLength>,
+    /// A placa de vídeo escolhida rende menos do que poderia com o processador escolhido.
+    pub gpu_outpaces_cpu: bool,
 }
 
 /// Uma peça por categoria.
@@ -235,6 +238,10 @@ pub fn assess<'a>(
         psu_assessment,
         spec_conflict_component_ids,
         gpu_length_unverified: unverified_length(bench.gpu_fit()),
+        gpu_outpaces_cpu: bench
+            .cpu
+            .zip(bench.gpu)
+            .is_some_and(|(cpu, gpu)| gpu_outpaces_cpu(cpu, gpu)),
         cpu_support: bench
             .motherboard
             .zip(bench.cpu)

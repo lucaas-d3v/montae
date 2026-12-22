@@ -35,6 +35,7 @@ def queue(catalog, include_all):
     # Dois pentes usam a oferta de um: o id do guia termina em "-x2".
     used = {part["priceId"].removesuffix("-x2") for budget in guides["budgets"] for part in budget["build"]["parts"]}
     names = {component["id"]: component["short_name"] for component in catalog["components"] if "pair_of" not in component}
+    names.update({kit["id"]: f"Kit: {kit['name']}" for kit in catalog.get("kits", [])})
     rows = [(price, names[price["component_id"]], price["id"] in used) for price in catalog["prices"]]
     return sorted((row for row in rows if include_all or row[2]), key=lambda row: (not row[2], expires(row[0])))
 

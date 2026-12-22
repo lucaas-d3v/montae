@@ -11,7 +11,7 @@ import { DEFAULT_BUYING, type Buying } from '../../lib/url'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { importText, priceNotice } from '../catalog/price'
 import { psuText } from './psuReason'
-import { configNotices, configSummary, listText, pixTotal, sellersText, sheetRows, storageGb, wholeReais, type SheetRow } from './pickSummary'
+import { configNotices, configSummary, kitCategories, listText, pixTotal, sellersText, sheetRows, storageGb, wholeReais, type SheetRow } from './pickSummary'
 import { configComponentIds } from './configHelpers'
 import { SwapOptions } from './SwapOptions'
 import styles from './PickSheet.module.css'
@@ -50,7 +50,7 @@ function PriceBar({ rows, totalCents }: { rows: readonly SheetRow[]; totalCents:
         ))}
       </div>
       <p className={styles.barText}>
-        De cada R$ 100, R$ {Math.round((largest.cents / totalCents) * 100)} vão {article(largest.category)} {inSentence(largest.category)}.
+        De cada R$ 100, R$ {Math.round((largest.cents / totalCents) * 100)} vão {largest.kit ? `no kit de ${kitCategories(rows)}` : `${article(largest.category)} ${inSentence(largest.category)}`}.
       </p>
     </div>
   )
@@ -74,29 +74,32 @@ interface RowProps {
   row: SheetRow
   sample: boolean
   cpuOwned: boolean
+  /** O que mais vem no kit, na linha que leva o preço dele. */
+  kitNote: string | null
   componentIds: readonly string[]
   catalogById: ReadonlyMap<string, ComponentOut>
   onSwap: ((component: ComponentOut) => void) | undefined
 }
 
-function Row({ row, sample, cpuOwned, componentIds, catalogById, onSwap }: RowProps) {
+function Row({ row, sample, cpuOwned, kitNote, componentIds, catalogById, onSwap }: RowProps) {
   const [swapping, setSwapping] = useState(false)
   const swapButton = useRef<HTMLButtonElement>(null)
   const optionsId = useId()
-  const canSwap = onSwap !== undefined && !sample && !row.boxed && !row.owned
+  const canSwap = onSwap !== undefined && !sample && !row.boxed && !row.owned && (row.kit === null || row.swapCents !== null)
   return (
     <li className={styles.row}>
       <span className={styles.category}>{row.category}</span>
       <span className={styles.name}>
         {sample || row.boxed ? row.name : <Link to={`/catalogo/${encodeURIComponent(row.id)}`}>{row.name}</Link>}
         {row.boxed && cpuOwned && !sample ? <span className={styles.rowNote}>Se o seu processador veio sem cooler, some um à parte</span> : null}
+        {kitNote ? <span className={styles.rowNote}>{kitNote}</span> : null}
         {rowNotes(row.entry, row.owned).map((note) => (
           <span key={note} className={styles.rowNote}>
             {note}
           </span>
         ))}
       </span>
-      <span className={`${styles.price} num`}>{row.boxed ? 'Vem na caixa' : row.owned ? 'Você já tem' : row.cents !== null ? formatBRL(row.cents) : 'Sem preço'}</span>
+      <span className={`${styles.price} num`}>{row.boxed ? 'Vem na caixa' : row.kit === 'part' ? 'Vem no kit' : row.owned ? 'Você já tem' : row.cents !== null ? formatBRL(row.cents) : 'Sem preço'}</span>
       {sample ? null : (
         <span className={styles.store}>
           {canSwap ? (
@@ -135,7 +138,7 @@ function Row({ row, sample, cpuOwned, componentIds, catalogById, onSwap }: RowPr
 /** A montagem como um orçamento de loja impresso em formulário contínuo. */
 export function PickSheet({ title, config, budgetCents, catalogById, headingLevel = 2, sample = false, buying = DEFAULT_BUYING, onEdit, onSwap }: PickSheetProps) {
   const [copied, setCopied] = useState<string | null>(null)
-  const rows = sheetRows(config, catalogById)
+  const rows = sheetRows(config, catalogById, buying.pix)
   const total = config.total_price_cents
   const pix = pixTotal(rows)
   const sellers = sellersText(rows)
@@ -145,6 +148,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
   const Subheading = headingLevel === 2 ? 'h3' : 'h4'
   const power = config.psu_assessment
   const notices = sample ? [] : configNotices(config)
+  const risks = sample ? [] : (config.kit?.risks ?? [])
 
   const componentIds = configComponentIds(config)
   const swap = (row: SheetRow, component: ComponentOut) => {
@@ -183,9 +187,24 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
 
       <ul className={styles.rows}>
         {rows.map((row) => (
-          <Row key={row.category} row={row} sample={sample} cpuOwned={cpuOwned} componentIds={componentIds} catalogById={catalogById} onSwap={onSwap ? (component) => swap(row, component) : undefined} />
+          <Row key={row.category} row={row} sample={sample} cpuOwned={cpuOwned} kitNote={row.kit === 'lead' ? `Kit num anúncio só: ${kitCategories(rows)}` : null} componentIds={componentIds} catalogById={catalogById} onSwap={onSwap ? (component) => swap(row, component) : undefined} />
         ))}
       </ul>
+
+      {risks.length > 0 ? (
+        <section className={`${styles.notice} ${styles.risks}`}>
+          <Icon name="alert" size={18} />
+          <div>
+            <Subheading>Sai barato porque tem risco</Subheading>
+            <ul>
+              {risks.map((risk) => (
+                <li key={risk}>{risk}</li>
+              ))}
+            </ul>
+            <p>Se não quiser esse risco, monte no modo Seguro.</p>
+          </div>
+        </section>
+      ) : null}
 
       {notices.map((notice) => (
         <p key={notice} className={styles.notice}>
@@ -222,6 +241,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
           </section>
           <p className={styles.checks}>
             {config.compatibility === 'confirmed' ? 'As fichas das peças confirmam que elas funcionam juntas. ' : null}
+            {config.compatibility === 'unknown' && risks.length > 0 && config.recommendation_status === 'recommended' ? 'As fichas confirmam o resto, mas não o que está no aviso de risco. ' : null}
             {power.psu_watts !== null && power.required_watts > 0 && ENOUGH.includes(power.adequacy) ? psuText(power) : null}
           </p>
           {sellers ? <p className={`${styles.checks} ${styles.sellers}`}>{sellers}</p> : null}
@@ -231,7 +251,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
                 Editar na bancada
               </button>
             ) : null}
-            <button type="button" className={styles.secondary} onClick={() => void copy(listText(title, rows, total, window.location.href, notices, buying.pix), 'Lista copiada.')}>
+            <button type="button" className={styles.secondary} onClick={() => void copy(listText(title, rows, total, window.location.href, [...risks.map((risk) => `Risco: ${risk}`), ...notices], buying.pix), 'Lista copiada.')}>
               <Icon name="clipboard" size={16} /> Copiar lista
             </button>
             <button type="button" className={styles.secondary} onClick={() => void share()}>

@@ -29,7 +29,7 @@ Fica em `backend/crates/core/src/mounting/picks.rs` e vai de 0 a 100:
   de SSD.
 - **Melhor até R$ X:** a maior nota dentro do orçamento; em empate, o menor preço.
 
-Só entram montagens recomendadas. Uma opção só aparece se a nota for maior que a da anterior, então pode haver uma ou duas.
+Só entram montagens recomendadas, o que no modo Econômico inclui as de kit com risco avisado (`docs/API_CONTRACT.md`). Uma opção só aparece se a nota for maior que a da anterior, então pode haver uma ou duas.
 
 ## Próximo passo
 

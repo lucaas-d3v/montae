@@ -8,7 +8,7 @@
 use std::borrow::Cow;
 use std::collections::{BTreeMap, HashSet};
 
-use super::build::{BuildConfig, Eligibility, GenerationResult, Rejection};
+use super::build::{BuildConfig, Eligibility, GenerationResult, KitPurchase, Rejection};
 use super::ranking::RankKey;
 use crate::catalog::Catalog;
 use crate::compatibility::power::{
@@ -26,6 +26,7 @@ use crate::domain::enums::{
     CompatStatus, ComponentType, Currency, FinancialStatus, PriceFreshness, PsuAdequacy,
     RecommendationStatus,
 };
+use crate::domain::kit::Kit;
 use crate::domain::mount::{Buying, MountRequest};
 use crate::domain::power::{SAFETY_MARGIN_PERCENT, category_allowance_watts, margin_watts};
 use crate::domain::price::Money;
@@ -184,8 +185,12 @@ pub struct Selection<'a> {
 pub struct Candidate<'a> {
     pub id: String,
     pub selection: Selection<'a>,
+    /// O kit que traz parte das peças, quando ele sai mais barato que comprá-las avulsas.
+    pub kit: Option<&'a Kit>,
     pub key: RankKey,
     pub compatibility: CompatStatus,
+    /// Nada por confirmar, ou só o que os avisos do kit cobrem.
+    pub settled: bool,
     pub psu_adequacy: PsuAdequacy,
     pub financial_status: FinancialStatus,
     pub recommendation_status: RecommendationStatus,
@@ -273,12 +278,16 @@ struct Part<'a> {
     /// Preço atual na moeda pedida, estoque confirmado e nenhum conflito de especificação: a peça
     /// pode compor uma recomendação. Compatibilidade, fonte e orçamento dependem da combinação.
     recommendable: bool,
+    /// Sem oferta avulsa: só entra na montagem pelo kit que a traz.
+    only_in_kit: bool,
 }
 
 impl<'a> Part<'a> {
     fn new(
         catalog: &Catalog,
         component: &'a Component,
+        // De quem é a oferta: a própria peça ou o kit que a traz.
+        offer_of: &str,
         currency: Currency,
         now: i64,
         owned: bool,
@@ -290,7 +299,7 @@ impl<'a> Part<'a> {
             }
             PowerContribution::Missing => (0, true),
         };
-        let price = catalog.offer_for(&component.id, currency, buying, now);
+        let price = catalog.offer_for(offer_of, currency, buying, now);
         let stale = price.and_then(|price| catalog.price_freshness(price, now))
             == Some(PriceFreshness::Stale);
         let unavailable = price.is_some_and(|price| price.in_stock == Some(false));
@@ -315,8 +324,9 @@ impl<'a> Part<'a> {
             availability_unknown: !owned && availability_unknown,
             incomparable: !owned
                 && price.is_none()
-                && catalog.has_price_in_other_currency(&component.id, currency),
+                && catalog.has_price_in_other_currency(offer_of, currency),
             conflict,
+            only_in_kit: false,
             recommendable: if owned {
                 !conflict
             } else {
@@ -340,6 +350,7 @@ fn parts_of<'a>(
             Part::new(
                 catalog,
                 component,
+                &component.id,
                 currency,
                 now,
                 owned_ids.contains(component.id.as_str()),
@@ -441,8 +452,20 @@ impl Prefix {
     }
 }
 
+/// Um kit que esta pessoa pode comprar. O preço inteiro fica no processador, que é o primeiro da
+/// combinação; as outras peças dele custam zero, como as que a pessoa já tem.
+struct KitOption<'a> {
+    kit: &'a Kit,
+    cpu: Part<'a>,
+    /// Com a posição em `Space::motherboards`, `rams` e `coolers`.
+    motherboard: (usize, Part<'a>),
+    ram: Option<(usize, Part<'a>)>,
+    cooler: Option<(usize, Part<'a>)>,
+}
+
 /// Peças e verificações por par já calculadas; valem para todas as passagens.
 struct Space<'a> {
+    kits: Vec<KitOption<'a>>,
     cpus: Vec<Part<'a>>,
     motherboards: Vec<Part<'a>>,
     rams: Vec<Part<'a>>,
@@ -490,15 +513,31 @@ impl<'a> Space<'a> {
         owned_ids: &HashSet<&str>,
         buying: Buying,
     ) -> Self {
-        // Só com a própria loja, peça que ela não vende nem entra na busca. A fixada fica, sem preço.
-        let sold = |part: &Part<'_>| {
-            !buying.store_sold_only
-                || !part.price_missing
-                || pins.iter().any(|pin| pin.id == part.component.id)
-        };
+        // Peça que a pessoa já tem não volta a ser comprada dentro de um kit, e o modo seguro não leva
+        // kit com aviso.
+        let kits: Vec<&'a Kit> = catalog
+            .kits
+            .iter()
+            .filter(|kit| {
+                catalog.offer_for(&kit.id, currency, buying, now).is_some()
+                    && (kit.risks.is_empty() || !buying.store_sold_only)
+                    && !kit
+                        .component_ids
+                        .iter()
+                        .any(|id| owned_ids.contains(id.as_str()))
+            })
+            .collect();
         let parts = |component_type| {
             let mut parts = parts_of(catalog, component_type, currency, now, owned_ids, buying);
-            parts.retain(sold);
+            // Só com a própria loja, peça que ela não vende nem entra na busca. A fixada fica, sem preço.
+            parts.retain_mut(|part| {
+                let id = &part.component.id;
+                if !part.price_missing || pins.iter().any(|pin| pin.id == *id) {
+                    return true;
+                }
+                part.only_in_kit = kits.iter().any(|kit| kit.contains(id));
+                part.only_in_kit || !buying.store_sold_only
+            });
             parts
         };
         let mut cpus = parts(ComponentType::Cpu);
@@ -579,7 +618,41 @@ impl<'a> Space<'a> {
                     .collect()
             })
             .collect();
+        let kits = kits
+            .into_iter()
+            .filter_map(|kit| {
+                let find = |parts: &[Part<'a>]| {
+                    parts
+                        .iter()
+                        .enumerate()
+                        .find(|(_, part)| kit.contains(&part.component.id))
+                        .map(|(index, part)| (index, part.component))
+                };
+                // Já paga: vem no preço do kit.
+                let paid = |component: &'a Component| {
+                    Part::new(catalog, component, &kit.id, currency, now, true, buying)
+                };
+                let cpu = find(&cpus)?.1;
+                let (board_index, board) = find(&motherboards)?;
+                let ram = find(&rams);
+                let cooler = find(&coolers);
+                // Outra peça foi fixada no lugar de uma do kit.
+                if kit.component_ids.len()
+                    != 2 + usize::from(ram.is_some()) + usize::from(cooler.is_some())
+                {
+                    return None;
+                }
+                Some(KitOption {
+                    kit,
+                    cpu: Part::new(catalog, cpu, &kit.id, currency, now, false, buying),
+                    motherboard: (board_index, paid(board)),
+                    ram: ram.map(|(index, ram)| (index, paid(ram))),
+                    cooler: cooler.map(|(index, cooler)| (index, paid(cooler))),
+                })
+            })
+            .collect();
         Self {
+            kits,
             cpus,
             storages,
             gpus,
@@ -597,9 +670,20 @@ impl<'a> Space<'a> {
         }
     }
 
-    /// As opções de cooler de um processador. O que vem na caixa dispensa a compra; outro só entra se a
-    /// pessoa o fixou.
-    fn cooling_options<'s>(&'s self, cpu: &Component) -> Vec<Cooling<'s, 'a>> {
+    /// As opções de cooler de um processador. O do kit ou o que vem na caixa dispensa a compra; outro só
+    /// entra se a pessoa o fixou.
+    fn cooling_options<'s>(
+        &'s self,
+        cpu: &Component,
+        kit: Option<&'s KitOption<'a>>,
+    ) -> Vec<Cooling<'s, 'a>> {
+        if let Some((index, cooler)) = kit.and_then(|kit| kit.cooler.as_ref()) {
+            return vec![Cooling {
+                part: Some(cooler),
+                check: check_cooler(Some(cpu), Some(cooler.component)),
+                fits: Cow::Borrowed(&self.cooler_case_checks[*index]),
+            }];
+        }
         if let Some(included) = &cpu.included_cooler
             && !self.cooler_pinned
         {
@@ -616,6 +700,7 @@ impl<'a> Space<'a> {
         self.coolers
             .iter()
             .zip(&self.cooler_case_checks)
+            .filter(|(cooler, _)| !cooler.only_in_kit)
             .map(|(cooler, fits)| Cooling {
                 part: Some(cooler),
                 check: check_cooler(Some(cpu), Some(cooler.component)),
@@ -650,7 +735,44 @@ impl<'a> Space<'a> {
     #[allow(clippy::too_many_lines)]
     fn enumerate(&self, pass: Pass, budget_cents: u128, out: &mut Collector<'a>) -> bool {
         let limit = pass.limit(out.max_combos);
-        for cpu in self.cpus.iter().filter(|part| pass.admits(part)) {
+        let available = |parts: &'_ [Part<'a>]| -> Vec<usize> {
+            (0..parts.len())
+                .filter(|&index| !parts[index].only_in_kit)
+                .collect()
+        };
+        let (all_boards, all_rams) = (available(&self.motherboards), available(&self.rams));
+        let kits = self.kits.iter().map(|kit| (&kit.cpu, Some(kit)));
+        let loose = self.cpus.iter().filter(|part| !part.only_in_kit);
+        for (cpu, kit) in kits
+            .chain(loose.map(|part| (part, None)))
+            .filter(|(part, _)| pass.admits(part))
+        {
+            // Para a passagem, o que os avisos do kit cobrem vale como resolvido.
+            let settle = |check: &CompatResult| {
+                if kit.is_some_and(|kit| kit.kit.accepts(check.code)) {
+                    CompatStatus::Confirmed
+                } else {
+                    check.status
+                }
+            };
+            let boards: Vec<(usize, &Part<'a>)> = kit.map_or_else(
+                || {
+                    all_boards
+                        .iter()
+                        .map(|&index| (index, &self.motherboards[index]))
+                        .collect()
+                },
+                |kit| vec![(kit.motherboard.0, &kit.motherboard.1)],
+            );
+            let rams: Vec<(usize, &Part<'a>)> = kit.and_then(|kit| kit.ram.as_ref()).map_or_else(
+                || {
+                    all_rams
+                        .iter()
+                        .map(|&index| (index, &self.rams[index]))
+                        .collect()
+                },
+                |(index, ram)| vec![(*index, ram)],
+            );
             let cpu_prefix = Prefix::new(budget_cents).with(cpu);
             if cpu_prefix.pass > pass {
                 continue;
@@ -685,7 +807,7 @@ impl<'a> Space<'a> {
                         .map(Some)
                         .collect()
                 };
-            let coolings = self.cooling_options(cpu.component);
+            let coolings = self.cooling_options(cpu.component, kit);
             if coolings.is_empty() {
                 if pass == cpu_prefix.pass {
                     out.rejected.push(Rejection {
@@ -716,12 +838,7 @@ impl<'a> Space<'a> {
                     gpu_prefix = gpu_prefix.checked(check.status);
                 }
 
-                for (board_index, board) in self
-                    .motherboards
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, part)| pass.admits(part))
-                {
+                for &(board_index, board) in boards.iter().filter(|(_, part)| pass.admits(part)) {
                     let board_prefix = gpu_prefix.with(board);
                     if board_prefix.pass > pass {
                         continue;
@@ -734,13 +851,9 @@ impl<'a> Space<'a> {
                         }
                         continue;
                     }
-                    let board_prefix = board_prefix.checked(cpu_board.status);
-                    for (ram, ram_check) in self
-                        .rams
-                        .iter()
-                        .zip(&self.ram_checks[board_index])
-                        .filter(|(part, _)| pass.admits(part))
-                    {
+                    let board_prefix = board_prefix.checked(settle(&cpu_board));
+                    for &(ram_index, ram) in rams.iter().filter(|(_, part)| pass.admits(part)) {
+                        let ram_check = &self.ram_checks[board_index][ram_index];
                         let ram_prefix = board_prefix.with(ram);
                         if ram_prefix.pass > pass {
                             continue;
@@ -751,7 +864,7 @@ impl<'a> Space<'a> {
                             }
                             continue;
                         }
-                        let ram_prefix = ram_prefix.checked(ram_check.status);
+                        let ram_prefix = ram_prefix.checked(settle(ram_check));
                         for storage in self.storages.iter().filter(|part| pass.admits(part)) {
                             let storage_prefix = ram_prefix.with(storage);
                             if storage_prefix.pass > pass {
@@ -773,7 +886,7 @@ impl<'a> Space<'a> {
                                     }
                                     continue;
                                 }
-                                let cooler_prefix = cooler_prefix.checked(cooling.check.status);
+                                let cooler_prefix = cooler_prefix.checked(settle(&cooling.check));
                                 for (case_index, ((case, case_check), height_check)) in self
                                     .cases
                                     .iter()
@@ -810,7 +923,7 @@ impl<'a> Space<'a> {
 
                                     let mut case_prefix = case_checks
                                         .fold(case_prefix, |prefix, check| {
-                                            prefix.checked(check.status)
+                                            prefix.checked(settle(check))
                                         });
 
                                     let load = [cpu, board, ram, storage, case]
@@ -840,19 +953,24 @@ impl<'a> Space<'a> {
                                         subtotal + margin_watts(subtotal, SAFETY_MARGIN_PERCENT);
 
                                     let checks = [
-                                        Some(cpu_board.status),
-                                        Some(ram_check.status),
-                                        Some(cooling.check.status),
-                                        Some(case_check.status),
-                                        Some(height_check.status),
-                                        gpu_check.map(|check| check.status),
-                                        length_check.map(|check| check.status),
+                                        Some(&cpu_board),
+                                        Some(ram_check),
+                                        Some(&cooling.check),
+                                        Some(case_check),
+                                        Some(height_check),
+                                        gpu_check.as_ref(),
+                                        length_check.as_ref(),
                                     ];
                                     let unknown_checks = checks
                                         .iter()
-                                        .filter(|status| **status == Some(CompatStatus::Unknown))
+                                        .flatten()
+                                        .filter(|check| check.status == CompatStatus::Unknown)
                                         .count()
                                         as u8;
+                                    let settled = checks
+                                        .iter()
+                                        .flatten()
+                                        .all(|check| settle(check) == CompatStatus::Confirmed);
                                     let compatibility = if unknown_checks > 0 {
                                         CompatStatus::Unknown
                                     } else {
@@ -926,7 +1044,7 @@ impl<'a> Space<'a> {
                                         let total_cents = (!price_missing).then_some(known_cents);
                                         let financial = financial_status(total_cents, budget_cents);
                                         let recommendation_status = Eligibility {
-                                            compatibility,
+                                            compatible: settled,
                                             psu_adequacy,
                                             total_known: total_cents.is_some(),
                                             financial_status: financial,
@@ -942,14 +1060,16 @@ impl<'a> Space<'a> {
                                         out.candidates.push(Candidate {
                                             id: build_id(&selection),
                                             selection,
+                                            kit: kit.map(|kit| kit.kit),
                                             key: RankKey::new(
                                                 recommendation_status,
-                                                compatibility,
+                                                settled,
                                                 psu_adequacy,
                                                 financial,
                                                 total_cents,
                                             ),
                                             compatibility,
+                                            settled,
                                             psu_adequacy,
                                             financial_status: financial,
                                             recommendation_status,
@@ -1049,6 +1169,18 @@ pub fn search_at<'a>(
             .cmp(&right.key)
             .then_with(|| left.id.cmp(&right.id))
     });
+    // As mesmas peças podem ser compradas avulsas ou no kit: fica o jeito que vale mais a pena.
+    let in_kit: HashSet<String> = candidates
+        .iter()
+        .filter(|candidate| candidate.kit.is_some())
+        .map(|candidate| candidate.id.clone())
+        .collect();
+    if !in_kit.is_empty() {
+        let mut seen = HashSet::new();
+        candidates.retain(|candidate| {
+            !in_kit.contains(&candidate.id) || seen.insert(candidate.id.clone())
+        });
+    }
     Ok(Search {
         candidates,
         rejected: out.rejected,
@@ -1124,6 +1256,7 @@ struct Costs<'a> {
 fn calculate_costs<'a>(
     catalog: &'a Catalog,
     components: &[&'a Component],
+    kit: Option<&'a Kit>,
     currency: Currency,
     now_utc_micros: i64,
     owned_ids: &HashSet<&str>,
@@ -1139,14 +1272,25 @@ fn calculate_costs<'a>(
     let mut availability_unknown = Vec::new();
     let mut incomparable = Vec::new();
 
+    // O que se compra: cada oferta e as peças que ela traz. O kit é uma compra só.
+    let mut purchases: Vec<(&'a str, Vec<&'a str>)> = Vec::new();
     for component in components {
-        if owned_ids.contains(component.id.as_str()) {
+        let id = component.id.as_str();
+        if owned_ids.contains(id) || kit.is_some_and(|kit| kit.contains(id)) {
             continue;
         }
-        let Some(price) = catalog.offer_for(&component.id, currency, buying, now_utc_micros) else {
-            missing.push(component.id.as_str());
-            if catalog.has_price_in_other_currency(&component.id, currency) {
-                incomparable.push(component.id.as_str());
+        purchases.push((id, vec![id]));
+    }
+    if let Some(kit) = kit {
+        let ids = kit.component_ids.iter().map(String::as_str).collect();
+        purchases.push((&kit.id, ids));
+    }
+
+    for (offer_of, ids) in purchases {
+        let Some(price) = catalog.offer_for(offer_of, currency, buying, now_utc_micros) else {
+            missing.extend(&ids);
+            if catalog.has_price_in_other_currency(offer_of, currency) {
+                incomparable.extend(&ids);
             }
             continue;
         };
@@ -1158,8 +1302,8 @@ fn calculate_costs<'a>(
             .expect("o preço selecionado está na moeda do subtotal");
         let state = catalog.price_freshness(price, now_utc_micros);
         match state {
-            Some(PriceFreshness::Stale) => stale.push(component.id.as_str()),
-            Some(PriceFreshness::Aging) => aging.push(component.id.as_str()),
+            Some(PriceFreshness::Stale) => stale.extend(&ids),
+            Some(PriceFreshness::Aging) => aging.extend(&ids),
             Some(PriceFreshness::Fresh) | None => {}
         }
         freshness = freshness.max(state);
@@ -1170,8 +1314,8 @@ fn calculate_costs<'a>(
         }
         match price.in_stock {
             Some(true) => {}
-            Some(false) => unavailable.push(component.id.as_str()),
-            None => availability_unknown.push(component.id.as_str()),
+            Some(false) => unavailable.extend(&ids),
+            None => availability_unknown.extend(&ids),
         }
     }
 
@@ -1274,6 +1418,7 @@ pub fn materialize<'a>(
     let costs = calculate_costs(
         catalog,
         &selected,
+        candidate.kit,
         request.currency,
         now_utc_micros,
         &owned_ids,
@@ -1288,8 +1433,12 @@ pub fn materialize<'a>(
         .filter(|component| !component.spec_conflicts.is_empty())
         .map(|component| component.id.as_str())
         .collect();
+    let settled = checks.iter().all(|check| {
+        check.status == CompatStatus::Confirmed
+            || candidate.kit.is_some_and(|kit| kit.accepts(check.code))
+    });
     let recommendation_status = Eligibility {
-        compatibility,
+        compatible: settled,
         psu_adequacy: psu_assessment.adequacy,
         total_known: costs.total.is_some(),
         financial_status: financial,
@@ -1313,6 +1462,7 @@ pub fn materialize<'a>(
         cooler: selection.cooler,
         case: selection.case,
         compatibility,
+        settled,
         compatibility_notes,
         total: costs.total,
         currency: request.currency,
@@ -1330,6 +1480,15 @@ pub fn materialize<'a>(
         incomparable_price_component_ids: costs.incomparable,
         spec_conflict_component_ids,
         owned_component_ids,
+        kit: candidate.kit.and_then(|kit| {
+            let offer =
+                catalog.offer_for(&kit.id, request.currency, request.buying(), now_utc_micros)?;
+            Some(KitPurchase {
+                kit,
+                offer,
+                freshness: catalog.price_freshness(offer, now_utc_micros),
+            })
+        }),
         cpu_support: selection.motherboard.cpu_support_for(selection.cpu),
         gpu_length_unverified: unverified_length(gpu_fit),
         recommendation_status,

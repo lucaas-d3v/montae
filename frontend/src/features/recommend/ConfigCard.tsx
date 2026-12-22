@@ -92,6 +92,17 @@ export function ConfigCard({
 
       <ConfigSlots config={config} catalogById={catalogById} />
 
+      {config.kit && config.kit.risks.length > 0 ? (
+        <div className={styles.review}>
+          <h4 className={styles.reviewTitle}>Sai barato porque tem risco</h4>
+          <ul>
+            {config.kit.risks.map((risk) => (
+              <li key={risk}>{risk}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
       {isReview(config) ? (
         <div className={styles.review}>
           <h4 className={styles.reviewTitle}>Ressalvas</h4>

@@ -138,17 +138,23 @@ fn real_catalog_finds_every_possible_recommendation_within_the_limit() {
     let components: Vec<Component> = catalog
         .components
         .iter()
-        .filter(|component| recommendable(component))
+        .filter(|component| {
+            recommendable(component) || catalog.kits.iter().any(|kit| kit.contains(&component.id))
+        })
         .cloned()
         .collect();
     let prices: Vec<PriceRecord> = catalog
         .prices
         .iter()
-        .filter(|price| components.iter().any(|c| c.id == price.component_id))
+        .filter(|price| {
+            components.iter().any(|c| c.id == price.component_id)
+                || catalog.kits.iter().any(|kit| kit.id == price.component_id)
+        })
         .cloned()
         .collect();
     let reduced = Catalog::new(CatalogParts {
         components,
+        kits: catalog.kits.clone(),
         prices,
         max_price_age_days: catalog.max_price_age_days,
         ..CatalogParts::default()

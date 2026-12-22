@@ -7,7 +7,7 @@ import { DEFAULT_BUYING, type Buying } from '../../lib/url'
 import styles from './BudgetForm.module.css'
 
 const MODES = [
-  { safe: false, title: 'Econômico', hint: 'Menor preço, inclusive de parceiros das lojas.' },
+  { safe: false, title: 'Econômico', hint: 'Menor preço: aceita parceiros das lojas e kits com risco, sempre avisados.' },
   { safe: true, title: 'Seguro', hint: 'Só o que a própria loja vende. Sai mais caro.' },
 ] as const
 

@@ -328,3 +328,30 @@ pub fn assert_error_shape(body: &serde_json::Value, error_code: &str) {
     assert!(!object["message"].as_str().expect("message").is_empty());
     assert!(object["details"].is_null() || object["details"].is_string());
 }
+
+/// O catálogo sem os kits que pedem aviso: o que sobra é o que o motor confirma por inteiro.
+#[allow(dead_code)]
+pub fn without_risky_kits(catalog: &Catalog) -> Catalog {
+    let risky = |id: &str| {
+        catalog
+            .kits
+            .iter()
+            .any(|kit| kit.id == id && !kit.risks.is_empty())
+    };
+    let mut kits = catalog.kits.clone();
+    kits.retain(|kit| !risky(&kit.id));
+    let mut prices = catalog.prices.clone();
+    prices.retain(|price| !risky(&price.component_id));
+    Catalog::new(CatalogParts {
+        components: catalog.components.clone(),
+        kits,
+        prices,
+        format_version: catalog.format_version,
+        updated_at: catalog.updated_at.clone(),
+        state: catalog.state,
+        explanation: catalog.explanation.clone(),
+        fresh_price_days: catalog.fresh_price_days,
+        max_price_age_days: catalog.max_price_age_days,
+    })
+    .unwrap()
+}

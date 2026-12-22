@@ -1,6 +1,6 @@
 {
   "format_version": 2,
-  "updated_at": "2026-12-22T07:36:00Z",
+  "updated_at": "2026-12-22T16:20:00Z",
   "components": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",
@@ -672,9 +672,10 @@
       "specs": {
         "socket": "Intel 2066 / 2011-V3 / 2011 / LGA 1200 / 1151 / 1150 / 1155 / 1366 / 1700; AMD AM3+ / AM3 / AM4+ / AM4",
         "cooling_capacity_watts": "180",
-        "fan_size_mm": "120"
+        "fan_size_mm": "120",
+        "height_mm": "157"
       },
-      "notes": "Air cooler com fan de 120 mm, capacidade térmica de 180 W e compatibilidade com os sockets Intel e AMD listados no anúncio. Fonte técnica: https://www.kabum.com.br/produto/471811/air-cooler-redragon-rind-preto-cc-1054-rgb-120mm A Redragon informa 130 x 135 x 157 mm sem dizer qual medida é a altura, então ela não foi registrada.",
+      "notes": "Air cooler com fan de 120 mm, capacidade térmica de 180 W e compatibilidade com os sockets Intel e AMD listados no anúncio. Fonte técnica: https://www.kabum.com.br/produto/471811/air-cooler-redragon-rind-preto-cc-1054-rgb-120mm A Redragon informa 130 x 135 x 157 mm sem dizer qual medida é a altura. Registramos 157 mm, a maior delas: a altura real é essa ou menor.",
       "image_url": "/img/products/cooler-redragon-rind-cc-1054.jpg",
       "image_source_url": "https://www.kabum.com.br/produto/471811/air-cooler-redragon-rind-preto-cc-1054-rgb-120mm",
       "image_verified_at": "2026-10-27"
@@ -819,6 +820,13 @@
         },
         {
           "cpu_id": "cpu-amd-ryzen-3-3200g",
+          "status": "beta_bios_only",
+          "source": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/A520M-A-PRO/support#cpu",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "cpu_id": "cpu-amd-ryzen-5-5500f",
           "status": "beta_bios_only",
           "source": "manufacturer",
           "source_url": "https://www.msi.com/Motherboard/A520M-A-PRO/support#cpu",
@@ -1383,6 +1391,197 @@
           "source_url": "https://www.aorus.com/ph/motherboards/a520m-k-v2-rev-10/support/cpu-support",
           "checked_at": "2026-12-22"
         }
+      ]
+    },
+    {
+      "id": "cpu-amd-ryzen-5-5500f",
+      "component_type": "cpu",
+      "name": "Processador AMD Ryzen 5 5500F, 3.0GHz (4.4GHz Max Turbo), Cache 19MB, 6 Núcleos, 12 Threads, AM4, Sem Vídeo Integrado, Tray",
+      "short_name": "Ryzen 5 5500F",
+      "brand": "AMD",
+      "platform": "amd_am4",
+      "socket": "AM4",
+      "specs": {
+        "cores": "6",
+        "threads": "12",
+        "base_clock_ghz": "3.0",
+        "turbo_clock_ghz": "4.4",
+        "cache_mb": "16",
+        "memory_types": "DDR4",
+        "tdp_watts": "65",
+        "integrated_graphics": "no"
+      },
+      "notes": "6 núcleos, 12 threads, clock base de 3,0 GHz e boost de até 4,4 GHz, 16 MB de cache L3, TDP de 65 W, socket AM4 e memória DDR4 conforme o anúncio do kit. Versão Tray: sem caixa e sem cooler. Precisa de placa de vídeo. Só achamos à venda em kit. Fonte técnica: https://www.kabum.com.br/produto/1075429/placa-mae-msi-a520m-a-pro-processador-amd-ryzen-5-5500f-air-cooler-brazil-pc-cl-823",
+      "performance_tier": 6,
+      "performance_basis": "6 núcleos Zen 3 até 4,4 GHz, com 16 MB de cache L3"
+    },
+    {
+      "id": "cpu-intel-core-i5-3470",
+      "component_type": "cpu",
+      "name": "Processador Intel Core i5-3470, 3.2GHz (3.6GHz Max Turbo), Cache 6MB, 4 Núcleos, 4 Threads, LGA 1155, Com Vídeo Integrado",
+      "short_name": "Core i5-3470",
+      "brand": "Intel",
+      "platform": "intel_lga1155",
+      "socket": "LGA1155",
+      "specs": {
+        "cores": "4",
+        "threads": "4",
+        "base_clock_ghz": "3.2",
+        "turbo_clock_ghz": "3.6",
+        "cache_mb": "6",
+        "memory_types": "DDR3",
+        "tdp_watts": "77",
+        "integrated_graphics": "yes"
+      },
+      "notes": "4 núcleos, 4 threads, clock base de 3,2 GHz e turbo de até 3,6 GHz, 6 MB de cache, TDP de 77 W e vídeo integrado HD Graphics 2500 conforme a Intel. Processador de 2012, fora da lista do Windows 11. Só achamos à venda em kit. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/68316/x/specifications.html",
+      "performance_tier": 2,
+      "performance_basis": "4 núcleos de 2012, até 3,6 GHz, com 6 MB de cache e vídeo integrado HD 2500"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2680-v4",
+      "component_type": "cpu",
+      "name": "Processador Intel Xeon E5-2680 v4 2,4 GHz (3,3 GHz Max Turbo) 35 MB Cache LGA 2011-3 14 Núcleos",
+      "short_name": "Xeon E5-2680 v4",
+      "brand": "Intel",
+      "platform": "intel_xeon_lga2011_3",
+      "socket": "LGA2011-3",
+      "specs": {
+        "cores": "14",
+        "threads": "28",
+        "base_clock_ghz": "2.4",
+        "turbo_clock_ghz": "3.3",
+        "cache_mb": "35",
+        "memory_types": "DDR4",
+        "tdp_watts": "120",
+        "integrated_graphics": "no"
+      },
+      "notes": "14 núcleos, 28 threads, clock base de 2,4 GHz e turbo de até 3,3 GHz, 35 MB de cache e TDP de 120 W conforme a Intel. Sem vídeo integrado e sem cooler. Só achamos à venda em kit. Fonte técnica: https://www.intel.com/content/www/us/en/products/sku/91754/specifications.html",
+      "performance_tier": 4,
+      "performance_basis": "14 núcleos de 2016, até 3,3 GHz: bom em várias tarefas, mais lento por núcleo"
+    },
+    {
+      "id": "mb-h61-kit-ninja-place",
+      "component_type": "motherboard",
+      "name": "Placa-mãe H61 LGA 1155 DDR3 com M.2 e rede Gigabit (marca não informada)",
+      "short_name": "Placa H61 DDR3",
+      "brand": null,
+      "platform": "intel_lga1155",
+      "socket": "LGA1155",
+      "specs": {
+        "chipset": "Intel H61",
+        "ram_type": "DDR3",
+        "max_ram_gb": "16"
+      },
+      "notes": "Chipset H61, socket LGA 1155, memória DDR3 até 16 GB, entrada M.2 e rede 10/100/1000 conforme o anúncio do kit, que não diz marca, tamanho nem quantos encaixes de memória ela tem. Só à venda em kit. Fonte técnica: https://www.kabum.com.br/produto/616246/kit-upgrade-i5-3470-placa-h61-8gb-ddr3",
+      "cpu_support": [
+        {
+          "cpu_id": "cpu-intel-core-i5-3470",
+          "status": "supported",
+          "source": "store",
+          "source_url": "https://www.kabum.com.br/produto/616246/kit-upgrade-i5-3470-placa-h61-8gb-ddr3",
+          "checked_at": "2026-12-22"
+        }
+      ]
+    },
+    {
+      "id": "mb-jieshu-x99",
+      "component_type": "motherboard",
+      "name": "Placa-mãe Jieshu X99 LGA 2011-3 DDR4, NVMe M.2, USB 3.0, TPM 2.0",
+      "short_name": "Jieshu X99",
+      "brand": "Jieshu",
+      "platform": "intel_x99",
+      "socket": "LGA2011-3",
+      "specs": {
+        "ram_type": "DDR4"
+      },
+      "notes": "Socket LGA 2011-3, memória DDR4 ECC e non-ECC, SSD NVMe M.2, USB 3.0 e TPM 2.0 conforme o anúncio do kit, que não diz o tamanho da placa, quantos encaixes de memória ela tem nem se aceita memória registrada. Só à venda em kit. Fonte técnica: https://www.kabum.com.br/produto/1076515/kit-upgrade-jieshu-x99-lga-2011-3-com-intel-xeon-e5-2680-v4-ddr4-nvme-m-2-usb-3-0",
+      "cpu_support": [
+        {
+          "cpu_id": "cpu-intel-xeon-e5-2680-v4",
+          "status": "supported",
+          "source": "store",
+          "source_url": "https://www.kabum.com.br/produto/1076515/kit-upgrade-jieshu-x99-lga-2011-3-com-intel-xeon-e5-2680-v4-ddr4-nvme-m-2-usb-3-0",
+          "checked_at": "2026-12-22"
+        }
+      ]
+    },
+    {
+      "id": "ram-ddr3-8gb-kit-ninja-place",
+      "component_type": "ram",
+      "name": "Memória RAM 8GB DDR3 para desktop, um pente (marca não informada)",
+      "short_name": "8 GB DDR3",
+      "brand": null,
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR3",
+        "capacity_gb": "8"
+      },
+      "notes": "Um pente de 8 GB DDR3 conforme o anúncio do kit, que não diz marca nem frequência. Só à venda em kit. Fonte técnica: https://www.kabum.com.br/produto/616246/kit-upgrade-i5-3470-placa-h61-8gb-ddr3"
+    },
+    {
+      "id": "cooler-universal-kit-ninja-place",
+      "component_type": "cooler",
+      "name": "Cooler universal que vem no kit com Core i5-3470 (marca não informada)",
+      "short_name": "Cooler do kit",
+      "brand": null,
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "socket": "Intel LGA1155"
+      },
+      "notes": "O anúncio do kit diz só \"Cooler Universal\", sem marca nem altura. Só à venda em kit. Fonte técnica: https://www.kabum.com.br/produto/616246/kit-upgrade-i5-3470-placa-h61-8gb-ddr3"
+    }
+  ],
+  "kits": [
+    {
+      "id": "kit-i5-3470-h61-8gb",
+      "name": "Core i5-3470, placa H61, 8 GB DDR3 e cooler",
+      "component_ids": [
+        "cpu-intel-core-i5-3470",
+        "mb-h61-kit-ninja-place",
+        "ram-ddr3-8gb-kit-ninja-place",
+        "cooler-universal-kit-ninja-place"
+      ],
+      "risks": [
+        "O anúncio não diz o tamanho da placa-mãe nem a altura do cooler. Pergunte ao vendedor se cabem no gabinete antes de comprar.",
+        "São peças de 2012, com 3 meses de garantia do vendedor, e o anúncio não diz se são novas ou usadas. O Windows 11 não aceita esse processador.",
+        "O vendedor tinha nota 2,7 de 5 na KaBuM! em 22/12/2026, com aviso de que não responde."
+      ],
+      "accepts": [
+        "missing_case_form_factor_data",
+        "missing_cooler_height_data"
+      ]
+    },
+    {
+      "id": "kit-ryzen-5-5500f-a520m-a-pro",
+      "name": "Ryzen 5 5500F, placa MSI A520M-A Pro e cooler",
+      "component_ids": [
+        "cpu-amd-ryzen-5-5500f",
+        "mb-msi-a520m-a-pro",
+        "cooler-brazilpc-cl-823"
+      ],
+      "risks": [
+        "A MSI só lista o Ryzen 5 5500F nesta placa com uma BIOS beta. Se a placa vier com BIOS antiga, o PC pode não ligar, e atualizar pede outro processador. Pergunte à loja se ela já vem atualizada."
+      ],
+      "accepts": [
+        "cpu_beta_bios_only"
+      ]
+    },
+    {
+      "id": "kit-xeon-e5-2680-v4-jieshu-x99",
+      "name": "Xeon E5-2680 v4 e placa Jieshu X99",
+      "component_ids": [
+        "cpu-intel-xeon-e5-2680-v4",
+        "mb-jieshu-x99"
+      ],
+      "risks": [
+        "O anúncio não diz o tamanho da placa-mãe. Pergunte ao vendedor se ela é micro-ATX: uma placa maior não cabe no gabinete desta lista.",
+        "A garantia é de 3 meses, do vendedor, e o anúncio não diz se as peças são novas ou usadas.",
+        "O vendedor tinha nota 3,4 de 5 na KaBuM! em 22/12/2026, com aviso de que não responde."
+      ],
+      "accepts": [
+        "missing_case_form_factor_data"
       ]
     }
   ],
@@ -2473,6 +2672,51 @@
       "sold_by": "store",
       "source": "Terabyte - página do produto (preço regular exibido)",
       "note": "Preço regular registrado (12x de R$ 356,86 sem juros); valor à vista/PIX exibido: R$ 3.639,99; vendido por TerabyteShop; a página mostrava 13 unidades."
+    },
+    {
+      "id": "kit-i5-3470-h61-8gb-kabum",
+      "component_id": "kit-i5-3470-h61-8gb",
+      "store": "KaBuM!",
+      "price_cents": 42910,
+      "pix_price_cents": 38619,
+      "currency": "BRL",
+      "observed_at": "2026-12-22T16:20:00Z",
+      "source": "KaBuM! - página do produto (10x sem juros e valor no PIX)",
+      "url": "https://www.kabum.com.br/produto/616246/kit-upgrade-i5-3470-placa-h61-8gb-ddr3",
+      "in_stock": true,
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 386,19; vendedor no marketplace: NINJA PLACE.",
+      "origin": "manual",
+      "sold_by": "partner"
+    },
+    {
+      "id": "kit-ryzen-5-5500f-a520m-a-pro-kabum",
+      "component_id": "kit-ryzen-5-5500f-a520m-a-pro",
+      "store": "KaBuM!",
+      "price_cents": 86440,
+      "pix_price_cents": 77799,
+      "currency": "BRL",
+      "observed_at": "2026-12-22T16:20:00Z",
+      "source": "KaBuM! - página do produto (10x sem juros e valor no PIX)",
+      "url": "https://www.kabum.com.br/produto/1075429/placa-mae-msi-a520m-a-pro-processador-amd-ryzen-5-5500f-air-cooler-brazil-pc-cl-823",
+      "in_stock": true,
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 777,99.",
+      "origin": "manual",
+      "sold_by": "store"
+    },
+    {
+      "id": "kit-xeon-e5-2680-v4-jieshu-x99-kabum",
+      "component_id": "kit-xeon-e5-2680-v4-jieshu-x99",
+      "store": "KaBuM!",
+      "price_cents": 65690,
+      "pix_price_cents": 65690,
+      "currency": "BRL",
+      "observed_at": "2026-12-22T16:20:00Z",
+      "source": "KaBuM! - página do produto (10x sem juros e valor no PIX)",
+      "url": "https://www.kabum.com.br/produto/1076515/kit-upgrade-jieshu-x99-lga-2011-3-com-intel-xeon-e5-2680-v4-ddr4-nvme-m-2-usb-3-0",
+      "in_stock": true,
+      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 656,90; vendedor no marketplace: J&J.",
+      "origin": "manual",
+      "sold_by": "partner"
     }
   ]
 }

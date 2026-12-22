@@ -5,8 +5,17 @@ use crate::domain::component::{Component, CpuSupport, UnverifiedGpuLength};
 use crate::domain::enums::{
     CompatStatus, Currency, FinancialStatus, PriceFreshness, PsuAdequacy, RecommendationStatus,
 };
+use crate::domain::kit::Kit;
 use crate::domain::power::PowerAssessment;
-use crate::domain::price::Money;
+use crate::domain::price::{Money, PriceRecord};
+
+/// O kit que traz parte das peças e a oferta dele que entrou na soma.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct KitPurchase<'a> {
+    pub kit: &'a Kit,
+    pub offer: &'a PriceRecord,
+    pub freshness: Option<PriceFreshness>,
+}
 
 /// Montagem gerada, com estados independentes de compatibilidade, potência e finanças.
 ///
@@ -25,6 +34,8 @@ pub struct BuildConfig<'a> {
     pub cooler: Option<&'a Component>,
     pub case: &'a Component,
     pub compatibility: CompatStatus,
+    /// Nada por confirmar, ou só o que os avisos do kit cobrem.
+    pub settled: bool,
     pub compatibility_notes: Vec<&'static str>,
     pub total: Option<Money>,
     pub currency: Currency,
@@ -43,6 +54,8 @@ pub struct BuildConfig<'a> {
     pub spec_conflict_component_ids: Vec<&'a str>,
     /// Peças selecionadas que a pessoa já tem, na ordem da seleção. Não entram em preço nenhum.
     pub owned_component_ids: Vec<&'a str>,
+    /// `None` quando todas as peças são compradas avulsas.
+    pub kit: Option<KitPurchase<'a>>,
     /// O que a placa-mãe diz do processador, com a BIOS mínima; `None` sem dado.
     pub cpu_support: Option<&'a CpuSupport>,
     /// Placa de vídeo com comprimento não conferido; `None` sem placa ou com a medida conferida.
@@ -74,7 +87,8 @@ impl<'a> BuildConfig<'a> {
 
 /// Critérios documentados para uma montagem entrar em `configs`.
 pub struct Eligibility {
-    pub compatibility: CompatStatus,
+    /// Tudo confirmado, ou com o que falta coberto pelos avisos do kit.
+    pub compatible: bool,
     pub psu_adequacy: PsuAdequacy,
     pub total_known: bool,
     pub financial_status: FinancialStatus,
@@ -88,7 +102,7 @@ pub struct Eligibility {
 
 impl Eligibility {
     pub fn recommendation_status(&self) -> RecommendationStatus {
-        let eligible = self.compatibility == CompatStatus::Confirmed
+        let eligible = self.compatible
             && matches!(
                 self.psu_adequacy,
                 PsuAdequacy::Confirmed | PsuAdequacy::AdequateByModel

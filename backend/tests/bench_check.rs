@@ -3,7 +3,9 @@
 mod common;
 
 use axum::http::StatusCode;
-use common::{Standard, get, post_json, post_raw, standard, with_socket, with_specs};
+use common::{
+    Standard, get, post_json, post_raw, standard, with_socket, with_specs, without_risky_kits,
+};
 use montador_backend::api::build_app;
 use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
@@ -300,7 +302,8 @@ fn the_boxed_cooler_fills_the_cooler_slot() {
 /// Numa montagem recomendada, cada peça continua servindo quando é a própria candidata.
 #[test]
 fn every_part_of_a_recommended_build_fits_its_own_place() {
-    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let catalog =
+        without_risky_kits(&load_catalog_or_unavailable(&default_catalog_path()).unwrap());
     let now =
         montador_backend::domain::price::parse_utc_micros(catalog.updated_at.as_deref().unwrap())
             .unwrap();

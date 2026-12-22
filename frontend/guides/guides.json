@@ -164,7 +164,7 @@
     },
     {
       "budgetCents": 300000,
-      "recommended": 4101,
+      "recommended": 4126,
       "build": {
         "totalCents": 298713,
         "requiredWatts": 390,
@@ -269,7 +269,7 @@
     },
     {
       "budgetCents": 400000,
-      "recommended": 16895,
+      "recommended": 18313,
       "build": {
         "totalCents": 369444,
         "requiredWatts": 390,
@@ -374,7 +374,7 @@
     },
     {
       "budgetCents": 600000,
-      "recommended": 22462,
+      "recommended": 25024,
       "build": {
         "totalCents": 596143,
         "requiredWatts": 299,
@@ -477,7 +477,7 @@
     },
     {
       "budgetCents": 800000,
-      "recommended": 35280,
+      "recommended": 39806,
       "build": {
         "totalCents": 697679,
         "requiredWatts": 338,
@@ -1739,6 +1739,48 @@
       "type": "motherboard",
       "name": "Gigabyte A520M K V2",
       "fullName": "Placa-Mãe Gigabyte A520M K V2, Socket AMD AM4, Micro-ATX, DDR4, Chipset AMD A520 - A520M-K-V2"
+    },
+    {
+      "id": "cpu-amd-ryzen-5-5500f",
+      "type": "cpu",
+      "name": "Ryzen 5 5500F",
+      "fullName": "Processador AMD Ryzen 5 5500F, 3.0GHz (4.4GHz Max Turbo), Cache 19MB, 6 Núcleos, 12 Threads, AM4, Sem Vídeo Integrado, Tray"
+    },
+    {
+      "id": "cpu-intel-core-i5-3470",
+      "type": "cpu",
+      "name": "Core i5-3470",
+      "fullName": "Processador Intel Core i5-3470, 3.2GHz (3.6GHz Max Turbo), Cache 6MB, 4 Núcleos, 4 Threads, LGA 1155, Com Vídeo Integrado"
+    },
+    {
+      "id": "cpu-intel-xeon-e5-2680-v4",
+      "type": "cpu",
+      "name": "Xeon E5-2680 v4",
+      "fullName": "Processador Intel Xeon E5-2680 v4 2,4 GHz (3,3 GHz Max Turbo) 35 MB Cache LGA 2011-3 14 Núcleos"
+    },
+    {
+      "id": "mb-h61-kit-ninja-place",
+      "type": "motherboard",
+      "name": "Placa H61 DDR3",
+      "fullName": "Placa-mãe H61 LGA 1155 DDR3 com M.2 e rede Gigabit (marca não informada)"
+    },
+    {
+      "id": "mb-jieshu-x99",
+      "type": "motherboard",
+      "name": "Jieshu X99",
+      "fullName": "Placa-mãe Jieshu X99 LGA 2011-3 DDR4, NVMe M.2, USB 3.0, TPM 2.0"
+    },
+    {
+      "id": "ram-ddr3-8gb-kit-ninja-place",
+      "type": "ram",
+      "name": "8 GB DDR3",
+      "fullName": "Memória RAM 8GB DDR3 para desktop, um pente (marca não informada)"
+    },
+    {
+      "id": "cooler-universal-kit-ninja-place",
+      "type": "cooler",
+      "name": "Cooler do kit",
+      "fullName": "Cooler universal que vem no kit com Core i5-3470 (marca não informada)"
     }
   ]
 }

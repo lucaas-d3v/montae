@@ -37,6 +37,7 @@ string_enum!(ComponentType {
 string_enum!(Platform {
     AmdAm4 => "amd_am4",
     AmdAm5 => "amd_am5",
+    IntelLga1155 => "intel_lga1155",
     IntelLga1700 => "intel_lga1700",
     IntelLga1851 => "intel_lga1851",
     IntelX99 => "intel_x99",

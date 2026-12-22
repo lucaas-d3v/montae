@@ -47,6 +47,7 @@ export const CATEGORY_PLURAL: Record<ComponentType, string> = {
 export const PLATFORM_LABELS: Record<Platform, string> = {
   amd_am4: 'AMD AM4',
   amd_am5: 'AMD AM5',
+  intel_lga1155: 'Intel LGA1155',
   intel_lga1700: 'Intel LGA1700',
   intel_lga1851: 'Intel LGA1851',
   intel_x99: 'Intel X99',

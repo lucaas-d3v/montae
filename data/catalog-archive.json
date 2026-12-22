@@ -1540,28 +1540,6 @@
       "image_verified_at": "2026-10-27"
     },
     {
-      "id": "cpu-intel-xeon-e5-2680-v4",
-      "component_type": "cpu",
-      "name": "Processador Intel Xeon E5-2680 v4 2.40GHz LGA2011-3",
-      "brand": "Intel",
-      "platform": "intel_xeon_lga2011_3",
-      "socket": "LGA2011-3",
-      "specs": {
-        "cores": "14",
-        "threads": "28",
-        "base_clock_ghz": "2.4",
-        "turbo_clock_ghz": "3.3",
-        "cache_mb": "35",
-        "memory_types": "DDR4",
-        "tdp_watts": "120",
-        "integrated_graphics": "no"
-      },
-      "notes": "Fonte técnica: referências públicas Intel ARK (família Xeon E5 v4 / Broadwell-EP).",
-      "image_url": "/img/products/cpu-intel-xeon-e5-2680-v4.jpg",
-      "image_source_url": null,
-      "image_verified_at": "2026-10-27"
-    },
-    {
       "id": "cpu-intel-xeon-e5-2683-v4",
       "component_type": "cpu",
       "name": "Processador Intel Xeon E5-2683 v4 2.10GHz LGA2011-3",

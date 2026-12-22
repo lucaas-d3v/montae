@@ -79,3 +79,10 @@
     flex-direction: column;
   }
 }
+
+.kit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}

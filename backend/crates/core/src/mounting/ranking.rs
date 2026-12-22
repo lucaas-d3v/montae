@@ -1,5 +1,5 @@
 use super::build::BuildConfig;
-use crate::domain::enums::{CompatStatus, FinancialStatus, PsuAdequacy, RecommendationStatus};
+use crate::domain::enums::{FinancialStatus, PsuAdequacy, RecommendationStatus};
 
 const fn financial_priority(status: FinancialStatus) -> u8 {
     match status {
@@ -35,7 +35,7 @@ pub struct RankKey {
 impl RankKey {
     pub const fn new(
         recommendation: RecommendationStatus,
-        compatibility: CompatStatus,
+        compatible: bool,
         psu_adequacy: PsuAdequacy,
         financial: FinancialStatus,
         total_cents: Option<u128>,
@@ -43,7 +43,7 @@ impl RankKey {
         Self {
             groups: [
                 !matches!(recommendation, RecommendationStatus::Recommended) as u8,
-                !matches!(compatibility, CompatStatus::Confirmed) as u8,
+                !compatible as u8,
                 psu_priority(psu_adequacy),
                 financial_priority(financial),
             ],
@@ -61,7 +61,7 @@ pub fn rank_configs(configs: &mut [BuildConfig<'_>]) {
         let key = |config: &BuildConfig<'_>| {
             RankKey::new(
                 config.recommendation_status,
-                config.compatibility,
+                config.settled,
                 config.psu_adequacy(),
                 config.financial_status,
                 config.total.map(|total| total.amount_cents),

@@ -11,6 +11,7 @@ use crate::domain::enums::{
     CatalogState, ComponentType, CpuSupportStatus, Currency, OfferOrigin, Platform, SoldBy,
     SupportSource,
 };
+use crate::domain::kit::Kit;
 use crate::domain::price::{MAX_PRICE_ID_LEN, PriceRecord, is_valid_price_id, parse_utc_micros};
 use crate::py::datetime::{from_iso_format, is_canonical_date};
 use crate::py::json::{JsonError, PyValue, loads_str};
@@ -41,6 +42,7 @@ const COMPONENT_KEYS: &[&str] = &[
     "cpu_support",
     "included_cooler",
 ];
+const KIT_KEYS: &[&str] = &["id", "name", "component_ids", "risks", "accepts"];
 const PAIR_KEYS: &[&str] = &["id", "pair_of"];
 /// Final do id de preço de dois pentes: `/r/{id}` leva ao mesmo anúncio.
 const PAIR_PRICE_SUFFIX: &str = "-x2";
@@ -96,7 +98,13 @@ const PRICE_KEYS_V2: &[&str] = &[
     "source",
     "note",
 ];
-const ROOT_KEYS: &[&str] = &["format_version", "updated_at", "components", "prices"];
+const ROOT_KEYS: &[&str] = &[
+    "format_version",
+    "updated_at",
+    "components",
+    "kits",
+    "prices",
+];
 
 /// O arquivo existe, mas não é confiável.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -538,6 +546,47 @@ fn parse_components(raw: &PyValue, path: &str) -> Result<Vec<Component>, Catalog
     Ok(components)
 }
 
+fn parse_kits(
+    raw: &PyValue,
+    components: &[Component],
+    path: &str,
+) -> Result<Vec<Kit>, CatalogLoadError> {
+    let context = format!("{path}: kits");
+    let PyValue::Array(items) = raw else {
+        return fail(format!("{context} must be an array"));
+    };
+    items
+        .iter()
+        .enumerate()
+        .map(|(index, item)| {
+            let context = format!("{context}[{index}]");
+            let data = require_mapping(item, &context)?;
+            reject_unknown_keys(data, KIT_KEYS, &context)?;
+            let strings = |key: &str, required: bool| match lookup(data, key) {
+                None if !required => Ok(Vec::new()),
+                Some(PyValue::Array(items)) => items
+                    .iter()
+                    .map(|item| match item {
+                        PyValue::Str(text) => Ok(text.clone()),
+                        _ => fail(format!("{context}.{key} must contain strings")),
+                    })
+                    .collect(),
+                _ => fail(format!("{context}.{key} must be an array")),
+            };
+            let kit = Kit {
+                id: require_string(data, "id", &context)?,
+                name: require_string(data, "name", &context)?,
+                component_ids: strings("component_ids", true)?,
+                risks: strings("risks", false)?,
+                accepts: strings("accepts", false)?,
+            };
+            kit.validate(components)
+                .map_err(|error| CatalogLoadError(format!("{context}: {error}")))?;
+            Ok(kit)
+        })
+        .collect()
+}
+
 fn parse_price(
     raw: &PyValue,
     known_ids: &HashSet<&str>,
@@ -706,6 +755,7 @@ fn parse_price(
 fn parse_prices(
     raw: &PyValue,
     components: &[Component],
+    kits: &[Kit],
     format_version: u32,
     path: &str,
 ) -> Result<Vec<PriceRecord>, CatalogLoadError> {
@@ -713,7 +763,11 @@ fn parse_prices(
     let PyValue::Array(items) = raw else {
         return fail(format!("{context} must be an array"));
     };
-    let known_ids: HashSet<&str> = components.iter().map(|c| c.id.as_str()).collect();
+    let known_ids: HashSet<&str> = components
+        .iter()
+        .map(|component| component.id.as_str())
+        .chain(kits.iter().map(|kit| kit.id.as_str()))
+        .collect();
     let prices: Vec<PriceRecord> = items
         .iter()
         .enumerate()
@@ -786,7 +840,11 @@ fn parse_catalog(text: &str, path: &str) -> Result<Catalog, CatalogLoadError> {
     };
 
     let components = parse_components(raw_components, path)?;
-    let mut prices = parse_prices(raw_prices, &components, format_version, path)?;
+    let kits = match lookup(data, "kits") {
+        None => Vec::new(),
+        Some(raw) => parse_kits(raw, &components, path)?,
+    };
+    let mut prices = parse_prices(raw_prices, &components, &kits, format_version, path)?;
     let pairs = pair_prices(&components, &prices);
     prices.extend(pairs);
     if components.is_empty() && !prices.is_empty() {
@@ -803,6 +861,7 @@ fn parse_catalog(text: &str, path: &str) -> Result<Catalog, CatalogLoadError> {
     };
     Catalog::new(CatalogParts {
         components,
+        kits,
         prices,
         format_version: Some(format_version),
         updated_at: Some(updated_at),

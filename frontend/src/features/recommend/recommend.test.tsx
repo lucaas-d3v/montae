@@ -1,14 +1,18 @@
-import { renderHook, waitFor } from '@testing-library/react'
+import { render, renderHook, screen, waitFor } from '@testing-library/react'
 import { StrictMode } from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RecommendParams } from '../../api/endpoints'
 import { parseRecommendResponse } from '../../api/guards'
+import { makeComponent } from '../../test/factories'
 import { resetStores, jsonResponse } from '../../test/helpers'
 import recommendFixture from '../../test/fixtures/recommend-500000.json'
+import kitFixture from '../../test/fixtures/recommend-90000-kit.json'
 import reviewFixture from '../../test/fixtures/recommend-100000-review-only.json'
 import { configEyebrow, configLabel, configSlotRows, configToBuildSlots, configToOwnedSlots, countBenchMatches, suggestBudget } from './configHelpers'
 import { catalogFor } from '../catalog/price'
-import { listText, pixTotal, sellersText, sheetRows } from './pickSummary'
+import { PickSheet } from './PickSheet'
+import { kitCategories, listText, pixTotal, sellersText, sheetRows } from './pickSummary'
 import { parseBuildConfig, parseCatalogResponse } from '../../api/guards'
 import catalogFixture from '../../test/fixtures/catalog.json'
 import { useRecommend } from './useRecommend'
@@ -107,6 +111,45 @@ describe('peças já tenho no resultado', () => {
     const legacy = { ...firstConfig } as Record<string, unknown>
     delete legacy['owned_component_ids']
     expect(parseBuildConfig(legacy).owned_component_ids).toEqual([])
+  })
+})
+
+describe('kit no resultado', () => {
+  const catalog = parseCatalogResponse(catalogFixture)
+  const byId = new Map(catalog.components.map((component) => [component.id, component]))
+  const config = parseBuildConfig(kitFixture.picks[0]?.config)
+  const { kit } = config
+  if (!kit) throw new Error('fixture sem kit')
+
+  it('o processador leva o preço e o link do kit; o resto dele vem junto', () => {
+    const rows = sheetRows(config, byId)
+    expect(rows.reduce((sum, row) => sum + (row.cents ?? 0), 0)).toBe(config.total_price_cents)
+    const lead = rows.find((row) => row.kit === 'lead')
+    expect(lead?.id).toBe(config.cpu.id)
+    expect(lead?.entry?.price_id).toBe(kit.offer.id)
+    expect(rows.filter((row) => row.kit === 'part').map((row) => row.id).sort()).toEqual(kit.component_ids.filter((id) => id !== config.cpu.id).sort())
+    expect(kitCategories(rows)).toBe('processador, placa-mãe, memória RAM e cooler')
+    // Nenhuma dessas peças é vendida avulsa: não há troca possível.
+    expect(rows.filter((row) => row.kit).every((row) => row.swapCents === null)).toBe(true)
+    expect(listText('Título', rows, config.total_price_cents, 'https://exemplo.test/x')).toContain('vem no kit')
+    // O kit conta como uma compra.
+    expect(sellersText(rows)).toMatch(/de 4 anúncios/)
+  })
+
+  it('a troca desconta as outras peças do kit compradas avulsas', () => {
+    const loose = (id: string, cents: number) => [id, makeComponent({ id, price_cents: cents, price_currency: 'BRL' })] as const
+    const [first, ...others] = kit.component_ids
+    const prices = new Map([...byId, ...others.map((id) => loose(id, 1_000))])
+    const row = sheetRows(config, prices).find((candidate) => candidate.id === first)
+    expect(row?.swapCents).toBe(kit.offer.price_cents - others.length * 1_000)
+  })
+
+  it('a folha escreve todos os riscos e não diz que está tudo confirmado', () => {
+    render(<MemoryRouter><PickSheet title="Lista" config={config} budgetCents={90_000} catalogById={byId} /></MemoryRouter>)
+    expect(screen.getByRole('heading', { name: 'Sai barato porque tem risco' })).toBeTruthy()
+    expect(kit.risks.length).toBeGreaterThan(0)
+    for (const risk of kit.risks) expect(screen.getByText(risk)).toBeTruthy()
+    expect(screen.queryByText(/confirmam que elas funcionam juntas/)).toBeNull()
   })
 })
 

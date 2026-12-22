@@ -38,7 +38,7 @@ test.describe('Celular (360 px)', () => {
   })
 
   test('marcar SSD, gabinete e fonte como já tenho derruba o total exatamente o preço deles', async ({ page, request }) => {
-    const paid = await realRecommend(request, 500_000)
+    const paid = await realRecommend(request, 500_000, 10, { mustUseExisting: ['cpu-amd-ryzen-3-3200g'] })
     const first = paid.configs[0]
     if (!first?.total_price_cents) throw new Error('o catálogo de referência precisa de uma recomendação paga')
     const ids = first.id.split('|')
@@ -54,7 +54,7 @@ test.describe('Celular (360 px)', () => {
     expect(first.total_price_cents - (mine.configs[0]?.total_price_cents ?? 0)).toBe(ownedSum)
     const expectedTotal = mine.configs[0]?.total_price_cents ?? 0
 
-    await page.goto('/montar/orcamento?orcamento=500000')
+    await page.goto('/montar/orcamento?orcamento=500000&pecas=cpu-amd-ryzen-3-3200g')
     await expect(sheet(page)).toBeVisible()
     await showAll(page)
     await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).tap()

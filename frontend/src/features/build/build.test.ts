@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { ComponentOut } from '../../api/dto'
+import type { ComponentOut, KitOut } from '../../api/dto'
+import type { Slot } from '../../lib/ids'
 import { makeComponent } from '../../test/factories'
 import { INITIAL_SNAPSHOT, buildReducer, initialState, type BuildSnapshot } from './buildReducer'
 import { createBuildStore } from './buildStore'
@@ -225,5 +226,26 @@ describe('slots e subtotal', () => {
     const b = makeComponent({ id: 'b', component_type: 'ram', price_cents: 20, price_currency: 'BRL' })
     const subtotal = computeSubtotal(resolveSlots({ cpu: 'a', ram: 'b' }, new Map([[a.id, a], [b.id, b]])))
     expect(subtotal.knownCents).toBe(30)
+  })
+})
+
+describe('kit na soma da bancada', () => {
+  const part = (id: string, component_type: 'cpu' | 'motherboard', price_cents: number | null) =>
+    makeComponent({ id, component_type, price_cents, price_currency: price_cents === null ? null : 'BRL', price_in_stock: price_cents === null ? null : true })
+  const kit = (cents: number): KitOut => ({
+    id: 'kit', name: 'Kit', component_ids: ['cpu-k', 'mb-k'], risks: [], price_id: 'kit-loja',
+    prices: [{ id: 'kit-loja', component_id: 'kit', store: 'Loja', price_cents: cents, pix_price_cents: null, import_tax_cents: null, currency: 'BRL', last_updated_iso8601: '2026-12-22T00:00:00Z', freshness: 'fresh', source: 'teste', url: null, in_stock: true, note: null, origin: 'manual', sold_by: 'store' }],
+  })
+  const sum = (cpuCents: number | null, kitCents: number, owned: Slot[] = []) =>
+    computeSubtotal(resolveSlots({ cpu: 'cpu-k', motherboard: 'mb-k' }, new Map([['cpu-k', part('cpu-k', 'cpu', cpuCents)], ['mb-k', part('mb-k', 'motherboard', 400)]]), owned, [kit(kitCents)]))
+
+  it('entra quando sai mais barato ou quando uma peça só existe nele', () => {
+    expect(sum(500, 700).knownCents).toBe(700)
+    expect(sum(500, 1_000).knownCents).toBe(900)
+    expect(sum(null, 5_000)).toMatchObject({ knownCents: 5_000, complete: true, unknownStockCount: 0 })
+  })
+
+  it('não recompra a peça que a pessoa já tem', () => {
+    expect(sum(500, 100, ['cpu']).knownCents).toBe(400)
   })
 })

@@ -3,7 +3,7 @@ import { CATEGORY_LABELS, inSentence } from '../../lib/labels'
 import type { Slot } from '../../lib/ids'
 import { formatBRL } from '../../lib/money'
 import { biosNotice, lengthNotice, pairNotice } from '../../lib/notices'
-import { componentPrice } from '../catalog/price'
+import { comparablePriceCents, componentPrice, withOffer } from '../catalog/price'
 import { boxedCoolerName, configSlotRows } from './configHelpers'
 
 export const PICK_LABELS: Record<PickKind, string> = {
@@ -22,6 +22,8 @@ export function pickTitle(kind: PickKind, budgetCents: number): string {
   return `O melhor PC até ${wholeReais(budgetCents)}`
 }
 
+const AND_LIST = new Intl.ListFormat('pt-BR', { style: 'long', type: 'conjunction' })
+
 export interface SheetRow {
   id: string
   slot: Slot
@@ -34,28 +36,61 @@ export interface SheetRow {
   owned: boolean
   /** Vem na caixa do processador: sem página, preço nem loja próprios. */
   boxed: boolean
+  /** `lead` leva o preço e o link do kit inteiro; `part` vem junto com ela. `null` em peça avulsa. */
+  kit: 'lead' | 'part' | null
+  /** Quanto esta peça pesa ao ser trocada. Tirar uma do kit faz comprar as outras avulsas; `null` se alguma não é vendida assim. */
+  swapCents: number | null
 }
 
-export function sheetRows(config: BuildConfigOut, catalogById: ReadonlyMap<string, ComponentOut>): SheetRow[] {
+/** Peça sem compra própria: a pessoa já tem, vem na caixa ou vem no kit. */
+function notBought(row: SheetRow): boolean {
+  return row.owned || row.boxed || row.kit === 'part'
+}
+
+/** "processador, placa-mãe e cooler": o que vem no kit desta montagem. */
+export function kitCategories(rows: readonly SheetRow[]): string {
+  return AND_LIST.format(rows.filter((row) => row.kit !== null).map((row) => inSentence(row.category)))
+}
+
+export function sheetRows(config: BuildConfigOut, catalogById: ReadonlyMap<string, ComponentOut>, pix = false): SheetRow[] {
   const owned = new Set(config.owned_component_ids)
   const boxed = boxedCoolerName(config)
+  const { kit } = config
+  const kitSwapCents = (id: string): number | null => {
+    if (!kit) return null
+    let cents = (pix ? kit.offer.pix_price_cents : null) ?? kit.offer.price_cents
+    for (const otherId of kit.component_ids) {
+      if (otherId === id) continue
+      const other = catalogById.get(otherId)
+      const loose = other ? comparablePriceCents(other) : null
+      if (loose === null) return null
+      cents -= loose
+    }
+    return cents
+  }
   return configSlotRows(config).flatMap((row): SheetRow[] => {
     if (row.slot === 'cooler' && boxed !== null) {
-      return [{ id: 'cooler-da-caixa', slot: row.slot, category: CATEGORY_LABELS.cooler, name: boxed, entry: null, cents: null, owned: false, boxed: true }]
+      return [{ id: 'cooler-da-caixa', slot: row.slot, category: CATEGORY_LABELS.cooler, name: boxed, entry: null, cents: null, owned: false, boxed: true, kit: null, swapCents: null }]
     }
     return row.components.map((component) => {
-      const entry = catalogById.get(component.id) ?? null
+      const known = catalogById.get(component.id) ?? null
       const isOwned = owned.has(component.id)
+      // O processador abre a lista, então é ele que leva o preço do kit.
+      const inKit = kit?.component_ids.includes(component.id) ? (row.slot === 'cpu' ? 'lead' : 'part') : null
+      const entry = kit && inKit === 'lead' && known ? { ...withOffer(known, kit.offer, pix), prices: [kit.offer] } : inKit === 'part' ? null : known
       const price = entry && !isOwned ? componentPrice(entry) : null
+      const cents = price?.currency === 'BRL' ? price.cents : null
       return {
         id: component.id,
         slot: row.slot,
         category: CATEGORY_LABELS[row.slot],
         name: component.short_name,
         entry,
-        cents: price?.currency === 'BRL' ? price.cents : null,
+        cents,
         owned: isOwned,
         boxed: false,
+        kit: inKit,
+        swapCents: inKit ? kitSwapCents(component.id) : cents,
       }
     })
   })
@@ -76,7 +111,7 @@ export function pixTotal(rows: readonly SheetRow[]): PixTotal | null {
   let hasPix = false
   const withoutPix: string[] = []
   for (const row of rows) {
-    if (row.owned || row.boxed) continue
+    if (notBought(row)) continue
     if (row.cents === null) return null
     const pix = row.entry?.pix_price_cents ?? null
     if (pix === null) withoutPix.push(inSentence(row.category))
@@ -96,14 +131,17 @@ function capacity(components: readonly ComponentOut[]): string | null {
 
 /** Com quem a pessoa vai comprar. `null` enquanto o catálogo não carrega ou se não falta comprar nada. */
 export function sellersText(rows: readonly SheetRow[]): string | null {
-  const offers = rows.flatMap((row) => (row.owned || row.boxed ? [] : [row.entry?.prices.find((offer) => offer.id === row.entry?.price_id) ?? null]))
+  const offers = rows.flatMap((row) => (notBought(row) ? [] : [row.entry?.prices.find((offer) => offer.id === row.entry?.price_id) ?? null]))
   if (offers.length === 0 || offers.includes(null)) return null
   const partners = offers.filter((offer) => offer?.sold_by === 'partner').length
   const unknown = offers.filter((offer) => offer?.sold_by === null).length
-  if (partners + unknown === 0) return offers.length === 1 ? 'A peça é vendida pela própria loja.' : 'Todas as peças são vendidas pela própria loja.'
   const total = offers.length
+  // O kit conta uma vez: é um anúncio com várias peças.
+  const things = rows.some((row) => row.kit) ? 'anúncios' : 'peças'
+  const all = things === 'peças' ? 'Todas as peças são vendidas' : 'Todos os anúncios são vendidos'
+  if (partners + unknown === 0) return total === 1 ? 'Tudo é vendido pela própria loja.' : `${all} pela própria loja.`
   return [
-    partners > 0 ? `${partners} de ${total} ${total === 1 ? 'peça é vendida' : 'peças são vendidas'} por parceiros dentro da loja: olhe a avaliação do vendedor antes de pagar.` : null,
+    partners > 0 ? `${partners} de ${total} ${things} ${things === 'peças' ? 'são vendidas' : 'são vendidos'} por parceiros dentro da loja: olhe a avaliação do vendedor antes de pagar.` : null,
     unknown > 0 ? `Em ${unknown} de ${total}, não deu para saber quem vende.` : null,
   ].filter((text) => text !== null).join(' ')
 }
@@ -115,7 +153,6 @@ export function storageGb(config: BuildConfigOut): number | null {
   return Number.isFinite(value) ? value : null
 }
 
-const AND_LIST = new Intl.ListFormat('pt-BR', { style: 'long', type: 'conjunction' })
 
 /** O que o próximo passo compra: "16 GB de RAM" ou "RX 580 8 GB e Ryzen 5 5500", do que mais pesa ao que menos pesa. */
 export function upgradeGains({ config, improved }: NextUpgradeOut): string {
@@ -153,7 +190,9 @@ export function listText(title: string, rows: readonly SheetRow[], totalCents: n
       ? `${row.category}: ${row.name}, vem na caixa do processador`
       : row.owned
       ? `${row.category}: ${row.name}, você já tem`
-      : `${row.category}: ${row.name}${row.cents !== null ? `, ${formatBRL(row.cents)}${row.entry?.price_store ? ` na ${row.entry.price_store}` : ''}` : ''}`,
+      : row.kit === 'part'
+      ? `${row.category}: ${row.name}, vem no kit`
+      : `${row.category}: ${row.name}${row.cents !== null ? `, ${formatBRL(row.cents)}${row.entry?.price_store ? ` na ${row.entry.price_store}` : ''}` : ''}${row.kit === 'lead' ? ' (kit)' : ''}`,
   )
   const totalLabel = `${rows.some((row) => row.owned) ? 'Falta comprar' : 'Total'}${payWithPix ? ' no PIX' : ''}`
   return [title, ...lines, totalCents !== null ? `${totalLabel}: ${formatBRL(totalCents)}` : null, ...notices, url].filter(Boolean).join('\n')

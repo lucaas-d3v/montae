@@ -1,5 +1,10 @@
+import guides from '../guides/guides.json' with { type: 'json' }
 import { expect, test } from './fixtures.ts'
 import { brl, collectPageErrors, count, realCatalog, realRecommend, sheet, showAll } from './helpers.ts'
+
+// Com este processador, o PC mais barato é todo de peças avulsas e confirmadas.
+const LOOSE = { mustUseExisting: ['cpu-amd-ryzen-3-3200g'] }
+const LOOSE_URL = '/montar/orcamento?orcamento=500000&pecas=cpu-amd-ryzen-3-3200g'
 
 test.describe('Montagem por orçamento', () => {
   test('da home ao resultado de R$ 5.000, com os dados reais do motor', async ({ page, request }) => {
@@ -15,7 +20,9 @@ test.describe('Montagem por orçamento', () => {
     const best = real.picks[real.picks.length - 1]
     await expect(sheet(page).getByRole('heading', { name: 'O melhor PC até R$ 5.000' })).toBeVisible()
     await expect(sheet(page).getByRole('link', { name: best?.config.cpu.short_name, exact: true })).toBeVisible()
-    await expect(sheet(page).getByRole('link', { name: /^Ver na / })).toHaveCount(8)
+    // Um kit é uma compra só.
+    const bestKit = best?.config.kit
+    await expect(sheet(page).getByRole('link', { name: /^Ver na / })).toHaveCount(bestKit ? 9 - bestKit.component_ids.length : 8)
     await page.getByRole('tab', { name: /Mais barato/ }).click()
     await expect(page).toHaveURL(/opcao=cheapest/)
     await expect(sheet(page).getByRole('heading', { name: 'O PC mais barato' })).toBeVisible()
@@ -31,7 +38,7 @@ test.describe('Montagem por orçamento', () => {
       await expect(recommended.getByRole('article')).toHaveCount(real.configs.length)
       const card = recommended.getByRole('article', { name: 'Opção 1', exact: true })
       await expect(card.getByRole('link', { name: first?.cpu.short_name })).toBeVisible()
-      await expect(card.getByText('Compatibilidade confirmada')).toBeVisible()
+      await expect(card.getByText(first?.compatibility === 'confirmed' ? 'Compatibilidade confirmada' : 'Sai barato porque tem risco')).toBeVisible()
       await expect(card.getByText('Fonte adequada pela estimativa')).toBeVisible()
       await expect(card.getByText('Dentro do orçamento')).toBeVisible()
       await expect(page.getByText('Fonte confirmada')).toHaveCount(0)
@@ -53,11 +60,11 @@ test.describe('Montagem por orçamento', () => {
   })
 
   test('valor baixo demais: diz quanto falta e mostra o PC mais barato', async ({ page, request }) => {
-    const real = await realRecommend(request, 100_000)
+    const real = await realRecommend(request, 70_000)
     const minimum = real.cheapest_available?.total_price_cents ?? 0
-    expect(minimum).toBeGreaterThan(100_000)
-    await page.goto('/montar/orcamento?orcamento=100000')
-    await expect(page.getByRole('heading', { name: 'Com R$ 1.000 ainda não dá' })).toBeVisible()
+    expect(minimum).toBeGreaterThan(70_000)
+    await page.goto('/montar/orcamento?orcamento=70000')
+    await expect(page.getByRole('heading', { name: 'Com R$ 700 ainda não dá' })).toBeVisible()
     await expect(sheet(page)).toContainText((minimum / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }))
     await showAll(page)
     await expect(page.getByRole('region', { name: /Com ressalva/ }).getByRole('article').first()).toBeVisible()
@@ -196,6 +203,27 @@ test.describe('Montagem por orçamento', () => {
     await sheet(page).getByRole('button', { name: /a mais/ }).first().click()
     await expect(page).toHaveURL(/\/montar\/lista\?.*modo=seguro/)
     await expect(page.getByText('Todas as peças são vendidas pela própria loja.')).toBeVisible()
+  })
+
+  test('o kit com risco só aparece no Econômico, com o risco antes do total, e segue até a bancada', async ({ page, request }) => {
+    const real = await realRecommend(request, 300_000)
+    const best = real.picks[real.picks.length - 1]?.config
+    const kit = best?.kit
+    if (!best?.total_price_cents || !kit) throw new Error('o catálogo de referência mudou: o teste precisa de um kit no melhor PC de R$ 3.000')
+    await page.goto('/montar/orcamento?orcamento=300000&opcao=best')
+    const risk = sheet(page).locator('section').filter({ has: page.getByRole('heading', { name: 'Sai barato porque tem risco' }) })
+    for (const text of kit.risks) await expect(risk).toContainText(text)
+    await expect(sheet(page).getByText('Vem no kit')).toHaveCount(kit.component_ids.length - 1)
+    await expect(sheet(page).getByText(/confirmam que elas funcionam juntas/)).toHaveCount(0)
+    const [riskBox, totalBox] = await Promise.all([risk.boundingBox(), sheet(page).locator('p > strong').boundingBox()])
+    expect((riskBox?.y ?? 0) + (riskBox?.height ?? 0)).toBeLessThanOrEqual(totalBox?.y ?? 0)
+
+    await sheet(page).getByRole('button', { name: 'Editar na bancada' }).click()
+    await expect(page.getByRole('complementary', { name: 'Bancada de montagem' })).toContainText(brl(best.total_price_cents))
+
+    await page.goto('/montar/orcamento?orcamento=300000&modo=seguro')
+    await expect(sheet(page)).toBeVisible()
+    await expect(page.getByText('Sai barato porque tem risco')).toHaveCount(0)
   })
 
   test('com dois pentes iguais, a lista manda comprar as 2 unidades no mesmo anúncio', async ({ page }) => {
@@ -390,7 +418,7 @@ test.describe('Bancada', () => {
 
   test('o motor aponta peças incompatíveis e reconhece uma montagem completa', async ({ page, request }) => {
     const { components } = await realCatalog(request)
-    const { configs } = await realRecommend(request, 500_000)
+    const { configs } = await realRecommend(request, 500_000, 10, LOOSE)
     const parts = new Map(components.map((component) => [component.id, component]))
     const chosen = (configs[0]?.id ?? '').split('|').map((id) => parts.get(id))
     const cpuSocket = chosen.find((component) => component?.component_type === 'cpu')?.socket
@@ -470,7 +498,7 @@ test.describe('Bancada', () => {
 
   test('marcar SSD, gabinete e fonte como já tenho derruba o total exatamente o preço deles', async ({ page, request }) => {
     const errors = collectPageErrors(page)
-    const paid = await realRecommend(request, 500_000)
+    const paid = await realRecommend(request, 500_000, 10, LOOSE)
     const first = paid.configs[0]
     if (!first?.total_price_cents) throw new Error('o catálogo de referência precisa de uma recomendação paga')
     const ids = first.id.split('|')
@@ -490,7 +518,7 @@ test.describe('Bancada', () => {
     const expectedTotal = mine.configs[0]?.total_price_cents ?? 0
 
     // Na tela: leva a montagem para a bancada, marca as três peças e abre a lista de compras.
-    await page.goto('/montar/orcamento?orcamento=500000')
+    await page.goto(LOOSE_URL)
     const bench = page.getByRole('complementary', { name: 'Bancada de montagem' })
     await showAll(page)
     await page.getByRole('button', { name: 'Levar para a bancada: Opção 1', exact: true }).click()
@@ -579,15 +607,18 @@ test.describe('Rotas', () => {
 
 test.describe('Páginas de busca', () => {
   for (const budget of [200_000, 300_000, 800_000]) {
-    test(`o guia de ${budget / 100} reais mostra a montagem do motor e abre na consulta`, async ({ page, request }) => {
-      const real = await realRecommend(request, budget)
+    test(`o guia de ${budget / 100} reais abre a mesma lista, com os preços de agora`, async ({ page }) => {
+      const guide = guides.budgets.find((entry) => entry.budgetCents === budget)
+      if (!guide) throw new Error('guia ausente')
       await page.goto('/')
       await page.getByRole('contentinfo').getByRole('link', { name: `PC até R$ ${(budget / 100).toLocaleString('pt-BR')}` }).click()
       await expect(page).toHaveURL(new RegExp(`/pc-ate-${budget / 100}-reais$`))
-      await expect(page.getByText(`${count(real.configs_pagination.total)} montagens que cabem`)).toBeVisible()
-      await expect(page.locator('.parts li').first()).toContainText(real.picks[real.picks.length - 1]?.config.cpu.short_name ?? 'sem recomendação')
-      await page.getByRole('link', { name: 'Ver com os preços de agora' }).click()
-      await expect(sheet(page)).toContainText(((real.picks[real.picks.length - 1]?.config.total_price_cents ?? 0) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }))
+      await expect(page.getByText(`${count(guide.recommended)} montagens que cabem`)).toBeVisible()
+      await expect(page.locator('.parts li').first()).toContainText(guide.build.parts[0]?.name ?? '')
+      await page.getByRole('link', { name: 'Ver esta lista com os preços de agora' }).click()
+      const list = page.getByRole('article', { name: 'Lista de compras' })
+      await expect(list).toContainText(brl(guide.build.totalCents))
+      await expect(list.getByText('Sai barato porque tem risco')).toHaveCount(0)
     })
   }
 

@@ -74,7 +74,7 @@ export function Component() {
         <dl className={styles.reasons}>
           <div>
             <dt>As peças funcionam juntas</dt>
-            <dd>Conferimos soquete, memória, cooler, gabinete e fonte pelas fichas. O que não dá para confirmar aparece como não confirmado.</dd>
+            <dd>Conferimos soquete, memória, cooler, gabinete e fonte pelas fichas. O que não dá para confirmar aparece como não confirmado. No modo Econômico, um kit barato com alguma dúvida pode aparecer, sempre com o risco escrito.</dd>
           </div>
           <div>
             <dt>O preço tem data</dt>

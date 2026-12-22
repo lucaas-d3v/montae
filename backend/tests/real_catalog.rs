@@ -7,7 +7,7 @@
 mod common;
 
 use axum::http::StatusCode;
-use common::{RECOMMEND, get, post_json};
+use common::{RECOMMEND, get, post_json, without_risky_kits};
 use montador_backend::api::build_app;
 use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
@@ -50,7 +50,10 @@ fn shipped_catalog_is_valid_and_references_only_existing_components() {
         // Uma coleta sempre registra o estoque observado: nunca fica desconhecido.
         assert!(price.in_stock.is_some(), "{}", price.component_id);
         assert!(!price.source.is_empty());
-        assert!(catalog.component_by_id(&price.component_id).is_some());
+        assert!(
+            catalog.component_by_id(&price.component_id).is_some()
+                || catalog.kits.iter().any(|kit| kit.id == price.component_id)
+        );
         // C-02: todo preço diz como foi obtido.
         assert!(price.origin.is_some(), "{}", price.component_id);
     }
@@ -78,7 +81,8 @@ fn shipped_catalog_only_keeps_priced_parts_with_known_platform() {
             catalog
                 .prices
                 .iter()
-                .any(|price| price.component_id == component.id),
+                .any(|price| price.component_id == component.id)
+                || catalog.kits.iter().any(|kit| kit.contains(&component.id)),
             "{} não tem preço",
             component.id
         );
@@ -96,7 +100,7 @@ fn archive_uses_the_strict_loader_and_never_overlaps_the_active_catalog() {
     let archive = archived();
     assert_eq!(archive.state, CatalogState::Loaded);
     assert_eq!(archive.format_version, Some(2));
-    assert!(archive.components.len() >= 128);
+    assert!(archive.components.len() >= 127);
     assert_eq!(archive.prices.len(), 2);
     assert!(
         archive.component_by_id("case-husky-dome-100").is_some(),
@@ -140,11 +144,11 @@ async fn catalog_endpoint_uses_the_shipped_catalog() {
 }
 
 #[test]
-fn shipped_catalog_has_no_recommendation_at_1000_but_generates_review_candidates() {
+fn shipped_catalog_has_no_recommendation_at_700_but_generates_review_candidates() {
     let catalog = shipped();
     let result = generate_at(
         &catalog,
-        &MountRequest::new(100_000),
+        &MountRequest::new(70_000),
         DEFAULT_MAX_COMBOS,
         observed_at(&catalog),
     )
@@ -164,7 +168,7 @@ fn shipped_catalog_has_no_recommendation_at_1000_but_generates_review_candidates
 
 #[test]
 fn shipped_catalog_recommends_real_configs_at_5000() {
-    let catalog = shipped();
+    let catalog = without_risky_kits(&shipped());
     let result = generate_at(
         &catalog,
         &MountRequest::new(500_000),
@@ -302,7 +306,7 @@ fn shipped_catalog_counts_at_2026_12_21_match_expected_4000_and_5000() {
         .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
         .count()
     };
-    assert_eq!([400_000, 500_000].map(rec_count), [81, 532]);
+    assert_eq!([400_000, 500_000].map(rec_count), [91, 688]);
 }
 
 #[test]
@@ -327,14 +331,14 @@ fn shipped_catalog_recommends_under_2000_at_2026_12_22() {
     ];
     assert_eq!(
         budgets.map(rec_count),
-        [0, 5, 15, 154, 4_101, 16_895, 20_664]
+        [0, 5, 15, 154, 4_126, 18_313, 23_175]
     );
 }
 
 /// Encaixar não basta: toda recomendação tem processador na lista da placa e cooler que cabe.
 #[test]
 fn shipped_recommendations_only_use_supported_cpus_and_coolers_that_fit() {
-    let catalog = shipped();
+    let catalog = without_risky_kits(&shipped());
     let result = generate_at(
         &catalog,
         &MountRequest::new(1_500_000),

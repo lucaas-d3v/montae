@@ -134,8 +134,8 @@ validade; sem nenhuma assim, a mais barata das restantes. `price_id` identifica 
 claro). `store_price_id` e `store_pix_price_id` são as ofertas escolhidas com `store_sold_only`, no cartão e no PIX, ou `null`.
 O endpoint não tem paginação.
 
-O snapshot embarcado possui **64 componentes e 74 preços**: 8 CPUs, 15 placas-mãe, 9 memórias, 11 SSDs, 6 fontes,
-8 GPUs, 3 coolers e 4 gabinetes, com 54 preços da KaBuM!, 18 da Amazon Brasil e 2 da Terabyte. Dois pares de memória
+O snapshot embarcado possui **71 componentes, 3 kits e 77 preços**: 11 CPUs, 17 placas-mãe, 10 memórias, 11 SSDs, 6 fontes,
+8 GPUs, 4 coolers e 4 gabinetes, com 57 preços da KaBuM!, 18 da Amazon Brasil e 2 da Terabyte. Dois pares de memória
 (`pair_of`) somam 2 itens e 3 preços calculados à resposta. O teste de integração exige
 pelo menos 49 componentes e confere a integridade referencial.
 
@@ -634,6 +634,33 @@ arquivo do catálogo o par é só `{"id": "...", "pair_of": "id do pente"}`, lis
 
 A interface precisa avisar que são 2 unidades, do mesmo anúncio, na mesma compra, e não pode prometer dual channel: isso
 depende dos encaixes usados e da placa-mãe.
+
+### Formato de `kit`
+
+Um kit são peças vendidas juntas, num anúncio só: sempre um processador e uma placa-mãe, com memória e cooler opcionais. A
+montagem traz `kit` quando comprar o kit sai mais barato que comprar as mesmas peças avulsas, e `null` nos outros casos:
+
+```json
+{
+  "id": "kit-exemplo",
+  "name": "Processador X, placa Y e cooler",
+  "component_ids": ["cpu-x", "mb-y", "cooler-z"],
+  "risks": ["O anúncio não diz o tamanho da placa-mãe. Pergunte ao vendedor antes de comprar."],
+  "offer": { "id": "kit-exemplo-loja", "price_cents": 42910, "...": "campos de uma oferta" }
+}
+```
+
+O total soma `offer` uma vez, no lugar das peças de `component_ids`. O catálogo (`GET /api/v1/catalog/components`) devolve todos em
+`kits`, com `prices` e `price_id`, e cada componente traz `kit_ids`. Peça sem oferta avulsa só entra pelo kit.
+
+Vir no mesmo anúncio não confirma nada: valem as mesmas verificações. O arquivo do catálogo pode dizer em `accepts` quais delas
+podem ficar `unknown` sem tirar a montagem das recomendadas: só `cpu_beta_bios_only`, `missing_case_form_factor_data` e
+`missing_cooler_height_data`, e só com o risco escrito em `risks`. Nesse caso:
+
+- `recommendation_status` pode ser `recommended` com `compatibility: "unknown"`, e a verificação continua `unknown`;
+- a interface **precisa mostrar todos os `risks` antes do total** e não pode dizer que a montagem está confirmada;
+- uma incompatibilidade comprovada nunca é aceita;
+- com `store_sold_only: true`, kit com `risks` não entra, nem quando é a própria loja que vende.
 
 ### Formato de `compatibility_checks`
 

@@ -512,13 +512,15 @@ fn brute_force(catalog: &Catalog, request: &MountRequest) -> Vec<BruteExpected> 
                                     let candidate = Candidate {
                                         id: id.join("|"),
                                         selection,
+                                        kit: None,
                                         key: RankKey::new(
                                             RecommendationStatus::Review,
-                                            CompatStatus::Confirmed,
+                                            true,
                                             PsuAdequacy::Confirmed,
                                             FinancialStatus::WithinBudget,
                                             None,
                                         ),
+                                        settled: true,
                                         compatibility: CompatStatus::Confirmed,
                                         psu_adequacy: PsuAdequacy::Confirmed,
                                         financial_status: FinancialStatus::WithinBudget,
@@ -647,14 +649,14 @@ fn assert_matches_brute_force(catalog: &Catalog) {
         expected.sort_by(|left, right| {
             RankKey::new(
                 left.recommendation,
-                left.compatibility,
+                left.compatibility == CompatStatus::Confirmed,
                 left.psu,
                 left.financial,
                 left.total,
             )
             .cmp(&RankKey::new(
                 right.recommendation,
-                right.compatibility,
+                right.compatibility == CompatStatus::Confirmed,
                 right.psu,
                 right.financial,
                 right.total,

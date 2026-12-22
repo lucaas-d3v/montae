@@ -22,12 +22,13 @@ export function Component() {
         <h2 id="orcamento">Como as opções são escolhidas</h2>
         <p>Você diz quanto quer gastar. O Montaê junta as peças do catálogo em PCs completos e mostra até três:</p>
         <ul>
-          <li><strong>Mais barato</strong>: o menor total entre os PCs que passam em todas as conferências.</li>
+          <li><strong>Mais barato</strong>: o menor total entre os PCs das opções.</li>
           <li><strong>Equilibrado</strong>: o melhor PC gastando até a metade do caminho entre o mais barato e o melhor, com pelo menos 16 GB de RAM e 480 GB de SSD.</li>
           <li><strong>Melhor</strong>: a maior nota que cabe no seu valor. Em empate, ganha o de menor preço.</li>
         </ul>
         <p>Uma opção só aparece se for melhor que a mais barata que ela. Por isso, em alguns valores você vê uma ou duas.</p>
         <p>Um PC só entra nas opções quando tem compatibilidade confirmada, fonte adequada pela estimativa, todas as peças em estoque quando vimos, preços dentro da validade e total dentro do valor. O que não passa em algum ponto fica em "Com ressalva", com o motivo.</p>
+        <p><strong>A exceção são os kits do modo Econômico.</strong> Alguns anúncios vendem processador e placa-mãe juntos por muito menos, mas não dizem uma medida, ou o fabricante só garante o par com uma BIOS beta. Esses PCs entram nas opções com o risco escrito antes do total, e nunca como confirmados. O modo Seguro não mostra nenhum deles.</p>
 
         <h2 id="desempenho">A nota de desempenho</h2>
         <p>A nota soma placa de vídeo (60%), processador (20%), memória RAM (12%) e SSD (8%). Ela serve para comparar os PCs entre si, pensando em jogos e uso geral.</p>

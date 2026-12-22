@@ -5,7 +5,7 @@ montagens completas, com preço de loja em reais, ou escolhe as peças uma a uma
 
 - **Backend:** Rust com axum, em `backend/`. Lê o catálogo de um arquivo JSON, sem banco de dados.
 - **Frontend:** React 19, TypeScript e Vite, em `frontend/`.
-- **Catálogo:** `data/catalog.json`, com 64 peças (e 2 pares de memória) e 74 preços da KaBuM!, da Amazon Brasil e da Terabyte, vistos entre 2026-12-20 e 2026-12-22.
+- **Catálogo:** `data/catalog.json`, com 71 peças, 3 kits, 2 pares de memória e 77 preços da KaBuM!, da Amazon Brasil e da Terabyte, vistos entre 2026-12-20 e 2026-12-22.
 
 `app/` e `tests/` guardam o antigo backend Python, só como referência. Ele **não abre o catálogo atual**: veja
 [Backend Python](#backend-python).
@@ -80,6 +80,8 @@ Com o backend no ar, a documentação interativa fica em <http://127.0.0.1:8080/
 
 - Uma montagem só é recomendada com compatibilidade confirmada nas regras abaixo, fonte adequada, preço válido, estoque
   e total dentro do orçamento. As demais aparecem com ressalva e o motivo.
+- **Exceção:** no modo Econômico, um kit (peças vendidas num anúncio só) pode ser recomendado com um dado por confirmar, sempre
+  com o risco escrito antes do total e nunca como confirmado. O modo Seguro não mostra esses kits.
 - Dinheiro é sempre centavo inteiro. Preço ausente nunca vira zero.
 - Preço com mais de 7 dias ganha aviso. Com mais de 30, a peça deixa de ser recomendada.
 - O motor confere soquete, a lista de processadores da placa-mãe (com a BIOS mínima), altura do cooler no gabinete, tipo
@@ -88,14 +90,15 @@ Com o backend no ar, a documentação interativa fica em <http://127.0.0.1:8080/
 - O cooler que vem na caixa do processador conta quando o anúncio diz que ele vem junto; o total não soma outro.
 - A potência da fonte é uma **estimativa** com 30% de folga, não uma medição.
 
-Em 2026-12-22, o PC mais barato recomendado custava R$ 1.695,70: Ryzen 3 3200G com vídeo integrado, 8 GB de RAM e SSD de 120 GB.
+Em 2026-12-22, o PC mais barato custava R$ 845,86 com o kit de Core i5-3470 (com risco avisado) e R$ 1.695,70 sem kit: Ryzen 3
+3200G com vídeo integrado, 8 GB de RAM e SSD de 120 GB.
 
 ## O que ele ainda não confere
 
 - **Tamanho da fonte** no gabinete (B18). O comprimento da placa de vídeo é conferido quando a loja publica a medida;
   sem ela, o PC aparece com um aviso.
 - **Placas X99:** nenhuma tem lista de processadores com fonte, então aparecem como não confirmadas e ficam fora das
-  recomendações (B19).
+  recomendações (B19). A exceção é a Jieshu X99, vendida em kit com o Xeon E5-2680 v4.
 - Canais de memória, altura da memória e tipo de conexão do SSD.
 
 A lista completa, com provas, está em `docs/BACKLOG.md` e `docs/process/AUDITORIA_2026-12-22.md`.

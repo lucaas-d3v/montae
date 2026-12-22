@@ -11,6 +11,7 @@ use crate::domain::enums::{
     CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, OfferOrigin, Platform,
     PriceFreshness, PsuAdequacy, RecommendationStatus, SoldBy,
 };
+use crate::domain::kit::Kit;
 use crate::domain::mount::Buying;
 use crate::domain::power::PowerAssessment;
 use crate::domain::price::{PriceRecord, parse_utc_micros};
@@ -77,6 +78,10 @@ pub struct PriceOut<'a> {
 
 impl<'a> PriceOut<'a> {
     fn from_record(price: &'a PriceRecord, catalog: &Catalog, now_utc_micros: i64) -> Self {
+        Self::new(price, catalog.price_freshness(price, now_utc_micros))
+    }
+
+    fn new(price: &'a PriceRecord, freshness: Option<PriceFreshness>) -> Self {
         Self {
             id: &price.id,
             component_id: &price.component_id,
@@ -86,7 +91,7 @@ impl<'a> PriceOut<'a> {
             import_tax_cents: price.import_tax_cents,
             currency: price.currency,
             last_updated_iso8601: &price.last_updated_iso8601,
-            freshness: catalog.price_freshness(price, now_utc_micros),
+            freshness,
             source: &price.source,
             url: price.url.as_deref(),
             in_stock: price.in_stock,
@@ -117,6 +122,8 @@ pub struct ComponentOut<'a> {
     included_cooler: Option<&'a IncludedCooler>,
     /// Só memória: o id do pente de que este item são dois iguais.
     pair_of: Option<&'a str>,
+    /// Kits do catálogo que trazem esta peça.
+    kit_ids: Vec<&'a str>,
     /// Id da oferta em destaque, para `/r/{price_id}`.
     price_id: Option<&'a str>,
     /// A oferta que o motor usa quando a pessoa paga no PIX; pode ser de outra loja.
@@ -158,6 +165,7 @@ impl<'a> ComponentOut<'a> {
             image_verified_at: component.image_verified_at.as_deref(),
             included_cooler: component.included_cooler.as_ref(),
             pair_of: component.pair_of.as_deref(),
+            kit_ids: Vec::new(),
             price_id: None,
             pix_price_id: None,
             store_price_id: None,
@@ -189,6 +197,12 @@ impl<'a> ComponentOut<'a> {
         out.prices = catalog
             .prices_of(&component.id)
             .map(|price| PriceOut::from_record(price, catalog, now_utc_micros))
+            .collect();
+        out.kit_ids = catalog
+            .kits
+            .iter()
+            .filter(|kit| kit.contains(&component.id))
+            .map(|kit| kit.id.as_str())
             .collect();
         let selected = catalog
             .price_for(&component.id, Currency::Brl, now_utc_micros)
@@ -236,9 +250,52 @@ pub struct CatalogInfoOut<'a> {
     explanation: Option<&'a str>,
 }
 
+/// Um kit do catálogo, com todas as ofertas dele.
+#[derive(Serialize)]
+pub struct KitOut<'a> {
+    id: &'a str,
+    name: &'a str,
+    component_ids: &'a [String],
+    /// O que saber antes de comprar; a interface mostra todos antes do total.
+    risks: &'a [String],
+    /// A oferta que o motor usa em BRL; `null` sem nenhuma.
+    price_id: Option<&'a str>,
+    prices: Vec<PriceOut<'a>>,
+}
+
+impl<'a> KitOut<'a> {
+    fn at(kit: &'a Kit, catalog: &'a Catalog, now_utc_micros: i64) -> Self {
+        Self {
+            id: &kit.id,
+            name: &kit.name,
+            component_ids: &kit.component_ids,
+            risks: &kit.risks,
+            price_id: catalog
+                .price_for(&kit.id, Currency::Brl, now_utc_micros)
+                .map(|price| price.id.as_str()),
+            prices: catalog
+                .prices_of(&kit.id)
+                .map(|price| PriceOut::from_record(price, catalog, now_utc_micros))
+                .collect(),
+        }
+    }
+}
+
+/// O kit de uma montagem, com a oferta que entrou na soma.
+#[derive(Serialize)]
+pub struct BuildKitOut<'a> {
+    id: &'a str,
+    name: &'a str,
+    component_ids: &'a [String],
+    /// O que saber antes de comprar; a interface mostra todos antes do total.
+    risks: &'a [String],
+    offer: PriceOut<'a>,
+}
+
 #[derive(Serialize)]
 pub struct CatalogResponse<'a> {
     components: Vec<ComponentOut<'a>>,
+    kits: Vec<KitOut<'a>>,
     catalog: CatalogInfoOut<'a>,
     explanation: Option<&'a str>,
 }
@@ -250,6 +307,11 @@ impl<'a> CatalogResponse<'a> {
                 .components
                 .iter()
                 .map(|component| ComponentOut::with_prices(component, catalog, now_utc_micros))
+                .collect(),
+            kits: catalog
+                .kits
+                .iter()
+                .map(|kit| KitOut::at(kit, catalog, now_utc_micros))
                 .collect(),
             catalog: CatalogInfoOut {
                 state: catalog.state,
@@ -311,6 +373,8 @@ pub struct BuildConfigOut<'a> {
     /// resposta sem `owned_component_ids` continuar idêntica à de antes.
     #[serde(skip_serializing_if = "is_empty_ids")]
     owned_component_ids: &'a [&'a str],
+    /// O kit que traz parte das peças, comprado no lugar delas; `null` com todas avulsas.
+    kit: Option<BuildKitOut<'a>>,
 }
 
 impl<'a> From<&'a BuildConfig<'a>> for BuildConfigOut<'a> {
@@ -364,6 +428,13 @@ impl<'a> From<&'a BuildConfig<'a>> for BuildConfigOut<'a> {
             spec_conflict_component_ids: &config.spec_conflict_component_ids,
             power_missing_component_ids: config.power_missing_component_ids(),
             owned_component_ids: &config.owned_component_ids,
+            kit: config.kit.map(|purchase| BuildKitOut {
+                id: &purchase.kit.id,
+                name: &purchase.kit.name,
+                component_ids: &purchase.kit.component_ids,
+                risks: &purchase.kit.risks,
+                offer: PriceOut::new(purchase.offer, purchase.freshness),
+            }),
         }
     }
 }

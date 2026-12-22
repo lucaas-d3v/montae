@@ -22,7 +22,7 @@ const SCREENS: Screen[] = [
   { name: 'home', url: '/', ready: async (page) => { await expect(page.getByRole('link', { name: /Processadores/ })).toBeVisible() } },
   { name: 'orcamento-vazio', url: '/montar/orcamento', ready: (page) => heading(page, 'Seu PC pelo valor que você tem') },
   { name: 'orcamento-5000', url: '/montar/orcamento?orcamento=500000', ready: async (page) => { await expect(sheet(page).getByRole('link', { name: /^Ver na / }).first()).toBeVisible() } },
-  { name: 'orcamento-1000-sem-recomendacao', url: '/montar/orcamento?orcamento=100000', ready: (page) => heading(page, 'Com R$ 1.000 ainda não dá') },
+  { name: 'orcamento-700-sem-recomendacao', url: '/montar/orcamento?orcamento=70000', ready: (page) => heading(page, 'Com R$ 700 ainda não dá') },
   { name: 'guia-2000', url: '/pc-ate-2000-reais', ready: (page) => heading(page, /^PC até R\$ 2\.000/) },
   { name: 'guia-3000', url: '/pc-ate-3000-reais', ready: (page) => heading(page, /^PC até R\$ 3\.000/) },
   { name: 'guia-placa-mae', url: '/placa-mae-para-ryzen-3-3200g', ready: (page) => heading(page, 'Que placa-mãe serve no Ryzen 3 3200G?') },

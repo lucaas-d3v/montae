@@ -8,6 +8,7 @@ use serde::Serialize;
 
 use crate::domain::component::Component;
 use crate::domain::enums::{CatalogState, ComponentType, Currency, PriceFreshness};
+use crate::domain::kit::Kit;
 use crate::domain::mount::Buying;
 use crate::domain::price::{PriceRecord, dedupe_price_ids, parse_utc_micros};
 use crate::py::datetime::from_iso_format;
@@ -66,6 +67,7 @@ impl PriceReport<'_> {
 #[derive(Debug, Clone)]
 pub struct CatalogParts {
     pub components: Vec<Component>,
+    pub kits: Vec<Kit>,
     pub prices: Vec<PriceRecord>,
     pub format_version: Option<u32>,
     pub updated_at: Option<String>,
@@ -79,6 +81,7 @@ impl Default for CatalogParts {
     fn default() -> Self {
         Self {
             components: Vec::new(),
+            kits: Vec::new(),
             prices: Vec::new(),
             format_version: None,
             updated_at: None,
@@ -95,6 +98,8 @@ impl Default for CatalogParts {
 #[derive(Debug)]
 pub struct Catalog {
     pub components: Vec<Component>,
+    pub kits: Vec<Kit>,
+    /// Das peças e dos kits: `component_id` é o id de um ou de outro.
     pub prices: Vec<PriceRecord>,
     pub format_version: Option<u32>,
     pub updated_at: Option<String>,
@@ -109,6 +114,7 @@ impl Catalog {
     pub fn new(parts: CatalogParts) -> Result<Self, String> {
         let CatalogParts {
             components,
+            kits,
             mut prices,
             format_version,
             updated_at,
@@ -140,6 +146,13 @@ impl Catalog {
             }
         }
 
+        for kit in &kits {
+            kit.validate(&components)?;
+            if !seen.insert(kit.id.as_str()) {
+                return Err(format!("duplicate kit id in catalog: {}", kit.id));
+            }
+        }
+
         // O loader já rejeita ids repetidos no formato 2; aqui só os ids derivados podem colidir.
         dedupe_price_ids(&mut prices);
         let mut prices_by_component: HashMap<String, Vec<usize>> = HashMap::new();
@@ -166,6 +179,7 @@ impl Catalog {
 
         Ok(Self {
             components,
+            kits,
             prices,
             format_version,
             updated_at,

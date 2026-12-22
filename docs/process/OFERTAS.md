@@ -16,10 +16,20 @@ Ficam em variáveis de ambiente, nunca no repositório. Loja sem credencial é p
 A busca do Mercado Livre usa `/products/search`, porque há relatos de 403 em `/sites/MLB/search`. **Nenhuma das três
 integrações foi testada com credencial real ainda.** O link de afiliado do Mercado Livre é gerado no painel deles.
 
+## Busca automática
+
+O workflow **Buscar ofertas** roda toda segunda-feira e também à mão, em Actions. Ele lê as mesmas variáveis dos segredos
+do repositório (Settings → Secrets and variables → Actions → New repository secret), mostra no resumo da execução só o
+que custa menos que o catálogo e guarda a lista completa no artefato `ofertas-candidatas`. **Não muda o catálogo:** quem
+aprova é uma pessoa, com `aprovar`. Baixe o arquivo para a raiz do repositório antes de aprovar.
+
+O resumo e o artefato de um repositório público ficam visíveis para quem tem conta no GitHub. Eles levam título, preço e
+link; as chaves, não.
+
 ## Uso
 
 ```bash
-python3 tools/ofertas.py buscar
+python3 tools/ofertas.py buscar --mais-baratas
 python3 tools/ofertas.py aprovar 1 4 --importado 4 --dolar 5.40
 ```
 

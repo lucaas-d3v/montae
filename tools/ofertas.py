@@ -266,6 +266,15 @@ def save_offer(component_id, store, price_cents, url, affiliate_url, imported, u
     print(f"{price_id}: {brl(total)}" + (f" (inclui {brl(total - price_cents)} de imposto estimado)" if imported else ""))
 
 
+def current_prices():
+    """Menor preço em estoque de cada peça, para mostrar o que melhora o catálogo."""
+    best = {}
+    for price in load(CATALOG)["prices"]:
+        if price["in_stock"]:
+            best[price["component_id"]] = min(price["price_cents"], best.get(price["component_id"], price["price_cents"]))
+    return best
+
+
 def command_search(args):
     searches = [s for s in load(SEARCHES)["searches"] if not args.peca or s["component_id"] in args.peca]
     found, ran = [], 0
@@ -287,10 +296,14 @@ def command_search(args):
             time.sleep(args.pausa)
     if not ran:
         sys.exit("Nenhuma loja configurada. Veja docs/process/OFERTAS.md.")
+    best = current_prices()
+    if args.mais_baratas:
+        found = [offer for offer in found if offer["price_cents"] < best.get(offer["component_id"], float("inf"))]
     observed_at = now_iso()
     for number, offer in enumerate(found, 1):
         offer.update(number=number, observed_at=observed_at)
-        print(f"{number:>3}. {brl(offer['price_cents']):>12}  {offer['store']:<14} {offer['component_id']}\n"
+        print(f"{number:>3}. {brl(offer['price_cents']):>12}  {offer['store']:<14} {offer['component_id']}"
+              f" (hoje: {brl(best[offer['component_id']]) if offer['component_id'] in best else 'sem oferta'})\n"
               f"     {offer['title'][:110]}\n     {offer['url']}")
     args.arquivo.write_text(json.dumps(found, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(found)} candidatas. Confira cada link e rode: aprovar NÚMEROS [--importado NÚMEROS]")
@@ -319,6 +332,7 @@ def main(argv=None):
     search.add_argument("--peca", action="append", help="só esta peça (pode repetir)")
     search.add_argument("--limite", type=int, default=3, help="ofertas por peça e loja")
     search.add_argument("--pausa", type=float, default=1.0, help="segundos entre consultas")
+    search.add_argument("--mais-baratas", action="store_true", help="só o que custa menos que o catálogo, sem contar imposto")
     search.set_defaults(run=command_search)
     approve = commands.add_parser("aprovar", help="grava as escolhidas no catálogo")
     approve.add_argument("numeros", type=int, nargs="+")

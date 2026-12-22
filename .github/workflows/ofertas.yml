@@ -1,0 +1,56 @@
+# Pesquisa as peças nas APIs oficiais de afiliados e mostra o que está mais barato que o catálogo. Não grava nada no
+# catálogo: título de anúncio não prova o modelo. Loja sem segredo é pulada.
+name: Buscar ofertas
+
+on:
+  schedule:
+    - cron: "23 10 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ofertas
+
+jobs:
+  ofertas:
+    name: Buscar nas lojas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ALIEXPRESS_APP_KEY: ${{ secrets.ALIEXPRESS_APP_KEY }}
+      ALIEXPRESS_APP_SECRET: ${{ secrets.ALIEXPRESS_APP_SECRET }}
+      ALIEXPRESS_TRACKING_ID: ${{ secrets.ALIEXPRESS_TRACKING_ID }}
+      SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+      SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}
+      MERCADO_LIVRE_APP_ID: ${{ secrets.MERCADO_LIVRE_APP_ID }}
+      MERCADO_LIVRE_SECRET: ${{ secrets.MERCADO_LIVRE_SECRET }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ver se há chave cadastrada
+        id: chaves
+        run: |
+          if [ -n "$ALIEXPRESS_APP_KEY$SHOPEE_APP_ID$MERCADO_LIVRE_APP_ID" ]; then
+            echo "tem=sim" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma loja configurada. Veja \`docs/process/OFERTAS.md\`." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Buscar
+        if: steps.chaves.outputs.tem == 'sim'
+        run: |
+          python3 tools/ofertas.py buscar --mais-baratas > resumo.txt
+          cat resumo.txt
+          {
+            echo "Confira modelo, variação, estoque e origem antes de aprovar. O preço não inclui o imposto de importação."
+            echo
+            echo '```text'
+            head -c 60000 resumo.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: steps.chaves.outputs.tem == 'sim'
+        with:
+          name: ofertas-candidatas
+          path: ofertas-candidatas.json
+          retention-days: 14

@@ -787,6 +787,19 @@ describe('Rotas', () => {
   })
 })
 
+describe('Valor enviado antes de o React carregar', () => {
+  it('monta com o texto do campo e explica um valor inválido', async () => {
+    const fetchMock = stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    const first = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?valor=5.000' })
+    expect(await screen.findAllByRole('article')).not.toHaveLength(0)
+    const sent = fetchMock.mock.calls.find(([url]) => String(url).includes('/mount/recommend'))?.[1]?.body
+    expect(JSON.parse(String(sent))).toMatchObject({ budget_cents: 500_000 })
+    first.unmount()
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?valor=abc' })
+    expect(screen.getByText(/não é válido/)).toBeTruthy()
+  })
+})
+
 describe('Páginas institucionais', () => {
   it.each([
     ['Privacidade', PrivacyPage],

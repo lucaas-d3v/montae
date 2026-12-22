@@ -97,26 +97,26 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
   return (
     <div>
       <Controls>
-      <Tabs
-        label={tabsLabel}
-        idPrefix="catalogo"
-        items={tabs}
-        value={query.category}
-        onChange={(id) => setParams((current) => withParams(current, { ...clearFilters, tipo: id === 'all' ? null : id }))}
-      />
+        <Tabs
+          label={tabsLabel}
+          idPrefix="catalogo"
+          items={tabs}
+          value={query.category}
+          onChange={(id) => setParams((current) => withParams(current, { ...clearFilters, tipo: id === 'all' ? null : id }))}
+        />
       </Controls>
       <div role="tabpanel" id={ids.panel} aria-labelledby={ids.tab}>
         <Controls>
-        <CatalogFilters
-          query={query}
-          components={inCategory}
-          activeCount={activeCount}
-          onSearch={(value) => update({ q: value })}
-          onFacet={(param, value) => update({ [param]: value })}
-          onPrice={(value) => update({ preco: value })}
-          onSort={(value) => update({ ordem: value })}
-          onClear={() => update(clearFilters)}
-        />
+          <CatalogFilters
+            query={query}
+            components={inCategory}
+            activeCount={activeCount}
+            onSearch={(value) => update({ q: value })}
+            onFacet={(param, value) => update({ [param]: value })}
+            onPrice={(value) => update({ preco: value })}
+            onSort={(value) => update({ ordem: value })}
+            onClear={() => update(clearFilters)}
+          />
         </Controls>
         <h2 className="sr-only">Componentes</h2>
         <p className={styles.count} role="status">

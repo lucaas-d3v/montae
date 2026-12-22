@@ -38,7 +38,7 @@ export function RootLayout() {
       <SiteHeader />
       {import.meta.env.SSR ? (
         <noscript>
-          <p className="container page-header">
+          <p className="container no-script">
             Para montar um PC e filtrar peças, ligue o JavaScript do navegador. Sem ele, dá para ler os <a href="/guias">guias</a> e ver as <a href="/catalogo">peças com preço e data</a>.
           </p>
         </noscript>

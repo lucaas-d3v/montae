@@ -47,15 +47,15 @@ function PartLinks() {
   for (const component of catalog.data.components) counts.set(component.component_type, (counts.get(component.component_type) ?? 0) + 1)
   return (
     <Keep name="tipos">
-    <ul className={styles.parts}>
-      {SLOT_ORDER.filter((slot) => counts.has(slot)).map((slot) => (
-        <li key={slot}>
-          <Link to={`/catalogo?tipo=${slot}`}>
-            {CATEGORY_PLURAL[slot]} <span className="num">({counts.get(slot)})</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+      <ul className={styles.parts}>
+        {SLOT_ORDER.filter((slot) => counts.has(slot)).map((slot) => (
+          <li key={slot}>
+            <Link to={`/catalogo?tipo=${slot}`}>
+              {CATEGORY_PLURAL[slot]} <span className="num">({counts.get(slot)})</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </Keep>
   )
 }

@@ -1,6 +1,7 @@
-import type { CatalogResponse, ComponentOut, Currency, PriceFreshness, PriceOut } from '../../api/dto'
+import type { CatalogResponse, ComponentOut, Currency, PriceFreshness, PriceOut, SoldBy } from '../../api/dto'
 import { daysSince, formatDayMonthBR, parseIsoDate } from '../../lib/dates'
 import { formatBRL } from '../../lib/money'
+import type { Buying } from '../../lib/url'
 import type { Tone } from '../../lib/labels'
 
 /**
@@ -124,24 +125,48 @@ export function summarizePrices(response: CatalogResponse, now: Date = new Date(
   }
 }
 
+/** Quem vende a oferta, para a pessoa saber com quem está comprando. */
+export function sellerText(soldBy: SoldBy | null, store: string): string {
+  if (soldBy === 'store') return `Vendido pela própria ${store}`
+  return soldBy === 'partner' ? `Vendido por um parceiro dentro da ${store}` : 'Não deu para saber quem vende'
+}
+
 /** "Importado: inclui cerca de R$ 13,20 de imposto", ou nada em oferta nacional. */
 export function importText(taxCents: number | null, currency: Currency): string | null {
   return taxCents === null ? null : `Importado: inclui cerca de ${formatMoney(taxCents, currency)} de imposto`
 }
 
+const NO_OFFER = {
+  price_id: null,
+  price_cents: null,
+  pix_price_cents: null,
+  import_tax_cents: null,
+  price_currency: null,
+  price_store: null,
+  price_source: null,
+  price_url: null,
+  price_updated_at: null,
+  price_freshness: null,
+  price_in_stock: null,
+  price_note: null,
+  price_origin: null,
+} satisfies Partial<ComponentOut>
+
 /**
- * O catálogo como quem paga no PIX o vê: em destaque fica a oferta que o motor escolhe para isso
- * (`pix_price_id`), pelo preço no PIX quando a loja o informa.
+ * O catálogo como a pessoa vai comprar: em destaque fica a oferta que o motor escolhe para isso, pelo preço no
+ * PIX quando ela paga assim e a loja o informa. No modo seguro, peça que a própria loja não vende fica sem preço.
  */
-export function catalogWithPix(byId: ReadonlyMap<string, ComponentOut>): ReadonlyMap<string, ComponentOut> {
+export function catalogFor(byId: ReadonlyMap<string, ComponentOut>, buying: Buying): ReadonlyMap<string, ComponentOut> {
+  if (!buying.pix && !buying.safe) return byId
   return new Map(
     [...byId].map(([id, component]) => {
-      const offer = component.prices.find((price) => price.id === component.pix_price_id)
-      if (!offer) return [id, component]
+      const offerId = buying.safe ? (buying.pix ? component.store_pix_price_id : component.store_price_id) : component.pix_price_id
+      const offer = component.prices.find((price) => price.id === offerId)
+      if (!offer) return [id, buying.safe ? { ...component, ...NO_OFFER } : component]
       const priced: ComponentOut = {
         ...component,
         price_id: offer.id,
-        price_cents: offer.pix_price_cents ?? offer.price_cents,
+        price_cents: (buying.pix ? offer.pix_price_cents : null) ?? offer.price_cents,
         pix_price_cents: offer.pix_price_cents,
         import_tax_cents: offer.import_tax_cents,
         price_currency: offer.currency,

@@ -1,4 +1,4 @@
-use super::enums::{Currency, OfferOrigin};
+use super::enums::{Currency, OfferOrigin, SoldBy};
 use crate::py::datetime::from_iso_format;
 use crate::py::text::{is_blank, is_space, parse_query};
 use crate::py::url::scheme_and_netloc;
@@ -63,6 +63,8 @@ pub struct PriceRecord {
     pub note: Option<String>,
     /// Origem do registro; `None` quando o catálogo não informa, sem presumir.
     pub origin: Option<OfferOrigin>,
+    /// Quem vende; `None` quando a página não deixa claro, sem presumir.
+    pub sold_by: Option<SoldBy>,
     /// Instante de observação em UTC, calculado na construção. `None` significa não avaliável.
     observed_utc_micros: Option<i64>,
 }
@@ -97,8 +99,14 @@ impl PriceRecord {
             shipping_note: None,
             note: None,
             origin: None,
+            sold_by: None,
             observed_utc_micros,
         }
+    }
+
+    /// Vendida pela própria loja, no Brasil. Vendedor desconhecido não conta como garantido.
+    pub fn from_the_store(&self) -> bool {
+        self.sold_by == Some(SoldBy::Store) && self.import_tax_cents.is_none()
     }
 
     /// Quanto se paga por esta oferta. No PIX, vale o preço com desconto quando a loja o informa.

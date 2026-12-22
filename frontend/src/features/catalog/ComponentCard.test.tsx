@@ -112,6 +112,7 @@ describe('OfferList', () => {
     in_stock: null,
     note: 'Vendedor no marketplace: AM2L.',
     origin: 'manual' as const,
+    sold_by: 'partner' as const,
   }
 
   it('mostra a origem e a data da verificação (C-02)', () => {

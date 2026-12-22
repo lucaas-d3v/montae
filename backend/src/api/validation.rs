@@ -491,13 +491,14 @@ fn validate_bool(
 }
 
 fn validate_body(input: &BodyInput, errors: &mut Vec<PyValue>) -> MountRequest {
-    const KNOWN: [&str; 6] = [
+    const KNOWN: [&str; 7] = [
         "budget_cents",
         "currency",
         "must_use_existing",
         "owned_component_ids",
         "pay_with_pix",
         "prefer_lower_price",
+        "store_sold_only",
     ];
     let not_an_object = |value: PyValue, errors: &mut Vec<PyValue>| {
         errors.push(error(
@@ -544,6 +545,12 @@ fn validate_body(input: &BodyInput, errors: &mut Vec<PyValue>) -> MountRequest {
         true,
         errors,
     );
+    let store_sold_only = validate_bool(
+        value.get("store_sold_only"),
+        "store_sold_only",
+        false,
+        errors,
+    );
     for (name, item) in fields {
         if !KNOWN.contains(&name.as_str()) {
             errors.push(error(
@@ -560,6 +567,7 @@ fn validate_body(input: &BodyInput, errors: &mut Vec<PyValue>) -> MountRequest {
         must_use_existing,
         owned_component_ids,
         pay_with_pix,
+        store_sold_only,
         prefer_lower_price,
     }
 }

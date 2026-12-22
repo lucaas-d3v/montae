@@ -3,7 +3,13 @@ import { Button } from '../../components/ui/Button'
 import { Field } from '../../components/ui/Field'
 import { MoneyInput } from '../../components/ui/MoneyInput'
 import { MAX_BUDGET_CENTS, formatBRL, isPlausibleBudget, parseBRLInput } from '../../lib/money'
+import { DEFAULT_BUYING, type Buying } from '../../lib/url'
 import styles from './BudgetForm.module.css'
+
+const MODES = [
+  { safe: false, title: 'Econômico', hint: 'Menor preço, inclusive de parceiros das lojas.' },
+  { safe: true, title: 'Seguro', hint: 'Só o que a própria loja vende. Sai mais caro.' },
+] as const
 
 const PRESETS = [200_000, 300_000, 400_000, 800_000] as const
 
@@ -18,12 +24,12 @@ interface BudgetFormProps {
   /** Erro do backend associado ao campo. */
   serverError?: string | null
   submitLabel?: string
-  payWithPix?: boolean
-  /** Sem ele, a escolha de pagamento não aparece. */
-  onPayWithPix?: (pix: boolean) => void
+  buying?: Buying
+  /** Sem ele, o modo e a forma de pagamento não aparecem. */
+  onBuying?: (buying: Buying) => void
 }
 
-export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = null, submitLabel = 'Montar meu PC', payWithPix = false, onPayWithPix }: BudgetFormProps) {
+export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = null, submitLabel = 'Montar meu PC', buying = DEFAULT_BUYING, onBuying }: BudgetFormProps) {
   const [text, setText] = useState(() => centsToInput(budgetCents))
   const [localError, setLocalError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -36,12 +42,16 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
     setLocalError(null)
   }
 
-  // A caixa marca na hora do toque, sem esperar o endereço da página mudar.
-  const [pix, setPix] = useState(payWithPix)
-  const [syncedPix, setSyncedPix] = useState(payWithPix)
-  if (syncedPix !== payWithPix) {
-    setSyncedPix(payWithPix)
-    setPix(payWithPix)
+  // A escolha marca na hora do toque, sem esperar o endereço da página mudar.
+  const [chosen, setChosen] = useState(buying)
+  const [synced, setSynced] = useState(buying)
+  if (synced.pix !== buying.pix || synced.safe !== buying.safe) {
+    setSynced(buying)
+    setChosen(buying)
+  }
+  const choose = (next: Buying) => {
+    setChosen(next)
+    onBuying?.(next)
   }
 
   useEffect(() => {
@@ -96,17 +106,28 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
           ))}
         </div>
       </div>
-      {onPayWithPix ? (
-        <label className={styles.pix}>
-          <input type="checkbox" checked={pix} onChange={(event) => {
-            setPix(event.target.checked)
-            onPayWithPix(event.target.checked)
-          }} />
-          <span>
-            Vou pagar no PIX
-            <span className={styles.pixHint}>A conta usa o desconto à vista das lojas que informam um.</span>
-          </span>
-        </label>
+      {onBuying ? (
+        <>
+          <fieldset className={styles.modes}>
+            <legend className={styles.presetsLabel}>Como prefere comprar?</legend>
+            {MODES.map((mode) => (
+              <label key={mode.title} className={styles.mode} data-checked={chosen.safe === mode.safe}>
+                <input type="radio" name="modo" checked={chosen.safe === mode.safe} onChange={() => choose({ ...chosen, safe: mode.safe })} />
+                <span>
+                  {mode.title}
+                  <span className={styles.hint}>{mode.hint}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <label className={styles.pix}>
+            <input type="checkbox" checked={chosen.pix} onChange={(event) => choose({ ...chosen, pix: event.target.checked })} />
+            <span>
+              Vou pagar no PIX
+              <span className={styles.hint}>A conta usa o desconto à vista das lojas que informam um.</span>
+            </span>
+          </label>
+        </>
       ) : null}
     </form>
   )

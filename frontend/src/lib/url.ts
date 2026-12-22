@@ -23,25 +23,38 @@ export function readIds(params: URLSearchParams, key: string): string[] {
     .filter((part) => part.length > 0)
 }
 
+/** Como a pessoa vai comprar: muda a oferta que vale para cada peça. */
+export interface Buying {
+  /** `?pagar=pix` */
+  pix: boolean
+  /** `?modo=seguro`: só peças vendidas pela própria loja. */
+  safe: boolean
+}
+
+export const DEFAULT_BUYING: Buying = { pix: false, safe: false }
+
+export function readBuying(params: URLSearchParams): Buying {
+  return { pix: params.get('pagar') === 'pix', safe: params.get('modo') === 'seguro' }
+}
+
+export function buyingParams(buying: Buying): Record<'pagar' | 'modo', string | null> {
+  return { pagar: buying.pix ? 'pix' : null, modo: buying.safe ? 'seguro' : null }
+}
+
 /** Caminho de `/montar/orcamento` com orçamento, peças fixadas e peças já tenho opcionais. */
-export function recommendPath(budgetCents: number | null, mustUseExisting: readonly string[] = [], ownedComponentIds: readonly string[] = [], payWithPix = false): string {
+export function recommendPath(budgetCents: number | null, mustUseExisting: readonly string[] = [], ownedComponentIds: readonly string[] = [], buying: Buying = DEFAULT_BUYING): string {
   const params = new URLSearchParams()
   if (budgetCents !== null) params.set('orcamento', String(budgetCents))
   if (mustUseExisting.length > 0) params.set('pecas', mustUseExisting.join(','))
   if (ownedComponentIds.length > 0) params.set('ja_tenho', ownedComponentIds.join(','))
-  if (payWithPix) params.set('pagar', 'pix')
+  for (const [key, value] of Object.entries(buyingParams(buying))) if (value !== null) params.set(key, value)
   const qs = params.toString()
   return `/montar/orcamento${qs ? `?${qs}` : ''}`
 }
 
 /** Caminho da lista com exatamente estas peças: `pecas` a comprar e `ja_tenho` as que a pessoa já tem. */
-export function listPath(toBuy: readonly string[], ownedComponentIds: readonly string[] = [], budgetCents: number | null = null, payWithPix = false): string {
-  return recommendPath(budgetCents, toBuy, ownedComponentIds, payWithPix).replace('/montar/orcamento', '/montar/lista')
-}
-
-/** `?pagar=pix`: a pessoa vai pagar no PIX. */
-export function readPix(params: URLSearchParams): boolean {
-  return params.get('pagar') === 'pix'
+export function listPath(toBuy: readonly string[], ownedComponentIds: readonly string[] = [], budgetCents: number | null = null, buying: Buying = DEFAULT_BUYING): string {
+  return recommendPath(budgetCents, toBuy, ownedComponentIds, buying).replace('/montar/orcamento', '/montar/lista')
 }
 
 export type ParamUpdates = Record<string, string | number | null | undefined>

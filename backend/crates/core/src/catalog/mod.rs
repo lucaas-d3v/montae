@@ -8,6 +8,7 @@ use serde::Serialize;
 
 use crate::domain::component::Component;
 use crate::domain::enums::{CatalogState, ComponentType, Currency, PriceFreshness};
+use crate::domain::mount::Buying;
 use crate::domain::price::{PriceRecord, dedupe_price_ids, parse_utc_micros};
 use crate::py::datetime::from_iso_format;
 
@@ -247,23 +248,26 @@ impl Catalog {
         currency: Currency,
         now_utc_micros: i64,
     ) -> Option<&PriceRecord> {
-        self.offer_for(component_id, currency, false, now_utc_micros)
+        self.offer_for(component_id, currency, Buying::default(), now_utc_micros)
     }
 
-    /// `price_for` com a forma de pagamento: no PIX, a loja mais barata pode ser outra.
+    /// `price_for` com o jeito de comprar: no PIX, ou só com ofertas da própria loja, a mais barata pode
+    /// ser outra ou não existir.
     pub fn offer_for(
         &self,
         component_id: &str,
         currency: Currency,
-        pay_with_pix: bool,
+        buying: Buying,
         now_utc_micros: i64,
     ) -> Option<&PriceRecord> {
         self.prices_of(component_id)
-            .filter(|price| price.currency == currency)
+            .filter(|price| {
+                price.currency == currency && (!buying.store_sold_only || price.from_the_store())
+            })
             .min_by_key(|price| {
                 let usable = price.in_stock == Some(true)
                     && self.price_freshness(price, now_utc_micros) != Some(PriceFreshness::Stale);
-                (!usable, price.cents_when(pay_with_pix))
+                (!usable, price.cents_when(buying.pay_with_pix))
             })
     }
 

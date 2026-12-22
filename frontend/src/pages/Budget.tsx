@@ -18,8 +18,8 @@ import { RecommendResults } from '../features/recommend/RecommendResults'
 import { useRecommend } from '../features/recommend/useRecommend'
 import { countEvent } from '../lib/analytics'
 import { isPlausibleBudget } from '../lib/money'
-import { catalogWithPix } from '../features/catalog/price'
-import { listPath, readIds, readInt, readPage, readPix, withParams } from '../lib/url'
+import { catalogFor } from '../features/catalog/price'
+import { buyingParams, listPath, readBuying, readIds, readInt, readPage, withParams } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './Budget.module.css'
 
@@ -54,7 +54,7 @@ export function Component() {
   const pick = PICK_KINDS.find((kind) => kind === params.get('opcao')) ?? null
   const pins = useMemo(() => readIds(params, 'pecas'), [params])
   const ownedIds = useMemo(() => readIds(params, 'ja_tenho'), [params])
-  const payWithPix = readPix(params)
+  const buying = useMemo(() => readBuying(params), [params])
 
   const query: RecommendParams | null = useMemo(
     () =>
@@ -68,13 +68,13 @@ export function Component() {
             reviewPageSize: PAGE_SIZE,
             ...(pins.length > 0 ? { mustUseExisting: pins } : {}),
             ...(ownedIds.length > 0 ? { ownedComponentIds: ownedIds } : {}),
-            ...(payWithPix ? { payWithPix } : {}),
+            buying,
           },
-    [budgetCents, configPage, reviewPage, pins, ownedIds, payWithPix],
+    [budgetCents, configPage, reviewPage, pins, ownedIds, buying],
   )
   const result = useRecommend(query)
   const catalogIndex = useCatalogIndex()
-  const catalogById = useMemo(() => (payWithPix ? catalogWithPix(catalogIndex) : catalogIndex), [catalogIndex, payWithPix])
+  const catalogById = useMemo(() => catalogFor(catalogIndex, buying), [catalogIndex, buying])
   const bench = useBuildSlots()
   const benchOwned = useBuildOwned()
   const origin = useBuildOrigin()
@@ -163,7 +163,7 @@ export function Component() {
       </header>
 
       <Panel as="section" aria-label="Orçamento">
-        <BudgetForm budgetCents={brokenLink ? null : (budgetCents ?? benchBudget)} onSubmit={submitBudget} payWithPix={payWithPix} onPayWithPix={(pix) => setParams((current) => withParams(current, { pagar: pix ? 'pix' : null, opcao: null, config_page: null, review_page: null, config: null }), { preventScrollReset: true })} busy={result.isFetching} serverError={serverFieldError ?? (brokenLink ? 'O valor que veio no link não é válido. Digite quanto você quer gastar.' : null)} />
+        <BudgetForm budgetCents={brokenLink ? null : (budgetCents ?? benchBudget)} onSubmit={submitBudget} buying={buying} onBuying={(next) => setParams((current) => withParams(current, { ...buyingParams(next), opcao: null, config_page: null, review_page: null, config: null }), { preventScrollReset: true })} busy={result.isFetching} serverError={serverFieldError ?? (brokenLink ? 'O valor que veio no link não é válido. Digite quanto você quer gastar.' : null)} />
       </Panel>
 
       {pins.length > 0 ? (
@@ -210,7 +210,7 @@ export function Component() {
         ) : null}
         {result.data && budgetCents !== null ? (
           <RecommendResults
-            key={`${budgetCents}|${pinKey(pins)}|${pinKey(ownedIds)}|${payWithPix}`}
+            key={`${budgetCents}|${pinKey(pins)}|${pinKey(ownedIds)}|${buying.pix}|${buying.safe}`}
             data={result.data}
             budgetCents={budgetCents}
             catalogById={catalogById}
@@ -219,9 +219,9 @@ export function Component() {
             pick={pick}
             onPick={(kind) => setParams((current) => withParams(current, { opcao: kind }), { replace: true, preventScrollReset: true })}
             onEdit={editConfig}
-            onSwap={(toBuy, owned) => void navigate(listPath(toBuy, owned, budgetCents, payWithPix))}
+            onSwap={(toBuy, owned) => void navigate(listPath(toBuy, owned, budgetCents, buying))}
             isFetching={result.isFetching}
-            payWithPix={payWithPix}
+            buying={buying}
             onExpand={(id) => setParams((current) => withParams(current, { config: id }), { replace: true, preventScrollReset: true })}
             onConfigPage={(page) => setParams((current) => withParams(current, { config_page: page, config: null }))}
             onReviewPage={(page) => setParams((current) => withParams(current, { review_page: page, config: null }))}

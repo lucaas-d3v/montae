@@ -7,10 +7,11 @@ import { formatDateBR } from '../../lib/dates'
 import { notIncluded } from '../../lib/extras'
 import { inSentence } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
+import { DEFAULT_BUYING, type Buying } from '../../lib/url'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { importText, priceNotice } from '../catalog/price'
 import { psuText } from './psuReason'
-import { configNotices, configSummary, listText, pixTotal, sheetRows, storageGb, wholeReais, type SheetRow } from './pickSummary'
+import { configNotices, configSummary, listText, pixTotal, sellersText, sheetRows, storageGb, wholeReais, type SheetRow } from './pickSummary'
 import { configComponentIds } from './configHelpers'
 import { SwapOptions } from './SwapOptions'
 import styles from './PickSheet.module.css'
@@ -27,8 +28,8 @@ interface PickSheetProps {
   headingLevel?: 2 | 3
   /** Versão de amostra da home: sem links de loja nem ações. */
   sample?: boolean
-  /** A montagem foi somada pelo preço no PIX, e `catalogById` também está nele. */
-  payWithPix?: boolean
+  /** Como a montagem foi somada; `catalogById` vem de `catalogFor` com o mesmo valor. */
+  buying?: Buying
   onEdit?: () => void
   /** Troca uma peça e mantém as outras: recebe as que vão comprar e as que a pessoa já tem. */
   onSwap?: (toBuy: string[], owned: string[]) => void
@@ -132,11 +133,12 @@ function Row({ row, sample, cpuOwned, componentIds, catalogById, onSwap }: RowPr
 }
 
 /** A montagem como um orçamento de loja impresso em formulário contínuo. */
-export function PickSheet({ title, config, budgetCents, catalogById, headingLevel = 2, sample = false, payWithPix = false, onEdit, onSwap }: PickSheetProps) {
+export function PickSheet({ title, config, budgetCents, catalogById, headingLevel = 2, sample = false, buying = DEFAULT_BUYING, onEdit, onSwap }: PickSheetProps) {
   const [copied, setCopied] = useState<string | null>(null)
   const rows = sheetRows(config, catalogById)
   const total = config.total_price_cents
   const pix = pixTotal(rows)
+  const sellers = sellersText(rows)
   const left = total !== null && budgetCents !== null ? budgetCents - total : null
   const seenAt = oldestDate(rows)
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
@@ -194,13 +196,13 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
 
       <div className={styles.totals}>
         <p className={styles.total}>
-          <span>{config.owned_component_ids.length > 0 ? 'Falta comprar' : 'Total'}{payWithPix ? ' no PIX' : ''}</span>
+          <span>{config.owned_component_ids.length > 0 ? 'Falta comprar' : 'Total'}{buying.pix ? ' no PIX' : ''}</span>
           <strong className="num">{total !== null ? formatBRL(total) : 'Sem preço completo'}</strong>
         </p>
         {pix ? (
           <p className={styles.pix}>
-            <span>{payWithPix ? 'No cartão' : 'Pagando no PIX'}</span>
-            <span className="num">{formatBRL(payWithPix ? pix.cardCents : pix.cents)}</span>
+            <span>{buying.pix ? 'No cartão' : 'Pagando no PIX'}</span>
+            <span className="num">{formatBRL(buying.pix ? pix.cardCents : pix.cents)}</span>
           </p>
         ) : null}
         {left !== null && budgetCents !== null && !sample ? <p className={`${styles.left} num`}>{left >= 0 ? `Sobram ${formatBRL(left)} dos seus ${wholeReais(budgetCents)}.` : `São ${formatBRL(-left)} a mais do que os seus ${wholeReais(budgetCents)}.`}</p> : null}
@@ -222,13 +224,14 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
             {config.compatibility === 'confirmed' ? 'As fichas das peças confirmam que elas funcionam juntas. ' : null}
             {power.psu_watts !== null && power.required_watts > 0 && ENOUGH.includes(power.adequacy) ? psuText(power) : null}
           </p>
+          {sellers ? <p className={`${styles.checks} ${styles.sellers}`}>{sellers}</p> : null}
           <div className={styles.actions}>
             {onEdit ? (
               <button type="button" className={styles.primary} onClick={onEdit}>
                 Editar na bancada
               </button>
             ) : null}
-            <button type="button" className={styles.secondary} onClick={() => void copy(listText(title, rows, total, window.location.href, notices, payWithPix), 'Lista copiada.')}>
+            <button type="button" className={styles.secondary} onClick={() => void copy(listText(title, rows, total, window.location.href, notices, buying.pix), 'Lista copiada.')}>
               <Icon name="clipboard" size={16} /> Copiar lista
             </button>
             <button type="button" className={styles.secondary} onClick={() => void share()}>

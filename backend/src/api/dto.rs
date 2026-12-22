@@ -9,8 +9,9 @@ use crate::domain::compat::RuleCheck;
 use crate::domain::component::{Component, CpuSupport, IncludedCooler, Specs, UnverifiedGpuLength};
 use crate::domain::enums::{
     CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, OfferOrigin, Platform,
-    PriceFreshness, PsuAdequacy, RecommendationStatus,
+    PriceFreshness, PsuAdequacy, RecommendationStatus, SoldBy,
 };
+use crate::domain::mount::Buying;
 use crate::domain::power::PowerAssessment;
 use crate::domain::price::{PriceRecord, parse_utc_micros};
 use crate::mounting::build::BuildConfig;
@@ -71,6 +72,7 @@ pub struct PriceOut<'a> {
     note: Option<&'a str>,
     /// Como o preço foi obtido (C-02); `null` quando o catálogo não informa.
     origin: Option<OfferOrigin>,
+    sold_by: Option<SoldBy>,
 }
 
 impl<'a> PriceOut<'a> {
@@ -90,6 +92,7 @@ impl<'a> PriceOut<'a> {
             in_stock: price.in_stock,
             note: price.note.as_deref(),
             origin: price.origin,
+            sold_by: price.sold_by,
         }
     }
 }
@@ -116,6 +119,9 @@ pub struct ComponentOut<'a> {
     price_id: Option<&'a str>,
     /// A oferta que o motor usa quando a pessoa paga no PIX; pode ser de outra loja.
     pix_price_id: Option<&'a str>,
+    /// As mesmas duas, só entre as ofertas da própria loja; `null` quando ela não vende a peça.
+    store_price_id: Option<&'a str>,
+    store_pix_price_id: Option<&'a str>,
     price_cents: Option<u64>,
     pix_price_cents: Option<u64>,
     import_tax_cents: Option<u64>,
@@ -151,6 +157,8 @@ impl<'a> ComponentOut<'a> {
             included_cooler: component.included_cooler.as_ref(),
             price_id: None,
             pix_price_id: None,
+            store_price_id: None,
+            store_pix_price_id: None,
             price_cents: None,
             pix_price_cents: None,
             import_tax_cents: None,
@@ -184,9 +192,18 @@ impl<'a> ComponentOut<'a> {
             .or_else(|| catalog.prices_of(&component.id).next());
         if let Some(price) = selected {
             out.price_id = Some(&price.id);
-            out.pix_price_id = catalog
-                .offer_for(&component.id, Currency::Brl, true, now_utc_micros)
-                .map(|offer| offer.id.as_str());
+            let offer = |pay_with_pix, store_sold_only| {
+                let buying = Buying {
+                    pay_with_pix,
+                    store_sold_only,
+                };
+                catalog
+                    .offer_for(&component.id, Currency::Brl, buying, now_utc_micros)
+                    .map(|offer| offer.id.as_str())
+            };
+            out.pix_price_id = offer(true, false);
+            out.store_price_id = offer(false, true);
+            out.store_pix_price_id = offer(true, true);
             out.price_cents = Some(price.price_cents);
             out.pix_price_cents = price.pix_price_cents;
             out.import_tax_cents = price.import_tax_cents;

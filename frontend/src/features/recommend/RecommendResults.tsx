@@ -13,6 +13,7 @@ import { NextUpgrade } from './NextUpgrade'
 import { Picks } from './Picks'
 import { PickSheet } from './PickSheet'
 import { wholeReais } from './pickSummary'
+import type { Buying } from '../../lib/url'
 import styles from './RecommendResults.module.css'
 
 const MAX_COMPARE = 2
@@ -27,7 +28,7 @@ export interface RecommendResultsProps {
   pick: PickKind | null
   isFetching: boolean
   /** Total e orçamento pelo preço no PIX; `catalogById` já vem nele. */
-  payWithPix: boolean
+  buying: Buying
   onPick: (kind: PickKind) => void
   onEdit: (config: BuildConfigOut) => void
   onSwap: (toBuy: string[], owned: string[]) => void
@@ -66,7 +67,7 @@ export function RecommendResults({
   expandedId,
   pick,
   isFetching,
-  payWithPix,
+  buying,
   onPick,
   onEdit,
   onSwap,
@@ -124,7 +125,7 @@ export function RecommendResults({
         {hasRecommended ? `${plural(recommendedTotal, 'montagem cabe', 'montagens cabem')} em ${formatBRL(budgetCents)}.` : `Nenhuma montagem cabe em ${formatBRL(budgetCents)}.`}
       </p>
 
-      {data.picks.length > 0 ? <Picks picks={data.picks} selected={pick} budgetCents={budgetCents} catalogById={catalogById} payWithPix={payWithPix} onSelect={onPick} onEdit={onEdit} onSwap={onSwap} /> : null}
+      {data.picks.length > 0 ? <Picks picks={data.picks} selected={pick} budgetCents={budgetCents} catalogById={catalogById} buying={buying} onSelect={onPick} onEdit={onEdit} onSwap={onSwap} /> : null}
       {data.next_upgrade ? <NextUpgrade upgrade={data.next_upgrade} budgetCents={budgetCents} onSuggest={onSuggest} /> : null}
       {spare !== null ? (
         <p className={styles.spare}>
@@ -140,7 +141,7 @@ export function RecommendResults({
               {cheapest.owned_component_ids.length > 0 ? 'Com o que você já tem, completar o PC custa pelo menos' : 'O PC completo mais barato que conseguimos confirmar custa'} {formatBRL(cheapest.total_price_cents)}. Faltam {formatBRL(cheapest.total_price_cents - budgetCents)}.
             </p>
           </div>
-          <PickSheet title="O PC mais barato" headingLevel={3} config={cheapest} budgetCents={budgetCents} catalogById={catalogById} payWithPix={payWithPix} onEdit={() => onEdit(cheapest)} onSwap={onSwap} />
+          <PickSheet title="O PC mais barato" headingLevel={3} config={cheapest} budgetCents={budgetCents} catalogById={catalogById} buying={buying} onEdit={() => onEdit(cheapest)} onSwap={onSwap} />
         </section>
       ) : null}
 

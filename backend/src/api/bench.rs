@@ -11,6 +11,7 @@ use crate::catalog::Catalog;
 use crate::domain::compat::RuleCheck;
 use crate::domain::component::{CpuSupport, UnverifiedGpuLength};
 use crate::domain::enums::{CompatStatus, ComponentType};
+use crate::domain::mount::Buying;
 use crate::domain::power::PowerAssessment;
 use crate::mounting::bench::{BenchError, assess, exact_build, options as part_options};
 use crate::py::datetime::now_utc_micros;
@@ -28,6 +29,9 @@ struct CheckRequest {
     /// O total de `config` pelo preço no PIX.
     #[serde(default)]
     pay_with_pix: bool,
+    /// O total de `config` só com ofertas da própria loja.
+    #[serde(default)]
+    store_sold_only: bool,
 }
 
 #[derive(Serialize)]
@@ -84,7 +88,10 @@ pub fn check(catalog: &Catalog, headers: &HeaderMap, body: &[u8]) -> Result<Vec<
         catalog,
         &request.component_ids,
         &request.owned_component_ids,
-        request.pay_with_pix,
+        Buying {
+            pay_with_pix: request.pay_with_pix,
+            store_sold_only: request.store_sold_only,
+        },
         now_utc_micros(),
     )
     .map_err(bench_error)?;

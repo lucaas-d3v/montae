@@ -55,6 +55,14 @@ string_enum!(
 );
 
 string_enum!(
+    /// Quem vende. `Store`: a própria loja do site. `Partner`: um vendedor parceiro dentro dela.
+    SoldBy {
+        Store => "store",
+        Partner => "partner",
+    }
+);
+
+string_enum!(
     /// Como o registro de preço foi obtido. `Manual`: observado por uma pessoa na página da loja,
     /// exceção temporária autorizada em C-02 (02/11/2026). `Api`: lido na API oficial de afiliados da
     /// loja e aprovado antes de entrar no catálogo (RF-32, RF-34).

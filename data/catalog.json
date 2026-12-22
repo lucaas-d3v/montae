@@ -1390,6 +1390,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:37:29Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 594,99; vendedor no marketplace: AM2L INFORMATICA."
     },
@@ -1404,6 +1405,7 @@
       "in_stock": false,
       "observed_at": "2026-12-20T15:37:33Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 897,00; vendedor no marketplace: FR MARKETPLACE."
     },
@@ -1418,6 +1420,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:37:36Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 529,00; vendedor no marketplace: CAFOE SHOP."
     },
@@ -1432,6 +1435,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:37:40Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 899,90; vendedor no marketplace: ORACYN IMPORT AND EXPORT LTDA."
     },
@@ -1446,6 +1450,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:37:43Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 285,00; vendedor no marketplace: CELLFY."
     },
@@ -1460,6 +1465,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:37:47Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 866,80; vendedor no marketplace: Kometa."
     },
@@ -1474,6 +1480,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:37:51Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 696,81; vendedor no marketplace: SGMAX TECNOLOGIA E COMERCIO."
     },
@@ -1488,6 +1495,7 @@
       "in_stock": false,
       "observed_at": "2026-12-20T15:37:54Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 317,38; vendedor no marketplace: SGMAX TECNOLOGIA E COMERCIO."
     },
@@ -1502,6 +1510,7 @@
       "in_stock": false,
       "observed_at": "2026-12-20T15:37:57Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 416,17; vendedor no marketplace: Kometa."
     },
@@ -1516,6 +1525,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:38:01Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 1.099,99; vendedor no marketplace: SOBRALTECH."
     },
@@ -1530,6 +1540,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:38:04Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 584,01; vendedor no marketplace: TNTINFO."
     },
@@ -1544,6 +1555,7 @@
       "in_stock": false,
       "observed_at": "2026-12-20T15:38:08Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 418,29; vendedor no marketplace: SGMAX TECNOLOGIA E COMERCIO."
     },
@@ -1558,6 +1570,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:38:11Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 699,99; vendido por KaBuM!."
     },
@@ -1572,6 +1585,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:38:14Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 307,70; vendedor no marketplace: Novo Market."
     },
@@ -1586,6 +1600,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:38:18Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 262,52; vendedor no marketplace: WUL COMERCIO LTDA."
     },
@@ -1600,6 +1615,7 @@
       "in_stock": false,
       "observed_at": "2026-12-20T15:38:21Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 259,99; vendido por KaBuM!."
     },
@@ -1614,6 +1630,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:38:25Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 349,99; vendido por KaBuM!. Campanha \"PLAY NO NATAL\" anunciada até 28/12/2026; preço anterior exibido: R$ 444,43."
     },
@@ -1628,6 +1645,7 @@
       "in_stock": false,
       "observed_at": "2026-12-20T15:38:28Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 319,99; vendido por KaBuM!."
     },
@@ -1772,6 +1790,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:39:27Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 322,00; vendedor no marketplace: CELLFY."
     },
@@ -1786,6 +1805,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:39:31Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 169,00; vendedor no marketplace: 3 R."
     },
@@ -1800,6 +1820,7 @@
       "in_stock": false,
       "observed_at": "2026-12-20T15:39:35Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 247,83; vendedor no marketplace: Net Alfa Computadores."
     },
@@ -1814,6 +1835,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:39:38Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 244,50; vendedor no marketplace: GIGANTEC."
     },
@@ -1828,6 +1850,7 @@
       "in_stock": false,
       "observed_at": "2026-12-20T15:39:42Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 131,66; vendido por KaBuM!."
     },
@@ -1842,6 +1865,7 @@
       "in_stock": false,
       "observed_at": "2026-12-20T15:39:46Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 599,90; vendedor no marketplace: Net Alfa Computadores."
     },
@@ -1856,6 +1880,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:46:08Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 599,99; vendido por KaBuM!. Campanha \"OFERTAS KABUM\" anunciada até 31/12/2026; preço anterior exibido: R$ 1.119,18."
     },
@@ -1870,6 +1895,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:46:12Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 1.657,95; vendido por KaBuM!."
     },
@@ -1884,6 +1910,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:46:16Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 949,99; vendido por KaBuM!. Campanha \"PLAY NO NATAL\" anunciada até 28/12/2026; preço anterior exibido: R$ 1.660,62."
     },
@@ -1898,6 +1925,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:46:19Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 379,99; vendido por KaBuM!. Campanha \"OFERTAS KABUM\" anunciada até 31/12/2026; preço anterior exibido: R$ 438,88."
     },
@@ -1912,6 +1940,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:46:23Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 666,99; vendido por KaBuM!."
     },
@@ -1926,6 +1955,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:46:27Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 699,99; vendido por KaBuM!. Campanha \"OFERTAS KABUM\" anunciada até 31/12/2026; preço anterior exibido: R$ 788,88."
     },
@@ -1940,6 +1970,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:46:31Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 489,99; vendido por KaBuM!."
     },
@@ -1954,6 +1985,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:46:35Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 669,99; vendido por KaBuM!. Campanha \"PLAY NO NATAL\" anunciada até 28/12/2026; preço anterior exibido: R$ 809,83."
     },
@@ -1968,6 +2000,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:46:38Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 2.659,99; vendido por KaBuM!."
     },
@@ -1982,6 +2015,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:46:42Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 1.099,99; vendido por KaBuM!."
     },
@@ -1996,6 +2030,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:46:46Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 3.599,99; vendido por KaBuM!."
     },
@@ -2010,6 +2045,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:46:50Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 3.443,49; vendedor no marketplace: AAZ DISTRIBUIDORA DE INFORMATICA."
     },
@@ -2024,6 +2060,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:46:53Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 79,99; vendido por KaBuM!. Campanha \"OFERTAS KABUM\" anunciada até 31/12/2027; preço anterior exibido: R$ 89,99."
     },
@@ -2038,6 +2075,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:47:01Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 24,99; vendido por KaBuM!. Campanha \"PLAY NO NATAL\" anunciada até 28/12/2026; preço anterior exibido: R$ 32,21."
     },
@@ -2052,6 +2090,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:47:04Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 70,99; vendido por KaBuM!."
     },
@@ -2066,6 +2105,7 @@
       "in_stock": true,
       "observed_at": "2026-12-20T15:47:11Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 114,99; vendido por KaBuM!."
     },
@@ -2079,6 +2119,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T04:00:14Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "Amazon Brasil - página do produto (preço principal exibido)",
       "note": "Preço principal do buybox; vendido e enviado por Amazon.com.br; disponibilidade observada: Em estoque."
     },
@@ -2093,6 +2134,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T03:39:17Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 439,99; vendido por KaBuM!. Campanha \"OFERTAS KABUM\" anunciada até 31/12/2026; preço anterior exibido: R$ 526,31."
     },
@@ -2107,6 +2149,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T04:00:23Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "Amazon Brasil - página do produto (preço regular exibido)",
       "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 599,98; vendido e enviado por Amazon.com.br; disponibilidade observada: Em estoque."
     },
@@ -2121,6 +2164,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T03:39:18Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 441,47; vendedor no marketplace: Cavuca."
     },
@@ -2135,6 +2179,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T04:00:27Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "Amazon Brasil - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 265,98; vendido e enviado por QuantumLD; disponibilidade observada: Em estoque."
     },
@@ -2149,6 +2194,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T03:39:19Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 289,99; vendedor no marketplace: TERABYTE."
     },
@@ -2163,6 +2209,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T04:00:31Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "Amazon Brasil - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 473,10; vendido e enviado por magazine ttnt; disponibilidade observada: Em estoque."
     },
@@ -2177,6 +2224,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T04:00:34Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "Amazon Brasil - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 531,99; vendido e enviado por magazine ttnt; disponibilidade observada: Em estoque."
     },
@@ -2190,6 +2238,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T04:00:39Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "Amazon Brasil - página do produto (preço principal exibido)",
       "note": "Preço principal do buybox; vendido e enviado por Amazon.com.br; disponibilidade observada: Em estoque."
     },
@@ -2204,6 +2253,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T04:00:41Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "Amazon Brasil - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 949,99; vendido por UP LINK DISTRIBUIDORA, enviado pela Amazon; disponibilidade observada: Em estoque."
     },
@@ -2218,6 +2268,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T03:39:20Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 999,99; vendedor no marketplace: UP DISTRIBUIDORA."
     },
@@ -2232,6 +2283,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T04:00:45Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "Amazon Brasil - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular parcelado registrado; valor à vista/PIX exibido: R$ 380,65; vendido por Shop Favs, enviado pela Amazon; disponibilidade observada: Somente 5 em estoque."
     },
@@ -2246,6 +2298,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T05:13:00Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 649,99; vendido por KaBuM!. Campanha \"OFERTAS KABUM\" exibida; preço anterior exibido: R$ 892,93."
     },
@@ -2260,6 +2313,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T05:06:00Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular calculado pelo desconto exibido (10x de R$ 44,44 sem juros); valor à vista/PIX exibido: R$ 399,99; vendido por KaBuM!. Preço anterior exibido: R$ 699,99."
     },
@@ -2274,6 +2328,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T05:06:00Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular calculado pelo desconto exibido (10x de R$ 55,55 sem juros); valor à vista/PIX exibido: R$ 499,99; vendido por KaBuM!. Preço anterior exibido: R$ 664,33."
     },
@@ -2287,6 +2342,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T05:07:33Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço único exibido, no PIX ou em 10x de R$ 42,98 sem juros; vendido e entregue por EQUIPECLUB no marketplace da KaBuM!."
     },
@@ -2301,6 +2357,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T06:48:00Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular calculado pelo desconto exibido (7x de R$ 25,39 sem juros); valor à vista/PIX exibido: R$ 159,99; vendido por KaBuM!. Preço anterior exibido: R$ 188,88."
     },
@@ -2315,6 +2372,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T02:18:00Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado (8x de R$ 26,87 sem juros); valor à vista/PIX exibido: R$ 214,99; vendedor no marketplace: TERABYTE, entregue por KaBuM!."
     },
@@ -2329,6 +2387,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T06:49:00Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "KaBuM! - página do produto (preço regular exibido)",
       "note": "Preço regular calculado pelo desconto exibido (2x de R$ 34,99 sem juros); valor à vista/PIX exibido: R$ 62,99; vendido por KaBuM!."
     },
@@ -2343,6 +2402,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T06:53:00Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "Terabyte - página do produto (preço regular exibido)",
       "note": "Preço regular registrado (12x de R$ 39,21 sem juros); valor à vista/PIX exibido: R$ 399,99; vendido por TerabyteShop; a página mostrava 1 unidade."
     },
@@ -2357,6 +2417,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T06:54:00Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular calculado pelo desconto exibido (10x de R$ 48,32 sem juros); valor à vista/PIX exibido: R$ 434,90; vendedor no marketplace: TNTINFO."
     },
@@ -2371,6 +2432,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T02:17:00Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado (10x de R$ 82,36 sem juros); valor à vista/PIX exibido: R$ 823,60; vendedor no marketplace: Cavuca."
     },
@@ -2385,6 +2447,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T01:06:00Z",
       "origin": "manual",
+      "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular calculado pelo desconto exibido (10x de R$ 349,87 sem juros); valor à vista/PIX exibido: R$ 2.973,94; vendedor no marketplace: Net Alfa Computadores."
     },
@@ -2399,6 +2462,7 @@
       "in_stock": true,
       "observed_at": "2026-12-22T07:36:00Z",
       "origin": "manual",
+      "sold_by": "store",
       "source": "Terabyte - página do produto (preço regular exibido)",
       "note": "Preço regular registrado (12x de R$ 356,86 sem juros); valor à vista/PIX exibido: R$ 3.639,99; vendido por TerabyteShop; a página mostrava 13 unidades."
     }

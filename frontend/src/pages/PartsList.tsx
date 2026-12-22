@@ -10,11 +10,11 @@ import { benchIds, benchOwnedIds, benchToBuyIds, normalizeOwned, type BuildSlots
 import { useBenchCheck } from '../features/build/useBenchCheck'
 import { useBuildDispatch } from '../features/build/useBuild'
 import { CatalogGate, CatalogSkeleton } from '../features/catalog/CatalogGate'
-import { catalogWithPix } from '../features/catalog/price'
+import { catalogFor } from '../features/catalog/price'
 import { PickSheet } from '../features/recommend/PickSheet'
 import { isSlot, type Slot } from '../lib/ids'
 import { isPlausibleBudget } from '../lib/money'
-import { listPath, readIds, readInt, readPix, recommendPath } from '../lib/url'
+import { listPath, readIds, readInt, readBuying, recommendPath } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './PartsList.module.css'
 
@@ -38,8 +38,8 @@ function partsFrom(params: URLSearchParams, byId: ReadonlyMap<string, ComponentO
 
 function List({ byId }: { byId: ReadonlyMap<string, ComponentOut> }) {
   const [params] = useSearchParams()
-  const payWithPix = readPix(params)
-  const priced = useMemo(() => (payWithPix ? catalogWithPix(byId) : byId), [byId, payWithPix])
+  const buying = useMemo(() => readBuying(params), [params])
+  const priced = useMemo(() => catalogFor(byId, buying), [byId, buying])
   const navigate = useNavigate()
   const dispatch = useBuildDispatch()
   const { slots, owned, gone } = useMemo(() => partsFrom(params, byId), [params, byId])
@@ -48,7 +48,7 @@ function List({ byId }: { byId: ReadonlyMap<string, ComponentOut> }) {
   const ids = benchIds(slots)
   const toBuy = benchToBuyIds(slots, owned)
   const ownedIds = benchOwnedIds(slots, owned)
-  const check = useBenchCheck(ids, ownedIds, payWithPix)
+  const check = useBenchCheck(ids, ownedIds, buying)
 
   // Durante a consulta de uma troca, a folha anterior continua na tela.
   const [last, setLast] = useState<MountCheckResponse | null>(null)
@@ -96,9 +96,9 @@ function List({ byId }: { byId: ReadonlyMap<string, ComponentOut> }) {
             config={config}
             budgetCents={budgetCents}
             catalogById={priced}
-            payWithPix={payWithPix}
+            buying={buying}
             onEdit={edit}
-            onSwap={(nextToBuy, nextOwned) => void navigate(listPath(nextToBuy, nextOwned, budgetCents, payWithPix), { preventScrollReset: true })}
+            onSwap={(nextToBuy, nextOwned) => void navigate(listPath(nextToBuy, nextOwned, budgetCents, buying), { preventScrollReset: true })}
           />
         </div>
       ) : check.status === 'loading' ? (
@@ -107,7 +107,7 @@ function List({ byId }: { byId: ReadonlyMap<string, ComponentOut> }) {
         <>
           <BenchCheckResult check={check} byId={byId} parts={slots} owned={owned} />
           <div className="row">
-            {check.status === 'ready' && check.data.compatibility !== 'incompatible' ? <ButtonLink variant="primary" to={recommendPath(budgetCents, toBuy, ownedIds, payWithPix)}>Completar a montagem</ButtonLink> : null}
+            {check.status === 'ready' && check.data.compatibility !== 'incompatible' ? <ButtonLink variant="primary" to={recommendPath(budgetCents, toBuy, ownedIds, buying)}>Completar a montagem</ButtonLink> : null}
             <Button onClick={edit}>Editar na bancada</Button>
           </div>
         </>

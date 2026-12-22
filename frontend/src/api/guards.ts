@@ -3,6 +3,7 @@
  * geram `GuardError` com o caminho do campo; campos extras são ignorados.
  */
 import {
+  SELLERS,
   CATALOG_STATES,
   COMPAT_STATUSES,
   COMPONENT_TYPES,
@@ -192,6 +193,7 @@ export function parsePrice(value: unknown, path = 'price'): PriceOut {
     in_stock: optBool(o, 'in_stock', path),
     note: optStr(o, 'note', path),
     origin: optOrigin(o, 'origin', path),
+    sold_by: SELLERS.find((seller) => seller === o['sold_by']) ?? null,
   }
 }
 
@@ -214,6 +216,8 @@ export function parseComponent(value: unknown, path = 'component'): ComponentOut
     included_cooler: parseIncludedCooler(o['included_cooler'], `${path}.included_cooler`),
     price_id: optStr(o, 'price_id', path),
     pix_price_id: optStr(o, 'pix_price_id', path),
+    store_price_id: optStr(o, 'store_price_id', path),
+    store_pix_price_id: optStr(o, 'store_pix_price_id', path),
     price_cents: optNum(o, 'price_cents', path),
     pix_price_cents: optNum(o, 'pix_price_cents', path),
     import_tax_cents: optNum(o, 'import_tax_cents', path),

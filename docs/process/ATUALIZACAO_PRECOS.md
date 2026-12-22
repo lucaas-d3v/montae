@@ -24,7 +24,8 @@ até 23%. **Olhar só o vencimento em 30 dias não basta.**
    - **`e`:** esgotado. O último preço fica guardado.
    - **`p` e `s`:** pular a oferta e sair. O que já foi conferido fica gravado.
 2. Confira se a página ainda é **do mesmo produto**. URL antiga pode apontar para outro item. Se não for, pule.
-3. Se o vendedor mudou, corrija a `note` da oferta em `data/catalog.json`: a ferramenta mantém o vendedor anterior.
+3. Se o vendedor mudou, corrija `note` e `sold_by` da oferta em `data/catalog.json`: a ferramenta mantém os anteriores.
+   `sold_by` é `store` quando a própria loja vende, `partner` quando é um parceiro dentro dela. Sem certeza, deixe sem.
 4. Em `frontend/`, rode `bash scripts/capture-guides.sh` e `bash scripts/capture-fixtures.sh`.
 5. Atualize em `backend/tests/real_catalog.rs` as contagens de montagens por orçamento, que mudam com os preços.
 6. Rode `make check-prices`, `make test`, `make test-f` e `make test-e2e`.

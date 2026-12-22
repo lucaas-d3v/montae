@@ -7,8 +7,8 @@ import { resetStores, jsonResponse } from '../../test/helpers'
 import recommendFixture from '../../test/fixtures/recommend-500000.json'
 import reviewFixture from '../../test/fixtures/recommend-100000-review-only.json'
 import { configEyebrow, configLabel, configSlotRows, configToBuildSlots, configToOwnedSlots, countBenchMatches, suggestBudget } from './configHelpers'
-import { catalogWithPix } from '../catalog/price'
-import { listText, pixTotal, sheetRows } from './pickSummary'
+import { catalogFor } from '../catalog/price'
+import { listText, pixTotal, sellersText, sheetRows } from './pickSummary'
 import { parseBuildConfig, parseCatalogResponse } from '../../api/guards'
 import catalogFixture from '../../test/fixtures/catalog.json'
 import { useRecommend } from './useRecommend'
@@ -75,7 +75,7 @@ describe('peças já tenho no resultado', () => {
   it('no modo PIX, a folha usa a oferta do PIX e ainda sabe o total no cartão', () => {
     const catalog = parseCatalogResponse(catalogFixture)
     const byId = new Map(catalog.components.map((component) => [component.id, component]))
-    const rows = sheetRows(firstConfig, catalogWithPix(byId))
+    const rows = sheetRows(firstConfig, catalogFor(byId, { pix: true, safe: false }))
     const sum = rows.reduce((total, row) => total + (row.cents ?? 0), 0)
     const pix = pixTotal(rows)
     expect(pix?.cents).toBe(sum)
@@ -83,6 +83,22 @@ describe('peças já tenho no resultado', () => {
     // A loja mostrada é a da oferta escolhida para o PIX, que pode não ser a mais barata no cartão.
     for (const row of rows) if (row.entry) expect(row.entry.price_id).toBe(byId.get(row.id)?.pix_price_id)
     expect(listText('Título', rows, sum, 'https://exemplo.test/x', [], true)).toContain('Total no PIX: ')
+  })
+
+  it('no modo seguro, só valem ofertas da própria loja, e a folha diz quem vende', () => {
+    const catalog = parseCatalogResponse(catalogFixture)
+    const byId = new Map(catalog.components.map((component) => [component.id, component]))
+    const safe = catalogFor(byId, { pix: false, safe: true })
+    for (const component of safe.values()) {
+      const offer = component.prices.find((price) => price.id === component.price_id)
+      expect(component.price_cents === null || offer?.sold_by === 'store', component.id).toBe(true)
+    }
+    const rows = sheetRows(firstConfig, byId)
+    const sold = (...sellers: ('store' | 'partner' | null)[]) =>
+      rows.filter((row) => row.entry).slice(0, sellers.length).map((row, index) => ({ ...row, entry: { ...row.entry!, prices: row.entry!.prices.map((price) => ({ ...price, sold_by: sellers[index] ?? null })) } }))
+    expect(sellersText(sold('store', 'store'))).toBe('Todas as peças são vendidas pela própria loja.')
+    expect(sellersText(sold('store', 'partner', null))).toBe('1 de 3 peças são vendidas por parceiros dentro da loja: olhe a avaliação do vendedor antes de pagar. Em 1 de 3, não deu para saber quem vende.')
+    expect(sellersText([])).toBeNull()
   })
 
   it('resposta antiga sem owned_component_ids vale lista vazia', () => {

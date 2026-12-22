@@ -1,3 +1,4 @@
+import { DEFAULT_BUYING, type Buying } from '../lib/url'
 import { request } from './client'
 import { PAGE_SIZE_DEFAULT, type CatalogResponse, type ComponentType, type HealthResponse, type MountCheckResponse, type MountRecommendRequest, type MountRecommendResponse, type PartOption } from './dto'
 import { parseCatalogResponse, parseCheckResponse, parseOptionsResponse, parseHealth, parseRecommendResponse } from './guards'
@@ -21,9 +22,14 @@ export function getCatalog(signal?: AbortSignal): Promise<CatalogResponse> {
   return request(PATHS.catalog, parseCatalogResponse, { signal, timeoutMs: WAKE_TIMEOUT_MS })
 }
 
+/** Só o que foge do padrão vai no pedido. */
+function buyingBody(buying: Buying): Pick<MountRecommendRequest, 'pay_with_pix' | 'store_sold_only'> {
+  return { ...(buying.pix ? { pay_with_pix: true } : {}), ...(buying.safe ? { store_sold_only: true } : {}) }
+}
+
 /** Avalia só as peças enviadas, uma por categoria. As que a pessoa já tem ficam fora do total. */
-export function postCheck(componentIds: readonly string[], ownedIds: readonly string[], payWithPix = false, signal?: AbortSignal): Promise<MountCheckResponse> {
-  const body = { component_ids: componentIds, ...(ownedIds.length > 0 ? { owned_component_ids: ownedIds } : {}), ...(payWithPix ? { pay_with_pix: true } : {}) }
+export function postCheck(componentIds: readonly string[], ownedIds: readonly string[], buying: Buying = DEFAULT_BUYING, signal?: AbortSignal): Promise<MountCheckResponse> {
+  const body = { component_ids: componentIds, ...(ownedIds.length > 0 ? { owned_component_ids: ownedIds } : {}), ...buyingBody(buying) }
   return request(PATHS.check, parseCheckResponse, { method: 'POST', body, signal, timeoutMs: 15_000 })
 }
 
@@ -42,8 +48,7 @@ export interface RecommendParams {
   mustUseExisting?: string[]
   /** Peças que a pessoa já tem (enviado só quando não vazio; custam zero). */
   ownedComponentIds?: string[]
-  /** Orçamento e total pelo preço no PIX. */
-  payWithPix?: boolean
+  buying?: Buying
 }
 
 export function recommendKey(params: RecommendParams): string {
@@ -55,15 +60,15 @@ export function recommendKey(params: RecommendParams): string {
     params.reviewPageSize ?? PAGE_SIZE_DEFAULT,
     (params.mustUseExisting ?? []).join(','),
     (params.ownedComponentIds ?? []).join(','),
-    params.payWithPix ? 'pix' : '',
+    params.buying?.pix ? 'pix' : '',
+    params.buying?.safe ? 'seguro' : '',
   ].join('|')
 }
 
 export function postRecommend(params: RecommendParams, signal?: AbortSignal): Promise<MountRecommendResponse> {
-  const body: MountRecommendRequest = { budget_cents: params.budgetCents }
+  const body: MountRecommendRequest = { budget_cents: params.budgetCents, ...buyingBody(params.buying ?? DEFAULT_BUYING) }
   if (params.mustUseExisting && params.mustUseExisting.length > 0) body.must_use_existing = params.mustUseExisting
   if (params.ownedComponentIds && params.ownedComponentIds.length > 0) body.owned_component_ids = params.ownedComponentIds
-  if (params.payWithPix) body.pay_with_pix = true
   return request(PATHS.recommend, parseRecommendResponse, {
     method: 'POST',
     body,

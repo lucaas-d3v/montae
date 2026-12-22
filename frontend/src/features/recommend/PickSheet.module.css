@@ -429,6 +429,15 @@
     min-height: 0;
   }
 
+  .checks {
+    max-width: none;
+    font-size: var(--text-xs);
+  }
+
+  .sellers {
+    margin-top: -3mm;
+  }
+
   /* Em texto corrido, para a lista continuar em uma página. */
   .extras {
     padding-top: 2mm;

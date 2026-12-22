@@ -175,6 +175,29 @@ test.describe('Montagem por orçamento', () => {
     await expect(page.getByRole('article', { name: 'Lista de compras' }).getByText('Total no PIX')).toBeVisible()
   })
 
+  test('no modo seguro, só entra o que a própria loja vende, e a lista guarda a escolha', async ({ page, request }) => {
+    await page.goto('/montar/orcamento?orcamento=300000&opcao=cheapest')
+    await expect(sheet(page).getByText(/por parceiros dentro da loja/)).toBeVisible()
+    await page.getByRole('radio', { name: /^Seguro/ }).check()
+    await expect(page).toHaveURL(/modo=seguro/)
+    await page.getByRole('tab', { name: /Mais barato/ }).click()
+    await expect(sheet(page).getByText('Todas as peças são vendidas pela própria loja.')).toBeVisible()
+
+    const response = await request.post('/api/v1/mount/recommend', { data: { budget_cents: 300_000, store_sold_only: true } })
+    const { picks } = (await response.json()) as { picks: { config: { total_price_cents: number } }[] }
+    await expect(sheet(page).locator('p > strong')).toContainText(brl(picks[0]?.config.total_price_cents ?? 0))
+    const { components } = await realCatalog(request)
+    const offers = new Map(components.flatMap((component) => component.prices.map((price) => [price.id, price])))
+    for (const link of await sheet(page).getByRole('link', { name: /^Ver na / }).all()) {
+      expect(offers.get((await link.getAttribute('href'))?.replace('/r/', '') ?? '')?.sold_by).toBe('store')
+    }
+    // A troca e a lista de compras continuam no modo seguro.
+    await sheet(page).getByRole('button', { name: 'Trocar gabinete' }).click()
+    await sheet(page).getByRole('button', { name: /a mais/ }).first().click()
+    await expect(page).toHaveURL(/\/montar\/lista\?.*modo=seguro/)
+    await expect(page.getByText('Todas as peças são vendidas pela própria loja.')).toBeVisible()
+  })
+
   test('a lista diz o que fica fora da conta e leva ao guia de montagem', async ({ page }) => {
     await page.goto('/montar/orcamento?orcamento=200000')
     const extras = sheet(page).locator('section').filter({ has: page.getByRole('heading', { name: 'O que não entra nesta conta' }) })

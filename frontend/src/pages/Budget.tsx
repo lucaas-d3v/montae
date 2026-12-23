@@ -169,7 +169,7 @@ export function Component() {
       </header>
 
       <Panel as="section" aria-label="Orçamento">
-        <BudgetForm budgetCents={brokenLink ? null : (budgetCents ?? benchBudget)} onSubmit={submitBudget} buying={buying} onBuying={(next) => setParams((current) => withParams(current, { ...buyingParams(next), opcao: null, config_page: null, review_page: null, config: null }), { preventScrollReset: true })} busy={result.isFetching} serverError={serverFieldError ?? (brokenLink ? 'O valor que veio no link não é válido. Digite quanto você quer gastar.' : null)} />
+        <BudgetForm budgetCents={brokenLink ? null : (budgetCents ?? benchBudget)} onSubmit={submitBudget} buying={buying} onBuying={(next) => setParams((current) => withParams(current, { ...buyingParams(next), opcao: null, config_page: null, review_page: null, config: null }), { preventScrollReset: true })} busy={result.isFetching} compact={budgetCents !== null} serverError={serverFieldError ?? (brokenLink ? 'O valor que veio no link não é válido. Digite quanto você quer gastar.' : null)} />
       </Panel>
 
       {pins.length > 0 ? (

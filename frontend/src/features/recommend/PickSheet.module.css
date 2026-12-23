@@ -447,6 +447,7 @@
   .left,
   .swap,
   .swapToggle,
+  .fps,
   .next,
   .actions {
     display: none;

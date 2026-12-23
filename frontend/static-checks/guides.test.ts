@@ -13,7 +13,7 @@ const siteUrl = 'https://exemplo.test'
 const guides = guidePages(data)
 const pages = searchPages(data)
 const boards = pages.filter((page) => page.slug.startsWith('placa-mae-para-'))
-const priced = pages.filter((page) => page.slug !== 'como-montar-pc')
+const priced = pages.filter((page) => !['como-montar-pc', 'fps-por-placa-de-video'].includes(page.slug))
 
 describe('páginas de busca', () => {
   it('existem só para valores com montagem própria', () => {

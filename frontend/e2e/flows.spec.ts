@@ -406,7 +406,7 @@ test.describe('Catálogo', () => {
     await expect(page.getByText(/você sai do Montaê/)).toBeVisible()
     // C-02: a oferta diz que é de coleta manual e quando foi verificada.
     await expect(page.getByText(/^Visto na loja · \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible()
-    await expect(page.getByRole('img', { name: /Ilustração da categoria/ })).toHaveAttribute('src', /fallback-cpu\.svg$/)
+    await expect(page.getByRole('img', { name: /Desenho genérico: processador/ })).toHaveAttribute('src', /\/cpu\.svg$/)
     expect(errors).toEqual([])
   })
 

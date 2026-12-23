@@ -87,9 +87,9 @@ describe('ComponentCard', () => {
 
 describe('ComponentImage', () => {
   it('usa o SVG da categoria, com dimensões fixas e lazy loading, ignorando fotos de loja', () => {
-    render(<ComponentImage type="gpu" size={72} />)
-    const image = screen.getByRole('img', { name: 'Ilustração da categoria Placa de vídeo' })
-    expect(image.getAttribute('src')).toBe('/img/products/fallback-gpu.svg')
+    render(<ComponentImage component={{ component_type: 'gpu', specs: {}, pair_of: null }} size={72} />)
+    const image = screen.getByRole('img', { name: 'Desenho genérico: placa de vídeo' })
+    expect(image.getAttribute('src')).toBe('/img/products/placa-de-video.svg')
     expect(image.getAttribute('width')).toBe('72')
     expect(image.getAttribute('height')).toBe('72')
     expect(image.getAttribute('loading')).toBe('lazy')

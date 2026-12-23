@@ -31,7 +31,7 @@ function Detail({ component, catalogById, kits }: { component: ComponentOut; cat
       </nav>
 
       <header className={styles.header}>
-        <ComponentImage type={component.component_type} size={96} />
+        <ComponentImage component={component} size={96} />
         <div className={styles.titleBlock}>
           <h1 className={styles.title}>{component.short_name}</h1>
           {component.short_name !== component.name ? <p className="text-secondary text-sm">{component.name}</p> : null}

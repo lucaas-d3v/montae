@@ -55,7 +55,7 @@ export function ComponentCard({ component, action, fit }: ComponentCardProps) {
   const quiet = component.build_status !== null && component.build_status !== 'ready'
   return (
     <article className={`${styles.card} ${quiet ? styles.quiet : ''}`}>
-      <ComponentImage type={component.component_type} size={72} className={styles.image} />
+      <ComponentImage component={component} size={72} className={styles.image} />
       <div className={styles.main}>
         <h3 className={styles.name}>
           <Link to={`/catalogo/${encodeURIComponent(component.id)}`}>{component.short_name}</Link>

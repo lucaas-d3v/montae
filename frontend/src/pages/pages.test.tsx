@@ -715,7 +715,7 @@ describe('Detalhe do componente', () => {
     const offer = catalogFixture.components.find((component) => component.id === 'cpu-intel-xeon-e5-2650-v4')?.prices[0]
     expect(store.getAttribute('href')).toBe(`/r/${offer?.id}`)
     expect(store.getAttribute('rel')).toBe('sponsored noopener')
-    expect(screen.getByRole('img', { name: /Ilustração da categoria/ }).getAttribute('src')).toContain('fallback-cpu')
+    expect(screen.getByRole('img', { name: /Desenho genérico: processador/ }).getAttribute('src')).toContain('/cpu.svg')
     expect(document.title).toContain('E5-2650')
   })
 

@@ -169,7 +169,8 @@ code,
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  /* `data-path` marca o HTML do build, antes de o React assumir (src/main.tsx). */
+  html:not(:has(#root[data-path])) {
     scroll-behavior: smooth;
   }
 }

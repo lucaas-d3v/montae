@@ -44,7 +44,10 @@ function takeOver(container: HTMLElement): void {
   const focused = typing !== null && document.activeElement === typing
   const scroll = window.scrollY
   flushSync(() => createRoot(container).render(app))
-  window.scrollTo({ top: scroll, behavior: 'instant' })
+  // Sem rolagem ainda, vale a do React Router: o topo ou a âncora do endereço.
+  if (scroll > 0) window.scrollTo(0, scroll)
+  // Só agora a rolagem suave é ligada (`base.css`): uma animação em curso continuaria depois da troca e passaria do ponto.
+  delete container.dataset['path']
 
   const field = container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')
   if (!field) return

@@ -5,6 +5,7 @@ import { offerHref } from '../../api/client'
 import { Icon } from '../../components/ui/Icon'
 import { formatDateBR } from '../../lib/dates'
 import { notIncluded } from '../../lib/extras'
+import { FPS_PAGE, fpsFor, fpsText } from '../../lib/fps'
 import { inSentence } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
 import { DEFAULT_BUYING, listPath, type Buying } from '../../lib/url'
@@ -144,6 +145,8 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
   const total = config.total_price_cents
   const pix = pixTotal(rows)
   const sellers = sellersText(rows)
+  // Em Estudo e trabalho a placa não conta.
+  const fps = buying.work ? null : fpsFor(config.gpu?.id)
   const left = total !== null && budgetCents !== null ? budgetCents - total : null
   const seenAt = oldestDate(rows)
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
@@ -260,6 +263,11 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
             {config.compatibility === 'unknown' && risks.length > 0 && config.recommendation_status === 'recommended' ? 'As fichas confirmam o resto, mas não o que está no aviso de risco. ' : null}
             {power.psu_watts !== null && power.required_watts > 0 && ENOUGH.includes(power.adequacy) ? psuText(power) : null}
           </p>
+          {fps ? (
+            <p className={`${styles.checks} ${styles.fps}`}>
+              {fpsText(fps, config.gpu?.id)} <a href={FPS_PAGE}>Ver os testes e o que muda no seu PC</a>
+            </p>
+          ) : null}
           {sellers ? <p className={`${styles.checks} ${styles.sellers}`}>{sellers}</p> : null}
           <div className={styles.actions}>
             {onEdit ? (

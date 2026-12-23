@@ -92,6 +92,13 @@ risco, o preço e o link.
 
 Só entram montagens recomendadas, o que no modo Econômico inclui as de kit com risco avisado (`docs/API_CONTRACT.md`). Uma opção só aparece se a nota for maior que a da anterior, então pode haver uma ou duas.
 
+## FPS por jogo
+
+`frontend/src/lib/fps.ts` guarda FPS medido e publicado, com o link, a qualidade e a data. Aparece em `/fps-por-placa-de-video` e na
+folha do PC. Regras: só número escrito na página do teste, poucos por fonte, sem estimar nem converter de outra placa, e só quando
+a página diz a qualidade. Sites que geram FPS por fórmula (pc-builds, howmanyfps, technical.city em faixas) não valem. O FPS não
+entra na nota.
+
 ## Mesmo valor no PIX
 
 Quando a busca é no cartão, o motor refaz a conta com o preço no PIX e o mesmo orçamento. Se a melhor opção sobe pelo menos

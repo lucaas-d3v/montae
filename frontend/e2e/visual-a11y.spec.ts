@@ -28,6 +28,7 @@ const SCREENS: Screen[] = [
   { name: 'guia-placa-mae', url: '/placa-mae-para-ryzen-3-3200g', ready: (page) => heading(page, 'Que placa-mãe serve no Ryzen 3 3200G?') },
   { name: 'guia-montagem', url: '/como-montar-pc', ready: (page) => heading(page, 'Como montar um PC, passo a passo') },
   { name: 'comparacao', url: '/comparar-ryzen-5-5500-e-core-i3-12100', ready: (page) => heading(page, 'Ryzen 5 5500 ou Core i3-12100: qual comprar?') },
+  { name: 'fps', url: '/fps-por-placa-de-video', ready: (page) => heading(page, 'Quantos FPS cada placa de vídeo faz') },
   { name: 'pronto-ou-montar', url: '/pc-pronto-ou-montar', ready: (page) => heading(page, 'PC pronto ou montar: qual sai mais barato?') },
   { name: 'guia-4000', url: '/pc-ate-4000-reais', ready: (page) => heading(page, /^PC até R\$ 4\.000/) },
   { name: 'guias', url: '/guias', ready: (page) => heading(page, 'Guias para montar seu PC') },

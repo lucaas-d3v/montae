@@ -2,6 +2,7 @@
 import type { CatalogResponse, ComponentType } from '../src/api/dto.ts'
 import { assemblyPage } from './assembly.ts'
 import { comparisonPages } from './comparison.ts'
+import { fpsPage } from './fps.ts'
 import { readyMadePages } from './ready-made.ts'
 import { normalizeApiBase, offerUrl } from '../src/api/offerUrl.ts'
 import { hitUrl } from '../src/lib/goatcounter.ts'
@@ -374,7 +375,7 @@ export function searchPages(data: GuidesData): SearchPage[] {
     body: (apiBase) => `
       <p>${escapeHtml(page.intro)}</p>${buildSection(page, apiBase)}`,
   }))
-  return [...budgets, assemblyPage, ...readyMadePages(data), ...comparisonPages(data), ...boardPages(data)]
+  return [...budgets, assemblyPage, ...readyMadePages(data), fpsPage(data.parts), ...comparisonPages(data), ...boardPages(data)]
 }
 
 export function guidePages(data: GuidesData): GuidePage[] {

@@ -50,6 +50,17 @@
   accent-color: var(--color-primary);
 }
 
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
+/* Só no celular, onde as opções empurravam o resultado para a segunda tela. */
+.summary {
+  display: none;
+}
+
 .modes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -109,5 +120,31 @@
 
   .presets button {
     padding-inline: 0;
+  }
+
+  .summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: var(--touch-target);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: var(--text-sm);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .change {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+
+  .form[data-collapsed] .options,
+  .form[data-collapsed] .presets {
+    display: none;
   }
 }

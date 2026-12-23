@@ -113,6 +113,18 @@ describe('Montagem por orçamento', () => {
     expect(location()).toContain('opcao=cheapest')
   })
 
+  it('com resultado, as opções do formulário viram uma linha que abre e fecha', async () => {
+    stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&pagar=pix' })
+    const summary = await screen.findByRole('button', { name: /Jogos, Econômico, no PIX/ })
+    const form = summary.closest('form') as HTMLElement
+    expect(summary.getAttribute('aria-expanded')).toBe('false')
+    expect(form.dataset['collapsed']).toBe('true')
+    await userEvent.click(summary)
+    expect(summary.getAttribute('aria-expanded')).toBe('true')
+    expect(form.dataset['collapsed']).toBeUndefined()
+  })
+
   it('avisa a BIOS mínima junto da montagem, e muda o texto se a placa já é da pessoa', async () => {
     const minBios = 'F10'
     const best = recommendFixture.picks[recommendFixture.picks.length - 1]!

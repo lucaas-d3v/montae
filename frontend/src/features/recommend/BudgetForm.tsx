@@ -32,10 +32,13 @@ interface BudgetFormProps {
   buying?: Buying
   /** Sem ele, o modo e a forma de pagamento não aparecem. */
   onBuying?: (buying: Buying) => void
+  /** Já há um resultado na tela: no celular, as opções cabem em uma linha, que abre com um toque. */
+  compact?: boolean
 }
 
-export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = null, submitLabel = 'Montar meu PC', buying = DEFAULT_BUYING, onBuying }: BudgetFormProps) {
+export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = null, submitLabel = 'Montar meu PC', buying = DEFAULT_BUYING, onBuying, compact = false }: BudgetFormProps) {
   const [text, setText] = useState(() => centsToInput(budgetCents))
+  const [open, setOpen] = useState(false)
   const [localError, setLocalError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const error = localError ?? serverError
@@ -80,7 +83,7 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
 
   return (
     // `action` e `name` valem para quem envia antes de o React carregar: a página do orçamento lê `valor`.
-    <form className={styles.form} action="/montar/orcamento" onSubmit={submit} noValidate aria-label="Orçamento da montagem">
+    <form className={styles.form} data-collapsed={compact && !open ? true : undefined} action="/montar/orcamento" onSubmit={submit} noValidate aria-label="Orçamento da montagem">
       <div className={styles.row}>
         <Field label="Quanto você pretende gastar?" error={error} className={styles.field}>
           {({ id, describedBy, invalid }) => (
@@ -112,8 +115,14 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
           ))}
         </div>
       </div>
+      {onBuying && compact ? (
+        <button type="button" className={styles.summary} aria-expanded={open} aria-controls="opcoes-orcamento" onClick={() => setOpen(!open)}>
+          <span>{[USES.find((use) => use.work === chosen.work)?.title, MODES.find((mode) => mode.safe === chosen.safe)?.title, chosen.pix ? 'no PIX' : 'no cartão'].join(', ')}</span>
+          <span className={styles.change}>{open ? 'Fechar' : 'Mudar'}</span>
+        </button>
+      ) : null}
       {onBuying ? (
-        <>
+        <div id="opcoes-orcamento" className={styles.options}>
           <fieldset className={styles.modes}>
             <legend className={styles.presetsLabel}>Para que é o PC?</legend>
             {USES.map((use) => (
@@ -145,7 +154,7 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
               <span className={styles.hint}>A conta usa o desconto à vista das lojas que informam um.</span>
             </span>
           </label>
-        </>
+        </div>
       ) : null}
     </form>
   )

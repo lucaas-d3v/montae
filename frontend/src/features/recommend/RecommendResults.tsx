@@ -11,6 +11,7 @@ import { CompareView, type CompareEntry } from './CompareView'
 import { ConfigCard } from './ConfigCard'
 import { configComponentIds, suggestBudget } from './configHelpers'
 import { NextUpgrade } from './NextUpgrade'
+import { PixUpgrade } from './PixUpgrade'
 import { Picks } from './Picks'
 import { PickSheet } from './PickSheet'
 import { riskText, wholeReais } from './pickSummary'
@@ -38,6 +39,7 @@ export interface RecommendResultsProps {
   onReviewPage: (page: number) => void
   onApply: (config: BuildConfigOut, position: number) => void
   onSuggest: (cents: number) => void
+  onPayWithPix: () => void
 }
 
 function offset(info: PageInfoOut): number {
@@ -64,7 +66,7 @@ function CheapestLine({ config, budgetCents, buying }: { config: BuildConfigOut;
 /** Sobra de pelo menos 10% sem próximo passo que compense; `null` nos demais casos. */
 function spareBudget(data: MountRecommendResponse, budgetCents: number): number | null {
   const best = data.picks[data.picks.length - 1]?.config.total_price_cents ?? null
-  if (best === null || data.next_upgrade !== null) return null
+  if (best === null || data.next_upgrade !== null || data.pix_upgrade !== null) return null
   const left = budgetCents - best
   return left * 10 >= budgetCents ? left : null
 }
@@ -90,6 +92,7 @@ export function RecommendResults({
   onReviewPage,
   onApply,
   onSuggest,
+  onPayWithPix,
 }: RecommendResultsProps) {
   const recommendedTotal = data.configs_pagination.total
   const reviewTotal = data.review_candidates_pagination.total
@@ -140,8 +143,9 @@ export function RecommendResults({
       </p>
 
       {data.picks.length > 0 ? <Picks picks={data.picks} selected={pick} budgetCents={budgetCents} catalogById={catalogById} buying={buying} onSelect={onPick} onEdit={onEdit} onSwap={onSwap} /> : null}
+      {data.pix_upgrade ? <PixUpgrade upgrade={data.pix_upgrade} budgetCents={budgetCents} onPayWithPix={onPayWithPix} /> : null}
       {data.cheapest_within_budget ? <CheapestLine config={data.cheapest_within_budget} budgetCents={budgetCents} buying={buying} /> : null}
-      {data.next_upgrade ? <NextUpgrade upgrade={data.next_upgrade} budgetCents={budgetCents} onSuggest={onSuggest} /> : null}
+      {data.next_upgrade && !data.pix_upgrade ? <NextUpgrade upgrade={data.next_upgrade} budgetCents={budgetCents} onSuggest={onSuggest} /> : null}
       {spare !== null ? (
         <p className={styles.spare}>
           Sobram <span className="num">{formatBRL(spare)}</span> do seu valor. Não achamos uma melhoria que valha a pena perto dele, então dá para guardar a diferença.

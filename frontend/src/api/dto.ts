@@ -327,6 +327,14 @@ export interface NextUpgradeOut {
   improved: ComponentType[]
 }
 
+export interface PixUpgradeOut {
+  /** Total no PIX. */
+  config: BuildConfigOut
+  improved: ComponentType[]
+  /** O que piora em relação à melhor opção no cartão. */
+  reduced: ComponentType[]
+}
+
 export interface MountRecommendResponse {
   /** Até três opções em destaque, da mais barata para a mais cara. */
   picks: PickOut[]
@@ -336,6 +344,8 @@ export interface MountRecommendResponse {
   cheapest_within_budget: BuildConfigOut | null
   /** O passo seguinte à melhor opção, acima do orçamento. */
   next_upgrade: NextUpgradeOut | null
+  /** O que o mesmo valor compra no PIX, quando compensa avisar. */
+  pix_upgrade: PixUpgradeOut | null
   configs: BuildConfigOut[]
   configs_pagination: PageInfoOut
   review_candidates: ReviewCandidateOut[]

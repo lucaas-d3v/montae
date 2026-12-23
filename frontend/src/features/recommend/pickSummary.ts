@@ -1,4 +1,4 @@
-import type { BuildConfigOut, ComponentOut, ComponentType, NextUpgradeOut, PickKind } from '../../api/dto'
+import type { BuildConfigOut, ComponentOut, ComponentType, NextUpgradeOut, PixUpgradeOut, PickKind } from '../../api/dto'
 import { CATEGORY_LABELS, inSentence } from '../../lib/labels'
 import type { Slot } from '../../lib/ids'
 import { formatBRL } from '../../lib/money'
@@ -158,7 +158,7 @@ export function storageGb(config: BuildConfigOut): number | null {
 
 
 /** O que o próximo passo compra: "16 GB de RAM" ou "RX 580 8 GB e Ryzen 5 5500", do que mais pesa ao que menos pesa. */
-export function upgradeGains({ config, improved }: NextUpgradeOut): string {
+export function upgradeGains({ config, improved }: Pick<NextUpgradeOut, 'config' | 'improved'>): string {
   const names: Partial<Record<ComponentType, string | null>> = {
     gpu: config.gpu?.short_name ?? null,
     cpu: config.cpu.short_name,
@@ -166,6 +166,18 @@ export function upgradeGains({ config, improved }: NextUpgradeOut): string {
     storage: `SSD de ${capacity(config.storage)}`,
   }
   return AND_LIST.format((['gpu', 'cpu', 'ram', 'storage'] as const).flatMap((type) => (improved.includes(type) && names[type] ? [names[type]] : [])))
+}
+
+/** O que a troca para o PIX piora: "Em troca, o SSD fica com 240 GB." `null` quando nada piora. */
+export function upgradeLosses({ config, reduced }: PixUpgradeOut): string | null {
+  const names: Partial<Record<ComponentType, string>> = {
+    gpu: config.gpu ? `a placa de vídeo passa a ser a ${config.gpu.short_name}` : 'o PC fica sem placa de vídeo',
+    cpu: `o processador passa a ser o ${config.cpu.short_name}`,
+    ram: `a memória fica com ${capacity(config.ram)}`,
+    storage: `o SSD fica com ${capacity(config.storage)}`,
+  }
+  const losses = (['gpu', 'cpu', 'ram', 'storage'] as const).flatMap((type) => (reduced.includes(type) && names[type] ? [names[type]] : []))
+  return losses.length > 0 ? `Em troca, ${AND_LIST.format(losses)}.` : null
 }
 
 /** "Ryzen 5 5500, RX 580 8 GB, 16 GB de RAM e SSD de 500 GB". */

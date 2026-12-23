@@ -6,7 +6,7 @@ use axum::http::StatusCode;
 use serde_json::value::RawValue;
 
 use super::dto::{
-    BuildConfigOut, MountRecommendResponse, NextUpgradeOut, PageInfoOut, PickOut,
+    BuildConfigOut, MountRecommendResponse, NextUpgradeOut, PageInfoOut, PickOut, PixUpgradeOut,
     ReviewCandidateOut, ReviewReasonOut, WithoutRiskOut,
 };
 use super::errors::ApiError;
@@ -411,6 +411,32 @@ pub fn recommend(
     recommend_at(catalog, request, pagination, now_utc_micros())
 }
 
+/// Refaz a busca com o preço no PIX: o desconto às vezes paga uma placa de vídeo melhor pelo mesmo
+/// valor.
+fn pix_upgrade<'a>(
+    catalog: &'a Catalog,
+    request: &MountRequest,
+    card_best: Option<&Candidate<'_>>,
+    now_utc_micros: i64,
+) -> Option<(picks::PixGain, BuildConfig<'a>)> {
+    if request.pay_with_pix {
+        return None;
+    }
+    let in_pix = MountRequest {
+        pay_with_pix: true,
+        ..request.clone()
+    };
+    let found = search_at(catalog, &in_pix, DEFAULT_MAX_COMBOS, now_utc_micros).ok()?;
+    let recommended: Vec<&Candidate<'_>> = found
+        .candidates
+        .iter()
+        .filter(|candidate| candidate.recommendation_status == RecommendationStatus::Recommended)
+        .collect();
+    let best = picks::choose(&recommended, request.usage).last()?.candidate;
+    let gain = picks::pix_gain(card_best, best, request.usage)?;
+    Some((gain, materialize(catalog, best, &in_pix, now_utc_micros)))
+}
+
 /// `recommend` com o instante de referência da freshness explícito.
 pub fn recommend_at(
     catalog: &Catalog,
@@ -479,6 +505,12 @@ pub fn recommend_at(
             let config = materialize(catalog, upgrade.candidate, request, now_utc_micros);
             (upgrade, config)
         });
+    let pix_upgrade = pix_upgrade(
+        catalog,
+        request,
+        chosen.last().map(|best| best.candidate),
+        now_utc_micros,
+    );
     let left_out = picks::cheapest_left_out(&recommended, &chosen)
         .map(|candidate| materialize(catalog, candidate, request, now_utc_micros));
     let picked: Vec<_> = chosen
@@ -515,6 +547,11 @@ pub fn recommend_at(
             config: BuildConfigOut::from(config),
             over_budget_cents: upgrade.over_budget_cents,
             improved: &upgrade.improved,
+        }),
+        pix_upgrade: pix_upgrade.as_ref().map(|(gain, config)| PixUpgradeOut {
+            config: BuildConfigOut::from(config),
+            improved: &gain.improved,
+            reduced: &gain.reduced,
         }),
         configs: recommended_configs
             .iter()

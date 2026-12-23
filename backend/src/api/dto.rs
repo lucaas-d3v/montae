@@ -502,6 +502,15 @@ pub struct NextUpgradeOut<'a> {
     pub improved: &'a [ComponentType],
 }
 
+/// A melhor opção com o mesmo orçamento pago no PIX, quando ela rende mais que a do cartão.
+#[derive(Serialize)]
+pub struct PixUpgradeOut<'a> {
+    /// Com `total_price_cents` no PIX.
+    pub config: BuildConfigOut<'a>,
+    pub improved: &'a [ComponentType],
+    pub reduced: &'a [ComponentType],
+}
+
 #[derive(Serialize)]
 pub struct MountRecommendResponse<'a> {
     /// Até três opções em destaque, da mais barata para a mais cara.
@@ -512,6 +521,8 @@ pub struct MountRecommendResponse<'a> {
     pub cheapest_within_budget: Option<BuildConfigOut<'a>>,
     /// O passo seguinte à melhor opção, quando existe um perto do orçamento.
     pub next_upgrade: Option<NextUpgradeOut<'a>>,
+    /// Sempre `null` quando o pedido já é no PIX.
+    pub pix_upgrade: Option<PixUpgradeOut<'a>>,
     pub configs: Vec<BuildConfigOut<'a>>,
     pub configs_pagination: PageInfoOut,
     pub review_candidates: Vec<ReviewCandidateOut<'a>>,

@@ -92,6 +92,13 @@ risco, o preço e o link.
 
 Só entram montagens recomendadas, o que no modo Econômico inclui as de kit com risco avisado (`docs/API_CONTRACT.md`). Uma opção só aparece se a nota for maior que a da anterior, então pode haver uma ou duas.
 
+## Mesmo valor no PIX
+
+Quando a busca é no cartão, o motor refaz a conta com o preço no PIX e o mesmo orçamento. Se a melhor opção sobe pelo menos
+6 pontos, o site avisa, dizendo também o que piora. Entre R$ 1.300 e R$ 3.300 não havia placa de vídeo que valesse a
+pena em 23/12/2026 (a RTX 3050 de 8 GB custava R$ 2.476,82 no PIX e a RX 7600, R$ 2.799,99), então nessa faixa o PIX é o
+que mais muda o resultado.
+
 ## Próximo passo
 
 A resposta pode sugerir gastar um pouco mais (`next_upgrade`). A sugestão é a montagem que mais ganha pontos por real a

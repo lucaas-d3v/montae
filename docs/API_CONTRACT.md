@@ -208,6 +208,10 @@ A resposta traz, além das listas completas:
   o formato de um item de `configs`, com `financial_status: "over_budget"`; `over_budget_cents` é quanto o total passa do
   orçamento; `improved` lista o que melhora (`cpu`, `ram`, `storage`, `gpu`). Nada dessa lista piora, e fora o preço a
   montagem atende a todos os critérios de recomendação. Regras em `docs/DESEMPENHO.md`.
+- `pix_upgrade`: a melhor opção com o mesmo orçamento pago no PIX, quando ela rende bem mais que a `best` do cartão ou
+  quando só no PIX alguma montagem cabe; senão, `null`. Sempre `null` com `pay_with_pix: true`. `config` tem o formato de um
+  item de `configs`, com o total no PIX; `improved` e `reduced` listam o que melhora e o que piora (`cpu`, `ram`,
+  `storage`, `gpu`), e vêm vazias quando nada cabe no cartão. A interface precisa mostrar o que piora.
 - `limit_reached`: a busca parou antes do fim. `review_candidates` pode estar incompleta. As montagens confirmadas, dentro
   ou acima do orçamento, são percorridas primeiro e têm limite próprio, de 200.000 combinações; as por confirmar só
   entram enquanto o total não passa de 50.000 (`tests/engine_coverage.rs`). A soma dos dois `total` é o número de montagens geradas.

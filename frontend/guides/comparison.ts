@@ -7,7 +7,7 @@ type Pair = [ComparedPart, ComparedPart]
 
 /** Nome que a pessoa pesquisa: sem a marca da placa nem os 8 GB, que são o comum. */
 export function searchName(name: string): string {
-  return name.replace(/^(Vinik|PCYES) /, '').replace(/ 8 GB$/, '')
+  return name.replace(/^(Vinik|PCYES|INNO3D) /, '').replace(/ 8 GB$/, '')
 }
 
 const the = (part: ComparedPart) => `${part.type === 'gpu' ? 'a' : 'o'} ${searchName(part.name)}`

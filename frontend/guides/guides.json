@@ -457,7 +457,7 @@
     },
     {
       "budgetCents": 600000,
-      "recommended": 35646,
+      "recommended": 36097,
       "build": {
         "totalCents": 576653,
         "requiredWatts": 364,
@@ -586,7 +586,7 @@
     },
     {
       "budgetCents": 800000,
-      "recommended": 56477,
+      "recommended": 62237,
       "build": {
         "totalCents": 704564,
         "requiredWatts": 338,
@@ -1158,31 +1158,31 @@
     ],
     [
       {
-        "id": "gpu-husky-alpha-rtx3060-12gb",
+        "id": "gpu-inno3d-rtx3060-twin-x2-12gb",
         "type": "gpu",
-        "name": "RTX 3060 12 GB",
+        "name": "INNO3D RTX 3060 12 GB",
         "pair": false,
-        "priceId": "gpu-husky-alpha-rtx3060-12gb-kabum",
-        "priceCents": 423528,
-        "pixPriceCents": 359999,
-        "store": "KaBuM!",
+        "priceId": "gpu-inno3d-rtx3060-twin-x2-12gb-terabyte",
+        "priceCents": 364705,
+        "pixPriceCents": 309999,
+        "store": "Terabyte",
         "sold_by": "store",
         "seller": null,
-        "observedAt": "2026-12-23T00:55:00Z",
+        "observedAt": "2026-12-23T05:16:00Z",
         "specs": {
           "interface": "PCIe 4.0",
           "memory_gb": "12",
           "memory_type": "GDDR6",
           "power_draw_watts": "170",
-          "length_mm": "227",
+          "length_mm": "240",
           "recommended_psu_watts": "550"
         },
         "tier": 7,
         "basis": "Geração RTX 30, com 170 W e 12 GB. Fica abaixo da RTX 4060 nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 601291,
+          "totalCents": 542468,
           "cpu": "Ryzen 3 3200G",
-          "gpu": "RTX 3060 12 GB",
+          "gpu": "INNO3D RTX 3060 12 GB",
           "ram": "Kingston 8 GB DDR4 3200",
           "storage": "SSD S3+ 120 GB"
         }
@@ -2054,6 +2054,12 @@
       "type": "gpu",
       "name": "RTX 3060 12 GB",
       "fullName": "Placa De Vídeo Husky Alpha RTX 3060, Nvidia, 12GB, GDDR6, 192-Bit, Dual Fan, HDMI, 3x DisplayPort - HVG023060"
+    },
+    {
+      "id": "gpu-inno3d-rtx3060-twin-x2-12gb",
+      "type": "gpu",
+      "name": "INNO3D RTX 3060 12 GB",
+      "fullName": "Placa de Vídeo INNO3D GeForce RTX 3060 Twin X2, 12GB, GDDR6, DLSS, Ray Tracing - N30602-12D6-119032AH"
     },
     {
       "id": "gpu-pcyes-rtx4060-8gb",

@@ -1,6 +1,6 @@
 {
   "format_version": 2,
-  "updated_at": "2026-12-23T04:42:00Z",
+  "updated_at": "2026-12-23T05:16:00Z",
   "components": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",
@@ -811,6 +811,26 @@
         "recommended_psu_watts": "550"
       },
       "notes": "Interface PCI Express 4.0, 12 GB GDDR6 e conector de 8 pinos conforme a ficha do anúncio. Consumo pela potência da placa (Graphics Card Power) de 170 W da GeForce RTX 3060 na página da NVIDIA, que pede fonte de 550 W: https://www.nvidia.com/pt-br/geforce/graphics-cards/30-series/rtx-3060-3060ti/ Comprimento de 227 mm conforme as dimensões da ficha do anúncio (227 x 125 x 45 mm).",
+      "performance_tier": 7,
+      "performance_basis": "Geração RTX 30, com 170 W e 12 GB. Fica abaixo da RTX 4060 nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff"
+    },
+    {
+      "id": "gpu-inno3d-rtx3060-twin-x2-12gb",
+      "component_type": "gpu",
+      "name": "Placa de Vídeo INNO3D GeForce RTX 3060 Twin X2, 12GB, GDDR6, DLSS, Ray Tracing - N30602-12D6-119032AH",
+      "short_name": "INNO3D RTX 3060 12 GB",
+      "brand": "INNO3D",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "interface": "PCIe 4.0",
+        "memory_gb": "12",
+        "memory_type": "GDDR6",
+        "power_draw_watts": "170",
+        "length_mm": "240",
+        "recommended_psu_watts": "550"
+      },
+      "notes": "Interface PCI Express 4.0, 12 GB GDDR6, comprimento de 240 mm, um conector de 8 pinos e fonte de 550 W conforme a ficha do anúncio: https://www.terabyteshop.com.br/produto/21631/placa-de-video-inno3d-geforce-rtx-3060-twin-x2-12gb-gddr6-dlss-ray-tracing-n30602-12d6-119032ah Consumo pela potência da placa (Graphics Card Power) de 170 W da GeForce RTX 3060 na página da NVIDIA: https://www.nvidia.com/pt-br/geforce/graphics-cards/30-series/rtx-3060-3060ti/",
       "performance_tier": 7,
       "performance_basis": "Geração RTX 30, com 170 W e 12 GB. Fica abaixo da RTX 4060 nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff"
     },
@@ -2571,6 +2591,21 @@
       "seller": "BFTECH",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado (10x de R$ 93,66 sem juros); valor à vista/PIX exibido: R$ 730,56; vendedor no marketplace: BFTECH."
+    },
+    {
+      "id": "gpu-inno3d-rtx3060-twin-x2-12gb-terabyte",
+      "component_id": "gpu-inno3d-rtx3060-twin-x2-12gb",
+      "store": "Terabyte",
+      "price_cents": 364705,
+      "pix_price_cents": 309999,
+      "currency": "BRL",
+      "url": "https://www.terabyteshop.com.br/produto/21631/placa-de-video-inno3d-geforce-rtx-3060-twin-x2-12gb-gddr6-dlss-ray-tracing-n30602-12d6-119032ah",
+      "in_stock": true,
+      "observed_at": "2026-12-23T05:16:00Z",
+      "origin": "manual",
+      "sold_by": "store",
+      "source": "Terabyte - página do produto (preço regular exibido)",
+      "note": "Preço regular registrado (12x de R$ 303,92 sem juros); valor à vista/PIX exibido: R$ 3.099,99; vendido por TerabyteShop; a página mostrava 15 unidades."
     }
   ]
 }

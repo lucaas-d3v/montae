@@ -157,11 +157,13 @@ test.describe('Montagem por orçamento', () => {
     await expect(list.getByRole('link', { name: 'SSD WD Green 480 GB', exact: true })).toBeVisible()
     await expect(list.getByText(/a mais do que os seus R\$\s3\.000/)).toBeVisible()
     // Uma segunda troca fica na mesma página, com o foco na linha que mudou.
+    const before = page.url()
     await list.getByRole('button', { name: 'Trocar fonte' }).click()
     await list.getByRole('listitem').filter({ hasText: 'Fonte' }).getByRole('button', { name: /a mais|a menos/ }).first().click()
     await expect(list.getByRole('button', { name: 'Trocar fonte' })).toBeFocused()
     await expect(list.getByRole('status')).toContainText('Fonte:')
-    // O link sozinho refaz a lista.
+    // O link sozinho refaz a lista. A mensagem da troca pode sair antes de o endereço mudar.
+    await expect(page).not.toHaveURL(before)
     const url = page.url()
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
     const total = await list.locator('p > strong').innerText()

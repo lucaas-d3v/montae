@@ -93,7 +93,7 @@ async function watch(page: Page, selector: string): Promise<() => Promise<string
 
 test.describe('passagem para o React', () => {
   for (const [path, selector] of [
-    ['/', 'main a[href="/catalogo?tipo=cpu"]'],
+    ['/', 'main a[href^="/catalogo?tipo=cpu"]'],
     ['/catalogo', `main article a[href="${PART}"], main article h3 a`],
     [PART, 'main a[rel="sponsored noopener"]'],
     ['/montar/orcamento', 'main a[href="/pc-ate-3000-reais"]'],

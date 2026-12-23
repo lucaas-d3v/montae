@@ -72,7 +72,7 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
     const errors = collectPageErrors(page)
     await page.goto('/pc-ate-4000-reais')
     await expect(page.getByRole('heading', { level: 1, name: /^PC até R\$ 4\.000/ })).toBeVisible()
-    const stores = page.getByRole('link', { name: /^Ver na / })
+    const stores = page.getByRole('link', { name: /^Ver na (?!ferramenta)/ })
     await expect(stores).toHaveCount(data.budgets.find((budget) => budget.budgetCents === 400_000)?.build.parts.length ?? 0)
     for (const store of await stores.all()) {
       const href = (await store.getAttribute('href')) ?? ''

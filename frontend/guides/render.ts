@@ -346,7 +346,7 @@ export function guidePages(data: GuidesData): GuidePage[] {
       slug: `pc-ate-${budgetCents / 100}-reais`,
       label: `PC até ${budget}`,
       title: `PC até ${budget}: ${mainParts(build)}`,
-      description: `${mainParts(build)}, ${build.ramGb} GB de RAM e SSD de ${build.storageGb} GB por ${formatBRL(build.totalCents)}. PC completo até ${budget}, com o preço e o link de cada loja.`,
+      description: `${mainParts(build)}, ${build.ramGb} GB de RAM e SSD de ${build.storageGb} GB por ${formatBRL(build.totalCents)}. ${seenSince(build.parts.map((part) => part.observedAt))} Com o link de cada loja.`,
       // A página é estática: a data deixa claro a quando a contagem se refere.
       intro: `Com preços ${seenText(build)}, encontramos ${found} até ${budget}. Esta é a melhor pela nossa nota, com todas as peças em estoque quando vimos.`,
       build,

@@ -10,7 +10,7 @@ use montador_backend::domain::enums::{FinancialStatus, RecommendationStatus, Usa
 use montador_backend::domain::mount::MountRequest;
 use montador_backend::domain::price::parse_utc_micros;
 use montador_backend::mounting::generator::{Candidate, DEFAULT_MAX_COMBOS, search_at};
-use montador_backend::mounting::picks::{PickKind, choose, next_upgrade, score};
+use montador_backend::mounting::picks::{PickKind, cheapest_left_out, choose, next_upgrade, score};
 
 const SMALL_SSD: &str = "ssd-s3-plus-s3ssdc120";
 const SMALL_RAM: &str = "ram-kingston-kvr32n22s8-8";
@@ -131,7 +131,11 @@ fn the_lowest_budgets_keep_the_small_ssd() {
     for budget in [first, 300_000] {
         let options = within(&all, budget);
         for usage in [Usage::Games, Usage::Work] {
-            assert_eq!(choose(&options, usage)[0].candidate.id, all[0].id);
+            let picks = choose(&options, usage);
+            // Com mais dinheiro ele deixa de ser opção, mas a resposta ainda diz que existe.
+            let floor = cheapest_left_out(&options, &picks).unwrap_or(picks[0].candidate);
+            assert_eq!(floor.id, all[0].id);
+            assert!(budget > first || picks[0].candidate.id == all[0].id);
         }
     }
 }

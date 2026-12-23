@@ -56,6 +56,7 @@ fn kit(accepts: &[&str]) -> Kit {
         name: "Kit".to_owned(),
         component_ids: vec!["cpu1".to_owned(), "mb1".to_owned()],
         risks: accepts.iter().map(|_| "Tem um risco.".to_owned()).collect(),
+        risk_summary: (!accepts.is_empty()).then(|| "aviso".to_owned()),
         accepts: accepts.iter().map(|&code| code.to_owned()).collect(),
     }
 }

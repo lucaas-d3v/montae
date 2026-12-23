@@ -880,11 +880,11 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 564410,
+          "totalCents": 559811,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD Spectrum Warp 240 GB"
+          "storage": "SSD S3+ 120 GB"
         }
       },
       {
@@ -908,11 +908,11 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 538822,
+          "totalCents": 534223,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD Spectrum Warp 240 GB"
+          "storage": "SSD S3+ 120 GB"
         }
       }
     ],
@@ -938,11 +938,11 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 637645,
+          "totalCents": 633046,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 5060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD Spectrum Warp 240 GB"
+          "storage": "SSD S3+ 120 GB"
         }
       },
       {
@@ -966,11 +966,11 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 564410,
+          "totalCents": 559811,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD Spectrum Warp 240 GB"
+          "storage": "SSD S3+ 120 GB"
         }
       }
     ],
@@ -996,11 +996,11 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 637645,
+          "totalCents": 633046,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 5060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD Spectrum Warp 240 GB"
+          "storage": "SSD S3+ 120 GB"
         }
       },
       {
@@ -1024,11 +1024,11 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 538822,
+          "totalCents": 534223,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD Spectrum Warp 240 GB"
+          "storage": "SSD S3+ 120 GB"
         }
       }
     ],
@@ -1054,11 +1054,11 @@
         "tier": 7,
         "basis": "Geração RTX 30, com 170 W e 12 GB. Fica abaixo da RTX 4060 nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 605890,
+          "totalCents": 601291,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RTX 3060 12 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD Spectrum Warp 240 GB"
+          "storage": "SSD S3+ 120 GB"
         }
       },
       {
@@ -1082,11 +1082,11 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 564410,
+          "totalCents": 559811,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD Spectrum Warp 240 GB"
+          "storage": "SSD S3+ 120 GB"
         }
       }
     ],
@@ -1112,11 +1112,11 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 538822,
+          "totalCents": 534223,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD Spectrum Warp 240 GB"
+          "storage": "SSD S3+ 120 GB"
         }
       },
       {
@@ -1139,11 +1139,11 @@
         "tier": 4,
         "basis": "Placa intermediária de 2017, com 185 W e 8 GB",
         "pc": {
-          "totalCents": 282361,
+          "totalCents": 277762,
           "cpu": "Ryzen 3 3200G",
           "gpu": "Vinik RX 580 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD Spectrum Warp 240 GB"
+          "storage": "SSD S3+ 120 GB"
         }
       }
     ],
@@ -1233,11 +1233,11 @@
         "tier": 6,
         "basis": "6 núcleos Zen 3 até 4,2 GHz, com 16 MB de cache L3",
         "pc": {
-          "totalCents": 276875,
+          "totalCents": 272276,
           "cpu": "Ryzen 5 5500",
           "gpu": "PCYES RX 550 4 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD Spectrum Warp 240 GB"
+          "storage": "SSD S3+ 120 GB"
         }
       },
       {
@@ -1295,11 +1295,11 @@
         "tier": 6,
         "basis": "6 núcleos Zen 3 até 4,2 GHz, com 16 MB de cache L3",
         "pc": {
-          "totalCents": 276875,
+          "totalCents": 272276,
           "cpu": "Ryzen 5 5500",
           "gpu": "PCYES RX 550 4 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD Spectrum Warp 240 GB"
+          "storage": "SSD S3+ 120 GB"
         }
       },
       {

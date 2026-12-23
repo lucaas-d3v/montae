@@ -393,8 +393,26 @@ fn every_option_is_useful_and_the_cheapest_pc_is_never_hidden() {
                     let saves = |c: &Candidate<'_>| {
                         c.total_cents.unwrap() * 10 <= best.total_cents.unwrap() * 9
                     };
+                    // O mínimo de SSD (`tests/minimums.rs`) já tira estas dos destaques.
+                    let ssd = |c: &Candidate<'_>| {
+                        c.selection
+                            .storage
+                            .specs
+                            .get("capacity_gb")
+                            .unwrap()
+                            .parse::<u32>()
+                            .unwrap()
+                    };
+                    let first_roomy = fits.iter().position(|c| ssd(c) >= 240 && !outpaced(c));
+                    let too_small = |index: usize, c: &Candidate<'_>| {
+                        let plays = usage == Usage::Games && c.selection.gpu.is_some();
+                        ssd(c) < 240 && first_roomy.is_some_and(|first| plays || index > first)
+                    };
                     let mut others = fits
                         .iter()
+                        .enumerate()
+                        .filter(|(index, c)| !too_small(*index, c))
+                        .map(|(_, c)| c)
                         .filter(|c| !outpaced(c) && saves(c) && points(c) < points(best))
                         .filter(|c| useful(c));
                     let low = &picks[0];

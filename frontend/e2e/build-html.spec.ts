@@ -6,6 +6,9 @@ import { SITE_ORIGIN } from './static-host.ts'
 /** O HTML que o build deixa em cada página: sozinho, sem JavaScript, e na passagem para o React. */
 test.use({ baseURL: SITE_ORIGIN, launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost'] } })
 
+// O contador de visitas não é visitado: sem resposta, o navegador registraria um erro no console.
+test.beforeEach(({ context }) => context.route('https://montae-e2e.goatcounter.com/**', (route) => route.fulfill({ status: 204 })))
+
 const PART = '/catalogo/cpu-amd-ryzen-5-5500'
 
 const PAGES = [
@@ -145,6 +148,19 @@ test.describe('passagem para o React', () => {
     await field.press('Enter')
     await expect(page).toHaveURL(/\/montar\/orcamento\?orcamento=500000$/)
     await expect(sheet(page)).toBeVisible()
+  })
+
+  test('âncora no endereço: para no título, mesmo com a página trocada logo depois', async ({ page }) => {
+    const release = await hold(page, /\/assets\/Method-.*\.js/)
+    await page.goto('/como-funciona#fonte', { waitUntil: 'commit' })
+    const title = page.getByRole('heading', { name: 'Como avaliamos a fonte' })
+    // O navegador já rolou até a âncora no HTML do build; o React chega no meio disso.
+    await expect(title).toBeInViewport()
+    release()
+    await expect(page.getByText('Servidor: respondendo')).toBeAttached()
+    await expect(title).toBeInViewport()
+    expect((await title.boundingBox())?.y).toBeGreaterThan(50)
+    expect((await title.boundingBox())?.y).toBeLessThan(150)
   })
 
   test('quem envia o valor antes de o React carregar recebe a montagem mesmo assim', async ({ page }) => {

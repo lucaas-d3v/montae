@@ -5,7 +5,7 @@ a { color: var(--color-primary-hover); }
 a:focus-visible { outline: none; border-radius: var(--radius-sm); box-shadow: var(--ring); }
 header, main, footer { max-width: 60rem; margin: 0 auto; padding: var(--space-6) var(--gutter); }
 header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); border-bottom: 1px solid var(--color-border); }
-header a, nav a { display: inline-flex; align-items: center; min-height: var(--touch-target); }
+header a, nav a, footer a { display: inline-flex; align-items: center; min-height: var(--touch-target); }
 .brand { color: var(--color-text); font-size: var(--text-lg); font-weight: var(--weight-bold); text-decoration: none; }
 h1, h2 { font-stretch: var(--width-display); font-weight: var(--weight-bold); }
 h1 { margin: var(--space-4) 0; font-size: var(--text-3xl); line-height: var(--leading-tight); text-wrap: balance; }

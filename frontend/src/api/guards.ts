@@ -33,6 +33,7 @@ import {
   type MountCheckResponse,
   type MountRecommendResponse,
   type NextUpgradeOut,
+  type PixUpgradeOut,
   type PartOption,
   type PageInfoOut,
   type PickOut,
@@ -486,6 +487,13 @@ function parseNextUpgrade(value: unknown, path: string): NextUpgradeOut | null {
   }
 }
 
+function parsePixUpgrade(value: unknown, path: string): PixUpgradeOut | null {
+  if (value === null || value === undefined) return null
+  const o = obj(value, path)
+  const types = (key: string) => arr(o, key, path, (entry, itemPath) => componentType({ entry }, 'entry', itemPath))
+  return { config: parseBuildConfig(o['config'], `${path}.config`), improved: types('improved'), reduced: types('reduced') }
+}
+
 export function parseRecommendResponse(value: unknown): MountRecommendResponse {
   const path = 'recommend'
   const o = obj(value, path)
@@ -495,6 +503,7 @@ export function parseRecommendResponse(value: unknown): MountRecommendResponse {
     cheapest_available: optConfig('cheapest_available'),
     cheapest_within_budget: optConfig('cheapest_within_budget'),
     next_upgrade: parseNextUpgrade(o['next_upgrade'], `${path}.next_upgrade`),
+    pix_upgrade: parsePixUpgrade(o['pix_upgrade'], `${path}.pix_upgrade`),
     configs: arr(o, 'configs', path, parseBuildConfig),
     configs_pagination: parsePageInfo(o['configs_pagination'], `${path}.configs_pagination`),
     review_candidates: arr(o, 'review_candidates', path, parseReviewCandidate),

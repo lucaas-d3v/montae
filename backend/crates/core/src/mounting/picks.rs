@@ -297,6 +297,45 @@ pub struct Upgrade<'c, 'a> {
     pub improved: Vec<ComponentType>,
 }
 
+/// O que muda na melhor opção quando o mesmo valor é pago no PIX.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PixGain {
+    pub improved: Vec<ComponentType>,
+    pub reduced: Vec<ComponentType>,
+}
+
+/// `None` quando pagar no PIX não rende uma montagem melhor o bastante para avisar. Sem montagem no
+/// cartão (`card_best` ausente), a do PIX já é o ganho e as duas listas vêm vazias.
+#[must_use]
+pub fn pix_gain(
+    card_best: Option<&Candidate<'_>>,
+    pix_best: &Candidate<'_>,
+    usage: Usage,
+) -> Option<PixGain> {
+    let Some(card_best) = card_best else {
+        return Some(PixGain {
+            improved: Vec::new(),
+            reduced: Vec::new(),
+        });
+    };
+    score(&pix_best.selection, usage)?
+        .checked_sub(score(&card_best.selection, usage)?)
+        .filter(|gain| *gain >= UPGRADE_MIN_POINTS)?;
+    let new = levels(&pix_best.selection, usage)?;
+    let old = levels(&card_best.selection, usage)?;
+    let changed = |keep: fn(u32, u32) -> bool| {
+        new.iter()
+            .zip(&old)
+            .filter(|((_, new), (_, old))| keep(*new, *old))
+            .map(|((component_type, _), _)| *component_type)
+            .collect()
+    };
+    Some(PixGain {
+        improved: changed(|new, old| new > old),
+        reduced: changed(|new, old| new < old),
+    })
+}
+
 /// CPU, RAM, SSD e placa de vídeo na mesma régua da nota.
 fn levels(selection: &Selection<'_>, usage: Usage) -> Option<[(ComponentType, u32); 4]> {
     let gpu = match selection.gpu {

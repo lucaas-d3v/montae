@@ -21,7 +21,7 @@ import { useRecommend } from '../features/recommend/useRecommend'
 import { countEvent } from '../lib/analytics'
 import { isPlausibleBudget, parseBRLInput } from '../lib/money'
 import { catalogFor } from '../features/catalog/price'
-import { buyingParams, listPath, readBuying, readIds, readInt, readPage, withParams } from '../lib/url'
+import { type Buying, buyingParams, listPath, readBuying, readIds, readInt, readPage, withParams } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './Budget.module.css'
 
@@ -162,6 +162,8 @@ export function Component() {
     )
   }
 
+  const changeBuying = (next: Buying) => setParams((current) => withParams(current, { ...buyingParams(next), opcao: null, config_page: null, review_page: null, config: null }), { preventScrollReset: true })
+
   return (
     <div className={styles.page}>
       <header className="page-header">
@@ -169,7 +171,7 @@ export function Component() {
       </header>
 
       <Panel as="section" aria-label="Orçamento">
-        <BudgetForm budgetCents={brokenLink ? null : (budgetCents ?? benchBudget)} onSubmit={submitBudget} buying={buying} onBuying={(next) => setParams((current) => withParams(current, { ...buyingParams(next), opcao: null, config_page: null, review_page: null, config: null }), { preventScrollReset: true })} busy={result.isFetching} compact={budgetCents !== null} serverError={serverFieldError ?? (brokenLink ? 'O valor que veio no link não é válido. Digite quanto você quer gastar.' : null)} />
+        <BudgetForm budgetCents={brokenLink ? null : (budgetCents ?? benchBudget)} onSubmit={submitBudget} buying={buying} onBuying={changeBuying} busy={result.isFetching} compact={budgetCents !== null} serverError={serverFieldError ?? (brokenLink ? 'O valor que veio no link não é válido. Digite quanto você quer gastar.' : null)} />
       </Panel>
 
       {pins.length > 0 ? (
@@ -241,6 +243,7 @@ export function Component() {
             onReviewPage={(page) => setParams((current) => withParams(current, { review_page: page, config: null }))}
             onApply={applyConfig}
             onSuggest={submitBudget}
+            onPayWithPix={() => changeBuying({ ...buying, pix: true })}
           />
         ) : null}
       </div>

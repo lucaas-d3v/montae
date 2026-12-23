@@ -219,7 +219,7 @@ describe('Montagem por orçamento', () => {
   it('o próximo passo e o valor mínimo citam o risco do kit antes do total', async () => {
     const config = kitFixture.picks[0]!.config
     const summary = config.kit!.risk_summary!
-    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, next_upgrade: { ...recommendFixture.next_upgrade, config } }) })
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, pix_upgrade: null, next_upgrade: { ...recommendFixture.next_upgrade, config } }) })
     const { unmount } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
     const step = await screen.findByText(/O PC completo sairia por/)
     expect(step.textContent!.indexOf(summary)).toBeGreaterThanOrEqual(0)
@@ -233,8 +233,31 @@ describe('Montagem por orçamento', () => {
     expect(hint.textContent!.indexOf(summary)).toBeLessThan(hint.textContent!.indexOf('R$'))
   })
 
-  it('sugere o próximo passo acima do valor e leva a ele', async () => {
+  it('avisa que o mesmo valor compra mais no PIX, diz o que piora e troca a forma de pagar', async () => {
     const fetchMock = stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=best' })
+    const { config } = recommendFixture.pix_upgrade
+    expect(await screen.findByRole('heading', { name: `No PIX, os mesmos R$ 5.000 levam ${config.gpu.short_name}` })).toBeTruthy()
+    expect(screen.getByText(`O PC completo sai por ${formatBRL(config.total_price_cents)} no PIX. Em troca, o SSD fica com ${config.storage[0]!.specs.capacity_gb} GB.`)).toBeTruthy()
+    // Sem gasto a mais, o aviso do PIX vem no lugar do próximo passo.
+    expect(screen.queryByRole('heading', { name: /^Com mais/ })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Ver no PIX' }))
+    await waitFor(() => expect(recommendBody(fetchMock.mock.calls.filter(([url]) => String(url).includes('recommend')).at(-1))).toEqual({ budget_cents: 500_000, pay_with_pix: true }))
+    expect(location()).toBe('/montar/orcamento?orcamento=500000&pagar=pix')
+  })
+
+  it('quando só cabe no PIX, diz isso com o risco do kit antes do total', async () => {
+    const config = kitFixture.picks[0]!.config
+    stubApi({ recommend: () => jsonResponse({ ...reviewFixture, pix_upgrade: { config, improved: [], reduced: [] } }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=90000' })
+    expect(await screen.findByRole('heading', { name: 'No PIX, R$ 900 já bastam' })).toBeTruthy()
+    const text = screen.getByText(/no PIX\.$/).textContent!
+    expect(text.indexOf(config.kit!.risk_summary!)).toBeGreaterThanOrEqual(0)
+    expect(text.indexOf(config.kit!.risk_summary!)).toBeLessThan(text.indexOf('R$'))
+  })
+
+  it('sugere o próximo passo acima do valor e leva a ele', async () => {
+    const fetchMock = stubApi({ recommend: () => jsonResponse({ ...recommendFixture, pix_upgrade: null }) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=best' })
     const upgrade = recommendFixture.next_upgrade
     expect(await screen.findByRole('heading', { name: `Com mais ${formatBRL(upgrade.over_budget_cents)}, dá para levar ${upgrade.config.gpu.short_name}` })).toBeTruthy()
@@ -265,14 +288,14 @@ describe('Montagem por orçamento', () => {
   })
 
   it('quando sobra dinheiro e nada compensa, diz para guardar', async () => {
-    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, next_upgrade: null }) })
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, pix_upgrade: null, next_upgrade: null }) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
     expect(await screen.findByText(/^Sobram/, { selector: 'p:not([class*="left"])' })).toBeTruthy()
     expect(screen.getByText(/dá para guardar a diferença/)).toBeTruthy()
   })
 
   it('sem próximo passo, não sugere gastar mais', async () => {
-    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, next_upgrade: null }) })
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, pix_upgrade: null, next_upgrade: null }) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
     await screen.findByRole('article', { name: 'O melhor PC até R$ 5.000' })
     expect(screen.queryByRole('heading', { name: /^Com mais/ })).toBeNull()

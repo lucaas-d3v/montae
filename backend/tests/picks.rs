@@ -500,3 +500,51 @@ async fn the_answer_carries_the_cheapest_pc_apart_from_the_options() {
     assert!(tight["cheapest_within_budget"].is_null());
     assert_eq!(tight["picks"][0]["config"]["id"], apart["id"]);
 }
+
+/// O aviso do PIX tem que mostrar exatamente a melhor opção que a pessoa vê ao trocar a forma de pagar.
+#[tokio::test]
+async fn the_pix_suggestion_matches_what_paying_with_pix_shows() {
+    let app = build_app_with_clock(
+        shipped(),
+        AllowedOrigins::default(),
+        SearchLimiter::default(),
+        Clock::Fixed(parse_utc_micros(shipped().updated_at.as_deref().unwrap()).unwrap()),
+    );
+    let (mut suggested, mut silent) = (0, 0);
+    for budget in (60_000..=800_000_u32).step_by(20_000) {
+        let card = post_json(&app, RECOMMEND, json!({ "budget_cents": budget }))
+            .await
+            .json();
+        let pix = post_json(
+            &app,
+            RECOMMEND,
+            json!({ "budget_cents": budget, "pay_with_pix": true }),
+        )
+        .await
+        .json();
+        assert!(pix["pix_upgrade"].is_null(), "{budget}");
+        let upgrade = &card["pix_upgrade"];
+        let pix_best = pix["picks"].as_array().unwrap().last();
+        if upgrade.is_null() {
+            silent += 1;
+            // Sem opção no cartão e com opção no PIX, calar esconderia o PC.
+            assert!(
+                pix_best.is_none() || !card["picks"].as_array().unwrap().is_empty(),
+                "{budget}"
+            );
+            continue;
+        }
+        suggested += 1;
+        assert_eq!(upgrade["config"], pix_best.unwrap()["config"], "{budget}");
+        assert!(
+            upgrade["config"]["total_price_cents"].as_u64().unwrap() <= u64::from(budget),
+            "{budget}"
+        );
+        assert_eq!(
+            card["picks"].as_array().unwrap().is_empty(),
+            upgrade["improved"].as_array().unwrap().is_empty(),
+            "{budget}"
+        );
+    }
+    assert!(suggested >= 5 && silent >= 5, "{suggested} {silent}");
+}

@@ -2,14 +2,17 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { parseCatalogResponse } from '../../api/guards'
 import catalogFixture from '../../test/fixtures/catalog.json'
+import { formatDateBR } from '../../lib/dates'
 import { CatalogFreshness } from './CatalogFreshness'
 
 const data = parseCatalogResponse(catalogFixture)
 
 describe('CatalogFreshness', () => {
   it('diz quando os preços foram vistos, sem alerta enquanto os preços valem', () => {
-    render(<CatalogFreshness data={data} now={new Date('2026-12-22T12:00:00Z')} />)
-    expect(screen.getByText(/Preços vistos nas lojas entre 20\/12\/2026 e 22\/12\/2026/)).toBeTruthy()
+    const seen = data.components.flatMap((component) => component.prices.map((price) => price.last_updated_iso8601)).sort((left, right) => Date.parse(left) - Date.parse(right))
+    const [first, last] = [seen[0]!, seen.at(-1)!]
+    render(<CatalogFreshness data={data} now={new Date(last)} />)
+    expect(screen.getByText(new RegExp(`Preços vistos nas lojas entre ${formatDateBR(first)} e ${formatDateBR(last)}`))).toBeTruthy()
     expect(screen.queryByText(/desatualizados/)).toBeNull()
   })
 

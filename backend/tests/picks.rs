@@ -198,7 +198,7 @@ fn the_next_upgrade_is_the_best_value_and_never_worse() {
 #[test]
 fn a_risky_option_tells_the_cheapest_equal_without_the_risk() {
     let catalog = shipped();
-    let now = parse_utc_micros("2026-12-22T18:00:00Z").unwrap();
+    let now = parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap();
     for budget in [90_000, 200_000, 400_000, 800_000] {
         let found = search_at(
             &catalog,
@@ -233,7 +233,7 @@ fn a_risky_option_tells_the_cheapest_equal_without_the_risk() {
 #[test]
 fn for_work_a_card_only_comes_with_a_cpu_that_needs_one() {
     let catalog = shipped();
-    let now = parse_utc_micros("2026-12-22T18:00:00Z").unwrap();
+    let now = parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap();
     for budget in [200_000, 300_000, 400_000, 800_000] {
         let found = search_at(
             &catalog,

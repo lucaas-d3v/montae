@@ -87,6 +87,35 @@ class Precos(unittest.TestCase):
         self.assertIn("API oficial", self.check("1,00", "1,00", "s"))
         self.assertEqual(self.catalog.read_text(), before)
 
+    def apply(self, *entries):
+        lote = self.catalog.parent / "lote.json"
+        lote.write_text(json.dumps(entries))
+        with contextlib.redirect_stdout(io.StringIO()):
+            precos.main(["aplicar", str(lote)])
+
+    def test_a_batch_keeps_the_date_each_page_was_seen(self):
+        price = self.price()
+        seen = (precos.expires(price) - precos.MAX_AGE + precos.dt.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        self.apply({"id": price["id"], "visto_em": seen, "preco": "10x330,00", "pix": "2.900,00"})
+        self.assertEqual((self.price()["observed_at"], self.price()["price_cents"], self.price()["pix_price_cents"]), (seen, 330000, 290000))
+
+    def test_a_batch_with_any_mistake_writes_nothing(self):
+        price = self.price()
+        before = self.catalog.read_text()
+        newer = (precos.expires(price) - precos.MAX_AGE + precos.dt.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        good = {"id": price["id"], "visto_em": newer}
+        for bad in (
+            {"id": "nao-existe", "visto_em": newer},
+            {"id": price["id"], "visto_em": "2026-01-01T00:00:00Z"},
+            {"id": price["id"], "visto_em": "2999-01-01T00:00:00Z"},
+            {"id": price["id"], "visto_em": newer, "preco": "10,00", "pix": "9,00"},
+            {"id": price["id"], "visto_em": newer, "pix": "9.999,00"},
+            {"id": price["id"], "visto_em": newer, "valor": "10,00"},
+        ):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                self.apply(good, bad)
+            self.assertEqual(self.catalog.read_text(), before)
+
     def test_recommended_builds_come_first(self):
         rows = precos.queue(ofertas.load(self.catalog), True)
         used = [row[2] for row in rows]

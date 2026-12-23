@@ -258,7 +258,7 @@ fn a_risk_always_comes_with_a_short_version() {
 #[test]
 fn the_shipped_kits_only_appear_with_their_risks() {
     let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
-    let now = parse_utc_micros("2026-12-22T22:30:00Z").unwrap();
+    let now = parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap();
     for store_sold_only in [false, true] {
         let request = MountRequest {
             store_sold_only,

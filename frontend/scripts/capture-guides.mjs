@@ -130,6 +130,56 @@ for (const pair of PAIRS) {
   else console.log(`sem comparação: ${pair.join(' e ')}, porque uma delas está sem oferta ou sem PC recomendado`)
 }
 
+// PC pronto de loja contra as mesmas peças compradas separadas. Só entra montagem de vendedor da própria loja; sem ela, a do
+// modo Econômico, com o risco. As páginas dos PCs prontos são conferidas à mão, com a data, em data/pc-pronto.json.
+const ready = JSON.parse(readFileSync('../data/pc-pronto.json', 'utf8'))
+const capacity = (part) => Number(part.specs.capacity_gb)
+const matches = (config, match) =>
+  match.cpu.includes(config.cpu.id) &&
+  (match.gpu === null ? config.gpu === null : (config.gpu?.short_name.includes(match.gpu) ?? false)) &&
+  capacity(config.ram[0]) === match.ram_gb &&
+  capacity(config.storage[0]) >= match.min_storage_gb
+const PAGE = 100
+
+/** A montagem mais barata no PIX com as mesmas peças principais. `configs` vem na ordem de preço. */
+async function sameParts(match, safe) {
+  const gpus = match.gpu === null ? [null] : components.filter((component) => component.component_type === 'gpu' && component.short_name.includes(match.gpu)).map(({ id }) => id)
+  const found = []
+  for (const cpu of match.cpu) for (const gpu of gpus) {
+    const body = { budget_cents: NO_LIMIT_CENTS, pay_with_pix: true, store_sold_only: safe, must_use_existing: [cpu, gpu].filter(Boolean) }
+    for (let page = 1; ; page += 1) {
+      const response = await fetch(`${toolApi}/api/v1/mount/recommend?config_page=${page}&config_page_size=${PAGE}&review_page_size=1`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      // Nenhuma montagem com essas peças nesse modo.
+      if (!response.ok) break
+      const { configs, configs_pagination: pagination } = await response.json()
+      const config = configs.find((entry) => matches(entry, match))
+      if (config) found.push(config)
+      if (config || page * PAGE >= pagination.total) break
+    }
+  }
+  return found.sort((left, right) => left.total_price_cents - right.total_price_cents)[0] ?? null
+}
+
+const toolCatalog = new Map((await json('/api/v1/catalog/components', undefined, toolApi)).components.map((component) => [component.id, component]))
+const readyMade = []
+for (const { match, ...build } of ready.builds) {
+  const safe = await sameParts(match, true)
+  const config = safe ?? (await sameParts(match, false))
+  if (!config) {
+    console.log(`sem comparação com PC pronto: ${build.name}`)
+    continue
+  }
+  const ids = [config.cpu, config.motherboard, ...config.ram, ...config.storage, config.gpu, config.cooler, config.case, config.psu].filter(Boolean).map(({ id }) => id)
+  const kit = config.kit ? new Set(config.kit.component_ids) : new Set()
+  const offers = [...ids.filter((id) => !kit.has(id)).map((id) => {
+    const component = toolCatalog.get(id)
+    return component.prices.find((price) => price.id === (safe ? component.store_pix_price_id : (component.pix_price_id ?? component.price_id)))
+  }), ...(config.kit ? [config.kit.offer] : [])]
+  const sum = offers.reduce((total, offer) => total + (offer.pix_price_cents ?? offer.price_cents), 0)
+  if (sum !== config.total_price_cents) throw new Error(`${build.name}: as ofertas somam ${sum}, e o motor diz ${config.total_price_cents}`)
+  readyMade.push({ ...build, store: ready.store, observed_at: ready.observed_at, parts: { safe: safe !== null, ids, pix_cents: config.total_price_cents, cpu: config.cpu.short_name, gpu: config.gpu?.short_name ?? null, motherboard: config.motherboard.short_name, ram: config.ram[0].short_name, storage: config.storage[0].short_name, psu: config.psu.short_name, risk: config.kit?.risk_summary ?? null, observed_at: offers.map((offer) => offer.last_updated_iso8601).sort()[0], offers: offers.map(({ store, sold_by, seller }) => ({ store, sold_by, seller })) } })
+}
+
 const parts = components.map(({ id, component_type, name, short_name }) => ({ id, type: component_type, name: short_name, fullName: name }))
-writeFileSync('guides/guides.json', `${JSON.stringify({ budgets, cpus, comparisons, parts }, null, 2)}\n`)
+writeFileSync('guides/guides.json', `${JSON.stringify({ budgets, cpus, comparisons, readyMade, parts }, null, 2)}\n`)
 console.log(budgets.map((guide) => `${guide.budgetCents}: ${guide.recommended} (${guide.build.totalCents})`).join(', '), cpus.map((cpu) => `${cpu.name}: ${cpu.boards.length} placas`).join(', '))

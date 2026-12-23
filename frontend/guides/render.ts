@@ -2,10 +2,11 @@
 import type { CatalogResponse, ComponentType } from '../src/api/dto.ts'
 import { assemblyPage } from './assembly.ts'
 import { comparisonPages } from './comparison.ts'
+import { readyMadePages } from './ready-made.ts'
 import { normalizeApiBase, offerUrl } from '../src/api/offerUrl.ts'
 import { hitUrl } from '../src/lib/goatcounter.ts'
 import { AFFILIATE_DISCLOSURE } from '../src/features/catalog/affiliate.ts'
-import { notIncluded } from '../src/lib/extras.ts'
+import { notIncluded, type Purchase } from '../src/lib/extras.ts'
 import { CATEGORY_PLURAL, checkText } from '../src/lib/labels.ts'
 import { biosNotice, driverNotice, lengthNotice, pairNotice, ramNotice, storageNotice } from '../src/lib/notices.ts'
 import { formatBRL } from '../src/lib/money.ts'
@@ -90,7 +91,41 @@ export interface ComparedPart extends GuidePart {
   pc: { totalCents: number; cpu: string; gpu: string | null; ram: string; storage: string }
 }
 
+/** PC pronto de uma loja e as mesmas peças principais compradas separadas, no PIX. */
+export interface ReadyMade {
+  name: string
+  url: string
+  store: string
+  /** Quando a página do PC pronto foi conferida. */
+  observed_at: string
+  pix_cents: number
+  card_cents: number
+  cpu: string
+  gpu: string | null
+  motherboard: string
+  ram: string
+  storage: string
+  psu: string
+  parts: {
+    /** Só com ofertas da própria loja. Sem uma assim, a do modo Econômico, com o risco dela. */
+    safe: boolean
+    ids: string[]
+    pix_cents: number
+    cpu: string
+    gpu: string | null
+    motherboard: string
+    ram: string
+    storage: string
+    psu: string
+    risk: string | null
+    /** A data do preço mais antigo. */
+    observed_at: string
+    offers: Purchase[]
+  }
+}
+
 export interface GuidesData {
+  readyMade: ReadyMade[]
   parts: PartPage[]
   comparisons: [ComparedPart, ComparedPart][]
   cpus: CpuGuide[]
@@ -339,7 +374,7 @@ export function searchPages(data: GuidesData): SearchPage[] {
     body: (apiBase) => `
       <p>${escapeHtml(page.intro)}</p>${buildSection(page, apiBase)}`,
   }))
-  return [...budgets, assemblyPage, ...comparisonPages(data), ...boardPages(data)]
+  return [...budgets, assemblyPage, ...readyMadePages(data), ...comparisonPages(data), ...boardPages(data)]
 }
 
 export function guidePages(data: GuidesData): GuidePage[] {
@@ -619,7 +654,7 @@ export const GUIDE_INDEX = {
 
 const GROUP_INTROS: Record<(typeof GUIDE_GROUPS)[number], string> = {
   'PC por valor': 'Uma lista completa para cada valor, com o total e o link das lojas.',
-  'Qual comprar': 'Duas peças lado a lado e quanto sai o PC inteiro com cada uma.',
+  'Qual comprar': 'Pronto ou por peças, e duas peças lado a lado com o preço do PC inteiro.',
   'Placa-mãe certa': 'As placas-mãe que aceitam cada processador, com a fonte de cada confirmação.',
   'Depois da compra': 'O passo a passo para montar em casa.',
 }

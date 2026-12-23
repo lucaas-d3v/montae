@@ -26,11 +26,12 @@ até 23%. **Olhar só o vencimento em 30 dias não basta.**
 2. Confira se a página ainda é **do mesmo produto**. URL antiga pode apontar para outro item. Se não for, pule.
 3. Se o vendedor mudou, corrija `note` e `sold_by` da oferta em `data/catalog.json`: a ferramenta mantém os anteriores.
    `sold_by` é `store` quando a própria loja vende, `partner` quando é um parceiro dentro dela. Sem certeza, deixe sem.
-4. Em `frontend/`, rode `bash scripts/capture-guides.sh` e `bash scripts/capture-fixtures.sh`.
-5. Atualize em `backend/tests/real_catalog.rs` as contagens de montagens por orçamento, que mudam com os preços.
-6. Rode `make check-prices`, `make test`, `make test-f` e `make test-e2e`.
-7. Publique, porque o catálogo faz parte da imagem. **Só atualizar o arquivo não muda a produção.**
-8. Confira `GET /health` no endereço público.
+4. Abra os PCs prontos de `data/pc-pronto.json`, corrija os preços e a data `observed_at`, e tire os que esgotaram.
+5. Em `frontend/`, rode `bash scripts/capture-guides.sh` e `bash scripts/capture-fixtures.sh`.
+6. Atualize em `backend/tests/real_catalog.rs` as contagens de montagens por orçamento, que mudam com os preços.
+7. Rode `make check-prices`, `make test`, `make test-f` e `make test-e2e`.
+8. Publique, porque o catálogo faz parte da imagem. **Só atualizar o arquivo não muda a produção.**
+9. Confira `GET /health` no endereço público.
 
 **Regras de coleta:** use só o que a loja permite. Nunca contorne bloqueio, CAPTCHA ou `robots.txt`. **Não cadastre
 preço da Amazon**, nem à mão nem por robô: sem a API oficial, as regras do Programa de Associados proíbem mostrá-lo, e o

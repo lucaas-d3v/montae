@@ -80,7 +80,8 @@ describe('páginas de busca', () => {
     expect(page.querySelector('nav[aria-label="Trilha"] a[href="/guias"]')).toBeTruthy()
   })
 
-  it.each(priced)('$slug tem data e links patrocinados', (guide) => {
+  // O PC pronto não tem link de afiliado nem passa por /r/.
+  it.each(priced.filter((page) => page.slug !== 'pc-pronto-ou-montar'))('$slug tem data e links patrocinados', (guide) => {
     const page = new DOMParser().parseFromString(renderGuide(guide, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
     expect(page.querySelector('time')?.textContent).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
     expect(page.querySelector('a.cta')?.getAttribute('href')).toMatch(/^\/montar\/(orcamento\?pecas=[a-z0-9-]+|lista\?orcamento=\d+&pecas=[a-z0-9,%-]+)$/i)

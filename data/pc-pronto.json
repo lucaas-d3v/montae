@@ -1,0 +1,34 @@
+{
+  "observed_at": "2026-12-23T03:15:00Z",
+  "store": "KaBuM!",
+  "builds": [
+    {
+      "name": "PC Gamer KaBuM! Ryzen 3 3200G, 8 GB, SSD 240 GB",
+      "url": "https://www.kabum.com.br/produto/1077068/pc-gamer-kabum-amd-ryzen-3-3200g-8gb-ddr4-ssd-240gb",
+      "pix_cents": 199999, "card_cents": 222220,
+      "cpu": "Ryzen 3 3200G", "gpu": null, "motherboard": "MSI A520M-A PRO", "ram": "Husky Impulse 8 GB DDR4 3200", "storage": "SSD Rise Mode 240 GB", "psu": "Husky Flow 550 W",
+      "match": { "cpu": ["cpu-amd-ryzen-3-3200g"], "gpu": null, "ram_gb": 8, "min_storage_gb": 240 }
+    },
+    {
+      "name": "PC Gamer KaBuM! Core i3-12100, 8 GB, SSD 512 GB",
+      "url": "https://www.kabum.com.br/produto/1077293/pc-gamer-kabum-intel-core-i3-12100-8gb-ddr4-ssd-512gb",
+      "pix_cents": 285599, "card_cents": 317330,
+      "cpu": "Core i3-12100", "gpu": null, "motherboard": "Husky Nexus H610", "ram": "Husky Impulse 8 GB DDR4 3200", "storage": "SSD Husky 512 GB", "psu": "Husky Flow 550 W",
+      "match": { "cpu": ["cpu-intel-core-i3-12100"], "gpu": null, "ram_gb": 8, "min_storage_gb": 480 }
+    },
+    {
+      "name": "PC Gamer KaBuM! Ryzen 5 5500F, RX 580, 16 GB, SSD 512 GB",
+      "url": "https://www.kabum.com.br/produto/1076991/pc-gamer-kabum-5500f-radeon-rx-580-16gb-ddr4-ssd-512gb",
+      "pix_cents": 408899, "card_cents": 454330,
+      "cpu": "Ryzen 5 5500F", "gpu": "Husky Alpha RX 580 8 GB", "motherboard": "MSI A520M-A PRO", "ram": "2x Husky Impulse 8 GB DDR4 3200", "storage": "SSD Husky 512 GB", "psu": "Husky Flow 550 W",
+      "match": { "cpu": ["cpu-amd-ryzen-5-5500f", "cpu-amd-ryzen-5-5500"], "gpu": "RX 580", "ram_gb": 16, "min_storage_gb": 480 }
+    },
+    {
+      "name": "PC Gamer KaBuM! Core i5-3470, RX 580, 8 GB, SSD 240 GB",
+      "url": "https://www.kabum.com.br/produto/1077265/pc-gamer-kabum-intel-core-i5-3470-rx580-8gb-ddr3-ssd-240gb",
+      "pix_cents": 203599, "card_cents": 226220,
+      "cpu": "Core i5-3470, de 2012", "gpu": "Husky Alpha RX 580 8 GB", "motherboard": "Hayom H61 PLM2300", "ram": "SQUAD Pace 8 GB DDR3 1600", "storage": "SSD Rise Mode 240 GB", "psu": "Husky Flow 550 W",
+      "match": { "cpu": ["cpu-intel-core-i5-3470"], "gpu": "RX 580", "ram_gb": 8, "min_storage_gb": 240 }
+    }
+  ]
+}

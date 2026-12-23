@@ -59,5 +59,11 @@ export function storageNotice(gb: number | null): string | null {
 /** Aviso de pouca memória em PC com placa de vídeo. Sem placa, os jogos que pedem 16 GB já não são o caso. */
 export function ramNotice(gb: number | null, hasGpu: boolean): string | null {
   if (gb === null || gb >= 16 || !hasGpu) return null
-  return `Este PC tem ${gb} GB de RAM. Dá para jogos leves e mais antigos, mas muitos jogos novos pedem 16 GB e podem travar. Antes de comprar, confira se a placa-mãe tem encaixe para pôr mais memória depois.`
+  return `Com ${gb} GB de RAM, dá para jogos leves, mas muitos jogos novos pedem 16 GB. Confira se a placa-mãe tem encaixe para pôr mais memória depois.`
+}
+
+/** Aviso de placa que o fabricante já tirou da linha principal de drivers (`driver_support: legacy` na ficha). */
+export function driverNotice(support: string | undefined, gpuName: string): string | null {
+  if (support !== 'legacy') return null
+  return `A ${gpuName} é de uma geração antiga: a AMD ainda corrige falhas do driver, mas não o ajusta mais para jogos novos.`
 }

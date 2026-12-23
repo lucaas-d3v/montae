@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { biosNotice, lengthNotice, pairNotice, pairingNotice, ramNotice, storageNotice } from './notices'
+import { driverNotice, biosNotice, lengthNotice, pairNotice, pairingNotice, ramNotice, storageNotice } from './notices'
 
 describe('avisos antes de comprar', () => {
   it('sem exigência, não avisa', () => {
@@ -22,6 +22,11 @@ describe('avisos antes de comprar', () => {
     expect(ramNotice(8, false)).toBeNull()
     expect(ramNotice(16, true)).toBeNull()
     expect(ramNotice(null, true)).toBeNull()
+  })
+
+  it('avisa da placa sem ajustes de driver para jogos novos', () => {
+    expect(driverNotice(undefined, 'RX 7600')).toBeNull()
+    expect(driverNotice('legacy', 'RX 580')).toMatch(/^A RX 580 é de uma geração antiga:/)
   })
 
   it('avisa quando ninguém publica a BIOS', () => {

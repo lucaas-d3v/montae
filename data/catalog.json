@@ -537,9 +537,10 @@
         "interface": "PCIe 3.0 x16",
         "memory_gb": "4",
         "power_draw_watts": "50",
-        "recommended_psu_watts": "400"
+        "recommended_psu_watts": "400",
+        "driver_support": "legacy"
       },
-      "notes": "Placa com conector PCIe e sem conector de alimentação 6-pin listado; consumo típico baixo. Fonte técnica: https://www.kabum.com.br/produto/191118/placa-de-video-afox-rx-550-amd-radeon-4gb-gddr5-128-bits-afrx550-4096d5h4-v5 A AMD recomenda fonte de pelo menos 400 W: https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-600-500-400/radeon-rx-500-series/radeon-rx-550.html",
+      "notes": "Placa com conector PCIe e sem conector de alimentação 6-pin listado; consumo típico baixo. Fonte técnica: https://www.kabum.com.br/produto/191118/placa-de-video-afox-rx-550-amd-radeon-4gb-gddr5-128-bits-afrx550-4096d5h4-v5 A AMD recomenda fonte de pelo menos 400 W: https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-600-500-400/radeon-rx-500-series/radeon-rx-550.html Driver em linha separada, só com correções e sem suporte dedicado a jogos novos, visto em 2026-12-22: https://www.pcgameshardware.de/Grafikkarten-Grafikkarte-97980/News/AMD-Radeon-Adrenalin-Edition-26-5-2-Polaris-Vega-Treiber-1536146/",
       "image_url": "/img/products/gpu-rx550-4gb.jpg",
       "image_source_url": "https://www.kabum.com.br/produto/191118/placa-de-video-afox-rx-550-amd-radeon-4gb-gddr5-128-bits-afrx550-4096d5h4-v5",
       "image_verified_at": "2026-10-27",
@@ -786,9 +787,10 @@
         "memory_type": "GDDR5",
         "power_draw_watts": "185",
         "length_mm": "226",
-        "recommended_psu_watts": "500"
+        "recommended_psu_watts": "500",
+        "driver_support": "legacy"
       },
-      "notes": "Interface PCI Express 3.0 x16, 8 GB GDDR5 e conector de 6 pinos conforme a ficha do anúncio. Consumo pela potência típica de placa (TBP) de 185 W da Radeon RX 580 na ficha da AMD: https://www.amd.com/en/products/specifications/graphics.html Comprimento de 226 mm conforme as dimensões da ficha do anúncio (226 x 114 x 44 mm). A AMD recomenda fonte de pelo menos 500 W: https://amd.com/en/support/graphics/radeon-500-series/radeon-rx-500-series/radeon-rx-580",
+      "notes": "Interface PCI Express 3.0 x16, 8 GB GDDR5 e conector de 6 pinos conforme a ficha do anúncio. Consumo pela potência típica de placa (TBP) de 185 W da Radeon RX 580 na ficha da AMD: https://www.amd.com/en/products/specifications/graphics.html Comprimento de 226 mm conforme as dimensões da ficha do anúncio (226 x 114 x 44 mm). A AMD recomenda fonte de pelo menos 500 W: https://amd.com/en/support/graphics/radeon-500-series/radeon-rx-500-series/radeon-rx-580 Driver em linha separada, só com correções e sem suporte dedicado a jogos novos, visto em 2026-12-22: https://www.pcgameshardware.de/Grafikkarten-Grafikkarte-97980/News/AMD-Radeon-Adrenalin-Edition-26-5-2-Polaris-Vega-Treiber-1536146/",
       "performance_tier": 4,
       "performance_basis": "Placa intermediária de 2017, com 185 W e 8 GB"
     },
@@ -1018,9 +1020,10 @@
         "memory_gb": "4",
         "memory_type": "GDDR5",
         "power_draw_watts": "50",
-        "recommended_psu_watts": "400"
+        "recommended_psu_watts": "400",
+        "driver_support": "legacy"
       },
-      "notes": "Barramento PCIe 3.0 x8 e 4 GB GDDR5 128-bit conforme ficha do produto; potência típica de placa (TBP) de 50 W da Radeon RX 550 conforme ficha oficial da AMD (https://www.amd.com/en/products/specifications/graphics.html). Comprimento não registrado: as lojas se contradizem (145, 170 e 190 mm). A AMD recomenda fonte de pelo menos 400 W: https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-600-500-400/radeon-rx-500-series/radeon-rx-550.html",
+      "notes": "Barramento PCIe 3.0 x8 e 4 GB GDDR5 128-bit conforme ficha do produto; potência típica de placa (TBP) de 50 W da Radeon RX 550 conforme ficha oficial da AMD (https://www.amd.com/en/products/specifications/graphics.html). Comprimento não registrado: as lojas se contradizem (145, 170 e 190 mm). A AMD recomenda fonte de pelo menos 400 W: https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-600-500-400/radeon-rx-500-series/radeon-rx-550.html Driver em linha separada, só com correções e sem suporte dedicado a jogos novos, visto em 2026-12-22: https://www.pcgameshardware.de/Grafikkarten-Grafikkarte-97980/News/AMD-Radeon-Adrenalin-Edition-26-5-2-Polaris-Vega-Treiber-1536146/",
       "performance_tier": 1,
       "performance_basis": "Placa de entrada de 2017, com 50 W e 4 GB"
     },
@@ -1037,9 +1040,10 @@
         "memory_gb": "8",
         "memory_type": "GDDR5",
         "power_draw_watts": "185",
-        "recommended_psu_watts": "500"
+        "recommended_psu_watts": "500",
+        "driver_support": "legacy"
       },
-      "notes": "Interface PCI Express 3.0 x16 e 8 GB GDDR5 256-bit (2048SP, Dual Fan) conforme a ficha do anúncio. Consumo pela potência típica de placa (TBP) de 185 W da Radeon RX 580 na ficha oficial da AMD: https://www.amd.com/en/products/specifications/graphics.html Comprimento não registrado: o anúncio traz zeros e as outras lojas só informam a caixa (30 x 20 x 8 cm). A AMD recomenda fonte de pelo menos 500 W: https://amd.com/en/support/graphics/radeon-500-series/radeon-rx-500-series/radeon-rx-580",
+      "notes": "Interface PCI Express 3.0 x16 e 8 GB GDDR5 256-bit (2048SP, Dual Fan) conforme a ficha do anúncio. Consumo pela potência típica de placa (TBP) de 185 W da Radeon RX 580 na ficha oficial da AMD: https://www.amd.com/en/products/specifications/graphics.html Comprimento não registrado: o anúncio traz zeros e as outras lojas só informam a caixa (30 x 20 x 8 cm). A AMD recomenda fonte de pelo menos 500 W: https://amd.com/en/support/graphics/radeon-500-series/radeon-rx-500-series/radeon-rx-580 Driver em linha separada, só com correções e sem suporte dedicado a jogos novos, visto em 2026-12-22: https://www.pcgameshardware.de/Grafikkarten-Grafikkarte-97980/News/AMD-Radeon-Adrenalin-Edition-26-5-2-Polaris-Vega-Treiber-1536146/",
       "performance_tier": 4,
       "performance_basis": "Placa intermediária de 2017, com 185 W e 8 GB"
     },

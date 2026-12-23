@@ -215,12 +215,19 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
         </section>
       ) : null}
 
-      {notices.map((notice) => (
-        <p key={notice} className={styles.notice}>
+      {notices.length > 0 ? (
+        <section className={`${styles.notice} ${styles.risks}`}>
           <Icon name="alert" size={18} />
-          <span>{notice}</span>
-        </p>
-      ))}
+          <div>
+            <Subheading>O que conferir</Subheading>
+            <ul>
+              {notices.map((notice) => (
+                <li key={notice}>{notice}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
       <div className={styles.totals}>
         <p className={styles.total}>

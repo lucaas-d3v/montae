@@ -501,14 +501,27 @@
     font-size: var(--text-xs);
   }
 
-  .risks > div,
-  .risks ul {
-    gap: 0.5mm;
+  /* Em texto corrido, pelo mesmo motivo dos extras. */
+  .risks > div {
+    display: block;
   }
 
   .risks h3,
-  .risks h4 {
-    font-size: var(--text-sm);
+  .risks h4,
+  .risks ul,
+  .risks li {
+    display: inline;
+    padding: 0;
+    font-size: var(--text-xs);
+  }
+
+  .risks h3::after,
+  .risks h4::after {
+    content: ':\00a0';
+  }
+
+  .risks li + li::before {
+    content: ' ';
   }
 
   /* Conselho sobre a tela, não sobre a compra. */

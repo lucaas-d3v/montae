@@ -41,7 +41,13 @@ foi inventado: o que não pôde ser conferido ficou fora do catálogo ativo.
    R$ 1.620,52 para R$ 1.652,94). O WD Green 480 GB só apareceu a R$ 759,80. Vale procurar de novo.
 10. **Cooler da caixa com altura de terceiros:** a AMD não publica a altura do Wraith Stealth. O valor de 54 mm vem da
     medição do LanOC; outras medições vão de 51 a 60 mm, e o menor limite dos gabinetes ativos é 140 mm.
-11. **PCYes B450:** o fabricante declara as séries Ryzen 1000 a 5000. O Ryzen 3 3200G é citado pelo nome só em outro
+11. **Peças vistas e descartadas em 2026-12-23**, para não procurar de novo sem motivo:
+    - Fonte Pure Power Core 500 W (PP-PS-CRN500FN, R$ 109,99 no PIX na Terabyte): sem selo 80 Plus, sem corrente em 12 V na
+      ficha, com chave manual de 110/220 V e sem cabo de força.
+    - Ryzen 3 3200G OEM (R$ 347,62 no PIX, parceiro da KaBuM!): vem sem cooler e mudou 4 de 192 buscas, com R$ 45 a menos.
+    - Memória Macrovip 8 GB (R$ 388,89 no PIX): o anúncio é de uma versão "Intel".
+    - RTX 3050 de 8 GB: quase o preço da RX 7600, que é mais forte. Intel Arc: todas esgotadas na Terabyte.
+12. **PCYes B450:** o fabricante declara as séries Ryzen 1000 a 5000. O Ryzen 3 3200G é citado pelo nome só em outro
     anúncio da mesma placa. Se surgir uma lista por modelo, trocar a fonte.
 
 ## Arquivo

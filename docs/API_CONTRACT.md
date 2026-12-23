@@ -146,8 +146,8 @@ orçamento, no cartão e com qualquer vendedor. É `null` nos componentes dentro
 
 O endpoint não tem paginação. Os componentes vêm na ordem do arquivo; quem lista decide a ordem a partir de `build_status`.
 
-O snapshot embarcado possui **66 componentes, 3 kits e 71 preços**: 9 CPUs, 12 placas-mãe, 11 memórias, 12 SSDs, 6 fontes,
-8 GPUs, 4 coolers e 4 gabinetes, com 59 preços da KaBuM! e 12 da Terabyte. Dois pares de memória
+O snapshot embarcado possui **67 componentes, 3 kits e 72 preços**: 9 CPUs, 12 placas-mãe, 11 memórias, 12 SSDs, 6 fontes,
+9 GPUs, 4 coolers e 4 gabinetes, com 59 preços da KaBuM! e 13 da Terabyte. Dois pares de memória
 (`pair_of`) somam 2 itens e 3 preços calculados à resposta. O teste de integração exige
 pelo menos 49 componentes e confere a integridade referencial.
 

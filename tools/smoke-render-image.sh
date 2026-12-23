@@ -113,9 +113,16 @@ recommend() {
     -H 'content-type: application/json' -H "CF-Connecting-IP: $1" -d '{"budget_cents": 300000}'
 }
 
+# Todas juntas: uma por vez, cada busca pode demorar mais que o intervalo do limite, e nenhuma passaria dele.
+requests=()
+for attempt in $(seq 1 15); do
+  recommend 203.0.113.10 "$attempt" >"$WORK/code-$attempt" &
+  requests+=("$!")
+done
+wait "${requests[@]}"
 codes=()
 for attempt in $(seq 1 15); do
-  codes+=("$(recommend 203.0.113.10 "$attempt")")
+  codes+=("$(cat "$WORK/code-$attempt")")
 done
 limited=0
 for attempt in $(seq 1 15); do
@@ -125,9 +132,9 @@ for attempt in $(seq 1 15); do
   fi
 done
 if [ "$limited" -gt 0 ] && grep -q '"error_code":"RATE_LIMITED"' "$body"; then
-  pass "15 recomendações seguidas do mesmo cliente: $limited × 429 RATE_LIMITED (${codes[*]})"
+  pass "15 recomendações juntas do mesmo cliente: $limited × 429 RATE_LIMITED (${codes[*]})"
 else
-  fail "nenhum 429 RATE_LIMITED em 15 recomendações seguidas (${codes[*]})"
+  fail "nenhum 429 RATE_LIMITED em 15 recomendações juntas (${codes[*]})"
 fi
 
 other="$(recommend 203.0.113.20 other)"

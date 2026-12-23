@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { biosNotice, lengthNotice, pairNotice, pairingNotice } from './notices'
+import { biosNotice, lengthNotice, pairNotice, pairingNotice, ramNotice, storageNotice } from './notices'
 
 describe('avisos antes de comprar', () => {
   it('sem exigência, não avisa', () => {
@@ -12,6 +12,16 @@ describe('avisos antes de comprar', () => {
     expect(pairingNotice(false, 'RTX 5060', 'Ryzen 3 3200G')).toBeNull()
     expect(pairingNotice(true, 'RTX 5060', 'Ryzen 3 3200G')).toMatch(/O PC funciona, .* economize na placa de vídeo\.$/)
     expect(pairingNotice(true, 'RTX 5060', 'Ryzen 3 3200G', true)).toMatch(/a sua RTX 5060 em jogos\. .*processador mais forte\.$/)
+  })
+
+  it('avisa do SSD pequeno e da pouca memória em PC com placa de vídeo', () => {
+    expect(storageNotice(120)).toMatch(/^O SSD de 120 GB é pequeno\./)
+    expect(storageNotice(240)).toBeNull()
+    expect(storageNotice(null)).toBeNull()
+    expect(ramNotice(8, true)).toMatch(/muitos jogos novos pedem 16 GB/)
+    expect(ramNotice(8, false)).toBeNull()
+    expect(ramNotice(16, true)).toBeNull()
+    expect(ramNotice(null, true)).toBeNull()
   })
 
   it('avisa quando ninguém publica a BIOS', () => {

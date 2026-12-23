@@ -24,8 +24,8 @@ use crate::compatibility::rules::{
 use crate::domain::compat::{CompatResult, RuleCheck};
 use crate::domain::component::{Component, UnverifiedGpuLength};
 use crate::domain::enums::{
-    CompatStatus, ComponentType, Currency, FinancialStatus, PriceFreshness, PsuAdequacy,
-    RecommendationStatus,
+    BuildStatus, CompatStatus, ComponentType, Currency, FinancialStatus, PriceFreshness,
+    PsuAdequacy, RecommendationStatus,
 };
 use crate::domain::kit::Kit;
 use crate::domain::mount::{Buying, MountRequest};
@@ -503,6 +503,8 @@ struct Collector<'a> {
     combos: u64,
     max_combos: u64,
     limit_reached: bool,
+    /// Para na primeira montagem recomendada: basta saber que ela existe.
+    first_only: bool,
 }
 
 impl<'a> Space<'a> {
@@ -1082,6 +1084,12 @@ impl<'a> Space<'a> {
                                             has_incomparable_price,
                                             has_spec_conflict,
                                         });
+                                        if out.first_only
+                                            && recommendation_status
+                                                == RecommendationStatus::Recommended
+                                        {
+                                            return false;
+                                        }
                                     }
                                 }
                             }
@@ -1092,6 +1100,74 @@ impl<'a> Space<'a> {
         }
         true
     }
+
+    /// Se alguma montagem deste espaço pode ser recomendada, sem limite de orçamento.
+    fn has_recommendation(&self) -> bool {
+        // Sem fonte, SSD ou gabinete que sirva, percorrer o resto não muda a resposta.
+        let any = |parts: &[Part<'a>]| parts.iter().any(|part| part.recommendable);
+        if !any(&self.storages)
+            || !any(&self.cases)
+            || !self.psus.iter().any(|(part, _)| part.recommendable)
+        {
+            return false;
+        }
+        let mut out = Collector {
+            candidates: Vec::new(),
+            rejected: Vec::new(),
+            combos: 0,
+            max_combos: 0,
+            limit_reached: false,
+            first_only: true,
+        };
+        !self.enumerate(Pass::Recommendable, u128::MAX, &mut out)
+    }
+}
+
+/// O que dá para fazer hoje com a peça. A resposta sai da própria busca, com a peça fixada, então nunca
+/// contradiz as recomendações. Vale para a compra comum: qualquer vendedor, no cartão.
+pub fn build_status(catalog: &Catalog, component: &Component, now_utc_micros: i64) -> BuildStatus {
+    let brings = |kit: &Kit| kit.contains(&component.id);
+    let loose = catalog.is_for_sale(&component.id, now_utc_micros);
+    let in_kit = catalog
+        .kits
+        .iter()
+        .any(|kit| brings(kit) && catalog.is_for_sale(&kit.id, now_utc_micros));
+    if !loose && !in_kit {
+        return BuildStatus::Unavailable;
+    }
+    let component_type = component.component_type;
+    if component_type != ComponentType::Gpu && !REQUIRED_ORDER.contains(&component_type) {
+        return BuildStatus::Unconfirmed;
+    }
+    let space = || {
+        Space::new(
+            catalog,
+            Currency::Brl,
+            now_utc_micros,
+            &[component],
+            &HashSet::new(),
+            Buying::default(),
+        )
+    };
+    if loose {
+        // Avulsa: um kit que não traz a peça ainda pode completar o PC, se não tiver nada por confirmar.
+        let mut space = space();
+        space
+            .kits
+            .retain(|option| !brings(option.kit) && option.kit.accepts.is_empty());
+        if space.has_recommendation() {
+            return BuildStatus::Ready;
+        }
+    }
+    if in_kit {
+        let mut space = space();
+        space.kits.retain(|option| brings(option.kit));
+        space.cpus.clear();
+        if space.has_recommendation() {
+            return BuildStatus::KitOnly;
+        }
+    }
+    BuildStatus::Unconfirmed
 }
 
 /// Produto cartesiano com poda, em três passagens; `max_combos == 0` significa ilimitado. Cada
@@ -1157,6 +1233,7 @@ pub fn search_at<'a>(
         combos: 0,
         max_combos,
         limit_reached: false,
+        first_only: false,
     };
     for pass in [Pass::Recommendable, Pass::OverBudget, Pass::Remaining] {
         if !space.enumerate(pass, request.budget_cents, &mut out) {

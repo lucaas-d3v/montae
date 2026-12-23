@@ -8,14 +8,15 @@ use crate::catalog::{Catalog, PriceReport, PriceState};
 use crate::domain::compat::RuleCheck;
 use crate::domain::component::{Component, CpuSupport, IncludedCooler, Specs, UnverifiedGpuLength};
 use crate::domain::enums::{
-    CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, OfferOrigin, Platform,
-    PriceFreshness, PsuAdequacy, RecommendationStatus, SoldBy,
+    BuildStatus, CatalogState, CompatStatus, ComponentType, Currency, FinancialStatus, OfferOrigin,
+    Platform, PriceFreshness, PsuAdequacy, RecommendationStatus, SoldBy,
 };
 use crate::domain::kit::Kit;
 use crate::domain::mount::Buying;
 use crate::domain::power::PowerAssessment;
 use crate::domain::price::{PriceRecord, parse_utc_micros};
 use crate::mounting::build::BuildConfig;
+use crate::mounting::generator::build_status;
 use crate::mounting::picks::PickKind;
 
 #[derive(Serialize)]
@@ -124,6 +125,8 @@ pub struct ComponentOut<'a> {
     pair_of: Option<&'a str>,
     /// Kits do catálogo que trazem esta peça.
     kit_ids: Vec<&'a str>,
+    /// O que dá para fazer hoje com a peça; `null` dentro de uma montagem.
+    build_status: Option<BuildStatus>,
     /// Id da oferta em destaque, para `/r/{price_id}`.
     price_id: Option<&'a str>,
     /// A oferta que o motor usa quando a pessoa paga no PIX; pode ser de outra loja.
@@ -166,6 +169,7 @@ impl<'a> ComponentOut<'a> {
             included_cooler: component.included_cooler.as_ref(),
             pair_of: component.pair_of.as_deref(),
             kit_ids: Vec::new(),
+            build_status: None,
             price_id: None,
             pix_price_id: None,
             store_price_id: None,
@@ -204,6 +208,7 @@ impl<'a> ComponentOut<'a> {
             .filter(|kit| kit.contains(&component.id))
             .map(|kit| kit.id.as_str())
             .collect();
+        out.build_status = Some(build_status(catalog, component, now_utc_micros));
         let selected = catalog
             .price_for(&component.id, Currency::Brl, now_utc_micros)
             .or_else(|| catalog.prices_of(&component.id).next());
@@ -258,6 +263,8 @@ pub struct KitOut<'a> {
     component_ids: &'a [String],
     /// O que saber antes de comprar; a interface mostra todos antes do total.
     risks: &'a [String],
+    /// Os mesmos avisos em poucas palavras, para lugar sem espaço; `null` sem risco.
+    risk_summary: Option<&'a str>,
     /// A oferta que o motor usa em BRL; `null` sem nenhuma.
     price_id: Option<&'a str>,
     prices: Vec<PriceOut<'a>>,
@@ -270,6 +277,7 @@ impl<'a> KitOut<'a> {
             name: &kit.name,
             component_ids: &kit.component_ids,
             risks: &kit.risks,
+            risk_summary: kit.risk_summary.as_deref(),
             price_id: catalog
                 .price_for(&kit.id, Currency::Brl, now_utc_micros)
                 .map(|price| price.id.as_str()),
@@ -289,6 +297,8 @@ pub struct BuildKitOut<'a> {
     component_ids: &'a [String],
     /// O que saber antes de comprar; a interface mostra todos antes do total.
     risks: &'a [String],
+    /// Os mesmos avisos em poucas palavras, para lugar sem espaço; `null` sem risco.
+    risk_summary: Option<&'a str>,
     offer: PriceOut<'a>,
 }
 
@@ -436,6 +446,7 @@ impl<'a> From<&'a BuildConfig<'a>> for BuildConfigOut<'a> {
                 name: &purchase.kit.name,
                 component_ids: &purchase.kit.component_ids,
                 risks: &purchase.kit.risks,
+                risk_summary: purchase.kit.risk_summary.as_deref(),
                 offer: PriceOut::new(purchase.offer, purchase.freshness),
             }),
         }
@@ -497,6 +508,8 @@ pub struct MountRecommendResponse<'a> {
     pub picks: Vec<PickOut<'a>>,
     /// Só quando nada cabe no orçamento: a montagem recomendável mais barata do catálogo.
     pub cheapest_available: Option<BuildConfigOut<'a>>,
+    /// A montagem mais barata que cabe, quando ela não serve de destaque.
+    pub cheapest_within_budget: Option<BuildConfigOut<'a>>,
     /// O passo seguinte à melhor opção, quando existe um perto do orçamento.
     pub next_upgrade: Option<NextUpgradeOut<'a>>,
     pub configs: Vec<BuildConfigOut<'a>>,

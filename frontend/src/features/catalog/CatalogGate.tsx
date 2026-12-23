@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { CatalogResponse, ComponentOut } from '../../api/dto'
+import { Keep, Kept } from '../../components/Kept'
 import { ApiErrorState } from '../../components/ApiErrorState'
 import { WakingNotice } from '../../components/WakingNotice'
 import { Disclosure } from '../../components/ui/Disclosure'
@@ -32,10 +33,15 @@ export function CatalogGate({ children }: CatalogGateProps) {
   if (catalog.status === 'idle' || catalog.status === 'loading') return (
       <>
         <WakingNotice />
-        <CatalogSkeleton />
+        <Kept name="catalogo" fallback={<CatalogSkeleton />} />
       </>
     )
-  if (catalog.status === 'error') return <ApiErrorState failure={catalog.failure} onRetry={retryCatalog} />
+  if (catalog.status === 'error') return (
+      <>
+        <ApiErrorState failure={catalog.failure} onRetry={retryCatalog} />
+        <Kept name="catalogo" />
+      </>
+    )
 
   const { data, byId } = catalog
   if (data.catalog.state === 'unavailable' || data.catalog.state === 'empty') {
@@ -63,5 +69,5 @@ export function CatalogGate({ children }: CatalogGateProps) {
       />
     )
   }
-  return <>{children(data, byId)}</>
+  return <Keep name="catalogo">{children(data, byId)}</Keep>
 }

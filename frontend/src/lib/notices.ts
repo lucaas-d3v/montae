@@ -34,10 +34,30 @@ export function lengthNotice(limit: { max_length_mm: number | null } | null, gpu
     : `${ask} ${gpuOwned ? 'O' : 'A loja não informa, e o'} gabinete ${caseName} aceita placa de até ${limit.max_length_mm} mm.`
 }
 
+/** Aviso de PC para jogos sem placa de vídeo: a pessoa escolheu jogos e precisa saber o que esperar. */
+export function noCardNotice(hasCard: boolean, work: boolean): string | null {
+  return hasCard || work ? null : 'Este PC não tem placa de vídeo. Ele roda jogos leves e mais antigos, mas não os pesados.'
+}
+
 /** Aviso de placa de vídeo além do que o processador acompanha. Não é erro: o PC funciona. */
 export function pairingNotice(outpaces: boolean, gpuName: string, cpuName: string, gpuOwned = false): string | null {
   if (!outpaces) return null
   return gpuOwned
     ? `Pela nossa nota de desempenho, o ${cpuName} não acompanha a sua ${gpuName} em jogos. O PC funciona, mas ela rende mais com um processador mais forte.`
     : `Pela nossa nota de desempenho, o ${cpuName} não acompanha a ${gpuName} em jogos. O PC funciona, mas parte do que você paga na placa não vira desempenho. Escolha um processador mais forte ou economize na placa de vídeo.`
+}
+
+/** Abaixo disso, o Windows 11 (que pede um disco de 64 GB, segundo a Microsoft) deixa pouco espaço para jogos. */
+export const SMALL_STORAGE_GB = 240
+
+/** Aviso de SSD pequeno. Só vale para o que a pessoa vai comprar: o que ela já tem, ela conhece. */
+export function storageNotice(gb: number | null): string | null {
+  if (gb === null || gb >= SMALL_STORAGE_GB) return null
+  return `O SSD de ${gb} GB é pequeno. Cabem o Windows e alguns programas, mas um jogo grande já enche o resto. Se der, escolha um maior. Um segundo SSD também pode ficar para depois.`
+}
+
+/** Aviso de pouca memória em PC com placa de vídeo. Sem placa, os jogos que pedem 16 GB já não são o caso. */
+export function ramNotice(gb: number | null, hasGpu: boolean): string | null {
+  if (gb === null || gb >= 16 || !hasGpu) return null
+  return `Este PC tem ${gb} GB de RAM. Dá para jogos leves e mais antigos, mas muitos jogos novos pedem 16 GB e podem travar. Antes de comprar, confira se a placa-mãe tem encaixe para pôr mais memória depois.`
 }

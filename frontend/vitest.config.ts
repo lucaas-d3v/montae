@@ -1,8 +1,9 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
+import { guideLinksPlugin } from './guides/links.ts'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), guideLinksPlugin()],
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

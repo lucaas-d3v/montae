@@ -133,10 +133,21 @@ validade; sem nenhuma assim, a mais barata das restantes. `price_id` identifica 
 Oferta da Amazon só vale com `origin: "api"`: o catálogo com preço dela digitado à mão é recusado (`docs/AFFILIATES.md`).
 `sold_by` diz quem vende: `store` (a própria loja), `partner` (vendedor parceiro dentro dela) ou `null` (a página não deixa
 claro). `store_price_id` e `store_pix_price_id` são as ofertas escolhidas com `store_sold_only`, no cartão e no PIX, ou `null`.
-O endpoint não tem paginação.
 
-O snapshot embarcado possui **68 componentes, 3 kits e 73 preços**: 9 CPUs, 14 placas-mãe, 11 memórias, 12 SSDs, 6 fontes,
-8 GPUs, 4 coolers e 4 gabinetes, com 61 preços da KaBuM! e 12 da Terabyte. Dois pares de memória
+`build_status` diz o que dá para fazer hoje com a peça, pelas mesmas regras de `/api/v1/mount/recommend`, sem limite de
+orçamento, no cartão e com qualquer vendedor. É `null` nos componentes dentro de uma montagem.
+
+| `build_status` | Significado |
+| --- | --- |
+| `ready` | À venda avulsa e entra em pelo menos uma montagem recomendada com tudo confirmado. |
+| `kit_only` | Só entra em montagem recomendada comprada em um dos `kit_ids`, que pode ter risco. |
+| `unconfirmed` | Está à venda, mas nenhuma montagem com ela pode ser recomendada: falta par confirmado ou a ficha se contradiz. A interface avisa antes de a pessoa escolhê-la. |
+| `unavailable` | Nenhuma oferta em estoque e dentro da validade, nem avulsa nem em kit. Não diz nada sobre compatibilidade. |
+
+O endpoint não tem paginação. Os componentes vêm na ordem do arquivo; quem lista decide a ordem a partir de `build_status`.
+
+O snapshot embarcado possui **66 componentes, 3 kits e 71 preços**: 9 CPUs, 12 placas-mãe, 11 memórias, 12 SSDs, 6 fontes,
+8 GPUs, 4 coolers e 4 gabinetes, com 59 preços da KaBuM! e 12 da Terabyte. Dois pares de memória
 (`pair_of`) somam 2 itens e 3 preços calculados à resposta. O teste de integração exige
 pelo menos 49 componentes e confere a integridade referencial.
 
@@ -174,8 +185,8 @@ Campos:
 - `store_sold_only` (opcional): booleano, padrão `false`. É o modo seguro do site: só valem ofertas nacionais com
   `sold_by: "store"`. Peça sem oferta assim sai da busca; se foi fixada em `must_use_existing`, entra sem preço.
 - `usage` (opcional): `games` (padrão) ou `work`. Muda só a nota que escolhe `picks`, `without_risk` e `next_upgrade`: em
-  `work`, a placa de vídeo não vale pontos (`docs/DESEMPENHO.md`). Elegibilidade, `configs` e a montagem `cheapest` não
-  mudam. Outro valor retorna `422 VALIDATION_ERROR`.
+  `work`, a placa de vídeo não vale pontos (`docs/DESEMPENHO.md`). Elegibilidade e `configs` não mudam. Outro valor retorna
+  `422 VALIDATION_ERROR`.
 - `prefer_lower_price` (opcional): booleano, padrão `true`. Preservado para a
   ordenação/score; não altera os critérios de elegibilidade.
 - Campos desconhecidos são rejeitados com `422 VALIDATION_ERROR`.
@@ -184,9 +195,14 @@ A resposta traz, além das listas completas:
 
 - `picks`: até três opções em destaque, da mais barata para a mais cara. `kind` é `cheapest`, `balanced` ou `best`, e
   `config` tem o mesmo formato de um item de `configs`. Critérios em `docs/DESEMPENHO.md`. Vazia quando nada é recomendado.
+  `cheapest` é a opção mais em conta que ainda serve para o mesmo que a `best`, e não a mais barata que existe: ela pode faltar.
+- `cheapest_within_budget`: a montagem mais barata que cabe, quando ela não está em `picks`; senão, `null`. A interface precisa
+  mostrá-la, com o risco antes do preço, sem pôr em destaque.
 - `picks`, `cheapest_available` e `next_upgrade` só trazem `gpu_outpaces_cpu: true` quando as peças fixadas
   (`must_use_existing` ou `owned_component_ids`) não deixam alternativa. `configs` traz todas as montagens, na ordem de
   preço, com esse campo em cada uma: por isso a primeira pode não ser a `cheapest`.
+- `picks` e `next_upgrade` só trazem SSD com menos de 240 GB quando ele é o PC mais barato de todos (e, em `games`, sem
+  placa de vídeo) ou quando o orçamento ou as peças fixadas não deixam alternativa. `configs` continua com todos.
 - `cheapest_available`: só quando nada cabe no orçamento, a montagem recomendável mais barata do catálogo; senão, `null`.
 - `next_upgrade`: a montagem acima do orçamento que mais rende por real a mais que a melhor opção, ou `null`. `config` tem
   o formato de um item de `configs`, com `financial_status: "over_budget"`; `over_budget_cents` é quanto o total passa do
@@ -664,9 +680,13 @@ montagem traz `kit` quando comprar o kit sai mais barato que comprar as mesmas p
   "name": "Processador X, placa Y e cooler",
   "component_ids": ["cpu-x", "mb-y", "cooler-z"],
   "risks": ["O anúncio não diz o tamanho da placa-mãe. Pergunte ao vendedor antes de comprar."],
+  "risk_summary": "tamanho da placa-mãe não informado",
   "offer": { "id": "kit-exemplo-loja", "price_cents": 42910, "...": "campos de uma oferta" }
 }
 ```
+
+`risk_summary` diz os mesmos riscos em até 80 caracteres, para onde o preço aparece sem espaço para todos (`null` sem risco). Ele
+não substitui `risks`. O catálogo com risco sem resumo é recusado.
 
 O total soma `offer` uma vez, no lugar das peças de `component_ids`. O catálogo (`GET /api/v1/catalog/components`) devolve todos em
 `kits`, com `prices` e `price_id`, e cada componente traz `kit_ids`. Peça sem oferta avulsa só entra pelo kit.
@@ -891,6 +911,7 @@ Response `501`:
 - JSON com mais de 1.000 níveis de aninhamento: `400 BAD_REQUEST`.
 - Corpo sem `Content-Type` JSON (`application/json` ou `application/*+json`) não é interpretado:
   `422 VALIDATION_ERROR`.
+- Surrogato isolado em um texto JSON (`"\ud800"`) vira U+FFFD. Em bytes UTF-8 ou UTF-16/32, é `400 BAD_REQUEST`.
 
 ## Formato de erro
 
@@ -914,6 +935,16 @@ Códigos usados:
 - `BAD_REQUEST`
 - `PAYLOAD_TOO_LARGE`
 - `HTTP_<status>` para outros erros HTTP encaminhados pelo framework.
+
+Em `VALIDATION_ERROR`, `details` é um texto com a lista de erros em JSON, no formato do Pydantic. Esse formato veio do
+primeiro backend, em Python, e continua fazendo parte do contrato. `backend/tests/golden.rs` o confere com respostas
+capturadas daquele backend, em `backend/tests/fixtures/`. Esses arquivos não são mais gerados: se o contrato mudar de
+propósito, corrija à mão só os casos afetados.
+
+## Manter o OpenAPI
+
+`backend/assets/openapi.json` é servido como está, sem ser gerado do código. Toda mudança de contrato precisa atualizar
+esse arquivo à mão, junto com este documento.
 
 ## Catálogo e dados
 

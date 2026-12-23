@@ -107,8 +107,8 @@ describe('Montagem por orçamento', () => {
     await waitFor(() => expect(within(sheet).getAllByRole('link', { name: /Ver na/ })).toHaveLength(8))
     expect(within(sheet).getByText(formatBRL(best?.config.total_price_cents as number))).toBeTruthy()
     expect(screen.queryByRole('region', { name: /Cabem no orçamento/ })).toBeNull()
-    await userEvent.click(screen.getByRole('tab', { name: /Mais barato/ }))
-    const cheap = await screen.findByRole('article', { name: 'O PC mais barato' })
+    await userEvent.click(screen.getByRole('tab', { name: /Mais em conta/ }))
+    const cheap = await screen.findByRole('article', { name: 'O PC mais em conta' })
     expect(within(cheap).getByText(formatBRL(cheapest?.config.total_price_cents as number))).toBeTruthy()
     expect(location()).toContain('opcao=cheapest')
   })
@@ -154,12 +154,71 @@ describe('Montagem por orçamento', () => {
 
   it('o cooler que vem na caixa aparece na folha sem preço nem link', async () => {
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
-    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=cheapest' })
-    const sheet = await screen.findByRole('article', { name: 'O PC mais barato' })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=balanced' })
+    const sheet = await screen.findByRole('article', { name: 'O PC equilibrado' })
     const row = within(sheet).getByText('AMD Wraith Stealth').closest('li') as HTMLElement
     expect(within(row).getByText('Vem na caixa')).toBeTruthy()
     expect(within(row).queryByRole('link')).toBeNull()
-    expect(await within(sheet).findByText(formatBRL(recommendFixture.picks[0]!.config.total_price_cents))).toBeTruthy()
+    expect(await within(sheet).findByText(formatBRL(recommendFixture.picks.find((pick) => pick.kind === 'balanced')!.config.total_price_cents))).toBeTruthy()
+  })
+
+  it('o PC mais barato que não serve de opção fica em uma linha, com o risco antes do preço e o link', async () => {
+    const config = kitFixture.picks[0]!.config
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, cheapest_within_budget: config }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&modo=seguro' })
+    const link = await screen.findByRole('link', { name: 'Ver o PC mais barato' })
+    const text = link.closest('p')!.textContent!
+    expect(text).toContain(config.kit!.risk_summary)
+    expect(text.indexOf(config.kit!.risk_summary!)).toBeLessThan(text.indexOf(formatBRL(config.total_price_cents)))
+    const href = new URL(link.getAttribute('href')!, 'https://exemplo.test')
+    expect(href.pathname).toBe('/montar/lista')
+    expect(href.searchParams.get('pecas')).toBe(config.id.replaceAll('|', ','))
+    expect(href.searchParams.get('modo')).toBe('seguro')
+  })
+
+  it('sem PC mais barato à parte, inclusive em resposta antiga da API, a linha não aparece', async () => {
+    const { cheapest_within_budget: _, ...old } = recommendFixture
+    stubApi({ recommend: () => jsonResponse(old) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
+    await screen.findByRole('article', { name: 'O melhor PC até R$ 5.000' })
+    expect(screen.queryByRole('link', { name: 'Ver o PC mais barato' })).toBeNull()
+  })
+
+  it('a aba diz que o PC tem risco antes do preço, e só a dele', async () => {
+    const risky = { ...kitFixture.picks[0]!, kind: 'cheapest' }
+    const best = recommendFixture.picks.at(-1)!
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, picks: [risky, best] }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
+    expect(await screen.findByRole('tab', { name: /^Mais em conta\s*Tem risco\s*R\$.*Sem placa de vídeo$/ })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: /^Melhor/ }).textContent).not.toContain('Tem risco')
+  })
+
+  it('para jogos, o PC sem placa de vídeo avisa o que ele não roda; para trabalho, não', async () => {
+    const risky = { ...kitFixture.picks[0]!, kind: 'best' }
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, picks: [risky] }) })
+    const { unmount } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
+    expect(await screen.findByText(/^Este PC não tem placa de vídeo/)).toBeTruthy()
+    unmount()
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&uso=trabalho' })
+    await screen.findByRole('article', { name: 'O melhor PC até R$ 5.000' })
+    expect(screen.queryByText(/^Este PC não tem placa de vídeo/)).toBeNull()
+  })
+
+  it('o próximo passo e o valor mínimo citam o risco do kit antes do total', async () => {
+    const config = kitFixture.picks[0]!.config
+    const summary = config.kit!.risk_summary!
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, next_upgrade: { ...recommendFixture.next_upgrade, config } }) })
+    const { unmount } = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
+    const step = await screen.findByText(/O PC completo sairia por/)
+    expect(step.textContent!.indexOf(summary)).toBeGreaterThanOrEqual(0)
+    expect(step.textContent!.indexOf(summary)).toBeLessThan(step.textContent!.indexOf('R$'))
+    unmount()
+
+    stubApi({ recommend: () => jsonResponse({ ...reviewFixture, cheapest_available: config }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=70000' })
+    const hint = await screen.findByText(/O PC completo custa/)
+    expect(hint.textContent!.indexOf(summary)).toBeGreaterThanOrEqual(0)
+    expect(hint.textContent!.indexOf(summary)).toBeLessThan(hint.textContent!.indexOf('R$'))
   })
 
   it('sugere o próximo passo acima do valor e leva a ele', async () => {
@@ -424,6 +483,22 @@ describe('Catálogo', () => {
     expect(screen.getByText(/peças encontradas/).textContent).toContain(String(catalogFixture.components.length))
   })
 
+  it('abre pelos processadores que dá para usar, e o Xeon sem placa confirmada vem depois, com aviso ligado ao botão', async () => {
+    stubApi()
+    renderRoute(<CatalogPage />, { path: '/catalogo', route: '/catalogo?tipo=cpu' })
+    await screen.findByRole('tab', { name: /Processadores/ })
+    const cards = screen.getAllByRole('article')
+    expect(within(cards[0] as HTMLElement).getByRole('link').textContent).toBe('Ryzen 3 3200G')
+    expect(cards.map((card) => card.textContent?.includes('Sem PC confirmado')).indexOf(true)).toBe(cards.length - 1)
+    expect(screen.getByRole('status').textContent).toBe('9 peças encontradas, 5 entram num PC conferido')
+    const describedText = (name: RegExp) => {
+      const id = screen.getByRole('button', { name }).getAttribute('aria-describedby')
+      return id === null ? null : document.getElementById(id)?.textContent
+    }
+    expect(describedText(/Adicionar à bancada: Xeon E5-2650 v4/)).toContain('Ainda não confirmamos nenhum PC que funcione com esta peça')
+    expect(describedText(/Adicionar à bancada: Ryzen 3 3200G/)).toBeNull()
+  })
+
   it('oferece só categorias presentes nos dados', async () => {
     const { components, catalog, explanation } = catalogFixture
     stubApi({ catalog: () => jsonResponse({ components: components.filter((component) => component.component_type === 'gpu'), catalog, explanation }) })
@@ -585,6 +660,11 @@ describe('Detalhe do componente', () => {
     stubApi({ options: () => jsonResponse({ component_type: 'motherboard', options: [] }) })
     renderRoute(<ComponentDetailPage />, { path: '/catalogo/:id', route: '/catalogo/cpu-intel-xeon-e5-2650-v4' })
     expect(await screen.findByText(/Nenhuma placa-mãe do catálogo tem suporte confirmado/)).toBeTruthy()
+    // O aviso vem antes do botão, e não há atalho para uma montagem que não existe.
+    const warning = screen.getByText(/Ainda não confirmamos nenhum PC que funcione com esta peça/)
+    const add = screen.getByRole('button', { name: /^Adicionar à bancada/ })
+    expect(warning.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'Montar um PC com esta peça' })).toBeNull()
   })
 
   const route = (id: string) => ({ path: '/catalogo/:id', route: `/catalogo/${id}` })
@@ -691,10 +771,21 @@ describe('Início e Como funciona', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'O melhor PC que cabe no seu bolso' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Montar meu PC' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Monte a partir dela' }).getAttribute('href')).toBe('/montar/pecas')
-    const cpuCount = catalogFixture.components.filter((component) => component.component_type === 'cpu').length
+    // Só conta o que dá para comprar e usar, e o link abre exatamente essas peças.
+    const cpus = catalogFixture.components.filter((component) => component.component_type === 'cpu')
+    const ready = cpus.filter((component) => component.build_status === 'ready').length
+    expect(ready).toBeLessThan(cpus.length)
     const strip = await screen.findByRole('link', { name: /Processadores/ })
-    expect(strip.textContent).toContain(String(cpuCount))
-    expect(strip.getAttribute('href')).toBe('/catalogo?tipo=cpu')
+    expect(strip.textContent).toBe(`Processadores (${ready})`)
+    expect(strip.getAttribute('href')).toBe('/catalogo?tipo=cpu&situacao=prontas')
+  })
+
+  it('o link do início abre a lista com a mesma quantidade que ele promete', async () => {
+    stubApi()
+    renderRoute(<CatalogPage />, { path: '/catalogo', route: '/catalogo?tipo=cpu&situacao=prontas' })
+    const ready = catalogFixture.components.filter((component) => component.component_type === 'cpu' && component.build_status === 'ready').length
+    expect(await screen.findAllByRole('article')).toHaveLength(ready)
+    expect(screen.getByRole('status').textContent).toBe(`${ready} peças encontradas`)
   })
 
   it('o exemplo do início pede o modo Seguro, e o link abre o mesmo PC', async () => {
@@ -784,6 +875,19 @@ describe('Rotas', () => {
     renderApp('/catalogo')
     expect(await screen.findByRole('complementary', { name: 'Bancada de montagem' })).toBeTruthy()
     expect(screen.getAllByRole('main')).toHaveLength(1)
+  })
+})
+
+describe('Valor enviado antes de o React carregar', () => {
+  it('monta com o texto do campo e explica um valor inválido', async () => {
+    const fetchMock = stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    const first = renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?valor=5.000' })
+    expect(await screen.findAllByRole('article')).not.toHaveLength(0)
+    const sent = fetchMock.mock.calls.find(([url]) => String(url).includes('/mount/recommend'))?.[1]?.body
+    expect(JSON.parse(String(sent))).toMatchObject({ budget_cents: 500_000 })
+    first.unmount()
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?valor=abc' })
+    expect(screen.getByText(/não é válido/)).toBeTruthy()
   })
 })
 

@@ -1,4 +1,5 @@
 import type { ComponentOut } from '../../api/dto'
+import { formatDateBR } from '../../lib/dates'
 import { Badge } from '../../components/ui/Badge'
 import { PRICE_STATE_LABELS, componentPrice, formatMoney, importText, pixText, priceNotice, priceStateOf } from './price'
 import styles from './PriceTag.module.css'
@@ -13,7 +14,7 @@ export function PriceTag({ component }: PriceTagProps) {
   if (!price) {
     return (
       <div className={styles.tag}>
-        <p className={styles.none}>{component.kit_ids.length > 0 ? 'Vendida só em kit.' : 'Sem preço registrado.'}</p>
+        <p className={styles.none}>{component.kit_ids.length === 0 ? 'Sem preço registrado.' : component.build_status === 'unavailable' ? 'Vendida só em kit, sem oferta agora.' : 'Vendida só em kit.'}</p>
       </div>
     )
   }
@@ -27,7 +28,8 @@ export function PriceTag({ component }: PriceTagProps) {
       <p className={`${styles.amount} num`}>{formatMoney(price.cents, price.currency)}</p>
       {pix ? <p className={`${styles.pix} num`}>{pix}</p> : null}
       {imported ? <p className={`${styles.pix} num`}>{imported}</p> : null}
-      {price.store ? <p className={styles.meta}>{price.store}</p> : null}
+      {/* O HTML do build pode ser lido semanas depois: lá, todo preço leva a data. */}
+      {price.store ? <p className={styles.meta}>{price.store}{import.meta.env.SSR ? `, visto em ${formatDateBR(price.observedIso)}` : ''}</p> : null}
       {state === 'registered' ? null : <Badge tone={stateLabel.tone}>{notice ?? stateLabel.label}</Badge>}
     </div>
   )

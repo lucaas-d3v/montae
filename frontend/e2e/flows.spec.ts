@@ -23,9 +23,9 @@ test.describe('Montagem por orçamento', () => {
     // Um kit é uma compra só.
     const bestKit = best?.config.kit
     await expect(sheet(page).getByRole('link', { name: /^Ver na / })).toHaveCount(bestKit ? 9 - bestKit.component_ids.length : 8)
-    await page.getByRole('tab', { name: /Mais barato/ }).click()
+    await page.getByRole('tab', { name: /Mais em conta/ }).click()
     await expect(page).toHaveURL(/opcao=cheapest/)
-    await expect(sheet(page).getByRole('heading', { name: 'O PC mais barato' })).toBeVisible()
+    await expect(sheet(page).getByRole('heading', { name: 'O PC mais em conta' })).toBeVisible()
 
     await showAll(page)
     const recommended = page.getByRole('region', { name: /Cabem no orçamento/ })
@@ -57,6 +57,22 @@ test.describe('Montagem por orçamento', () => {
     await expect(review.getByRole('article').first()).toBeVisible()
     await expect(review.getByText(real.review_candidates[0]?.review_reasons[0]?.message ?? '').first()).toBeVisible()
     expect(errors).toEqual([])
+  })
+
+  test('com dinheiro de sobra, o PC mais barato fica em uma linha com o risco, e o link mostra tudo', async ({ page, request }) => {
+    const real = await realRecommend(request, 1_000_000)
+    const cheapest = real.cheapest_within_budget
+    if (!cheapest?.kit || !cheapest.total_price_cents) throw new Error('o catálogo de referência mudou: o teste precisa de um kit no PC mais barato')
+    expect(real.picks.map((pick) => pick.config.id)).not.toContain(cheapest.id)
+    await page.goto('/montar/orcamento?orcamento=1000000')
+    const link = page.getByRole('link', { name: 'Ver o PC mais barato' })
+    const line = page.getByRole('paragraph').filter({ has: link })
+    await expect(line).toContainText(/Tem risco: .+ Sai por/)
+    await expect(line).toContainText(brl(cheapest.total_price_cents))
+    await link.click()
+    const list = page.getByRole('article', { name: 'Lista de compras' })
+    for (const text of cheapest.kit.risks) await expect(list).toContainText(text)
+    await expect(list.locator('p > strong')).toContainText(brl(cheapest.total_price_cents))
   })
 
   test('valor baixo demais: diz quanto falta e mostra o PC mais barato', async ({ page, request }) => {
@@ -158,14 +174,14 @@ test.describe('Montagem por orçamento', () => {
   })
 
   test('no PIX, o total, as lojas e a troca usam o preço à vista', async ({ page, request }) => {
-    await page.goto('/montar/orcamento?orcamento=200000&opcao=cheapest')
+    await page.goto('/montar/orcamento?orcamento=300000&opcao=cheapest')
     const card = await sheet(page).locator('p > strong').innerText()
     await page.getByRole('checkbox', { name: /^Vou pagar no PIX/ }).check()
     await expect(page).toHaveURL(/pagar=pix/)
-    await page.getByRole('tab', { name: /Mais barato/ }).click()
+    await page.getByRole('tab', { name: /Mais em conta/ }).click()
     await expect(sheet(page).getByText('Total no PIX')).toBeVisible()
     const { components } = await realCatalog(request)
-    const response = await request.post('/api/v1/mount/recommend', { data: { budget_cents: 200_000, pay_with_pix: true } })
+    const response = await request.post('/api/v1/mount/recommend', { data: { budget_cents: 300_000, pay_with_pix: true } })
     const config = (await response.json()).picks[0].config
     await expect(sheet(page).locator('p > strong')).toContainText(brl(config.total_price_cents))
     expect(card).not.toContain(brl(config.total_price_cents))
@@ -187,7 +203,7 @@ test.describe('Montagem por orçamento', () => {
     await expect(sheet(page).getByText(/por parceiros dentro da loja/)).toBeVisible()
     await page.getByRole('radio', { name: /^Seguro/ }).check()
     await expect(page).toHaveURL(/modo=seguro/)
-    await page.getByRole('tab', { name: /Mais barato/ }).click()
+    await page.getByRole('tab', { name: /Mais em conta/ }).click()
     await expect(sheet(page).getByText('Todas as peças são vendidas pela própria loja.')).toBeVisible()
 
     const response = await request.post('/api/v1/mount/recommend', { data: { budget_cents: 300_000, store_sold_only: true } })
@@ -390,6 +406,26 @@ test.describe('Catálogo', () => {
     await expect(page.getByText(/^Visto na loja · \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible()
     await expect(page.getByRole('img', { name: /Ilustração da categoria/ })).toHaveAttribute('src', /fallback-cpu\.svg$/)
     expect(errors).toEqual([])
+  })
+
+  test('a lista abre pelo que dá para montar, e o início promete a mesma quantidade', async ({ page, request }) => {
+    const { components } = await realCatalog(request)
+    const cpus = components.filter((component) => component.component_type === 'cpu')
+    const ready = cpus.filter((component) => component.build_status === 'ready')
+    expect(ready.length).toBeGreaterThan(0)
+    const cards = page.getByRole('article')
+
+    await page.goto('/')
+    await page.getByRole('link', { name: `Processadores (${ready.length})` }).click()
+    await expect(cards).toHaveCount(ready.length)
+    await page.getByRole('button', { name: 'Limpar filtros' }).click()
+    await expect(cards).toHaveCount(cpus.length)
+
+    const cheapest = ready.reduce((best, component) => ((component.price_cents ?? Infinity) < (best.price_cents ?? Infinity) ? component : best))
+    await expect(cards.first().getByRole('link')).toHaveText(cheapest.short_name)
+    await expect(cards.first().getByText('Sem PC confirmado')).toHaveCount(0)
+    const unconfirmed = cpus.filter((component) => component.build_status === 'unconfirmed')
+    await expect(page.getByText('Sem PC confirmado', { exact: true })).toHaveCount(unconfirmed.length)
   })
 
   test('filtros e ordenação ficam na URL e sobrevivem ao recarregar', async ({ page }) => {
@@ -648,6 +684,29 @@ test.describe('Rotas', () => {
     await page.goto('/montar-orcamento?orcamento=500000')
     await expect(page).toHaveURL(/\/montar\/orcamento\?orcamento=500000$/)
     await expect(sheet(page)).toBeVisible()
+  })
+
+  test('voltar e avançar refazem a tela com a query de cada endereço', async ({ page }) => {
+    await page.goto('/montar/orcamento?orcamento=500000')
+    await expect(sheet(page)).toBeVisible()
+    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Catálogo' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Peças e preços' })).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(/\/montar\/orcamento\?orcamento=500000$/)
+    await expect(sheet(page)).toBeVisible()
+    await page.goForward()
+    await expect(page).toHaveURL(/\/catalogo$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Peças e preços' })).toBeVisible()
+  })
+
+  test('página que não carrega mostra a tela de erro, com saída para o início', async ({ page }) => {
+    // Acontece com quem está com o site aberto durante um deploy: o arquivo da página deixa de existir.
+    await page.route('**/assets/Contact-*.js', (route) => route.abort())
+    await page.goto('/contato')
+    await expect(page.getByText('Algo falhou ao abrir esta página')).toBeVisible()
+    await page.getByRole('link', { name: 'Voltar ao início' }).click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.getByRole('navigation', { name: 'Navegação principal' })).toBeVisible()
   })
 
   test('rota desconhecida tem página própria', async ({ page }) => {

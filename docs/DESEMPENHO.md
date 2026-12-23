@@ -43,15 +43,52 @@ exceção é quem já tem ou fixou as peças e não deixa alternativa no orçame
 A bancada, a folha do PC e a lista completa avisam quando o par passa do limite (`gpu_outpaces_cpu`), sem bloqueio. A
 lista completa mostra esses PCs porque eles funcionam, e alguém pode querer trocar o processador depois.
 
+### O mínimo de SSD e memória
+
+A nota da placa de vídeo compensava qualquer sacrifício: a R$ 6.000, o melhor PC sem kit era uma RTX 4060 com SSD de
+120 GB, e a R$ 5.350 aparecia uma RTX 4060 com 8 GB de RAM. Duas regras valem agora, para todas as faixas de preço:
+
+- **SSD de 240 GB ou mais.** O de 120 GB só fica em destaque no PC mais barato de todos, quando custa menos que qualquer
+  outro com 240 GB. Em Jogos, nem isso se houver placa de vídeo. O próximo passo segue a mesma regra. O Windows 11 pede
+  64 GB (https://www.microsoft.com/pt-br/windows/windows-11-specifications), e um jogo grande de hoje ocupa de 80 a 85 GB:
+  Battlefield 6 recomenda 80 (https://ea.com/en/games/battlefield/battlefield-6/system-requirements) e Counter-Strike 2
+  pede 85 (https://www.corsair.com/us/cf/explorer/gamer/gaming-pcs/counter-strike-2-system-requirements-and-recommended-specs/).
+- **16 GB de RAM para placa atual.** Com menos, a placa de vídeo conta só até o nível 6: as de nível 7 ou mais perdem a
+  vantagem, e o destaque vai para um PC com 16 GB. Battlefield 6 já pede 16 GB no mínimo, e um teste de janeiro de 2026
+  concluiu que 8 GB, em geral, não bastam (https://www.techspot.com/review/3076-how-much-ram-2026/).
+
+O que ficou de fora, de propósito:
+
+- **RX 580 e RX 550 ainda saem com 8 GB.** Nas faixas de entrada, exigir 16 GB trocaria a placa por vídeo integrado, que é
+  pior para jogar. O PC vem com aviso antes do total.
+- **480 GB não é obrigatório.** Com 240 GB cabem o sistema e um ou dois jogos grandes, e um segundo SSD é fácil de pôr
+  depois. Exigir 480 GB custaria uma placa inteira em algumas faixas.
+- **Peça fixada manda.** Quem já tem um SSD de 120 GB ou 8 GB de RAM continua recebendo opções. Se o orçamento só dá para
+  o SSD pequeno, ele aparece, com aviso. Processador que acompanha a placa de vídeo vem antes do tamanho do SSD.
+
+`backend/tests/minimums.rs` varre de R$ 700 a R$ 15.000 sobre o catálogo real, nos dois modos, no cartão e no PIX.
+
 ## Opções
 
-- **Mais barato:** o menor total entre as recomendadas.
+- **Mais em conta** (`cheapest`): o menor preço que respeita o mínimo de SSD e ainda serve para o mesmo que o melhor:
+  - tem pelo menos 60% da nota dele, ou fica a menos de 6 pontos;
+  - em jogos, tem placa de vídeo se o melhor tem uma (vale também para o equilibrado);
+  - custa pelo menos 10% a menos, a não ser que seja o PC mais barato de todos;
+  - não traz mais avisos de risco que o melhor. Só se nada assim servir entra um com mais avisos.
+
+  A regra anterior era o menor total entre as recomendadas. No modo Econômico, dava o mesmo PC de R$ 846, com processador de
+  2012 e vendedor nota 2,7, para quem tinha R$ 900 e para quem tinha R$ 20.000. Os números são editoriais: com 60%, quem tem
+  R$ 10.000 vê o PC de R$ 3.494 com RX 580, 16 GB e 480 GB; com 50%, veria um com SSD de 120 GB. O catálogo não guarda a nota
+  dos vendedores em campo próprio, só no texto do risco dos kits, então o que conta é o número de avisos.
 - **Melhor até R$ X:** a maior nota dentro do orçamento, desde que cada ponto a mais custe até R$ 1.000; em empate, o menor
   preço. Sem esse teto, a R$ 10.000 o melhor trocava a RTX 5060 por uma RTX 4060 em um PC R$ 2.972 mais caro, por 2 pontos.
 - **Equilibrado:** o que rende mais pelo que custa entre os dois, com 16 GB de RAM e 480 GB de SSD. Numa reta de preço e
-  nota entre o mais barato e o melhor, é o PC que fica mais acima dela. Abaixo da reta, ir direto ao melhor seria melhor
+  nota entre o mais em conta e o melhor, é o PC que fica mais acima dela. Abaixo da reta, ir direto ao melhor seria melhor
   negócio, então não há equilibrado. A regra anterior, a maior nota até a metade do caminho, escolhia um PC para jogos de
   R$ 3.055 com RX 550 quando outro, de R$ 3.510, tinha RX 580.
+
+O PC mais barato de todos não some: quando não é opção, sai em `cheapest_within_budget`, e o site o mostra em uma linha, com o
+risco, o preço e o link.
 
 Só entram montagens recomendadas, o que no modo Econômico inclui as de kit com risco avisado (`docs/API_CONTRACT.md`). Uma opção só aparece se a nota for maior que a da anterior, então pode haver uma ou duas.
 

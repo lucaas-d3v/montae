@@ -12,6 +12,8 @@ pub struct Kit {
     pub component_ids: Vec<String>,
     /// O que a pessoa precisa saber antes de comprar. Com algum, o kit não entra no modo seguro.
     pub risks: Vec<String>,
+    /// Os mesmos avisos em poucas palavras, para onde o preço aparece sem espaço para todos.
+    pub risk_summary: Option<String>,
     /// Verificações que podem ficar por confirmar sem tirar a montagem das recomendadas, porque `risks`
     /// avisa delas. O resultado continua sendo "por confirmar"; incompatível nunca é aceito.
     pub accepts: Vec<String>,
@@ -23,6 +25,9 @@ const ACCEPTABLE_CODES: [&str; 3] = [
     "missing_case_form_factor_data",
     "missing_cooler_height_data",
 ];
+
+/// Cabe em duas linhas no celular.
+const MAX_RISK_SUMMARY_CHARS: usize = 80;
 
 const KIT_TYPES: [ComponentType; 4] = [
     ComponentType::Cpu,
@@ -50,6 +55,22 @@ impl Kit {
         }
         if self.risks.iter().any(|risk| risk.trim().is_empty()) {
             return Err(format!("kit {id} has an empty risk"));
+        }
+        match &self.risk_summary {
+            None if !self.risks.is_empty() => {
+                return Err(format!("kit {id} has risks without a risk_summary"));
+            }
+            Some(_) if self.risks.is_empty() => {
+                return Err(format!("kit {id} has a risk_summary without risks"));
+            }
+            Some(text)
+                if text.trim().is_empty() || text.chars().count() > MAX_RISK_SUMMARY_CHARS =>
+            {
+                return Err(format!(
+                    "kit {id} risk_summary must have 1 to {MAX_RISK_SUMMARY_CHARS} characters"
+                ));
+            }
+            _ => {}
         }
         if let Some(code) = self
             .accepts

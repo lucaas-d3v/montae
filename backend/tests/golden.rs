@@ -1,5 +1,6 @@
-//! Confere o comportamento contra valores capturados do backend Python e da biblioteca padrão do
-//! Python 3.14. Regenerar com `.venv/bin/python tools/compare_backends.py --write-fixtures`.
+//! Confere o comportamento contra valores capturados do antigo backend Python e da biblioteca padrão
+//! do Python 3.14. O gerador saiu com aquele backend: se o contrato mudar de propósito, corrija à mão
+//! só os casos afetados em `fixtures/`.
 
 mod common;
 

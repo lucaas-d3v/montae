@@ -2,8 +2,10 @@ import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { ComponentType } from '../api/dto'
 import type { RecommendParams } from '../api/endpoints'
+import { Keep, Kept } from '../components/Kept'
 import { useBuildBudget } from '../features/build/useBuild'
 import { useCatalog, useCatalogIndex } from '../features/catalog/catalogStore'
+import { READY_FILTER, STATUS_PARAM } from '../features/catalog/filters'
 import { catalogFor } from '../features/catalog/price'
 import { BudgetForm } from '../features/recommend/BudgetForm'
 import { PickSheet } from '../features/recommend/PickSheet'
@@ -40,20 +42,24 @@ function Sample() {
 
 function PartLinks() {
   const catalog = useCatalog()
-  if (catalog.status !== 'ready') return null
+  if (catalog.status !== 'ready') return <Kept name="tipos" />
   if (catalog.data.components.length === 0) return <p className="text-secondary">O catálogo está indisponível agora. Tente de novo mais tarde.</p>
+  // O número é o das peças que a pessoa consegue usar, e o link abre exatamente essas.
   const counts = new Map<ComponentType, number>()
-  for (const component of catalog.data.components) counts.set(component.component_type, (counts.get(component.component_type) ?? 0) + 1)
+  for (const { component_type: type, build_status: status } of catalog.data.components) counts.set(type, (counts.get(type) ?? 0) + (status === 'ready' ? 1 : 0))
   return (
-    <ul className={styles.parts}>
-      {SLOT_ORDER.filter((slot) => counts.has(slot)).map((slot) => (
-        <li key={slot}>
-          <Link to={`/catalogo?tipo=${slot}`}>
-            {CATEGORY_PLURAL[slot]} <span className="num">({counts.get(slot)})</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <Keep name="tipos">
+      <p className="text-secondary">O número é de peças à venda que entram num PC conferido.</p>
+      <ul className={styles.parts}>
+        {SLOT_ORDER.filter((slot) => counts.has(slot)).map((slot) => (
+          <li key={slot}>
+            <Link to={`/catalogo?tipo=${slot}${counts.get(slot) ? `&${STATUS_PARAM}=${READY_FILTER}` : ''}`}>
+              {CATEGORY_PLURAL[slot]} <span className="num">({counts.get(slot)})</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Keep>
   )
 }
 

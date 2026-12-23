@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_SITE_URL, UNLISTED_PAGES, appPages, guidePages, renderAppPage, renderGuide, renderNotFound, renderRobots, renderSitemap, resolveSiteUrl, searchPages, type GuidesData } from '../guides/render.ts'
+import type { CatalogResponse } from '../src/api/dto.ts'
+import { DEFAULT_SITE_URL, GUIDE_GROUPS, UNLISTED_PAGES, appPages, guidePages, renderAppPage, renderGuide, renderGuideIndex, renderNotFound, renderRobots, renderSitemap, resolveSiteUrl, searchPages, type GuidesData } from '../guides/render.ts'
 
 const root = join(import.meta.dirname, '..')
 const read = <T>(path: string): T => JSON.parse(readFileSync(join(root, path), 'utf8')) as T
 const data = read<GuidesData>('guides/guides.json')
 const catalog = read<{ prices: { id: string; component_id: string; price_cents: number; pix_price_cents?: number | null; store: string; observed_at: string }[] }>('../data/catalog.json')
+const snapshot = read<CatalogResponse>('src/test/fixtures/catalog.json')
 const siteUrl = 'https://exemplo.test'
 const guides = guidePages(data)
 const pages = searchPages(data)
@@ -37,6 +39,34 @@ describe('páginas de busca', () => {
     }
   })
 
+  it('nenhum guia com placa de vídeo economiza no SSD, nem o de placa atual na memória', () => {
+    const tiers = new Map(read<{ components: { id: string; performance_tier?: number }[] }>('../data/catalog.json').components.map((part) => [part.id, part.performance_tier ?? 0]))
+    for (const { build, budgetCents } of data.budgets) {
+      const gpu = build.parts.find((part) => part.type === 'gpu')
+      expect(build.storageGb, String(budgetCents)).toBeGreaterThanOrEqual(240)
+      if (gpu && (tiers.get(gpu.id) ?? 0) >= 7) expect(build.ramGb, String(budgetCents)).toBeGreaterThanOrEqual(16)
+    }
+  })
+
+  it('cada guia de orçamento diz as datas dos preços, avisa da pouca memória antes do total e explica a ferramenta', () => {
+    guides.forEach((guide, index) => {
+      const page = new DOMParser().parseFromString(renderGuide(pages[index]!, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
+      const dates = guide.build.parts.map((part) => Date.parse(part.observedAt))
+      const shown = [...page.querySelectorAll('.date time')].map((time) => Date.parse(time.getAttribute('datetime') ?? ''))
+      expect(shown[0]).toBe(Math.min(...dates))
+      if (shown.length > 1) expect(shown[1]).toBe(Math.max(...dates))
+      expect(pages[index]!.updatedAt).toBe(guide.build.parts.find((part) => Date.parse(part.observedAt) === Math.max(...dates))?.observedAt)
+
+      const sheet = page.querySelector('.sheet')?.textContent ?? ''
+      const little = guide.build.ramGb < 16 && guide.build.parts.some((part) => part.type === 'gpu')
+      expect(sheet.includes('muitos jogos novos pedem 16 GB'), guide.slug).toBe(little)
+      if (little) expect(sheet.indexOf('muitos jogos novos')).toBeLessThan(sheet.indexOf('Total'))
+      expect(sheet).toContain(guide.tool ? 'A ferramenta pode mostrar outro PC.' : 'mostra este mesmo PC')
+      if (guide.tool) expect(sheet).toContain(guide.tool.cpu)
+      expect(guide.description.length, guide.slug).toBeLessThanOrEqual(160)
+    })
+  })
+
   it.each(pages)('$slug tem metadados na URL configurada', (guide) => {
     const page = new DOMParser().parseFromString(renderGuide(guide, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
     const url = `${siteUrl}/${guide.slug}`
@@ -46,7 +76,8 @@ describe('páginas de busca', () => {
     expect(page.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(url)
     expect(page.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(`${siteUrl}/og.png`)
     expect(page.querySelectorAll('h1')).toHaveLength(1)
-    expect(page.querySelector('script')).toBeNull()
+    expect(page.querySelector('script:not([type="application/ld+json"])')).toBeNull()
+    expect(page.querySelector('nav[aria-label="Trilha"] a[href="/guias"]')).toBeTruthy()
   })
 
   it.each(priced)('$slug tem data e links patrocinados', (guide) => {
@@ -102,9 +133,39 @@ describe('páginas de busca', () => {
     expect(image('https://montae.goatcounter.com/count')?.getAttribute('src')).toBe('https://montae.goatcounter.com/count?p=%2Fpc-ate-2000-reais')
   })
 
-  it('sitemap lista as páginas e robots.txt bloqueia /r/', () => {
+  it('preço na descrição, que aparece na busca, vem com a data', () => {
+    for (const page of pages.filter(({ description }) => description.includes('R$'))) expect(page.description, page.slug).toMatch(/preços (vistos a partir de|de) \d{2}\/\d{2}\/\d{4}/i)
+  })
+
+  it('/guias leva a todos os guias', () => {
+    const page = new DOMParser().parseFromString(renderGuideIndex(pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
+    const links = [...page.querySelectorAll('.guides a')].map((link) => link.getAttribute('href'))
+    expect(links).toEqual(GUIDE_GROUPS.flatMap((group) => pages.filter((guide) => guide.group === group)).map(({ slug }) => `/${slug}`))
+    expect(links).toHaveLength(pages.length)
+    expect(page.querySelectorAll('h1')).toHaveLength(1)
+  })
+
+  it('lastmod é a data do preço mais novo do catálogo em cada página, e página sem preço não tem', () => {
+    const sitemap = new DOMParser().parseFromString(renderSitemap(pages, appPages(data, snapshot), siteUrl), 'text/xml')
+    const lastmod = new Map([...sitemap.querySelectorAll('url')].map((url) => [url.querySelector('loc')?.textContent, url.querySelector('lastmod')?.textContent]))
+    const at = (path: string) => lastmod.get(`${siteUrl}${path}`)
+    const latest = (dates: string[]) => Math.max(...dates.map((date) => Date.parse(date)))
+    const seen = (id: string) => catalog.prices.filter((price) => price.component_id === id).map((price) => price.observed_at)
+    for (const id of ['cpu-amd-ryzen-5-5500', 'gpu-pcyes-rtx4060-8gb']) expect(Date.parse(at(`/catalogo/${id}`) ?? '')).toBe(latest(seen(id)))
+    expect(Date.parse(at('/catalogo') ?? '')).toBe(latest(catalog.prices.map((price) => price.observed_at)))
+    expect(Date.parse(at('/guias') ?? '')).toBe(latest(pages.map((page) => page.updatedAt)))
+    guides.forEach(({ slug, build }) => expect(Date.parse(at(`/${slug}`) ?? '')).toBe(latest(build.parts.map((part) => part.observedAt))))
+    for (const path of ['/', '/como-funciona', '/privacidade']) {
+      expect(lastmod.has(`${siteUrl}${path}`)).toBe(true)
+      expect(at(path), path).toBeUndefined()
+    }
+  })
+
+  // O Google abre as páginas com JavaScript e obedece ao robots.txt: sem o catálogo, leria um aviso de erro.
+  it('sitemap lista as páginas; robots.txt bloqueia /r/ e a API, menos o catálogo que as páginas leem', () => {
     const sitemap = renderSitemap(pages, appPages(data), siteUrl)
     for (const page of pages) expect(sitemap).toContain(`<loc>${siteUrl}/${page.slug}</loc>`)
+    expect(renderRobots(siteUrl)).toContain('Disallow: /api/\nAllow: /api/v1/catalog/\n')
     expect(renderRobots(siteUrl)).toContain('Disallow: /r/')
     expect(renderRobots(siteUrl)).toContain(`Sitemap: ${siteUrl}/sitemap.xml`)
   })

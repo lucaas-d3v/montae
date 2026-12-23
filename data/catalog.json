@@ -1,6 +1,6 @@
 {
   "format_version": 2,
-  "updated_at": "2026-12-22T22:04:24Z",
+  "updated_at": "2026-12-22T22:48:40Z",
   "components": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",
@@ -24,27 +24,6 @@
       "image_verified_at": "2026-10-27",
       "performance_tier": 4,
       "performance_basis": "12 núcleos de 2016, com 2,2 GHz de base: bom em várias tarefas, mais lento por núcleo"
-    },
-    {
-      "id": "mb-machinist-mr9a-pro",
-      "component_type": "motherboard",
-      "name": "Placa Mãe E5-MR9A Pro Machinist Intel Xeon V3 e V4",
-      "short_name": "Machinist MR9A Pro",
-      "brand": "Machinist",
-      "platform": "intel_x99",
-      "socket": "LGA2011-3",
-      "specs": {
-        "chipset": "B85/C226/Q87",
-        "ram_type": "DDR4",
-        "ram_slots": "4",
-        "max_ram_gb": "128",
-        "memory_channels": "4",
-        "m2_slots": "2"
-      },
-      "notes": "Descrição informa 4 slots DDR4, até 128 GB, suporte a Xeon E5 v3/v4 e chipset B85/C226/Q87. Aceita memória desktop e de servidor, mas não detalha suporte a ECC registrada.",
-      "image_url": "/img/products/mb-machinist-mr9a-pro.jpg",
-      "image_source_url": "https://www.kabum.com.br/produto/918732/placa-mae-e5-mr9a-pro-machinist-intel-xeon-v3-e-v4",
-      "image_verified_at": "2026-10-27"
     },
     {
       "id": "mb-machinist-pr9-x99",
@@ -90,30 +69,6 @@
       "notes": "Descrição informa 8 slots DDR4, até 512 GB, formato ATX, suporte a Xeon E5 v3/v4 e DDR4 ECC Registered (REG) e Non-ECC.",
       "image_url": "/img/products/mb-oracyn-vortex-plus-x99.jpg",
       "image_source_url": "https://www.kabum.com.br/produto/1064500/placa-mae-x99-oracyn-vortex-plus-ddr4-tpm-2-0-2-5g-raid",
-      "image_verified_at": "2026-10-27"
-    },
-    {
-      "id": "mb-aitek-delta-x99",
-      "component_type": "motherboard",
-      "name": "Placa Mãe X99 LGA 2011-3 DDR4 Xeon Micro-ATX Slot M.2 Eficiente",
-      "short_name": "Aitek Delta X99",
-      "brand": "Aitek",
-      "platform": "intel_x99",
-      "socket": "LGA2011-3",
-      "specs": {
-        "chipset": "Intel H81",
-        "ram_type": "DDR4",
-        "max_ram_gb": "64",
-        "memory_channels": "2",
-        "form_factor": "Micro-ATX",
-        "m2_slots": "1"
-      },
-      "notes": "Descrição informa até 64 GB DDR4, Micro-ATX, chipset H81 e suporte a Xeon E5 v3/v4. As especificações dizem 2 slots de memória, mas o FAQ diz 4; os slots não foram registrados por conflito.",
-      "spec_conflicts": [
-        "Especificações dizem 2 slots de memória, mas o FAQ diz 4; ram_slots não foi registrado."
-      ],
-      "image_url": "/img/products/mb-aitek-delta-x99.jpg",
-      "image_source_url": "https://www.kabum.com.br/produto/1074822/placa-mae-x99-lga-2011-3-ddr4-xeon-micro-atx-slot-m-2-eficiente",
       "image_verified_at": "2026-10-27"
     },
     {
@@ -1476,6 +1431,7 @@
         "São peças de 2012, com 3 meses de garantia do vendedor, e o anúncio não diz se são novas ou usadas. O Windows 11 não aceita esse processador.",
         "O vendedor tinha nota 2,7 de 5 na KaBuM! em 22/12/2026, com aviso de que não responde."
       ],
+      "risk_summary": "peças de 2012, sem Windows 11, medidas não informadas e vendedor nota 2,7",
       "accepts": [
         "missing_case_form_factor_data",
         "missing_cooler_height_data"
@@ -1492,6 +1448,7 @@
       "risks": [
         "A MSI só lista o Ryzen 5 5500F nesta placa com uma BIOS beta. Se a placa vier com BIOS antiga, o PC pode não ligar, e atualizar pede outro processador. Pergunte à loja se ela já vem atualizada."
       ],
+      "risk_summary": "o PC pode não ligar se a placa-mãe vier desatualizada",
       "accepts": [
         "cpu_beta_bios_only"
       ]
@@ -1508,6 +1465,7 @@
         "A garantia é de 3 meses, do vendedor, e o anúncio não diz se as peças são novas ou usadas.",
         "O vendedor tinha nota 3,4 de 5 na KaBuM! em 22/12/2026, com aviso de que não responde."
       ],
+      "risk_summary": "a placa-mãe pode não caber no gabinete, vendedor nota 3,4",
       "accepts": [
         "missing_case_form_factor_data"
       ]
@@ -1528,21 +1486,6 @@
       "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 594,99; vendedor no marketplace: AM2L INFORMATICA."
-    },
-    {
-      "id": "mb-machinist-mr9a-pro-kabum",
-      "component_id": "mb-machinist-mr9a-pro",
-      "store": "KaBuM!",
-      "price_cents": 89700,
-      "pix_price_cents": 89700,
-      "currency": "BRL",
-      "url": "https://www.kabum.com.br/produto/918732/placa-mae-e5-mr9a-pro-machinist-intel-xeon-v3-e-v4",
-      "in_stock": false,
-      "observed_at": "2026-12-20T15:37:33Z",
-      "origin": "manual",
-      "sold_by": "partner",
-      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 897,00; vendedor no marketplace: FR MARKETPLACE."
     },
     {
       "id": "mb-machinist-pr9-x99-kabum",
@@ -1573,21 +1516,6 @@
       "sold_by": "partner",
       "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
       "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 899,90; vendedor no marketplace: ORACYN IMPORT AND EXPORT LTDA."
-    },
-    {
-      "id": "mb-aitek-delta-x99-kabum",
-      "component_id": "mb-aitek-delta-x99",
-      "store": "KaBuM!",
-      "price_cents": 28500,
-      "pix_price_cents": 28500,
-      "currency": "BRL",
-      "url": "https://www.kabum.com.br/produto/1074822/placa-mae-x99-lga-2011-3-ddr4-xeon-micro-atx-slot-m-2-eficiente",
-      "in_stock": true,
-      "observed_at": "2026-12-20T15:37:43Z",
-      "origin": "manual",
-      "sold_by": "partner",
-      "source": "KaBuM! - página do produto (marketplace; preço regular exibido)",
-      "note": "Preço regular registrado; valor à vista/PIX exibido: R$ 285,00; vendedor no marketplace: CELLFY."
     },
     {
       "id": "ram-kingston-kvr32n22s8-16-kabum",

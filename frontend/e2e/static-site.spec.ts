@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from './fixtures.ts'
-import { UNLISTED_PAGES, appPages, searchPages, type GuidesData } from '../guides/render.ts'
+import { GUIDE_INDEX, UNLISTED_PAGES, appPages, searchPages, type GuidesData } from '../guides/render.ts'
 import { collectPageErrors, realCatalog, realRecommend, sheet } from './helpers.ts'
 import { API_GATEWAY, SITE_ORIGIN, SLEEPY_SITE_ORIGIN, WAKE_MS } from './static-host.ts'
 
@@ -55,7 +55,7 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
 
   test('todo guia e toda página do app abrem sem .html, com o próprio título e endereço', async ({ request }) => {
     const guides = searchPages(data)
-    const expected = [...guides.map((guide) => ({ path: `/${guide.slug}`, title: guide.title })), ...appPages(data)]
+    const expected = [GUIDE_INDEX, ...guides.map((guide) => ({ path: `/${guide.slug}`, title: guide.title })), ...appPages(data)]
     expect(expected.length).toBeGreaterThan(20)
     await Promise.all(
       expected.map(async ({ path, title }) => {
@@ -72,7 +72,7 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
     const errors = collectPageErrors(page)
     await page.goto('/pc-ate-4000-reais')
     await expect(page.getByRole('heading', { level: 1, name: /^PC até R\$ 4\.000/ })).toBeVisible()
-    const stores = page.getByRole('link', { name: /^Ver na / })
+    const stores = page.getByRole('link', { name: /^Ver na (?!ferramenta)/ })
     await expect(stores).toHaveCount(data.budgets.find((budget) => budget.budgetCents === 400_000)?.build.parts.length ?? 0)
     for (const store of await stores.all()) {
       const href = (await store.getAttribute('href')) ?? ''
@@ -153,10 +153,10 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
   })
 
   test('robots.txt e sitemap usam o endereço do site', async ({ request }) => {
-    expect(await (await request.get('/robots.txt')).text()).toBe(`User-agent: *\nDisallow: /r/\nDisallow: /api/\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`)
+    expect(await (await request.get('/robots.txt')).text()).toBe(`User-agent: *\nDisallow: /r/\nDisallow: /api/\nAllow: /api/v1/catalog/\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`)
     const sitemap = await (await request.get('/sitemap.xml')).text()
     const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1] ?? '')
-    expect(urls.length).toBe(1 + searchPages(data).length + appPages(data).length)
+    expect(urls.length).toBe(['/', GUIDE_INDEX.path].length + searchPages(data).length + appPages(data).length)
     for (const url of urls) expect(url.startsWith(`${SITE_ORIGIN}/`), url).toBe(true)
   })
 })

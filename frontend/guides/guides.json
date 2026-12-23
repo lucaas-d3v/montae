@@ -12,6 +12,8 @@
         "gpuLengthUnverified": null,
         "minBios": null,
         "biosUnlisted": true,
+        "ramGb": 8,
+        "storageGb": 240,
         "parts": [
           {
             "id": "cpu-amd-ryzen-3-3200g",
@@ -80,6 +82,12 @@
             "observedAt": "2026-12-22T06:48:00Z"
           }
         ]
+      },
+      "tool": {
+        "totalCents": 194810,
+        "cpu": "Core i5-3470",
+        "gpu": "Vinik RX 580 8 GB",
+        "riskyKit": true
       }
     },
     {
@@ -94,6 +102,8 @@
         "gpuLengthUnverified": null,
         "minBios": null,
         "biosUnlisted": true,
+        "ramGb": 16,
+        "storageGb": 480,
         "parts": [
           {
             "id": "cpu-amd-ryzen-3-3200g",
@@ -162,6 +172,12 @@
             "observedAt": "2026-12-22T06:48:00Z"
           }
         ]
+      },
+      "tool": {
+        "totalCents": 223898,
+        "cpu": "Core i5-3470",
+        "gpu": "Vinik RX 580 8 GB",
+        "riskyKit": true
       }
     },
     {
@@ -178,6 +194,8 @@
         },
         "minBios": null,
         "biosUnlisted": true,
+        "ramGb": 8,
+        "storageGb": 240,
         "parts": [
           {
             "id": "cpu-amd-ryzen-3-3200g",
@@ -257,6 +275,12 @@
             "observedAt": "2026-12-22T22:00:04Z"
           }
         ]
+      },
+      "tool": {
+        "totalCents": 282487,
+        "cpu": "Ryzen 5 5500F",
+        "gpu": "Vinik RX 580 8 GB",
+        "riskyKit": true
       }
     },
     {
@@ -273,6 +297,8 @@
         },
         "minBios": null,
         "biosUnlisted": true,
+        "ramGb": 16,
+        "storageGb": 480,
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -363,20 +389,28 @@
             "observedAt": "2026-12-22T22:00:04Z"
           }
         ]
+      },
+      "tool": {
+        "totalCents": 349406,
+        "cpu": "Ryzen 5 5500F",
+        "gpu": "Vinik RX 580 8 GB",
+        "riskyKit": true
       }
     },
     {
       "budgetCents": 600000,
       "recommended": 35689,
       "build": {
-        "totalCents": 597642,
-        "requiredWatts": 299,
+        "totalCents": 576653,
+        "requiredWatts": 364,
         "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
         "boxedCooler": null,
         "gpuLengthUnverified": null,
         "minBios": null,
         "biosUnlisted": true,
+        "ramGb": 16,
+        "storageGb": 240,
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -412,26 +446,26 @@
             "observedAt": "2026-12-20T15:37:51Z"
           },
           {
-            "id": "ssd-s3-plus-s3ssdc120",
+            "id": "ssd-spectrum-warp-240g",
             "type": "storage",
-            "name": "SSD S3+ 120 GB",
+            "name": "SSD Spectrum Warp 240 GB",
             "pair": false,
-            "priceId": "ssd-s3-plus-s3ssdc120-kabum",
-            "priceCents": 16900,
-            "pixPriceCents": 16900,
+            "priceId": "ssd-spectrum-warp-240g-kabum",
+            "priceCents": 21499,
+            "pixPriceCents": 21499,
             "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:39:31Z"
+            "observedAt": "2026-12-22T02:18:00Z"
           },
           {
-            "id": "gpu-pcyes-rtx4060-8gb",
+            "id": "gpu-pcyes-rx7600-8gb-edge",
             "type": "gpu",
-            "name": "RTX 4060 8 GB",
+            "name": "RX 7600 8 GB",
             "pair": false,
-            "priceId": "gpu-pcyes-rtx4060-8gb-kabum",
-            "priceCents": 354999,
-            "pixPriceCents": 344349,
-            "store": "KaBuM!",
-            "observedAt": "2026-12-20T15:46:50Z"
+            "priceId": "gpu-pcyes-rx7600-8gb-edge-terabyte",
+            "priceCents": 329411,
+            "pixPriceCents": 279999,
+            "store": "Terabyte",
+            "observedAt": "2026-12-22T20:02:00Z"
           },
           {
             "id": "cooler-brazilpc-cl-823",
@@ -467,6 +501,12 @@
             "observedAt": "2026-12-22T22:00:04Z"
           }
         ]
+      },
+      "tool": {
+        "totalCents": 575318,
+        "cpu": "Ryzen 5 5500F",
+        "gpu": "RTX 4060 8 GB",
+        "riskyKit": true
       }
     },
     {
@@ -481,6 +521,8 @@
         "gpuLengthUnverified": null,
         "minBios": null,
         "biosUnlisted": true,
+        "ramGb": 16,
+        "storageGb": 480,
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -571,6 +613,12 @@
             "observedAt": "2026-12-22T22:00:04Z"
           }
         ]
+      },
+      "tool": {
+        "totalCents": 677641,
+        "cpu": "Ryzen 5 5500F",
+        "gpu": "RTX 5060 8 GB",
+        "riskyKit": true
       }
     }
   ],
@@ -1356,12 +1404,6 @@
       "fullName": "Processador Intel Xeon E5-2650 V4 30MB Cache 2,20 GHz Socket 2011-3 12-core - OEM"
     },
     {
-      "id": "mb-machinist-mr9a-pro",
-      "type": "motherboard",
-      "name": "Machinist MR9A Pro",
-      "fullName": "Placa Mãe E5-MR9A Pro Machinist Intel Xeon V3 e V4"
-    },
-    {
       "id": "mb-machinist-pr9-x99",
       "type": "motherboard",
       "name": "Machinist PR9 X99",
@@ -1372,12 +1414,6 @@
       "type": "motherboard",
       "name": "Oracyn Vortex Plus X99",
       "fullName": "Placa Mãe X99 Oracyn Vortex Plus DDR4 TPM 2.0 2.5G RAID"
-    },
-    {
-      "id": "mb-aitek-delta-x99",
-      "type": "motherboard",
-      "name": "Aitek Delta X99",
-      "fullName": "Placa Mãe X99 LGA 2011-3 DDR4 Xeon Micro-ATX Slot M.2 Eficiente"
     },
     {
       "id": "ram-kingston-kvr32n22s8-16",

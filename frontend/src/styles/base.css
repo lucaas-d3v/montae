@@ -103,6 +103,10 @@ code,
   transform: translateY(0);
 }
 
+.no-script {
+  padding-top: var(--space-4);
+}
+
 .page {
   padding-block: var(--space-8) var(--space-16);
 }
@@ -165,7 +169,8 @@ code,
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  /* `data-path` marca o HTML do build, antes de o React assumir (src/main.tsx). */
+  html:not(:has(#root[data-path])) {
     scroll-behavior: smooth;
   }
 }

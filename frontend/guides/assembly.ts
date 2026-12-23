@@ -110,6 +110,7 @@ export const assemblyPage: SearchPage = {
   heading: 'Como montar um PC, passo a passo',
   description: DESCRIPTION,
   updatedAt: '2026-12-22T00:00:00Z',
+  parts: [],
   body: () => `
       <p>As peças chegaram? Siga a ordem abaixo. Reserve uma tarde se for a primeira vez, e confira se veio tudo certo antes de começar.</p>${STEPS.map((step, index) => `
       <h2>${index + 1}. ${step.title}</h2>

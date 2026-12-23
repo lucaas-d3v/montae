@@ -22,7 +22,11 @@ class Precos(unittest.TestCase):
         self.dir = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.dir)
         self.catalog = self.dir / "catalog.json"
-        shutil.copy(ofertas.CATALOG, self.catalog)
+        # Uma oferta só da peça: qual delas é perguntada primeiro depende dos guias, e não é o que se testa aqui.
+        catalog = ofertas.load(ofertas.CATALOG)
+        first = next(p for p in catalog["prices"] if p["component_id"] == RX)
+        catalog["prices"] = [p for p in catalog["prices"] if p is first or p["component_id"] != RX]
+        self.catalog.write_text(json.dumps(catalog))
         for patch in (mock.patch.object(ofertas, "CATALOG", self.catalog),
                       mock.patch.object(precos, "now_iso", return_value="2027-01-10T12:00:00Z")):
             patch.start()

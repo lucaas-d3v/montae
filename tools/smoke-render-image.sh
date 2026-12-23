@@ -51,7 +51,7 @@ else
 fi
 
 home="$(curl -s -o "$WORK/index.html" -w '%{http_code} %{content_type}' "$BASE/")"
-if [[ "$home" == 200\ text/html* ]] && grep -q '<div id="root">' "$WORK/index.html"; then
+if [[ "$home" == 200\ text/html* ]] && grep -q '<div id="root" data-path="/">' "$WORK/index.html"; then
   pass "o site é servido pelo nginx ($home)"
 else
   fail "o site não foi servido como esperado ($home)"

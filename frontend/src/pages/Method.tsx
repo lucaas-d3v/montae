@@ -22,17 +22,18 @@ export function Component() {
         <h2 id="orcamento">Como as opções são escolhidas</h2>
         <p>Você diz quanto quer gastar. O Montaê junta as peças do catálogo em PCs completos e mostra até três:</p>
         <ul>
-          <li><strong>Mais barato</strong>: o menor total entre os PCs das opções.</li>
-          <li><strong>Equilibrado</strong>: o que rende mais pelo que custa entre o mais barato e o melhor, com pelo menos 16 GB de RAM e 480 GB de SSD.</li>
+          <li><strong>Mais em conta</strong>: o de menor preço que ainda entrega pelo menos 60% da nota do melhor, ou quase a mesma nota. Se o melhor tem placa de vídeo para jogos, ele também tem. Entre os que servem, preferimos o que não traz mais riscos que o melhor.</li>
+          <li><strong>Equilibrado</strong>: o que rende mais pelo que custa entre os outros dois, com pelo menos 16 GB de RAM e 480 GB de SSD.</li>
           <li><strong>Melhor</strong>: a maior nota que cabe no seu valor, sem pagar mais de R$ 1.000 por ponto a mais. Em empate, ganha o de menor preço.</li>
         </ul>
-        <p>Uma opção só aparece se for melhor que a mais barata que ela. Por isso, em alguns valores você vê uma ou duas.</p>
+        <p>Uma opção só aparece se for melhor que a mais barata que ela. Por isso, em alguns valores você vê uma ou duas. Quando o PC mais barato de todos rende bem menos ou traz mais risco, ele não vira opção, mas aparece logo abaixo, com o preço, o risco e o link.</p>
         <p>Um PC só entra nas opções quando tem compatibilidade confirmada, fonte adequada pela estimativa, todas as peças em estoque quando vimos, preços dentro da validade e total dentro do valor. O que não passa em algum ponto fica em "Com ressalva", com o motivo.</p>
         <p><strong>A exceção são os kits do modo Econômico.</strong> Alguns anúncios vendem processador e placa-mãe juntos por muito menos, mas não dizem uma medida, ou o fabricante só garante o par com uma BIOS beta. Esses PCs entram nas opções com o risco escrito antes do total, e nunca como confirmados. O modo Seguro não mostra nenhum deles.</p>
 
         <h2 id="desempenho">A nota de desempenho</h2>
         <p>A nota soma placa de vídeo (60%), processador (20%), memória RAM (12%) e SSD (8%). Ela serve para comparar os PCs entre si, pensando em jogos e uso geral.</p>
         <p>Uma placa muito acima do processador não rende tudo o que pode, porque espera por ele. Por isso, a parte dela que passa desse limite não soma pontos, e um PC assim só vira opção se você já tem essas peças ou pediu por elas. Aí ele vem com um aviso.</p>
+        <p>Também não vale economizar demais no resto. Um SSD com menos de 240 GB só aparece nas opções no PC mais barato de todos, porque o Windows e um jogo grande já enchem o disco. Em PC para jogos com placa de vídeo, ele só entra se nada maior couber no seu valor ou se você já tiver um. E uma placa atual não soma todos os pontos com menos de 16 GB de RAM, que é o que muitos jogos novos pedem.</p>
         <p>Se você escolher <strong>Estudo e trabalho</strong>, a placa de vídeo não conta: a nota soma processador (60%), memória RAM (24%) e SSD (16%). Uma placa só entra quando o processador precisa dela para ter imagem. Quem edita vídeo ou trabalha com 3D deve usar Jogos, porque esses programas usam a placa.</p>
         <p>A classificação de cada processador e placa de vídeo é uma avaliação nossa, feita a partir das fichas e de análises publicadas. Não é um teste nosso nem uma previsão de quadros por segundo. Para edição de vídeo ou servidor, a melhor escolha pode ser outra.</p>
 

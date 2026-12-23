@@ -103,6 +103,7 @@ No navegador:
 
 - Uma montagem por orçamento conclui.
 - "Ver na KaBuM!" abre o anúncio, no resultado e em um guia.
+- Abrir um guia chama `/health` da API: ela acorda enquanto a pessoa lê, antes do toque em "Ver na loja".
 - Depois de 15 minutos sem visita, a home abre na hora. Ao montar, o aviso "Acordando o servidor" surge em 3 segundos e a
   montagem conclui em cerca de um minuto. O teste local simula a demora, mas não o que o Render responde enquanto acorda.
 

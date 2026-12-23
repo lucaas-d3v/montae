@@ -540,8 +540,15 @@ interface StaticPage {
   main: string
 }
 
+/** Só no site separado da API: acorda o servidor enquanto a pessoa lê, para o botão da loja não esperar um minuto. */
+export const WAKE_SCRIPT = 'acordar.js'
+
+export function renderWakeScript(apiBase: string): string {
+  return `fetch(${JSON.stringify(`${apiBase.replace(/\/+$/, '')}/health`)}).catch(() => {})\n`
+}
+
 /** Página inteira sem o app: guias e o índice deles. */
-function staticPage({ path, title, description, type, trail, main }: StaticPage, { siteUrl, cssHref, countUrl = null }: GuideOptions): string {
+function staticPage({ path, title, description, type, trail, main }: StaticPage, { siteUrl, cssHref, apiBase, countUrl = null }: GuideOptions): string {
   const url = `${siteUrl}${path}`
   return `<!doctype html>
 <html lang="pt-BR">
@@ -563,7 +570,8 @@ function staticPage({ path, title, description, type, trail, main }: StaticPage,
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="stylesheet" href="${cssHref}" />
-    ${breadcrumbLd(trail, siteUrl)}
+    ${breadcrumbLd(trail, siteUrl)}${apiBase ? `
+    <script src="/${WAKE_SCRIPT}" async></script>` : ''}
   </head>
   <body>
     <header>

@@ -23,12 +23,14 @@ até 23%. **Olhar só o vencimento em 30 dias não basta.**
    - **PIX:** o valor à vista. Responda `0` se a loja não mostrar.
    - **`e`:** esgotado. O último preço fica guardado.
    - **`p` e `s`:** pular a oferta e sair. O que já foi conferido fica gravado.
+   Quem confere várias páginas de uma vez, ou lê uma cópia guardada delas, grava com `python3 tools/precos.py aplicar lote.json`:
+   cada oferta leva a data em que a página foi vista, e o lote é recusado se alguma for mais velha que o registro.
 2. Confira se a página ainda é **do mesmo produto**. URL antiga pode apontar para outro item. Se não for, pule.
 3. Se o vendedor mudou, corrija `note` e `sold_by` da oferta em `data/catalog.json`: a ferramenta mantém os anteriores.
    `sold_by` é `store` quando a própria loja vende, `partner` quando é um parceiro dentro dela. Sem certeza, deixe sem.
 4. Abra os PCs prontos de `data/pc-pronto.json`, corrija os preços e a data `observed_at`, e tire os que esgotaram.
 5. Em `frontend/`, rode `bash scripts/capture-guides.sh` e `bash scripts/capture-fixtures.sh`.
-6. Atualize em `backend/tests/real_catalog.rs` as contagens de montagens por orçamento, que mudam com os preços.
+6. Se `backend/tests/real_catalog.rs` reclamar da contagem de montagens, descubra por que ela mudou tanto antes de trocar o número.
 7. Rode `make check-prices`, `make test`, `make test-f` e `make test-e2e`.
 8. Publique, porque o catálogo faz parte da imagem. **Só atualizar o arquivo não muda a produção.**
 9. Confira `GET /health` no endereço público.

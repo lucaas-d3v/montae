@@ -291,9 +291,9 @@ fn shipped_catalog_pix_prices_match_notes() {
 }
 
 #[test]
-fn shipped_catalog_counts_at_2026_12_21_match_expected_4000_and_5000() {
+fn shipped_catalog_recommends_at_every_budget() {
     let catalog = shipped();
-    let now = parse_utc_micros("2026-12-21T12:00:00-03:00").unwrap();
+    let now = observed_at(&catalog);
     let rec_count = |budget| {
         generate_at(
             &catalog,
@@ -307,33 +307,24 @@ fn shipped_catalog_counts_at_2026_12_21_match_expected_4000_and_5000() {
         .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
         .count()
     };
-    // Eram [91, 688] com as 18 ofertas da Amazon. As que entraram no lugar são do dia 22 e não contam aqui.
-    assert_eq!([400_000, 500_000].map(rec_count), [44, 304]);
-}
-
-#[test]
-fn shipped_catalog_recommends_under_2000_at_2026_12_22() {
-    let catalog = shipped();
-    let now = parse_utc_micros("2026-12-22T19:30:00-03:00").unwrap();
-    let rec_count = |budget| {
-        generate_at(
-            &catalog,
-            &MountRequest::new(budget),
-            DEFAULT_MAX_COMBOS,
-            now,
-        )
-        .unwrap()
-        .configs
-        .iter()
-        .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
-        .count()
-    };
-    // Contagens de 22/12/2026, já sem a Amazon: menos SSDs, placas-mãe e processadores com oferta para trocar entre si.
-    let budgets = [80_000, 90_000, 150_000, 200_000, 300_000, 400_000, 500_000];
-    assert_eq!(
-        budgets.map(rec_count),
-        [0, 3, 81, 318, 4_839, 25_041, 36_838]
-    );
+    // Contagens de 23/12/2026. Uma conferência de preços muda algumas; sumir metade, ou dobrar, é outra coisa: peça sem
+    // oferta, regra nova ou busca quebrada.
+    let expected = [
+        (90_000, 3),
+        (150_000, 79),
+        (200_000, 309),
+        (300_000, 4_752),
+        (400_000, 24_730),
+        (500_000, 36_821),
+    ];
+    for (budget, count) in expected {
+        let found = rec_count(budget);
+        assert!(
+            (count / 2..=count * 2).contains(&found),
+            "{budget}: {found}, perto de {count}"
+        );
+    }
+    assert_eq!(rec_count(80_000), 0);
 }
 
 /// Encaixar não basta: toda recomendação tem processador na lista da placa e cooler que cabe.

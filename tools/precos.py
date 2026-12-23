@@ -4,6 +4,11 @@
     python3 tools/precos.py listar             # o que vence e quando
     python3 tools/precos.py conferir --abrir   # abre cada anúncio e pergunta o preço
     python3 tools/precos.py conferir --todas   # inclui peças fora dos PCs recomendados
+    python3 tools/precos.py aplicar lote.json  # grava várias conferências de uma vez
+
+O lote é uma lista como [{"id": "gpu-x-kabum", "visto_em": "2026-12-23T00:02:00Z", "preco": "10x129,41", "pix": "1.099,99"}].
+"visto_em" é quando a página foi vista, e não a hora de agora: uma cópia guardada vale pela data dela. Sem "preco" e "pix",
+os valores continuam; "pix": "0" diz que a loja não mostra; "esgotado": true tira a oferta das recomendações.
 
 Preço com 30 dias não entra em recomendação. Só confirme o que você viu na página. Guia: docs/process/ATUALIZACAO_PRECOS.md.
 """
@@ -14,6 +19,7 @@ import json
 import re
 import sys
 import webbrowser
+from pathlib import Path
 
 import ofertas
 from ofertas import ROOT, brl, load, now_iso, to_cents
@@ -142,6 +148,51 @@ def command_check(args):
     print(f"\n{done} ofertas conferidas." + (" Agora siga o passo 4 de docs/process/ATUALIZACAO_PRECOS.md." if done else ""))
 
 
+def apply_entry(price, entry, now):
+    """Muda a oferta ou levanta ValueError com o motivo, sem tocar em nada."""
+    if set(entry) - {"id", "visto_em", "preco", "pix", "esgotado", "mudou_muito"}:
+        raise ValueError(f"campo desconhecido: {sorted(entry)}")
+    seen = dt.datetime.fromisoformat(entry["visto_em"].replace("Z", "+00:00"))
+    if seen.tzinfo is None or seen > now:
+        raise ValueError("a data precisa ter fuso e não pode estar no futuro")
+    if seen <= dt.datetime.fromisoformat(price["observed_at"].replace("Z", "+00:00")):
+        raise ValueError(f"o registro atual é mais novo ({price['observed_at']})")
+    if price.get("import_tax_cents") is not None or "amazon" in price["store"].lower():
+        raise ValueError("oferta importada ou da Amazon não é atualizada por aqui")
+    old, old_pix = price["price_cents"], price.get("pix_price_cents")
+    cents = parse_price(entry["preco"]) if "preco" in entry else old
+    pix = old_pix if "pix" not in entry else None if entry["pix"] == "0" else parse_price(entry["pix"])
+    if pix is not None and pix > cents:
+        raise ValueError(f"o PIX ({brl(pix)}) ficou maior que o preço normal ({brl(cents)})")
+    pairs = [(old, cents)] + ([(old_pix, pix)] if old_pix and pix else [])
+    if any(abs(new - before) > before * BIG_CHANGE for before, new in pairs) and entry.get("mudou_muito") is not True:
+        raise ValueError(f"mudou mais de {BIG_CHANGE:.0%}: confira e use \"mudou_muito\": true")
+    before = describe(price)
+    renew(price, cents, pix, not entry.get("esgotado", False), entry["visto_em"])
+    return f"{before} -> {describe(price)}" if before != describe(price) else "igual"
+
+
+def command_apply(args):
+    catalog = load(ofertas.CATALOG)
+    by_id = {price["id"]: price for price in catalog["prices"]}
+    now = dt.datetime.now(dt.timezone.utc)
+    errors, done = [], 0
+    for entry in load(args.arquivo):
+        try:
+            if entry.get("id") not in by_id:
+                raise ValueError("oferta não está no catálogo")
+            print(f"{entry['id']}: {apply_entry(by_id[entry['id']], entry, now)}")
+            catalog["updated_at"] = max(catalog["updated_at"], entry["visto_em"])
+            done += 1
+        except (KeyError, ValueError, ArithmeticError) as error:
+            errors.append(f"{entry.get('id')}: {error}")
+    if errors:
+        # Um lote com erro não grava nada: meio lote aplicado é difícil de conferir depois.
+        sys.exit("Nada foi gravado.\n" + "\n".join(errors))
+    ofertas.CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"{done} ofertas conferidas. Agora siga o passo 4 de docs/process/ATUALIZACAO_PRECOS.md.")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Confere os preços cadastrados antes que vençam.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -151,6 +202,9 @@ def main(argv=None):
     check.add_argument("--abrir", action="store_true", help="abre cada anúncio no navegador")
     check.add_argument("--peca", action="append", help="só esta peça (pode repetir)")
     check.set_defaults(run=command_check)
+    batch = commands.add_parser("aplicar", help="grava um arquivo com várias conferências")
+    batch.add_argument("arquivo", type=Path)
+    batch.set_defaults(run=command_apply)
     for command in (listing, check):
         command.add_argument("--todas", action="store_true", help="inclui ofertas fora dos PCs recomendados")
     args = parser.parse_args(argv)

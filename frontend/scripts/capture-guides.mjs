@@ -98,7 +98,7 @@ const PAIRS = [
   ['gpu-pcyes-rtx4060-8gb', 'gpu-pcyes-rx7600-8gb-edge'],
   ['gpu-msi-rtx5060-ventus-2x-oc', 'gpu-pcyes-rtx4060-8gb'],
   ['gpu-msi-rtx5060-ventus-2x-oc', 'gpu-pcyes-rx7600-8gb-edge'],
-  ['gpu-husky-alpha-rtx3060-12gb', 'gpu-pcyes-rtx4060-8gb'],
+  ['gpu-inno3d-rtx3060-twin-x2-12gb', 'gpu-pcyes-rtx4060-8gb'],
   ['gpu-pcyes-rx7600-8gb-edge', 'gpu-vinik-rx580-8gb'],
   ['cpu-amd-ryzen-3-3200g', 'cpu-intel-core-i3-12100'],
   ['cpu-amd-ryzen-5-5500', 'cpu-amd-ryzen-3-3200g'],

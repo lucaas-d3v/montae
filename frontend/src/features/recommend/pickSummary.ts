@@ -2,7 +2,7 @@ import type { BuildConfigOut, ComponentOut, ComponentType, NextUpgradeOut, PickK
 import { CATEGORY_LABELS, inSentence } from '../../lib/labels'
 import type { Slot } from '../../lib/ids'
 import { formatBRL } from '../../lib/money'
-import { biosNotice, lengthNotice, noCardNotice, pairNotice, pairingNotice, ramNotice, storageNotice } from '../../lib/notices'
+import { biosNotice, driverNotice, lengthNotice, noCardNotice, pairNotice, pairingNotice, ramNotice, storageNotice } from '../../lib/notices'
 import { comparablePriceCents, componentPrice, withOffer } from '../catalog/price'
 import { boxedCoolerName, configSlotRows } from './configHelpers'
 
@@ -191,6 +191,7 @@ export function configNotices(config: BuildConfigOut, work = false): string[] {
     config.gpu ? pairingNotice(config.gpu_outpaces_cpu, config.gpu.short_name, config.cpu.short_name, owned.has(config.gpu.id)) : null,
     pairNotice(config.ram.some((component) => component.pair_of !== null), config.ram.every((component) => owned.has(component.id))),
     config.gpu ? lengthNotice(config.gpu_length_unverified, config.gpu.short_name, config.case.short_name, owned.has(config.gpu.id)) : null,
+    config.gpu && !owned.has(config.gpu.id) ? driverNotice(config.gpu.specs['driver_support'], config.gpu.short_name) : null,
     storageNotice(storageGb(config)),
     ramNotice(newCapacityGb(config.ram, config.owned_component_ids), config.gpu !== null),
   ].filter((notice): notice is string => notice !== null)

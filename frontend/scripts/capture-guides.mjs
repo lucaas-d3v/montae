@@ -58,6 +58,7 @@ for (const budgetCents of BUDGETS_CENTS) {
       gpuLengthUnverified: config.gpu_length_unverified,
       minBios: config.cpu_support?.min_bios ?? null,
       biosUnlisted: config.cpu_support?.bios_unlisted ?? false,
+      driverSupport: config.gpu?.specs.driver_support ?? null,
       ramGb: Number(config.ram[0].specs.capacity_gb),
       storageGb: Number(config.storage[0].specs.capacity_gb),
       parts: parts.filter(Boolean).map(({ id }) => part(id)),

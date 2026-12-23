@@ -12,6 +12,7 @@
         "gpuLengthUnverified": null,
         "minBios": null,
         "biosUnlisted": true,
+        "driverSupport": null,
         "ramGb": 8,
         "storageGb": 240,
         "parts": [
@@ -102,6 +103,7 @@
         "gpuLengthUnverified": null,
         "minBios": null,
         "biosUnlisted": true,
+        "driverSupport": null,
         "ramGb": 16,
         "storageGb": 480,
         "parts": [
@@ -194,6 +196,7 @@
         },
         "minBios": null,
         "biosUnlisted": true,
+        "driverSupport": "legacy",
         "ramGb": 8,
         "storageGb": 240,
         "parts": [
@@ -297,6 +300,7 @@
         },
         "minBios": null,
         "biosUnlisted": true,
+        "driverSupport": "legacy",
         "ramGb": 16,
         "storageGb": 480,
         "parts": [
@@ -409,6 +413,7 @@
         "gpuLengthUnverified": null,
         "minBios": null,
         "biosUnlisted": true,
+        "driverSupport": null,
         "ramGb": 16,
         "storageGb": 240,
         "parts": [
@@ -521,6 +526,7 @@
         "gpuLengthUnverified": null,
         "minBios": null,
         "biosUnlisted": true,
+        "driverSupport": null,
         "ramGb": 16,
         "storageGb": 480,
         "parts": [
@@ -1134,7 +1140,8 @@
           "memory_gb": "8",
           "memory_type": "GDDR5",
           "power_draw_watts": "185",
-          "recommended_psu_watts": "500"
+          "recommended_psu_watts": "500",
+          "driver_support": "legacy"
         },
         "tier": 4,
         "basis": "Placa intermediária de 2017, com 185 W e 8 GB",

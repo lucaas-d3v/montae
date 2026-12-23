@@ -245,6 +245,7 @@ export const SPEC_LABELS: Record<string, string> = {
   write_mb_s: 'Escrita',
   power_draw_watts: 'Consumo',
   recommended_psu_watts: 'Fonte mínima recomendada',
+  driver_support: 'Driver',
   cooling_capacity_watts: 'Capacidade térmica',
   includes_psu: 'Inclui fonte',
   capacity_gb: 'Capacidade',
@@ -286,6 +287,7 @@ const SPEC_UNITS: Record<string, string> = {
 }
 
 const SPEC_VALUE_LABELS: Record<string, string> = {
+  legacy: 'só correções, sem ajustes para jogos novos',
   yes: 'Sim',
   no: 'Não',
   true: 'Sim',
@@ -315,7 +317,7 @@ export function specValue(key: string, value: string): string {
 export const SPEC_GROUPS: ReadonlyArray<{ title: string; keys: readonly string[] }> = [
   {
     title: 'Desempenho',
-    keys: ['cores', 'threads', 'base_clock_ghz', 'turbo_clock_ghz', 'cache_mb', 'read_mb_s', 'write_mb_s', 'memory_gb', 'capacity_gb'],
+    keys: ['cores', 'threads', 'base_clock_ghz', 'turbo_clock_ghz', 'cache_mb', 'read_mb_s', 'write_mb_s', 'memory_gb', 'capacity_gb', 'driver_support'],
   },
   {
     title: 'Memória e plataforma',

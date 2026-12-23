@@ -50,4 +50,4 @@ afiliado dependem de dados no catálogo e de decisão comercial. Cotação em te
 - **Domínio próprio:** depois dele, trocar `VITE_SITE_URL` e refazer `public/og.png`.
 - **Peças baratas:** o menor PC recomendado custa R$ 1.695,70, com vídeo integrado e o cooler da caixa. As ofertas importadas entram por `tools/ofertas.py`.
 - **Tamanho do catálogo:** as montagens confirmadas têm limite de 200 mil combinações, e em 22/12/2026, com R$ 15.000, são 25.632. Perto do limite, a resposta fica até 4 vezes mais lenta: aí vale descartar cedo peças dominadas (mesma função, mais caras).
-- **Medição de visitas:** pronta com o GoatCounter, sem cookie. Falta criar a conta e preencher `VITE_GOATCOUNTER`. Para saber qual divulgação funciona, use `utm_source`, `utm_medium` e `utm_campaign` nos links.
+- **Medição de visitas:** ligada em 23/12/2026 com o GoatCounter, sem cookie, em <https://lucaas-d3v.goatcounter.com>. No site estático, falta preencher `VITE_GOATCOUNTER`. Para saber qual divulgação funciona, use `utm_source`, `utm_medium` e `utm_campaign` nos links.

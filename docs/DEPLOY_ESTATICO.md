@@ -44,8 +44,8 @@ No site estático, em Environment, acrescente a variável e salve com **Save, re
 | --- | --- |
 | `VITE_SITE_URL` | `ENDERECO_DO_SITE` |
 
-Para contar visitas, crie antes um site em [goatcounter.com](https://www.goatcounter.com) e acrescente `VITE_GOATCOUNTER` com o
-código escolhido, como `montae`. É opcional: sem ela, nada é contado. O texto de `/privacidade` acompanha.
+Para contar visitas, acrescente também `VITE_GOATCOUNTER` com o valor `lucaas-d3v`, o código do Montaê no
+[GoatCounter](https://lucaas-d3v.goatcounter.com). É opcional: sem ela, nada é contado. O texto de `/privacidade` acompanha.
 
 As variáveis `VITE_` entram nos arquivos durante o build. Mudou uma, precisa de build novo.
 

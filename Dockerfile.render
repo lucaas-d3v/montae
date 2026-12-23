@@ -18,8 +18,8 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 # URL pública usada em canonical, og:image e sitemap. Vazia vale o padrão de guides/render.ts.
 ARG VITE_SITE_URL=
-# Código do site no GoatCounter. Vazia não conta visitas.
-ARG VITE_GOATCOUNTER=
+# Código do site no GoatCounter, público: aparece na página. Em uma cópia do projeto, troque pelo seu ou deixe vazio.
+ARG VITE_GOATCOUNTER=lucaas-d3v
 RUN npm run build
 
 # Debian, e não Alpine: o binário da API é ligado à glibc.

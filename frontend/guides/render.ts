@@ -21,6 +21,8 @@ export interface GuidePart {
   priceCents: number
   pixPriceCents: number | null
   store: string
+  sold_by: 'store' | 'partner' | null
+  seller: string | null
   observedAt: string
 }
 
@@ -399,7 +401,7 @@ function buildSection(page: GuidePage, apiBase: string): string {
       <h2>Por que esta</h2>
       <p>Conferimos soquete, a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga${build.gpuRecommendedPsuWatts !== null ? `, e o fabricante da placa de vídeo pede ${build.gpuRecommendedPsuWatts} W` : ''}. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral, sem pagar caro por pouco ganho. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da fonte a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>
       <h2>O que não entra nesta conta</h2>
-      <ul>${notIncluded({ storageGb: build.storageGb }).map((extra) => `
+      <ul>${notIncluded({ storageGb: build.storageGb, purchases: build.parts }).map((extra) => `
         <li><strong>${escapeHtml(extra.label)}:</strong> ${escapeHtml(extra.text)}</li>`).join('')}
       </ul>`
 }

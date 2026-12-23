@@ -132,7 +132,7 @@ validade; sem nenhuma assim, a mais barata das restantes. `price_id` identifica 
 `price_cents` (ver `docs/process/OFERTAS.md`). `origin` é `manual` (página da loja) ou `api` (API oficial de afiliados).
 Oferta da Amazon só vale com `origin: "api"`: o catálogo com preço dela digitado à mão é recusado (`docs/AFFILIATES.md`).
 `sold_by` diz quem vende: `store` (a própria loja), `partner` (vendedor parceiro dentro dela) ou `null` (a página não deixa
-claro). `store_price_id` e `store_pix_price_id` são as ofertas escolhidas com `store_sold_only`, no cartão e no PIX, ou `null`.
+claro). `seller` é o nome do vendedor parceiro, como a loja mostra; `null` nos outros casos. `store_price_id` e `store_pix_price_id` são as ofertas escolhidas com `store_sold_only`, no cartão e no PIX, ou `null`.
 
 `build_status` diz o que dá para fazer hoje com a peça, pelas mesmas regras de `/api/v1/mount/recommend`, sem limite de
 orçamento, no cartão e com qualquer vendedor. É `null` nos componentes dentro de uma montagem.

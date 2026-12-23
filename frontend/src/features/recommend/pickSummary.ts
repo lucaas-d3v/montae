@@ -1,4 +1,4 @@
-import type { BuildConfigOut, ComponentOut, ComponentType, NextUpgradeOut, PixUpgradeOut, PickKind } from '../../api/dto'
+import type { BuildConfigOut, ComponentOut, ComponentType, NextUpgradeOut, PixUpgradeOut, PickKind, PriceOut } from '../../api/dto'
 import { CATEGORY_LABELS, inSentence } from '../../lib/labels'
 import type { Slot } from '../../lib/ids'
 import { formatBRL } from '../../lib/money'
@@ -129,12 +129,19 @@ function capacity(components: readonly ComponentOut[]): string | null {
   return value ? `${value} GB` : null
 }
 
+/** A oferta de cada compra; o kit conta uma vez. `null` enquanto o catálogo não carrega ou se não falta comprar nada. */
+export function purchases(rows: readonly SheetRow[]): PriceOut[] | null {
+  const offers = rows.flatMap((row) => (notBought(row) ? [] : [row.entry?.prices.find((offer) => offer.id === row.entry?.price_id) ?? null]))
+  const known = offers.filter((offer) => offer !== null)
+  return known.length > 0 && known.length === offers.length ? known : null
+}
+
 /** Com quem a pessoa vai comprar. `null` enquanto o catálogo não carrega ou se não falta comprar nada. */
 export function sellersText(rows: readonly SheetRow[]): string | null {
-  const offers = rows.flatMap((row) => (notBought(row) ? [] : [row.entry?.prices.find((offer) => offer.id === row.entry?.price_id) ?? null]))
-  if (offers.length === 0 || offers.includes(null)) return null
-  const partners = offers.filter((offer) => offer?.sold_by === 'partner').length
-  const unknown = offers.filter((offer) => offer?.sold_by === null).length
+  const offers = purchases(rows)
+  if (offers === null) return null
+  const partners = offers.filter((offer) => offer.sold_by === 'partner').length
+  const unknown = offers.filter((offer) => offer.sold_by === null).length
   const total = offers.length
   // O kit conta uma vez: é um anúncio com várias peças.
   const things = rows.some((row) => row.kit) ? 'anúncios' : 'peças'

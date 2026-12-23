@@ -70,7 +70,10 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
 
   test('guia: abre com a CSP, os botões vão à API e os links voltam ao app', async ({ page, request }) => {
     const errors = collectPageErrors(page)
+    // Ler o guia já acorda a API, para o botão da loja não esperar.
+    const woken = page.waitForResponse(`${API_GATEWAY}/health`)
     await page.goto('/pc-ate-4000-reais')
+    expect((await woken).status()).toBe(200)
     await expect(page.getByRole('heading', { level: 1, name: /^PC até R\$ 4\.000/ })).toBeVisible()
     const stores = page.getByRole('link', { name: /^Ver na (?!ferramenta)/ })
     await expect(stores).toHaveCount(data.budgets.find((budget) => budget.budgetCents === 400_000)?.build.parts.length ?? 0)

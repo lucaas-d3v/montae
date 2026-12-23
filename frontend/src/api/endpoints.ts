@@ -15,7 +15,7 @@ export const PATHS = {
 } as const
 
 export function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
-  return request(PATHS.health, parseHealth, { signal, timeoutMs: 5_000 })
+  return request(PATHS.health, parseHealth, { signal, timeoutMs: WAKE_TIMEOUT_MS })
 }
 
 export function getCatalog(signal?: AbortSignal): Promise<CatalogResponse> {

@@ -5,7 +5,7 @@ import type { CatalogResponse } from '../src/api/dto.ts'
 import { goatcounterUrl } from '../src/lib/goatcounter.ts'
 import { readGuides } from './links.ts'
 import { loadPrerender, pageAssets } from './prerender.ts'
-import { GUIDE_INDEX, HOME, UNLISTED_PAGES, appPages, renderAppPage, renderGuide, renderGuideIndex, renderNotFound, renderRobots, renderSitemap, resolveSiteUrl, searchPages, withContent, type AppPage } from './render.ts'
+import { GUIDE_INDEX, HOME, UNLISTED_PAGES, appPages, renderAppPage, renderGuide, renderGuideIndex, renderNotFound, renderRobots, renderSitemap, renderWakeScript, resolveSiteUrl, WAKE_SCRIPT, searchPages, withContent, type AppPage } from './render.ts'
 
 const here = import.meta.dirname
 const FONT = join(here, '../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')
@@ -54,6 +54,7 @@ export function guidesPlugin(env: Record<string, string>): Plugin {
         ['404.html', renderNotFound(html, pages, { siteUrl, cssHref })],
         ['sitemap.xml', renderSitemap(pages, apps, siteUrl)],
         ['robots.txt', renderRobots(siteUrl)],
+        ...(options.apiBase ? [[WAKE_SCRIPT, renderWakeScript(options.apiBase)] as [string, string]] : []),
       ]
       for (const [fileName, source] of files) this.emitFile({ type: 'asset', fileName, source })
       index.source = await filled(html, HOME)

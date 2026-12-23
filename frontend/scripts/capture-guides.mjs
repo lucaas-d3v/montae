@@ -29,6 +29,8 @@ function part(id) {
     priceCents: offer.price_cents,
     pixPriceCents: offer.pix_price_cents,
     store: offer.store,
+    sold_by: offer.sold_by,
+    seller: offer.seller,
     observedAt: offer.last_updated_iso8601,
   }
 }

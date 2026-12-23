@@ -84,6 +84,7 @@ const PRICE_KEYS_V1: &[&str] = &[
     "observed_at",
     "origin",
     "sold_by",
+    "seller",
     "source",
     "note",
 ];
@@ -103,6 +104,7 @@ const PRICE_KEYS_V2: &[&str] = &[
     "observed_at",
     "origin",
     "sold_by",
+    "seller",
     "source",
     "note",
 ];
@@ -736,6 +738,8 @@ fn parse_price(
         Some(_) => return fail(format!("{context}.sold_by must be a string or null")),
     };
 
+    let seller = optional_string(data, "seller", context)?;
+
     let mut record = PriceRecord::new(
         component_id,
         store,
@@ -755,6 +759,7 @@ fn parse_price(
     record.note = note;
     record.origin = origin;
     record.sold_by = sold_by;
+    record.seller = seller;
     record.pix_price_cents = pix_price_cents;
     record.import_tax_cents = import_tax_cents;
     if let Err(error) = record.validate() {

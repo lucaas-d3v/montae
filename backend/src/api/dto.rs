@@ -75,6 +75,8 @@ pub struct PriceOut<'a> {
     /// Como o preço foi obtido (C-02); `null` quando o catálogo não informa.
     origin: Option<OfferOrigin>,
     sold_by: Option<SoldBy>,
+    /// Nome do vendedor parceiro; `null` quando é a própria loja ou o catálogo não informa.
+    seller: Option<&'a str>,
 }
 
 impl<'a> PriceOut<'a> {
@@ -99,6 +101,7 @@ impl<'a> PriceOut<'a> {
             note: price.note.as_deref(),
             origin: price.origin,
             sold_by: price.sold_by,
+            seller: price.seller.as_deref(),
         }
     }
 }

@@ -247,7 +247,7 @@ describe('kit na soma da bancada', () => {
     makeComponent({ id, component_type, price_cents, price_currency: price_cents === null ? null : 'BRL', price_in_stock: price_cents === null ? null : true })
   const kit = (cents: number): KitOut => ({
     id: 'kit', name: 'Kit', component_ids: ['cpu-k', 'mb-k'], risks: [], risk_summary: null, price_id: 'kit-loja',
-    prices: [{ id: 'kit-loja', component_id: 'kit', store: 'Loja', price_cents: cents, pix_price_cents: null, import_tax_cents: null, currency: 'BRL', last_updated_iso8601: '2026-12-22T00:00:00Z', freshness: 'fresh', source: 'teste', url: null, in_stock: true, note: null, origin: 'manual', sold_by: 'store' }],
+    prices: [{ id: 'kit-loja', component_id: 'kit', store: 'Loja', price_cents: cents, pix_price_cents: null, import_tax_cents: null, currency: 'BRL', last_updated_iso8601: '2026-12-22T00:00:00Z', freshness: 'fresh', source: 'teste', url: null, in_stock: true, note: null, origin: 'manual', sold_by: 'store', seller: null }],
   })
   const sum = (cpuCents: number | null, kitCents: number, owned: Slot[] = []) =>
     computeSubtotal(resolveSlots({ cpu: 'cpu-k', motherboard: 'mb-k' }, new Map([['cpu-k', part('cpu-k', 'cpu', cpuCents)], ['mb-k', part('mb-k', 'motherboard', 400)]]), owned, [kit(kitCents)]))

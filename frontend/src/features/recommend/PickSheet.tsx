@@ -11,7 +11,7 @@ import { DEFAULT_BUYING, listPath, type Buying } from '../../lib/url'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { importText, priceNotice } from '../catalog/price'
 import { psuText } from './psuReason'
-import { configNotices, configSummary, kitCategories, listText, pixTotal, sellersText, sheetRows, storageGb, wholeReais, type SheetRow } from './pickSummary'
+import { configNotices, configSummary, kitCategories, listText, pixTotal, purchases, sellersText, sheetRows, storageGb, wholeReais, type SheetRow } from './pickSummary'
 import { configComponentIds } from './configHelpers'
 import { SwapOptions } from './SwapOptions'
 import styles from './PickSheet.module.css'
@@ -248,7 +248,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
           <section className={styles.extras}>
             <Subheading>O que não entra nesta conta</Subheading>
             <ul>
-              {notIncluded({ storageGb: storageGb(config), boardOwned: config.owned_component_ids.includes(config.motherboard.id) }).map((extra) => (
+              {notIncluded({ storageGb: storageGb(config), boardOwned: config.owned_component_ids.includes(config.motherboard.id), purchases: purchases(rows) }).map((extra) => (
                 <li key={extra.label}>
                   <strong>{extra.label}:</strong> {extra.text}
                 </li>

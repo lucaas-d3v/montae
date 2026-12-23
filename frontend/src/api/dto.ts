@@ -75,6 +75,8 @@ export interface PriceOut {
   origin: OfferOrigin | null
   /** `null` quando a página não deixa claro quem vende. */
   sold_by: SoldBy | null
+  /** Nome do vendedor parceiro; `null` quando é a própria loja ou não se sabe. */
+  seller: string | null
 }
 
 /** Cooler que vem na caixa do processador, quando a página do produto diz isso. */

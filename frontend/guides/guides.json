@@ -25,6 +25,8 @@
             "priceCents": 46315,
             "pixPriceCents": 43999,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T03:39:17Z"
           },
           {
@@ -36,6 +38,8 @@
             "priceCents": 39999,
             "pixPriceCents": 33999,
             "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T21:04:00Z"
           },
           {
@@ -47,6 +51,8 @@
             "priceCents": 44147,
             "pixPriceCents": 44147,
             "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "Cavuca",
             "observedAt": "2026-12-22T03:39:18Z"
           },
           {
@@ -58,6 +64,8 @@
             "priceCents": 21499,
             "pixPriceCents": 21499,
             "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "TERABYTE",
             "observedAt": "2026-12-22T02:18:00Z"
           },
           {
@@ -69,6 +77,8 @@
             "priceCents": 6999,
             "pixPriceCents": 6299,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T06:49:00Z"
           },
           {
@@ -80,6 +90,8 @@
             "priceCents": 17777,
             "pixPriceCents": 15999,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T06:48:00Z"
           }
         ]
@@ -116,6 +128,8 @@
             "priceCents": 46315,
             "pixPriceCents": 43999,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T03:39:17Z"
           },
           {
@@ -127,6 +141,8 @@
             "priceCents": 39999,
             "pixPriceCents": 33999,
             "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T21:04:00Z"
           },
           {
@@ -138,6 +154,8 @@
             "priceCents": 81978,
             "pixPriceCents": 69681,
             "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "SGMAX TECNOLOGIA E COMERCIO",
             "observedAt": "2026-12-20T15:37:51Z"
           },
           {
@@ -149,6 +167,8 @@
             "priceCents": 50587,
             "pixPriceCents": 42999,
             "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T19:20:00Z"
           },
           {
@@ -160,6 +180,8 @@
             "priceCents": 6999,
             "pixPriceCents": 6299,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T06:49:00Z"
           },
           {
@@ -171,6 +193,8 @@
             "priceCents": 17777,
             "pixPriceCents": 15999,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T06:48:00Z"
           }
         ]
@@ -209,6 +233,8 @@
             "priceCents": 46315,
             "pixPriceCents": 43999,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T03:39:17Z"
           },
           {
@@ -220,6 +246,8 @@
             "priceCents": 39999,
             "pixPriceCents": 33999,
             "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T21:04:00Z"
           },
           {
@@ -231,6 +259,8 @@
             "priceCents": 44147,
             "pixPriceCents": 44147,
             "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "Cavuca",
             "observedAt": "2026-12-22T03:39:18Z"
           },
           {
@@ -242,6 +272,8 @@
             "priceCents": 21499,
             "pixPriceCents": 21499,
             "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "TERABYTE",
             "observedAt": "2026-12-22T02:18:00Z"
           },
           {
@@ -253,6 +285,8 @@
             "priceCents": 99999,
             "pixPriceCents": 99999,
             "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "UP DISTRIBUIDORA",
             "observedAt": "2026-12-22T03:39:20Z"
           },
           {
@@ -264,6 +298,8 @@
             "priceCents": 6999,
             "pixPriceCents": 6299,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T06:49:00Z"
           },
           {
@@ -275,6 +311,8 @@
             "priceCents": 23403,
             "pixPriceCents": 21999,
             "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "NegociuN",
             "observedAt": "2026-12-22T22:00:04Z"
           }
         ]
@@ -313,6 +351,8 @@
             "priceCents": 70587,
             "pixPriceCents": 59999,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-20T15:46:08Z"
           },
           {
@@ -324,6 +364,8 @@
             "priceCents": 39999,
             "pixPriceCents": 33999,
             "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T21:04:00Z"
           },
           {
@@ -335,6 +377,8 @@
             "priceCents": 81978,
             "pixPriceCents": 69681,
             "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "SGMAX TECNOLOGIA E COMERCIO",
             "observedAt": "2026-12-20T15:37:51Z"
           },
           {
@@ -346,6 +390,8 @@
             "priceCents": 50587,
             "pixPriceCents": 42999,
             "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T19:20:00Z"
           },
           {
@@ -357,6 +403,8 @@
             "priceCents": 99999,
             "pixPriceCents": 99999,
             "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "UP DISTRIBUIDORA",
             "observedAt": "2026-12-22T03:39:20Z"
           },
           {
@@ -368,6 +416,8 @@
             "priceCents": 2777,
             "pixPriceCents": 2499,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-20T15:47:01Z"
           },
           {
@@ -379,6 +429,8 @@
             "priceCents": 6999,
             "pixPriceCents": 6299,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T06:49:00Z"
           },
           {
@@ -390,6 +442,8 @@
             "priceCents": 23403,
             "pixPriceCents": 21999,
             "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "NegociuN",
             "observedAt": "2026-12-22T22:00:04Z"
           }
         ]
@@ -426,6 +480,8 @@
             "priceCents": 70587,
             "pixPriceCents": 59999,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-20T15:46:08Z"
           },
           {
@@ -437,6 +493,8 @@
             "priceCents": 39999,
             "pixPriceCents": 33999,
             "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T21:04:00Z"
           },
           {
@@ -448,6 +506,8 @@
             "priceCents": 81978,
             "pixPriceCents": 69681,
             "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "SGMAX TECNOLOGIA E COMERCIO",
             "observedAt": "2026-12-20T15:37:51Z"
           },
           {
@@ -459,6 +519,8 @@
             "priceCents": 21499,
             "pixPriceCents": 21499,
             "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "TERABYTE",
             "observedAt": "2026-12-22T02:18:00Z"
           },
           {
@@ -470,6 +532,8 @@
             "priceCents": 329411,
             "pixPriceCents": 279999,
             "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T20:02:00Z"
           },
           {
@@ -481,6 +545,8 @@
             "priceCents": 2777,
             "pixPriceCents": 2499,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-20T15:47:01Z"
           },
           {
@@ -492,6 +558,8 @@
             "priceCents": 6999,
             "pixPriceCents": 6299,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T06:49:00Z"
           },
           {
@@ -503,6 +571,8 @@
             "priceCents": 23403,
             "pixPriceCents": 21999,
             "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "NegociuN",
             "observedAt": "2026-12-22T22:00:04Z"
           }
         ]
@@ -539,6 +609,8 @@
             "priceCents": 70587,
             "pixPriceCents": 59999,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-20T15:46:08Z"
           },
           {
@@ -550,6 +622,8 @@
             "priceCents": 39999,
             "pixPriceCents": 33999,
             "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T21:04:00Z"
           },
           {
@@ -561,6 +635,8 @@
             "priceCents": 81978,
             "pixPriceCents": 69681,
             "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "SGMAX TECNOLOGIA E COMERCIO",
             "observedAt": "2026-12-20T15:37:51Z"
           },
           {
@@ -572,6 +648,8 @@
             "priceCents": 50587,
             "pixPriceCents": 42999,
             "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T19:20:00Z"
           },
           {
@@ -583,6 +661,8 @@
             "priceCents": 428234,
             "pixPriceCents": 363999,
             "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T07:36:00Z"
           },
           {
@@ -594,6 +674,8 @@
             "priceCents": 2777,
             "pixPriceCents": 2499,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-20T15:47:01Z"
           },
           {
@@ -605,6 +687,8 @@
             "priceCents": 6999,
             "pixPriceCents": 6299,
             "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
             "observedAt": "2026-12-22T06:49:00Z"
           },
           {
@@ -616,6 +700,8 @@
             "priceCents": 23403,
             "pixPriceCents": 21999,
             "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "NegociuN",
             "observedAt": "2026-12-22T22:00:04Z"
           }
         ]
@@ -645,6 +731,8 @@
           "priceCents": 39999,
           "pixPriceCents": 33999,
           "store": "Terabyte",
+          "sold_by": "store",
+          "seller": null,
           "observedAt": "2026-12-22T21:04:00Z",
           "memory": "DDR4",
           "minBios": null,
@@ -662,6 +750,8 @@
           "priceCents": 42221,
           "pixPriceCents": 37999,
           "store": "KaBuM!",
+          "sold_by": "store",
+          "seller": null,
           "observedAt": "2026-12-20T15:46:19Z",
           "memory": "DDR4",
           "minBios": "7C96v19",
@@ -679,6 +769,8 @@
           "priceCents": 47058,
           "pixPriceCents": 39999,
           "store": "Terabyte",
+          "sold_by": "store",
+          "seller": null,
           "observedAt": "2026-12-22T21:04:00Z",
           "memory": "DDR4",
           "minBios": null,
@@ -696,6 +788,8 @@
           "priceCents": 70209,
           "pixPriceCents": 66699,
           "store": "KaBuM!",
+          "sold_by": "store",
+          "seller": null,
           "observedAt": "2026-12-20T15:46:23Z",
           "memory": "DDR4",
           "minBios": "2423",
@@ -723,6 +817,8 @@
           "priceCents": 77777,
           "pixPriceCents": 69999,
           "store": "KaBuM!",
+          "sold_by": "store",
+          "seller": null,
           "observedAt": "2026-12-20T15:46:27Z",
           "memory": "DDR5",
           "minBios": "7E28vA0",
@@ -750,6 +846,8 @@
           "priceCents": 77777,
           "pixPriceCents": 69999,
           "store": "KaBuM!",
+          "sold_by": "store",
+          "seller": null,
           "observedAt": "2026-12-20T15:46:27Z",
           "memory": "DDR5",
           "minBios": "7E28vA6",
@@ -777,6 +875,8 @@
           "priceCents": 39999,
           "pixPriceCents": 33999,
           "store": "Terabyte",
+          "sold_by": "store",
+          "seller": null,
           "observedAt": "2026-12-22T21:04:00Z",
           "memory": "DDR4",
           "minBios": null,
@@ -794,6 +894,8 @@
           "priceCents": 47058,
           "pixPriceCents": 39999,
           "store": "Terabyte",
+          "sold_by": "store",
+          "seller": null,
           "observedAt": "2026-12-22T21:04:00Z",
           "memory": "DDR4",
           "minBios": null,
@@ -834,6 +936,8 @@
           "priceCents": 44443,
           "pixPriceCents": 39999,
           "store": "KaBuM!",
+          "sold_by": "store",
+          "seller": null,
           "observedAt": "2026-12-22T05:06:00Z",
           "memory": "DDR4",
           "minBios": null,
@@ -851,6 +955,8 @@
           "priceCents": 55554,
           "pixPriceCents": 49999,
           "store": "KaBuM!",
+          "sold_by": "store",
+          "seller": null,
           "observedAt": "2026-12-22T05:06:00Z",
           "memory": "DDR4",
           "minBios": null,
@@ -874,6 +980,8 @@
         "priceCents": 354999,
         "pixPriceCents": 344349,
         "store": "KaBuM!",
+        "sold_by": "partner",
+        "seller": "AAZ DISTRIBUIDORA DE INFORMATICA",
         "observedAt": "2026-12-20T15:46:50Z",
         "specs": {
           "interface": "PCIe 4.0 x8",
@@ -902,6 +1010,8 @@
         "priceCents": 329411,
         "pixPriceCents": 279999,
         "store": "Terabyte",
+        "sold_by": "store",
+        "seller": null,
         "observedAt": "2026-12-22T20:02:00Z",
         "specs": {
           "interface": "PCIe 4.0 x8",
@@ -932,6 +1042,8 @@
         "priceCents": 428234,
         "pixPriceCents": 363999,
         "store": "Terabyte",
+        "sold_by": "store",
+        "seller": null,
         "observedAt": "2026-12-22T07:36:00Z",
         "specs": {
           "interface": "PCIe 5.0 x8",
@@ -960,6 +1072,8 @@
         "priceCents": 354999,
         "pixPriceCents": 344349,
         "store": "KaBuM!",
+        "sold_by": "partner",
+        "seller": "AAZ DISTRIBUIDORA DE INFORMATICA",
         "observedAt": "2026-12-20T15:46:50Z",
         "specs": {
           "interface": "PCIe 4.0 x8",
@@ -990,6 +1104,8 @@
         "priceCents": 428234,
         "pixPriceCents": 363999,
         "store": "Terabyte",
+        "sold_by": "store",
+        "seller": null,
         "observedAt": "2026-12-22T07:36:00Z",
         "specs": {
           "interface": "PCIe 5.0 x8",
@@ -1018,6 +1134,8 @@
         "priceCents": 329411,
         "pixPriceCents": 279999,
         "store": "Terabyte",
+        "sold_by": "store",
+        "seller": null,
         "observedAt": "2026-12-22T20:02:00Z",
         "specs": {
           "interface": "PCIe 4.0 x8",
@@ -1048,6 +1166,8 @@
         "priceCents": 423528,
         "pixPriceCents": 359999,
         "store": "KaBuM!",
+        "sold_by": "store",
+        "seller": null,
         "observedAt": "2026-12-20T15:46:46Z",
         "specs": {
           "interface": "PCIe 4.0",
@@ -1076,6 +1196,8 @@
         "priceCents": 354999,
         "pixPriceCents": 344349,
         "store": "KaBuM!",
+        "sold_by": "partner",
+        "seller": "AAZ DISTRIBUIDORA DE INFORMATICA",
         "observedAt": "2026-12-20T15:46:50Z",
         "specs": {
           "interface": "PCIe 4.0 x8",
@@ -1106,6 +1228,8 @@
         "priceCents": 329411,
         "pixPriceCents": 279999,
         "store": "Terabyte",
+        "sold_by": "store",
+        "seller": null,
         "observedAt": "2026-12-22T20:02:00Z",
         "specs": {
           "interface": "PCIe 4.0 x8",
@@ -1134,6 +1258,8 @@
         "priceCents": 99999,
         "pixPriceCents": 99999,
         "store": "KaBuM!",
+        "sold_by": "partner",
+        "seller": "UP DISTRIBUIDORA",
         "observedAt": "2026-12-22T03:39:20Z",
         "specs": {
           "interface": "PCIe 3.0 x16",
@@ -1164,6 +1290,8 @@
         "priceCents": 46315,
         "pixPriceCents": 43999,
         "store": "KaBuM!",
+        "sold_by": "store",
+        "seller": null,
         "observedAt": "2026-12-22T03:39:17Z",
         "specs": {
           "cores": "4",
@@ -1194,6 +1322,8 @@
         "priceCents": 76469,
         "pixPriceCents": 64999,
         "store": "KaBuM!",
+        "sold_by": "store",
+        "seller": null,
         "observedAt": "2026-12-22T05:13:00Z",
         "specs": {
           "cores": "4",
@@ -1226,6 +1356,8 @@
         "priceCents": 70587,
         "pixPriceCents": 59999,
         "store": "KaBuM!",
+        "sold_by": "store",
+        "seller": null,
         "observedAt": "2026-12-20T15:46:08Z",
         "specs": {
           "cores": "6",
@@ -1256,6 +1388,8 @@
         "priceCents": 46315,
         "pixPriceCents": 43999,
         "store": "KaBuM!",
+        "sold_by": "store",
+        "seller": null,
         "observedAt": "2026-12-22T03:39:17Z",
         "specs": {
           "cores": "4",
@@ -1288,6 +1422,8 @@
         "priceCents": 70587,
         "pixPriceCents": 59999,
         "store": "KaBuM!",
+        "sold_by": "store",
+        "seller": null,
         "observedAt": "2026-12-20T15:46:08Z",
         "specs": {
           "cores": "6",
@@ -1318,6 +1454,8 @@
         "priceCents": 76469,
         "pixPriceCents": 64999,
         "store": "KaBuM!",
+        "sold_by": "store",
+        "seller": null,
         "observedAt": "2026-12-22T05:13:00Z",
         "specs": {
           "cores": "4",
@@ -1350,6 +1488,8 @@
         "priceCents": 195053,
         "pixPriceCents": 165795,
         "store": "KaBuM!",
+        "sold_by": "store",
+        "seller": null,
         "observedAt": "2026-12-20T15:46:12Z",
         "specs": {
           "cores": "6",
@@ -1380,6 +1520,8 @@
         "priceCents": 111764,
         "pixPriceCents": 94999,
         "store": "KaBuM!",
+        "sold_by": "store",
+        "seller": null,
         "observedAt": "2026-12-20T15:46:16Z",
         "specs": {
           "cores": "6",

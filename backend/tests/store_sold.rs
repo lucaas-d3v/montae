@@ -122,3 +122,17 @@ fn the_shipped_catalog_has_a_safe_build_and_it_never_costs_less() {
         }
     }
 }
+
+/// Sem o nome, o site não sabe em quantos vendedores a compra se divide.
+#[test]
+fn every_kabum_partner_offer_names_the_seller() {
+    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    for price in &catalog.prices {
+        if price.store == "KaBuM!" && price.sold_by == Some(SoldBy::Partner) {
+            assert!(price.seller.is_some(), "{}", price.id);
+        }
+    }
+    let mut own = offer("x", "loja", 100, Some(SoldBy::Store));
+    own.seller = Some("Parceiro".to_owned());
+    assert!(own.validate().unwrap_err().contains("seller"));
+}

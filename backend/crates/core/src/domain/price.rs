@@ -67,6 +67,8 @@ pub struct PriceRecord {
     pub origin: Option<OfferOrigin>,
     /// Quem vende; `None` quando a página não deixa claro, sem presumir.
     pub sold_by: Option<SoldBy>,
+    /// Nome do vendedor parceiro, como a loja mostra. Separa as compras: cada vendedor envia a sua.
+    pub seller: Option<String>,
     /// Instante de observação em UTC, calculado na construção. `None` significa não avaliável.
     observed_utc_micros: Option<i64>,
 }
@@ -102,6 +104,7 @@ impl PriceRecord {
             note: None,
             origin: None,
             sold_by: None,
+            seller: None,
             observed_utc_micros,
         }
     }
@@ -158,6 +161,14 @@ impl PriceRecord {
             && tax >= self.price_cents
         {
             return Err("import_tax_cents must be lower than price_cents".to_owned());
+        }
+        if let Some(seller) = &self.seller {
+            if is_blank(seller) {
+                return Err("price seller must be a non-empty string".to_owned());
+            }
+            if self.sold_by != Some(SoldBy::Partner) {
+                return Err("price seller is only for offers sold by a partner".to_owned());
+            }
         }
         if is_amazon(&self.store, self.url.as_deref()) && self.origin != Some(OfferOrigin::Api) {
             return Err(

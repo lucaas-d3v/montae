@@ -199,6 +199,7 @@ export function parsePrice(value: unknown, path = 'price'): PriceOut {
     note: optStr(o, 'note', path),
     origin: optOrigin(o, 'origin', path),
     sold_by: SELLERS.find((seller) => seller === o['sold_by']) ?? null,
+    seller: optStr(o, 'seller', path),
   }
 }
 

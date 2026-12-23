@@ -1,38 +1,27 @@
-import type { ComponentType } from '../../api/dto'
-import { CATEGORY_LABELS } from '../../lib/labels'
+import type { ComponentOut } from '../../api/dto'
+import { illustrationFor } from './illustration'
 import styles from './ComponentImage.module.css'
 
-const FALLBACKS: Record<ComponentType, string> = {
-  cpu: '/img/products/fallback-cpu.svg',
-  motherboard: '/img/products/fallback-motherboard.svg',
-  ram: '/img/products/fallback-ram.svg',
-  storage: '/img/products/fallback-storage.svg',
-  gpu: '/img/products/fallback-gpu.svg',
-  cooler: '/img/products/fallback-cooler.svg',
-  case: '/img/products/fallback-case.svg',
-  psu: '/img/products/fallback-psu.svg',
-  other: '/img/products/fallback-other.svg',
-}
-
 interface ComponentImageProps {
-  type: ComponentType
+  component: Pick<ComponentOut, 'component_type' | 'specs' | 'pair_of'>
   size?: number
   className?: string
 }
 
 /**
- * Ilustração por categoria. As fotos do catálogo vêm de páginas de lojas e não têm autorização de
+ * Desenho próprio do tipo de peça. As fotos do catálogo vêm de páginas de lojas e não têm autorização de
  * redistribuição comprovada (pendência B6), então `image_url` não é exibido.
  */
-export function ComponentImage({ type, size = 72, className }: ComponentImageProps) {
+export function ComponentImage({ component, size = 72, className }: ComponentImageProps) {
+  const { file, subject } = illustrationFor(component)
   return (
     <img
-      src={FALLBACKS[type]}
+      src={`/img/products/${file}.svg`}
       width={size}
       height={size}
       loading="lazy"
       decoding="async"
-      alt={`Ilustração da categoria ${CATEGORY_LABELS[type]}`}
+      alt={`Desenho genérico: ${subject}`}
       className={[styles.image, className].filter(Boolean).join(' ')}
     />
   )

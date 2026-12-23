@@ -34,6 +34,8 @@ const FIT_PARAM = 'servem'
 /** Quantas peças a lista mostra. Fica na URL para voltar de uma peça sem perder o lugar. */
 const SHOWN_PARAM = 'mostrar'
 
+let openedBefore = false
+
 /** Abas, busca, filtros e lista, com todo o estado na URL. */
 export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabel = 'Categorias de componentes', fits = null }: CatalogBrowserProps) {
   const [params, setParams] = useSearchParams()
@@ -64,8 +66,12 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
   )
   const activeCount = activeFilterCount(query)
   const ready = results.filter((component) => component.build_status === 'ready').length
-  // O HTML do build traz todas as peças. Quem já rolou por elas enquanto a API acordava não perde o lugar.
-  const [least] = useState(() => (import.meta.env.SSR || (entryTitle() !== null && window.scrollY > window.innerHeight) ? data.components.length : PAGE_STEP))
+  // O HTML do build traz todas as peças. Quem já rolou por elas enquanto a API acordava não perde o lugar. Só vale na
+  // chegada: quem volta de uma peça ainda pode estar com a rolagem da outra página.
+  const [least] = useState(() => (import.meta.env.SSR || (!openedBefore && entryTitle() !== null && window.scrollY > window.innerHeight) ? data.components.length : PAGE_STEP))
+  useEffect(() => {
+    openedBefore = true
+  }, [])
   const shown = Math.max(least, readInt(params, SHOWN_PARAM) ?? PAGE_STEP)
 
   // O botão some quando a lista acaba; o foco segue para a primeira peça nova em vez de se perder.

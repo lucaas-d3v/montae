@@ -281,8 +281,8 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
             </span>
           </div>
           <p className={styles.next}>
-            {/* Página estática, fora do React Router. */}
-            As peças chegaram? <a href="/como-montar-pc">Veja como montar o PC</a>
+            {/* Páginas estáticas, fora do React Router. */}
+            Em dúvida? <a href="/pc-pronto-ou-montar">Compare com PC pronto</a>. As peças chegaram? <a href="/como-montar-pc">Veja como montar o PC</a>.
           </p>
           <p className={styles.fine}>
             {seenAt ? `Preços vistos nas lojas em ${formatDateBR(seenAt)}. Podem ter mudado, sujeitos à disponibilidade de estoque. ` : ''}

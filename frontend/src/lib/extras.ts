@@ -9,23 +9,27 @@ export interface Purchase {
 
 const LIST = new Intl.ListFormat('pt-BR', { type: 'conjunction' })
 
+/** Quantos vendedores diferentes, e se há algum que a página não identifica. */
+export function countSellers(purchases: readonly Purchase[]): { count: number; exact: boolean } {
+  const known = purchases.filter(({ sold_by, seller }) => sold_by === 'store' || (sold_by === 'partner' && seller !== null))
+  return { count: new Set(known.map(({ store, sold_by, seller }) => `${store}|${sold_by === 'store' ? '' : seller}`)).size, exact: known.length === purchases.length }
+}
+
 /** Em quantos vendedores a compra se divide. O valor do frete depende do CEP e não é estimado. */
 export function shippingText(purchases: readonly Purchase[] | null): string {
   if (purchases === null || purchases.length === 0) return 'cada loja cobra o seu.'
   const stores = new Set<string>()
   const partners = new Map<string, Set<string>>()
-  let unknown = false
+  const { count: total, exact } = countSellers(purchases)
   for (const { store, sold_by, seller } of purchases) {
     if (sold_by === 'store') stores.add(store)
     else if (sold_by === 'partner' && seller) partners.set(store, (partners.get(store) ?? new Set()).add(seller))
-    else unknown = true
   }
   const inside = [...partners].map(([store, sellers]) => `dentro da ${store}, ${LIST.format(sellers)}`)
-  const total = stores.size + [...partners.values()].reduce((sum, sellers) => sum + sellers.size, 0)
   if (total === 0) return 'cada vendedor cobra o seu.'
-  if (total === 1 && !unknown) return purchases.length === 1 ? 'o vendedor cobra à parte.' : 'tudo sai do mesmo vendedor, que cobra à parte.'
+  if (total === 1 && exact) return purchases.length === 1 ? 'o vendedor cobra à parte.' : 'tudo sai do mesmo vendedor, que cobra à parte.'
   const names = [LIST.format(stores), ...inside].filter(Boolean).join('; ')
-  return `a compra se divide em ${unknown ? 'pelo menos ' : ''}${total} ${total === 1 ? 'vendedor' : 'vendedores'} (${names}). O frete costuma vir separado: some o de todos antes de pagar.`
+  return `a compra se divide em ${exact ? '' : 'pelo menos '}${total} ${total === 1 ? 'vendedor' : 'vendedores'} (${names}). O frete costuma vir separado: some o de todos antes de pagar.`
 }
 
 export interface Extra {

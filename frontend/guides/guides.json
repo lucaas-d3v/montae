@@ -1545,6 +1545,281 @@
       }
     ]
   ],
+  "readyMade": [
+    {
+      "name": "PC Gamer KaBuM! Ryzen 3 3200G, 8 GB, SSD 240 GB",
+      "url": "https://www.kabum.com.br/produto/1077068/pc-gamer-kabum-amd-ryzen-3-3200g-8gb-ddr4-ssd-240gb",
+      "pix_cents": 199999,
+      "card_cents": 222220,
+      "cpu": "Ryzen 3 3200G",
+      "gpu": null,
+      "motherboard": "MSI A520M-A PRO",
+      "ram": "Husky Impulse 8 GB DDR4 3200",
+      "storage": "SSD Rise Mode 240 GB",
+      "psu": "Husky Flow 550 W",
+      "store": "KaBuM!",
+      "observed_at": "2026-12-23T03:15:00Z",
+      "parts": {
+        "safe": true,
+        "ids": [
+          "cpu-amd-ryzen-3-3200g",
+          "mb-pcyes-b450-pcyb450-rz564",
+          "ram-spectrum-blitz-st-rm-bz8g32c16wd4",
+          "ssd-spectrum-warp-240g",
+          "case-squad-vault-sgno100",
+          "psu-squad-anchor-sfn400"
+        ],
+        "pix_cents": 165294,
+        "cpu": "Ryzen 3 3200G",
+        "gpu": null,
+        "motherboard": "PCYes B450",
+        "ram": "Spectrum Blitz 8 GB DDR4 3200",
+        "storage": "SSD Spectrum Warp 240 GB",
+        "psu": "Squad Anchor 400 W",
+        "risk": null,
+        "observed_at": "2026-12-22T03:39:17Z",
+        "offers": [
+          {
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "PC Gamer KaBuM! Core i3-12100, 8 GB, SSD 512 GB",
+      "url": "https://www.kabum.com.br/produto/1077293/pc-gamer-kabum-intel-core-i3-12100-8gb-ddr4-ssd-512gb",
+      "pix_cents": 285599,
+      "card_cents": 317330,
+      "cpu": "Core i3-12100",
+      "gpu": null,
+      "motherboard": "Husky Nexus H610",
+      "ram": "Husky Impulse 8 GB DDR4 3200",
+      "storage": "SSD Husky 512 GB",
+      "psu": "Husky Flow 550 W",
+      "store": "KaBuM!",
+      "observed_at": "2026-12-23T03:15:00Z",
+      "parts": {
+        "safe": true,
+        "ids": [
+          "cpu-intel-core-i3-12100",
+          "mb-husky-nexus-h610",
+          "ram-spectrum-blitz-st-rm-bz8g32c16wd4",
+          "ssd-hawking-hkpsa-480",
+          "case-squad-vault-sgno100",
+          "psu-squad-anchor-sfn400"
+        ],
+        "pix_cents": 215294,
+        "cpu": "Core i3-12100",
+        "gpu": null,
+        "motherboard": "Husky Nexus H610",
+        "ram": "Spectrum Blitz 8 GB DDR4 3200",
+        "storage": "SSD Hawking 480 GB",
+        "psu": "Squad Anchor 400 W",
+        "risk": null,
+        "observed_at": "2026-12-22T05:06:00Z",
+        "offers": [
+          {
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "PC Gamer KaBuM! Ryzen 5 5500F, RX 580, 16 GB, SSD 512 GB",
+      "url": "https://www.kabum.com.br/produto/1076991/pc-gamer-kabum-5500f-radeon-rx-580-16gb-ddr4-ssd-512gb",
+      "pix_cents": 408899,
+      "card_cents": 454330,
+      "cpu": "Ryzen 5 5500F",
+      "gpu": "Husky Alpha RX 580 8 GB",
+      "motherboard": "MSI A520M-A PRO",
+      "ram": "2x Husky Impulse 8 GB DDR4 3200",
+      "storage": "SSD Husky 512 GB",
+      "psu": "Husky Flow 550 W",
+      "store": "KaBuM!",
+      "observed_at": "2026-12-23T03:15:00Z",
+      "parts": {
+        "safe": true,
+        "ids": [
+          "cpu-amd-ryzen-5-5500",
+          "mb-pcyes-b450-pcyb450-rz564",
+          "ram-synex-sx-fr4r-16-3200-bk-c22",
+          "ssd-hawking-hkpsa-480",
+          "gpu-husky-alpha-rx580-8gb",
+          "cooler-brazilpc-cl-823",
+          "case-squad-vault-sgno100",
+          "psu-gamemax-gs600"
+        ],
+        "pix_cents": 356792,
+        "cpu": "Ryzen 5 5500",
+        "gpu": "RX 580 8 GB",
+        "motherboard": "PCYes B450",
+        "ram": "Synex Frame RGB 16 GB DDR4 3200",
+        "storage": "SSD Hawking 480 GB",
+        "psu": "Gamemax GS600 600 W",
+        "risk": null,
+        "observed_at": "2026-12-20T15:46:08Z",
+        "offers": [
+          {
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "PC Gamer KaBuM! Core i5-3470, RX 580, 8 GB, SSD 240 GB",
+      "url": "https://www.kabum.com.br/produto/1077265/pc-gamer-kabum-intel-core-i5-3470-rx580-8gb-ddr3-ssd-240gb",
+      "pix_cents": 203599,
+      "card_cents": 226220,
+      "cpu": "Core i5-3470, de 2012",
+      "gpu": "Husky Alpha RX 580 8 GB",
+      "motherboard": "Hayom H61 PLM2300",
+      "ram": "SQUAD Pace 8 GB DDR3 1600",
+      "storage": "SSD Rise Mode 240 GB",
+      "psu": "Husky Flow 550 W",
+      "store": "KaBuM!",
+      "observed_at": "2026-12-23T03:15:00Z",
+      "parts": {
+        "safe": false,
+        "ids": [
+          "cpu-intel-core-i5-3470",
+          "mb-h61-kit-ninja-place",
+          "ram-ddr3-8gb-kit-ninja-place",
+          "ssd-spectrum-warp-240g",
+          "gpu-vinik-rx580-8gb",
+          "cooler-universal-kit-ninja-place",
+          "case-squad-vault-sgno100",
+          "psu-gamemax-gs600"
+        ],
+        "pix_cents": 185915,
+        "cpu": "Core i5-3470",
+        "gpu": "Vinik RX 580 8 GB",
+        "motherboard": "Placa H61 DDR3",
+        "ram": "8 GB DDR3",
+        "storage": "SSD Spectrum Warp 240 GB",
+        "psu": "Gamemax GS600 600 W",
+        "risk": "peças de 2012, sem Windows 11, medidas não informadas e vendedor nota 2,7",
+        "observed_at": "2026-12-22T03:39:20Z",
+        "offers": [
+          {
+            "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "UP DISTRIBUIDORA"
+          },
+          {
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null
+          },
+          {
+            "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "NINJA PLACE"
+          }
+        ]
+      }
+    }
+  ],
   "parts": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",

@@ -202,7 +202,7 @@ test.describe('Montagem por orçamento', () => {
 
   test('no modo seguro, só entra o que a própria loja vende, e a lista guarda a escolha', async ({ page, request }) => {
     await page.goto('/montar/orcamento?orcamento=300000&opcao=cheapest')
-    await expect(sheet(page).getByText(/por parceiros dentro da loja/)).toBeVisible()
+    await expect(sheet(page).getByText(/por (um parceiro|parceiros) dentro da loja/)).toBeVisible()
     await page.getByRole('radio', { name: /^Seguro/ }).check()
     await expect(page).toHaveURL(/modo=seguro/)
     await page.getByRole('tab', { name: /Mais em conta/ }).click()

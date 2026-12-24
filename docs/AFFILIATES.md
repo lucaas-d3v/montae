@@ -125,4 +125,6 @@ conferir. O destaque não muda a peça escolhida, e a página de afiliados diz p
   parâmetro da URL. Preço da Amazon só com a API deles.
 - **Shopee:** formato `an_redir` do guia oficial. O guia só mostra página de produto como destino: confira no painel se o clique em
   uma busca foi contado antes de contar com essa comissão.
+- **AliExpress:** pela Awin (anunciante 125862), desligado. Quando a Awin mostrar o programa como ativo, confira nos termos se link
+  de busca vale, troque `ALIEXPRESS_APPROVED` para `true` e publique. O aviso de imposto e prazo aparece junto.
 - **Mercado Livre:** fora. Link de busca não rende comissão, e o programa não deixa montar nem editar o link à mão.

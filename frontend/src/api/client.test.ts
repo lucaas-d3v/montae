@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import errorNotFound from '../test/fixtures/error-not-found.json'
 import errorValidation from '../test/fixtures/error-validation.json'
 import { jsonResponse } from '../test/helpers'
-import { buildUrl, request } from './client'
+import { buildUrl, request, retryPolicy } from './client'
 import { getCatalog, postRecommend, recommendKey } from './endpoints'
 import { ApiError, type ApiFailure } from './errors'
 import { parseHealth } from './guards'
@@ -34,6 +34,52 @@ describe('buildUrl', () => {
   it('monta caminho e query, omitindo indefinidos', () => {
     expect(buildUrl('/health')).toBe('/health')
     expect(buildUrl('/x', { a: 1, b: undefined, c: 'd e' })).toBe('/x?a=1&c=d+e')
+  })
+})
+
+describe('novas tentativas', () => {
+  const failing = (times: number, failure: () => Response | never) => {
+    let calls = 0
+    return vi.fn(async () => (++calls <= times ? failure() : jsonResponse({ status: 'ok' })))
+  }
+  const dropped = (): never => { throw new TypeError('failed to fetch') }
+
+  it('conexão que cai ou servidor trocando de versão não chegam à tela', async () => {
+    retryPolicy.delaysMs = [0, 0]
+    for (const failure of [dropped, () => new Response('Bad Gateway', { status: 502 })]) {
+      const fetch = failing(2, failure)
+      vi.stubGlobal('fetch', fetch)
+      await expect(request('/health', parseHealth)).resolves.toEqual({ status: 'ok' })
+      expect(fetch).toHaveBeenCalledTimes(3)
+    }
+  })
+
+  it('desiste depois da última e mostra o erro', async () => {
+    retryPolicy.delaysMs = [0, 0]
+    const fetch = failing(9, dropped)
+    vi.stubGlobal('fetch', fetch)
+    expect(await failureOf(request('/health', parseHealth))).toEqual({ kind: 'network' })
+    expect(fetch).toHaveBeenCalledTimes(3)
+  })
+
+  it('erro que a própria API explicou não se repete', async () => {
+    retryPolicy.delaysMs = [0, 0]
+    const fetch = vi.fn(async () => jsonResponse(errorValidation, 422))
+    vi.stubGlobal('fetch', fetch)
+    expect(await failureOf(request('/x', parseHealth))).toMatchObject({ kind: 'http', status: 422 })
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('quem saiu da página não espera a próxima tentativa', async () => {
+    retryPolicy.delaysMs = [60_000]
+    const fetch = failing(9, dropped)
+    vi.stubGlobal('fetch', fetch)
+    const controller = new AbortController()
+    const pending = failureOf(request('/health', parseHealth, { signal: controller.signal }))
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+    controller.abort()
+    expect(await pending).toEqual({ kind: 'aborted' })
+    expect(fetch).toHaveBeenCalledTimes(1)
   })
 })
 

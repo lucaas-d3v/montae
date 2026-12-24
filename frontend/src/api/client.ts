@@ -52,11 +52,47 @@ function composeSignal(signal: AbortSignal | undefined, timeoutMs: number) {
   }
 }
 
+/** Esperas entre as tentativas. Toda chamada da API só lê ou calcula: repetir não muda nada no servidor. */
+export const retryPolicy = { delaysMs: [1_000, 3_000] as readonly number[] }
+
+/** Conexão que caiu ou servidor trocando de versão: passa em segundos. Resposta da própria API não se repete. */
+function isTransient(failure: ApiFailure): boolean {
+  if (failure.kind === 'network') return navigator.onLine !== false
+  return failure.kind === 'http' && failure.errorCode === null && [502, 503, 504].includes(failure.status)
+}
+
+/** Espera sem prender quem já desistiu da consulta. */
+function pause(ms: number, signal: AbortSignal | undefined): Promise<void> {
+  if (signal?.aborted) return Promise.resolve()
+  return new Promise((resolve) => {
+    const finish = () => {
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', finish)
+      resolve()
+    }
+    const timer = setTimeout(finish, ms)
+    signal?.addEventListener('abort', finish, { once: true })
+  })
+}
+
 /**
  * Executa uma requisição, valida a resposta com `parse` e normaliza toda falha em `ApiError`.
- * Nunca lança outra coisa.
+ * Nunca lança outra coisa. Falha passageira é tentada de novo antes de chegar à tela.
  */
 export async function request<T>(path: string, parse: (value: unknown) => T, options: RequestOptions = {}): Promise<T> {
+  for (const delay of retryPolicy.delaysMs) {
+    try {
+      return await requestOnce(path, parse, options)
+    } catch (error) {
+      if (!(error instanceof ApiError) || !isTransient(error.failure)) throw error
+      await pause(delay, options.signal)
+      if (options.signal?.aborted) throw new ApiError({ kind: 'aborted' })
+    }
+  }
+  return requestOnce(path, parse, options)
+}
+
+async function requestOnce<T>(path: string, parse: (value: unknown) => T, options: RequestOptions): Promise<T> {
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
   const composed = composeSignal(options.signal, timeoutMs)
   const url = buildUrl(path, options.query)

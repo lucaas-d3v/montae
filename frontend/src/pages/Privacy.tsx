@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ContactLink } from '../components/ContactLink'
 import { COUNTS_VISITS } from '../lib/analytics'
-import { searchStores } from '../lib/storeSearch'
+import { searchStores, storeNames } from '../lib/storeSearch'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 /** Descreve o que o código faz hoje. Ao incluir analytics, contas ou banco de dados, esta página muda junto. */
@@ -33,7 +33,7 @@ export function Component() {
 
         <h2 id="lojas">Quando você vai para uma loja</h2>
         <p>Os links "visto na" e "Ver na loja", ao lado do preço, passam por um redirecionamento próprio (<code>/r/</code>) antes de abrir a loja registrada no catálogo. Nessa etapa fazemos apenas uma contagem anônima de cliques (identificador da oferta, componente, loja, se o destino é link direto ou de afiliado e data/hora em UTC), sem guardar IP, navegador, origem da visita, cookie nem qualquer dado pessoal.</p>
-        {searchStores().length > 0 ? <p>Os botões de busca abrem direto a {searchStores().map(({ name }) => name).join(' ou a ')}, com o código de afiliado do Montaê e o nome da peça. Eles não passam pelo nosso servidor.</p> : null}
+        {searchStores().length > 0 ? <p>Os botões de busca abrem direto a {storeNames(searchStores(), 'disjunction')}, com o código de afiliado do Montaê e o nome da peça. Eles não passam pelo nosso servidor.</p> : null}
         <p>Depois do redirecionamento você entra no site de terceiros, que tem a própria política e pode usar cookies. Em um link de afiliado, a loja ou a rede de afiliados identifica que a visita veio do Montaê. Podemos receber relatórios de cliques e vendas, sem o seu nome nem os dados do pagamento. Veja o <Link to="/afiliados">aviso de afiliados</Link>.</p>
 
         <h2 id="email">Se você escrever para nós</h2>

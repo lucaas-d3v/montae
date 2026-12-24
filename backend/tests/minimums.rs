@@ -35,6 +35,11 @@ fn gpu_level(candidate: &Candidate<'_>) -> u8 {
     gpu.map_or(0, |gpu| gpu.performance_tier.unwrap())
 }
 
+/// Mais de quatro níveis acima do processador (`docs/DESEMPENHO.md`).
+fn gpu_outpaces(candidate: &Candidate<'_>) -> bool {
+    gpu_level(candidate) > candidate.selection.cpu.performance_tier.unwrap() + 4
+}
+
 /// As montagens recomendadas, da mais barata para a mais cara. Das que só diferem em placa-mãe, cooler, gabinete ou
 /// fonte fica a mais barata: a nota é a mesma, então nenhuma das outras seria escolhida.
 fn affordable<'a>(catalog: &'a Catalog, request: &MountRequest, at: i64) -> Vec<Candidate<'a>> {
@@ -102,9 +107,16 @@ fn highlights_have_enough_storage_and_memory_in_every_budget() {
                         if usage == Usage::Games && gpu_level(pc) > 0 {
                             with_card += 1;
                             assert!(ssd(pc) >= 240, "{context}");
-                            // Placa atual engasga com 8 GB de RAM.
+                            // Placa atual engasga com 8 GB de RAM: só fica quem não alcança uma igual com 16 GB.
+                            let same_card_with_16 = options.iter().any(|c| {
+                                gpu_level(c) >= gpu_level(pc)
+                                    && gigabytes(c.selection.ram) >= 16
+                                    && !gpu_outpaces(c)
+                            });
                             assert!(
-                                gpu_level(pc) < 7 || gigabytes(pc.selection.ram) >= 16,
+                                gpu_level(pc) < 7
+                                    || gigabytes(pc.selection.ram) >= 16
+                                    || !same_card_with_16,
                                 "{context}"
                             );
                         }

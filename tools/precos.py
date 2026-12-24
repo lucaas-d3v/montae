@@ -8,7 +8,8 @@
 
 O lote é uma lista como [{"id": "gpu-x-kabum", "visto_em": "2026-12-23T00:02:00Z", "preco": "10x129,41", "pix": "1.099,99"}].
 "visto_em" é quando a página foi vista, e não a hora de agora: uma cópia guardada vale pela data dela. Sem "preco" e "pix",
-os valores continuam; "pix": "0" diz que a loja não mostra; "esgotado": true tira a oferta das recomendações.
+os valores continuam; "pix": "0" diz que a loja não mostra; "esgotado": true tira a oferta das recomendações. "vendedor" só
+aparece quando mudou, e vazio quer dizer a própria loja. `tools/kabum.py` monta o lote da KaBuM! sozinho.
 
 Preço com 30 dias não entra em recomendação. Só confirme o que você viu na página. Guia: docs/process/ATUALIZACAO_PRECOS.md.
 """
@@ -78,6 +79,19 @@ def renew(price, cents, pix_cents, in_stock, observed_at):
         price["pix_price_cents"] = pix_cents
     if changed:
         price["note"] = rewrite_note(price.get("note", ""), pix_cents)
+
+
+def change_seller(price, seller):
+    """Vazio quer dizer a própria loja."""
+    kept = [part.strip().rstrip(".") for part in price.get("note", "").split("; ") if not re.search(r"vendedor no marketplace|vendido por", part, re.I)]
+    who = f"vendedor no marketplace: {seller}" if seller else f"vendido por {price['store']}"
+    price["note"] = "; ".join([part for part in kept if part] + [who]) + "."
+    price["sold_by"] = "partner" if seller else "store"
+    price["source"] = f"{price['store']} - página do produto (" + ("marketplace; " if seller else "") + "preço regular exibido)"
+    if seller:
+        price["seller"] = seller
+    else:
+        price.pop("seller", None)
 
 
 def ask_price(price):
@@ -150,7 +164,7 @@ def command_check(args):
 
 def apply_entry(price, entry, now):
     """Muda a oferta ou levanta ValueError com o motivo, sem tocar em nada."""
-    if set(entry) - {"id", "visto_em", "preco", "pix", "esgotado", "mudou_muito"}:
+    if set(entry) - {"id", "visto_em", "preco", "pix", "esgotado", "mudou_muito", "vendedor"}:
         raise ValueError(f"campo desconhecido: {sorted(entry)}")
     seen = dt.datetime.fromisoformat(entry["visto_em"].replace("Z", "+00:00"))
     if seen.tzinfo is None or seen > now:
@@ -169,6 +183,8 @@ def apply_entry(price, entry, now):
         raise ValueError(f"mudou mais de {BIG_CHANGE:.0%}: confira e use \"mudou_muito\": true")
     before = describe(price)
     renew(price, cents, pix, not entry.get("esgotado", False), entry["visto_em"])
+    if "vendedor" in entry:
+        change_seller(price, entry["vendedor"])
     return f"{before} -> {describe(price)}" if before != describe(price) else "igual"
 
 

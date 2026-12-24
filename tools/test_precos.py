@@ -95,14 +95,14 @@ class Precos(unittest.TestCase):
 
     def test_a_batch_keeps_the_date_each_page_was_seen(self):
         price = self.price()
-        seen = (precos.expires(price) - precos.MAX_AGE + precos.dt.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        seen = (precos.expires(price) - precos.MAX_AGE + precos.dt.timedelta(seconds=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
         self.apply({"id": price["id"], "visto_em": seen, "preco": "10x330,00", "pix": "2.900,00"})
         self.assertEqual((self.price()["observed_at"], self.price()["price_cents"], self.price()["pix_price_cents"]), (seen, 330000, 290000))
 
     def test_a_batch_with_any_mistake_writes_nothing(self):
         price = self.price()
         before = self.catalog.read_text()
-        newer = (precos.expires(price) - precos.MAX_AGE + precos.dt.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        newer = (precos.expires(price) - precos.MAX_AGE + precos.dt.timedelta(seconds=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
         good = {"id": price["id"], "visto_em": newer}
         for bad in (
             {"id": "nao-existe", "visto_em": newer},

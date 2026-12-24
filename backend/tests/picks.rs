@@ -10,6 +10,7 @@ use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::clock::Clock;
 use montador_backend::config::default_catalog_path;
+use montador_backend::domain::component::Component;
 use montador_backend::domain::enums::{CompatStatus, ComponentType, RecommendationStatus, Usage};
 use montador_backend::domain::mount::MountRequest;
 use montador_backend::domain::price::parse_utc_micros;
@@ -393,15 +394,29 @@ fn every_option_is_useful_and_the_cheapest_pc_is_never_hidden() {
                     let saves = |c: &Candidate<'_>| {
                         c.total_cents.unwrap() * 10 <= best.total_cents.unwrap() * 9
                     };
-                    // O mínimo de SSD (`tests/minimums.rs`) já tira estas dos destaques.
-                    let ssd = |c: &Candidate<'_>| {
-                        c.selection
-                            .storage
-                            .specs
+                    // Os mínimos de SSD e de memória (`tests/minimums.rs`) já tiram estas dos destaques.
+                    let gigabytes = |part: &Component| {
+                        part.specs
                             .get("capacity_gb")
                             .unwrap()
                             .parse::<u32>()
                             .unwrap()
+                    };
+                    let ssd = |c: &Candidate<'_>| gigabytes(c.selection.storage);
+                    let little_ram = |c: &Candidate<'_>| gigabytes(c.selection.ram) < 16;
+                    let level =
+                        |c: &Candidate<'_>| c.selection.gpu.and_then(|g| g.performance_tier);
+                    let with_16 = fits
+                        .iter()
+                        .filter(|c| !little_ram(c) && !outpaced(c))
+                        .map(|c| level(c))
+                        .max()
+                        .flatten();
+                    let starved = |c: &Candidate<'_>| {
+                        usage == Usage::Games
+                            && little_ram(c)
+                            && level(c) > Some(6)
+                            && level(c) <= with_16
                     };
                     let first_roomy = fits.iter().position(|c| ssd(c) >= 240 && !outpaced(c));
                     let too_small = |index: usize, c: &Candidate<'_>| {
@@ -411,7 +426,7 @@ fn every_option_is_useful_and_the_cheapest_pc_is_never_hidden() {
                     let mut others = fits
                         .iter()
                         .enumerate()
-                        .filter(|(index, c)| !too_small(*index, c))
+                        .filter(|(index, c)| !too_small(*index, c) && !starved(c))
                         .map(|(_, c)| c)
                         .filter(|c| !outpaced(c) && saves(c) && points(c) < points(best))
                         .filter(|c| useful(c));

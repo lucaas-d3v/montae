@@ -2,9 +2,10 @@
 
 **Responsável: a definir.** O catálogo não se atualiza sozinho. Sem essa rotina, o site para de recomendar.
 
-| Item | Situação em 22/12/2026 |
+| Item | Situação em 24/12/2026 |
 | --- | --- |
-| Preços da KaBuM! (61) e da Terabyte (12) | Observados de 20 a 22/12/2026; os primeiros ganham aviso em 27/12/2026 e **vencem em 19/01/2027** |
+| Preços da KaBuM! (59) | 58 lidos em 24/12/2026 com `tools/kabum.py` |
+| Preços da Terabyte (13) | Vistos à mão até 22/12/2026. A loja bloqueia robôs: só dá para conferir abrindo a página |
 | Fonte autorizada de preços | Decisão pendente (`docs/ROADMAP.md`, seção 12) |
 | Janela de validade | Até 7 dias sem aviso; de 8 a 30 dias recomendável com aviso; acima de 30 dias não recomenda |
 
@@ -13,6 +14,18 @@
 Pelo menos a cada 7 dias enquanto o site estiver no ar. Em 7 dias, de 25/10 a 01/11/2026, 5 de 24 ofertas da KaBuM!
 esgotaram, entre elas a única placa de vídeo e o único gabinete com preço, e 10 de 24 mudaram de preço, com variação de
 até 23%. **Olhar só o vencimento em 30 dias não basta.**
+
+## KaBuM!, sem abrir página por página
+
+```bash
+python3 tools/kabum.py lote.json --todas --prontos   # lê as páginas, uma a cada 3 segundos
+python3 tools/precos.py aplicar lote.json            # grava
+```
+
+O `robots.txt` da KaBuM! libera as páginas de produto. O programa se identifica e para na primeira recusa: se a loja
+bloquear, não insista. O que ele não entende sai em "Para uma pessoa olhar": produto trocado, mudança acima de 30% e link de
+um vendedor específico. Depois de conferir na loja uma mudança grande, rode de novo com `--aceitar ID`.
+Siga para o passo 5 abaixo. O resto do passo a passo é para as outras lojas e para o que sobrou.
 
 ## Passo a passo
 
@@ -26,7 +39,7 @@ até 23%. **Olhar só o vencimento em 30 dias não basta.**
    Quem confere várias páginas de uma vez, ou lê uma cópia guardada delas, grava com `python3 tools/precos.py aplicar lote.json`:
    cada oferta leva a data em que a página foi vista, e o lote é recusado se alguma for mais velha que o registro.
 2. Confira se a página ainda é **do mesmo produto**. URL antiga pode apontar para outro item. Se não for, pule.
-3. Se o vendedor mudou, corrija `note` e `sold_by` da oferta em `data/catalog.json`: a ferramenta mantém os anteriores.
+3. Se o vendedor mudou, ponha `"vendedor": "Nome"` no lote (vazio quer dizer a própria loja) ou corrija `note` e `sold_by` da oferta em `data/catalog.json`: a conferência página a página mantém os anteriores.
    `sold_by` é `store` quando a própria loja vende, `partner` quando é um parceiro dentro dela. Sem certeza, deixe sem.
 4. Abra os PCs prontos de `data/pc-pronto.json`, corrija os preços e a data `observed_at`, e tire os que esgotaram.
 5. Em `frontend/`, rode `bash scripts/capture-guides.sh` e `bash scripts/capture-fixtures.sh`.

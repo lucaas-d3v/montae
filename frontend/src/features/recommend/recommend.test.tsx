@@ -102,7 +102,8 @@ describe('peças já tenho no resultado', () => {
     const sold = (...sellers: ('store' | 'partner' | null)[]) =>
       rows.filter((row) => row.entry).slice(0, sellers.length).map((row, index) => ({ ...row, entry: { ...row.entry!, prices: row.entry!.prices.map((price) => ({ ...price, sold_by: sellers[index] ?? null })) } }))
     expect(sellersText(sold('store', 'store'))).toBe('Todas as peças são vendidas pela própria loja.')
-    expect(sellersText(sold('store', 'partner', null))).toBe('1 de 3 peças são vendidas por parceiros dentro da loja: olhe a avaliação do vendedor antes de pagar. Em 1 de 3, não deu para saber quem vende.')
+    expect(sellersText(sold('store', 'partner', null))).toBe('1 de 3 peças é vendida por um parceiro dentro da loja: olhe a avaliação do vendedor antes de pagar. Em 1 de 3, não deu para saber quem vende.')
+    expect(sellersText(sold('store', 'partner', 'partner'))).toContain('2 de 3 peças são vendidas por parceiros dentro da loja')
     expect(sellersText([])).toBeNull()
   })
 

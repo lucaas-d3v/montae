@@ -153,7 +153,7 @@ export function sellersText(rows: readonly SheetRow[]): string | null {
   const all = things === 'peças' ? 'Todas as peças são vendidas' : 'Todos os anúncios são vendidos'
   if (partners + unknown === 0) return total === 1 ? 'Tudo é vendido pela própria loja.' : `${all} pela própria loja.`
   return [
-    partners > 0 ? `${partners} de ${total} ${things} ${things === 'peças' ? 'são vendidas' : 'são vendidos'} por parceiros dentro da loja: olhe a avaliação do vendedor antes de pagar.` : null,
+    partners > 0 ? `${partners} de ${total} ${things} ${partners === 1 ? (things === 'peças' ? 'é vendida por um parceiro' : 'é vendido por um parceiro') : `${things === 'peças' ? 'são vendidas' : 'são vendidos'} por parceiros`} dentro da loja: olhe a avaliação do vendedor antes de pagar.` : null,
     unknown > 0 ? `Em ${unknown} de ${total}, não deu para saber quem vende.` : null,
   ].filter((text) => text !== null).join(' ')
 }

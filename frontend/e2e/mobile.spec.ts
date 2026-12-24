@@ -100,6 +100,12 @@ test.describe('Celular (360 px)', () => {
     await expectNoHorizontalOverflow(page)
     // Vazia, a barra só cobriria os botões de compra.
     await expect(barToggle).toBeHidden()
+    await page.goto('/catalogo/cpu-amd-ryzen-5-5500')
+    await expect(page.getByRole('link', { name: /Procurar na Amazon/ })).toBeVisible()
+    await expect(barToggle).toBeHidden()
+    // Ela aparece assim que a primeira peça entra.
+    await page.getByRole('button', { name: /^Adicionar à bancada/ }).first().tap()
+    await expect(barToggle).toBeVisible()
 
     await page.goto('/catalogo?tipo=psu&preco=com')
     await page.getByRole('button', { name: /^Adicionar à bancada: / }).first().tap()

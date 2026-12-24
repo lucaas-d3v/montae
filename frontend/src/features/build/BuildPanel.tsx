@@ -158,8 +158,8 @@ export function BuildPanel() {
   const check = useBenchCheck(checkIds)
   const verdict = check.status === 'ready' ? benchVerdict(check.data) : null
 
-  // No celular a barra cobre o pé da tela. Vazia no resultado do orçamento, ela só esconde os botões de compra.
-  const idle = !hasParts && !open && !canUndo && location.pathname === '/montar/orcamento'
+  // No celular a barra cobre o pé da tela. Vazia no resultado e na página da peça, ela só esconde os botões de compra.
+  const idle = !hasParts && !open && !canUndo && (location.pathname === '/montar/orcamento' || location.pathname.startsWith('/catalogo/'))
 
   // Navegar fecha a bancada expandida: ajuste durante a renderização, sem efeito em cascata.
   const locationKey = `${location.pathname}${location.search}`

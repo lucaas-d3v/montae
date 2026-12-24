@@ -1,7 +1,8 @@
 /** "RTX 4060 ou RX 7600": as duas peças lado a lado e quanto sai o PC inteiro com cada uma. */
+import type { ComponentType } from '../src/api/dto.ts'
 import { offerUrl } from '../src/api/offerUrl.ts'
 import { formatBRL } from '../src/lib/money.ts'
-import { dateBR, escapeHtml, newest, seenSince, type ComparedPart, type GuidesData, type SearchPage } from './render.ts'
+import { dateBR, escapeHtml, newest, seenSince, shopButtons, type ComparedPart, type GuidesData, type SearchPage } from './render.ts'
 
 type Pair = [ComparedPart, ComparedPart]
 
@@ -102,7 +103,7 @@ function body(pair: Pair, apiBase: string): string {
         <table class="compare">
           <caption class="sr-only">${names.join(' e ')}: preço, ficha e PC completo</caption>
           <thead><tr><td></td>${pair.map(column).join('')}</tr></thead>
-          <tbody>${row('Preço', cells((part) => `${formatBRL(part.priceCents)}<small>${part.pixPriceCents !== null && part.pixPriceCents < part.priceCents ? `${formatBRL(part.pixPriceCents)} no PIX` : 'sem preço de PIX menor'}</small>`))}${row('Nossa nota<small>de 0 a 10, entre as peças do site</small>', cells((part) => String(part.tier)))}${specs.map(([key, label, unit]) => row(label, cells((part) => escapeHtml(specValue(part, key, unit))))).join('')}${row('PC mais barato', cells((part) => `${formatBRL(part.pc.totalCents)}<small>${escapeHtml([part.pc.cpu, part.pc.gpu ?? 'vídeo integrado', part.pc.ram, part.pc.storage].join(', '))}</small>`))}${row('Modelo', cells((part) => `<a href="/catalogo/${encodeURIComponent(part.id)}">Ver ficha</a>`))}${row('Loja', cells((part) => `<a href="${escapeHtml(offerUrl(apiBase, part.priceId))}" class="store" target="_blank" rel="sponsored noopener">Ver na ${escapeHtml(part.store)}<span class="sr-only">: ${escapeHtml(part.name)} (abre em nova aba)</span></a>`))}
+          <tbody>${row('Preço', cells((part) => `${formatBRL(part.priceCents)}<small>${part.pixPriceCents !== null && part.pixPriceCents < part.priceCents ? `${formatBRL(part.pixPriceCents)} no PIX` : 'sem preço de PIX menor'}</small>`))}${row('Nossa nota<small>de 0 a 10, entre as peças do site</small>', cells((part) => String(part.tier)))}${specs.map(([key, label, unit]) => row(label, cells((part) => escapeHtml(specValue(part, key, unit))))).join('')}${row('PC mais barato', cells((part) => `${formatBRL(part.pc.totalCents)}<small>${escapeHtml([part.pc.cpu, part.pc.gpu ?? 'vídeo integrado', part.pc.ram, part.pc.storage].join(', '))}</small>`))}${row('Modelo', cells((part) => `<a href="/catalogo/${encodeURIComponent(part.id)}">Ver ficha</a>`))}${row('Loja', cells((part) => `<a href="${escapeHtml(offerUrl(apiBase, part.priceId))}" class="store" target="_blank" rel="sponsored noopener"><span class="sr-only">Preço </span>visto na ${escapeHtml(part.store)}<span class="sr-only">: ${escapeHtml(part.name)} (abre em nova aba)</span></a>`))}${row('Procurar<small>com link de afiliado</small>', cells((part) => shopButtons(part.type as ComponentType, part.name)))}
           </tbody>
         </table>
         <p class="date">Preços vistos a partir de <time datetime="${observed}">${dateBR(observed)}</time>. Podem ter mudado, sujeitos à disponibilidade de estoque.</p>

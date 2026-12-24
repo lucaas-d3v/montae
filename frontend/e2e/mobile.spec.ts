@@ -79,7 +79,7 @@ test.describe('Celular (360 px)', () => {
     await expect(list.getByText('Falta comprar')).toBeVisible()
     await expect(list).toContainText(brl(expectedTotal))
     await expect(list.getByText('Você já tem')).toHaveCount(3)
-    await expect(list.getByRole('link', { name: /^Ver na / })).toHaveCount(ids.length - 3)
+    await expect(list.getByRole('link', { name: /visto na / })).toHaveCount(ids.length - 3)
     await list.getByRole('button', { name: 'Trocar processador' }).tap()
     await expectNoHorizontalOverflow(page)
   })

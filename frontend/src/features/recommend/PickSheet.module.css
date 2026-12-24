@@ -77,7 +77,12 @@
 
 .row {
   display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr) auto 13rem;
+  /* O tipo vai embaixo do nome: com a bancada aberta ao lado, a folha fica estreita também no computador. */
+  grid-template-columns: minmax(0, 1fr) auto 15rem;
+  grid-template-areas:
+    'name price store'
+    'category price store'
+    'swap swap swap';
   align-items: center;
   gap: 0 var(--space-4);
   min-height: 48px;
@@ -90,15 +95,18 @@
 
 .sheet[data-sample='true'] .row {
   grid-template-columns: 8rem minmax(0, 1fr) auto;
+  grid-template-areas: 'category name price';
   min-height: 38px;
 }
 
 .category {
+  grid-area: category;
   font-size: var(--text-sm);
   color: var(--ink-soft);
 }
 
 .name {
+  grid-area: name;
   min-width: 0;
   font-weight: var(--weight-semibold);
   overflow-wrap: anywhere;
@@ -121,18 +129,43 @@
 }
 
 .price {
+  grid-area: price;
   text-align: right;
 }
 
-.store {
+/* De onde veio o preço: tem que dar para conferir, mas não disputa com os botões. */
+.source {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  gap: var(--space-4);
+  min-height: 24px;
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  text-underline-offset: 2px;
+}
+
+.source:hover {
+  color: var(--ink);
+}
+
+.buttonsNote {
+  max-width: 70ch;
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+.store {
+  grid-area: store;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
   font-size: var(--text-sm);
 }
 
 .swapToggle {
   min-height: 40px;
+  margin-right: auto;
   padding: 0;
   border: 0;
   background: none;
@@ -148,7 +181,7 @@
 }
 
 .swap {
-  grid-column: 1 / -1;
+  grid-area: swap;
   padding-block: var(--space-1) var(--space-3);
   font-size: var(--text-sm);
 }
@@ -194,13 +227,20 @@
 .store a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  justify-content: center;
+  min-width: 5rem;
+  min-height: 38px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-md);
   color: var(--ink);
-  text-underline-offset: 3px;
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
 }
 
 .store a:hover {
-  text-decoration-thickness: 2px;
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .notice {
@@ -301,10 +341,6 @@
   margin-top: var(--space-2);
 }
 
-.search ul + :is(h3, h4) {
-  margin-top: var(--space-3);
-}
-
 .next {
   font-size: var(--text-sm);
 }
@@ -384,13 +420,14 @@
 
   .row {
     /* O nome não divide a coluna com os links, senão quebra à toa. */
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      'name name price'
-      'category store store'
-      'swap swap swap';
+      'name price'
+      'category price'
+      'store store'
+      'swap swap';
     gap: 0 var(--space-3);
-    padding: var(--space-2) var(--space-3) 0;
+    padding: var(--space-2) var(--space-3);
   }
 
   .sheet[data-sample='true'] .row {
@@ -402,25 +439,8 @@
     display: none;
   }
 
-  .category {
-    grid-area: category;
-    align-self: center;
-  }
-
-  .name {
-    grid-area: name;
-  }
-
   .price {
-    grid-area: price;
-  }
-
-  .store {
-    grid-area: store;
-  }
-
-  .swap {
-    grid-area: swap;
+    align-self: start;
   }
 
   .store :is(a, .swapToggle) {
@@ -462,8 +482,15 @@
     display: none;
   }
 
-  .store a {
-    min-height: 0;
+  .store,
+  .buttonsNote {
+    display: none;
+  }
+
+  /* Na mesma linha do preço, para a lista caber em uma página. */
+  .source {
+    display: inline;
+    margin-left: 2mm;
   }
 
   .checks {
@@ -496,7 +523,8 @@
   }
 
   .row {
-    grid-template-columns: 8.5rem minmax(0, 1fr) auto 9rem;
+    grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+    grid-template-areas: 'category name price';
     /* No papel ninguém toca na linha: mais baixa, a lista inteira cabe em uma página. */
     min-height: 30px;
     padding-block: 0;

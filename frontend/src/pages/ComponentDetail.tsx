@@ -14,7 +14,6 @@ import { ComponentImage } from '../features/catalog/ComponentImage'
 import { OfferList } from '../features/catalog/OfferList'
 import { RelatedLinks } from '../features/catalog/RelatedLinks'
 import { SpecList } from '../features/catalog/SpecList'
-import { StoreSearch } from '../features/catalog/StoreSearch'
 import { keptHtml } from '../lib/entry'
 import { UnconfirmedNote } from '../features/catalog/UnconfirmedNote'
 import { CATEGORY_LABELS, CATEGORY_PLURAL, PLATFORM_LABELS } from '../lib/labels'
@@ -71,14 +70,20 @@ function Detail({ component, catalogById, kits }: { component: ComponentOut; cat
           <h2 id="titulo-ofertas" className={styles.sectionTitle}>
             Onde comprar
           </h2>
-          {component.prices.length === 0 && kits.length > 0 ? <p>Só achamos esta peça à venda em kit.</p> : <OfferList offers={component.prices} />}
           {query && stores.length > 0 ? (
-            <div className={styles.kit}>
-              <h3>Procurar em outras lojas</h3>
-              <StoreSearch items={[{ label: component.short_name, query }]} stores={stores} />
-              <p className="text-secondary">{searchNote(stores)}</p>
+            <div className={styles.search}>
+              <div className="row">
+                {stores.map((store) => (
+                  <ExternalLink key={store.name} href={store.href(query)} sponsored variant="button" aria-label={`Procurar na ${store.name}: ${component.short_name}`}>
+                    Procurar na {store.name}
+                  </ExternalLink>
+                ))}
+              </div>
+              <p className="text-secondary text-sm">{searchNote(stores)}</p>
+              {component.prices.length > 0 ? <h3>Preços que vimos</h3> : null}
             </div>
           ) : null}
+          {component.prices.length === 0 && kits.length > 0 ? <p>Só achamos esta peça à venda em kit.</p> : <OfferList offers={component.prices} />}
           {kits.map((kit) => (
             <div key={kit.id} className={styles.kit}>
               <h3>Kit: {kit.name}</h3>

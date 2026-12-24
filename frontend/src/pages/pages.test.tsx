@@ -104,7 +104,7 @@ describe('Montagem por orçamento', () => {
     const best = recommendFixture.picks[recommendFixture.picks.length - 1]
     const cheapest = recommendFixture.picks[0]
     const sheet = await screen.findByRole('article', { name: 'O melhor PC até R$ 5.000' })
-    await waitFor(() => expect(within(sheet).getAllByRole('link', { name: /Ver na/ })).toHaveLength(8))
+    await waitFor(() => expect(within(sheet).getAllByRole('link', { name: /visto na/ })).toHaveLength(8))
     expect(within(sheet).getByText(formatBRL(best?.config.total_price_cents as number))).toBeTruthy()
     expect(screen.queryByRole('region', { name: /Cabem no orçamento/ })).toBeNull()
     await userEvent.click(screen.getByRole('tab', { name: /Mais em conta/ }))

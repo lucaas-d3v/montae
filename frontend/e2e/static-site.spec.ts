@@ -36,7 +36,7 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
     await expect(sheet(page).getByRole('link', { name: best?.config.cpu.short_name, exact: true })).toBeVisible()
     expect((await answered).headers()['access-control-allow-origin']).toBe(SITE_ORIGIN)
 
-    const store = sheet(page).getByRole('link', { name: /^Ver na / }).first()
+    const store = sheet(page).getByRole('link', { name: /visto na / }).first()
     const href = (await store.getAttribute('href')) ?? ''
     expect(href).toMatch(new RegExp(`^${API_GATEWAY}/r/`))
     const left = context.waitForEvent('request', (sent) => sent.redirectedFrom()?.url() === href)
@@ -75,7 +75,7 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
     await page.goto('/pc-ate-4000-reais')
     expect((await woken).status()).toBe(200)
     await expect(page.getByRole('heading', { level: 1, name: /^PC até R\$ 4\.000/ })).toBeVisible()
-    const stores = page.getByRole('link', { name: /^Ver na (?!ferramenta)/ })
+    const stores = page.getByRole('link', { name: /visto na / })
     await expect(stores).toHaveCount(data.budgets.find((budget) => budget.budgetCents === 400_000)?.build.parts.length ?? 0)
     for (const store of await stores.all()) {
       const href = (await store.getAttribute('href')) ?? ''
@@ -90,7 +90,7 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
   test('conta visitas, montagem e ida à loja sem levar orçamento nem peças', async ({ page }) => {
     const errors = collectPageErrors(page)
     await page.goto('/montar/orcamento?orcamento=300000&utm_source=tiktok&utm_campaign=pc-barato')
-    const store = sheet(page).getByRole('link', { name: /^Ver na / }).first()
+    const store = sheet(page).getByRole('link', { name: /visto na / }).first()
     await store.click()
     const paths = () => counted.map((url) => url.searchParams.get('p'))
     await expect.poll(paths).toEqual(['/montar/orcamento', 'montagem', 'ir-para-loja'])

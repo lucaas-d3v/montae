@@ -22,7 +22,7 @@ test.describe('Montagem por orçamento', () => {
     await expect(sheet(page).getByRole('link', { name: best?.config.cpu.short_name, exact: true })).toBeVisible()
     // Um kit é uma compra só.
     const bestKit = best?.config.kit
-    await expect(sheet(page).getByRole('link', { name: /^Ver na / })).toHaveCount(bestKit ? 9 - bestKit.component_ids.length : 8)
+    await expect(sheet(page).getByRole('link', { name: /visto na / })).toHaveCount(bestKit ? 9 - bestKit.component_ids.length : 8)
     await page.getByRole('tab', { name: /Mais em conta/ }).click()
     await expect(page).toHaveURL(/opcao=cheapest/)
     await expect(sheet(page).getByRole('heading', { name: 'O PC mais em conta' })).toBeVisible()
@@ -192,7 +192,7 @@ test.describe('Montagem por orçamento', () => {
     const offer = psu.prices.find((price) => price.id === psu.pix_price_id)!
     const row = sheet(page).getByRole('listitem').filter({ hasText: 'Fonte' })
     await expect(row).toContainText(brl(offer.pix_price_cents ?? offer.price_cents))
-    await expect(row.getByRole('link', { name: `Ver na ${offer.store}` })).toHaveAttribute('href', `/r/${offer.id}`)
+    await expect(row.getByRole('link', { name: `visto na ${offer.store}` })).toHaveAttribute('href', `/r/${offer.id}`)
     // A troca leva a escolha de pagamento junto.
     await sheet(page).getByRole('button', { name: 'Trocar armazenamento' }).click()
     await sheet(page).getByRole('button', { name: /a mais/ }).first().click()
@@ -213,7 +213,7 @@ test.describe('Montagem por orçamento', () => {
     await expect(sheet(page).locator('p > strong')).toContainText(brl(picks[0]?.config.total_price_cents ?? 0))
     const { components } = await realCatalog(request)
     const offers = new Map(components.flatMap((component) => component.prices.map((price) => [price.id, price])))
-    for (const link of await sheet(page).getByRole('link', { name: /^Ver na / }).all()) {
+    for (const link of await sheet(page).getByRole('link', { name: /visto na / }).all()) {
       expect(offers.get((await link.getAttribute('href'))?.replace('/r/', '') ?? '')?.sold_by).toBe('store')
     }
     // A troca e a lista de compras continuam no modo seguro.
@@ -292,7 +292,7 @@ test.describe('Montagem por orçamento', () => {
     await expect(page.getByText('Sai barato porque tem risco')).toHaveCount(0)
     await page.getByRole('link', { name: 'Abrir este PC com os links das lojas' }).click()
     await expect(page).toHaveURL(/modo=seguro/)
-    await expect(sheet(page).getByRole('link', { name: /^Ver na / }).first()).toBeVisible()
+    await expect(sheet(page).getByRole('link', { name: /visto na / }).first()).toBeVisible()
     await expect(sheet(page).locator('p > strong')).toHaveText(total)
   })
 
@@ -488,6 +488,8 @@ test.describe('Bancada', () => {
 
     await page.goto('/montar/pecas?tipo=psu&preco=com')
     await expect(page.getByRole('heading', { name: 'Montar por peças' })).toBeVisible()
+    // O HTML do build abre em processadores; só depois de carregar é que vale a aba do endereço.
+    await expect(page.getByRole('tab', { name: /Fontes/ })).toHaveAttribute('aria-selected', 'true')
     const adds = page.getByRole('button', { name: /^Adicionar à bancada: / })
     const firstName = ((await adds.first().getAttribute('aria-label')) ?? '').replace('Adicionar à bancada: ', '')
     await adds.first().click()
@@ -646,7 +648,7 @@ test.describe('Bancada', () => {
     await expect(list.getByText('Falta comprar')).toBeVisible()
     await expect(list).toContainText(brl(expectedTotal))
     await expect(list.getByText('Você já tem')).toHaveCount(3)
-    await expect(list.getByRole('link', { name: /^Ver na / })).toHaveCount(ids.length - 3)
+    await expect(list.getByRole('link', { name: /visto na / })).toHaveCount(ids.length - 3)
     // Não se troca o que a pessoa já tem.
     await expect(list.getByRole('button', { name: 'Trocar fonte' })).toHaveCount(0)
     expect(errors).toEqual([])

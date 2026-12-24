@@ -8,12 +8,17 @@ import type { ComponentType } from '../api/dto.ts'
 export const AMAZON_TAG = 'montae04-20'
 export const SHOPEE_AFFILIATE_ID = '18315201435'
 
+/** Vire `true` quando a Awin aprovar o AliExpress: antes disso o link abre, mas não rende comissão. */
+export const ALIEXPRESS_APPROVED = false
+const AWIN_PUBLISHER = '3196224'
+const AWIN_ALIEXPRESS = '125862'
+
 export interface SearchStore {
-  name: 'Amazon' | 'Shopee'
+  name: 'Amazon' | 'Shopee' | 'AliExpress'
   href: (query: string) => string
 }
 
-export function searchStores(amazonTag: string = AMAZON_TAG, shopeeId: string = SHOPEE_AFFILIATE_ID): SearchStore[] {
+export function searchStores(amazonTag: string = AMAZON_TAG, shopeeId: string = SHOPEE_AFFILIATE_ID, aliexpress: boolean = ALIEXPRESS_APPROVED): SearchStore[] {
   if (amazonTag !== '' && !/^[a-z0-9][a-z0-9-]*-2\d$/.test(amazonTag)) throw new Error(`Código de associado da Amazon inválido, esperado algo como montae-20: ${amazonTag}`)
   if (shopeeId !== '' && !/^\d{6,20}$/.test(shopeeId)) throw new Error(`ID de afiliado da Shopee inválido, esperado só números: ${shopeeId}`)
   return [
@@ -22,6 +27,9 @@ export function searchStores(amazonTag: string = AMAZON_TAG, shopeeId: string = 
     ...(shopeeId === ''
       ? []
       : [{ name: 'Shopee' as const, href: (query: string) => `https://s.shopee.com.br/an_redir?${new URLSearchParams({ origin_link: `https://shopee.com.br/search?${new URLSearchParams({ keyword: query })}`, affiliate_id: shopeeId, sub_id: 'montae' })}` }]),
+    ...(aliexpress
+      ? [{ name: 'AliExpress' as const, href: (query: string) => `https://www.awin1.com/cread.php?${new URLSearchParams({ awinmid: AWIN_ALIEXPRESS, awinaffid: AWIN_PUBLISHER, ued: `https://pt.aliexpress.com/w/wholesale.html?${new URLSearchParams({ SearchText: query })}` })}` }]
+      : []),
   ]
 }
 
@@ -47,9 +55,19 @@ export function searchQuery({ component_type, short_name, brand }: { component_t
   return brand ? queryFor(component_type, short_name) : null
 }
 
+/** "Amazon e Shopee", "Amazon, Shopee ou AliExpress". */
+export function storeNames(stores: readonly SearchStore[], type: 'conjunction' | 'disjunction' = 'conjunction'): string {
+  return new Intl.ListFormat('pt-BR', { type }).format(stores.map(({ name }) => name))
+}
+
+/** Compra de fora paga imposto e demora: dizer antes do clique, não depois. */
+function importNote(stores: readonly SearchStore[]): string {
+  return stores.some(({ name }) => name === 'AliExpress') ? ' No AliExpress, muita peça vem de fora do país: some o imposto e o prazo.' : ''
+}
+
 /** Fica junto dos botões: o preço ao lado deles é de outra loja. */
 export function buttonsNote(stores: readonly SearchStore[]): string {
-  return `Os botões abrem a busca da peça na ${stores.map(({ name }) => name).join(' ou na ')}, com link de afiliado. O preço da lista é o da loja escrita embaixo dele.`
+  return `Os botões abrem a busca da peça na ${storeNames(stores, 'disjunction')}, com link de afiliado. O preço da lista é o da loja escrita embaixo dele.${importNote(stores)}`
 }
 
 /** O que falta para usar o PC e a lista não soma. */
@@ -67,7 +85,9 @@ export interface SearchItem {
 
 export function searchNote(stores: readonly SearchStore[]): string {
   const amazon = stores.some(({ name }) => name === 'Amazon') ? ' Como associado da Amazon, o Montaê recebe por compras qualificadas.' : ''
-  return `São links de afiliado que abrem a busca da loja. Confira se é o mesmo modelo, o vendedor e o preço com frete.${amazon}`
+  return `São links de afiliado que abrem a busca da loja. Confira se é o mesmo modelo, o vendedor e o preço com frete.${importNote(stores)}${amazon}`
 }
 
-export const isSearchLink = (url: URL): boolean => url.hostname === 'www.amazon.com.br' || url.hostname === 's.shopee.com.br'
+const SEARCH_HOSTS = ['www.amazon.com.br', 's.shopee.com.br', 'www.awin1.com']
+
+export const isSearchLink = (url: URL): boolean => SEARCH_HOSTS.includes(url.hostname)

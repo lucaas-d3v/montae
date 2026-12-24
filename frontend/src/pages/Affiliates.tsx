@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ContactLink } from '../components/ContactLink'
-import { searchStores } from '../lib/storeSearch'
+import { searchStores, storeNames } from '../lib/storeSearch'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 export function Component() {
@@ -18,7 +18,7 @@ export function Component() {
 
         {searchStores().length > 0 ? (
           <>
-            <h2 id="busca">Botões da {searchStores().map(({ name }) => name).join(' e da ')}</h2>
+            <h2 id="busca">Botões {storeNames(searchStores())}</h2>
             <p>Esses botões abrem a busca da peça na loja, com link de afiliado. Eles aparecem com mais destaque que o link da loja onde vimos o preço porque pagam comissão. Não entram no total e não mudam a peça indicada, que continua sendo escolhida pelo preço que vimos. Compare antes de comprar.{searchStores().some(({ name }) => name === 'Amazon') ? ' Como associado da Amazon, o Montaê recebe por compras qualificadas.' : ''}</p>
           </>
         ) : null}

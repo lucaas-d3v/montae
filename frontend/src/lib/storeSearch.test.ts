@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AMAZON_TAG, SHOPEE_AFFILIATE_ID, isSearchLink, searchQuery, searchStores } from './storeSearch'
+import { AMAZON_TAG, SHOPEE_AFFILIATE_ID, buttonsNote, isSearchLink, searchNote, searchQuery, searchStores } from './storeSearch'
 
 describe('busca em lojas afiliadas', () => {
   it('sem código, a loja não aparece', () => {
@@ -28,6 +28,22 @@ describe('busca em lojas afiliadas', () => {
     expect(target.origin + target.pathname).toBe('https://shopee.com.br/search')
     expect(target.searchParams.get('keyword')).toBe('Fonte S3+ & cia 500 W')
     expect([amazon!, shopee!, new URL('https://www.kabum.com.br/produto/1')].map(isSearchLink)).toEqual([true, true, false])
+  })
+
+  it('o AliExpress entra pela Awin quando for aprovado, com o aviso de imposto', () => {
+    expect(searchStores('montae-20', '', false).map(({ name }) => name)).toEqual(['Amazon'])
+    const stores = searchStores('montae-20', '18300000000', true)
+    const link = new URL(stores[2]!.href('Memória 8 GB & cia'))
+    expect(link.origin + link.pathname).toBe('https://www.awin1.com/cread.php')
+    expect([link.searchParams.get('awinmid'), link.searchParams.get('awinaffid')]).toEqual(['125862', '3196224'])
+    const target = new URL(link.searchParams.get('ued') ?? '')
+    expect([target.hostname, target.searchParams.get('SearchText')]).toEqual(['pt.aliexpress.com', 'Memória 8 GB & cia'])
+    expect(isSearchLink(link)).toBe(true)
+    expect(buttonsNote(stores)).toContain('Amazon, Shopee ou AliExpress')
+    for (const note of [buttonsNote, searchNote]) {
+      expect(note(stores)).toContain('imposto')
+      expect(note(searchStores('montae-20', '', false))).not.toContain('imposto')
+    }
   })
 
   it('a busca diz o tipo da peça, sem repetir, e pula a peça que só existe no kit', () => {

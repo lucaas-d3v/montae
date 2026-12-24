@@ -87,7 +87,13 @@ O domínio `www.awin1.com` é aceito **somente** quando todas as condições val
 - query string sem parâmetros duplicados e apenas com chaves em `awinmid`, `awinaffid`, `ued` e `clickref` (opcional);
 - `awinmid=17729`, `awinaffid=3196224` e `ued` decodificado exatamente igual à `url` do registro.
 
-Outros encurtadores ou redes (`amzn.to`, `mercadolivre.com/sec/...`, etc.) continuam rejeitados.
+### Links do gerador do Mercado Livre
+
+O gerador entrega links curtos. Em registro cuja `url` é de `mercadolivre.com.br`, são aceitos `https://meli.la/CODIGO` (só
+letras e números, sem porta, query ou fragmento) e `https://mercadolivre.com/sec/CODIGO`. O link curto não mostra o destino:
+antes do PR, abra cada um e confira se chega ao mesmo anúncio da `url`.
+
+Outros encurtadores ou redes (`amzn.to`, etc.) continuam rejeitados.
 
 ## O que é registrado no clique
 

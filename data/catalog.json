@@ -1,6 +1,6 @@
 {
   "format_version": 2,
-  "updated_at": "2026-12-23T05:16:00Z",
+  "updated_at": "2026-12-24T00:47:24Z",
   "components": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",
@@ -1569,7 +1569,7 @@
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/942052/memoria-16gb-ddr4-2666-cl-21-1-2v-desktop-udimm-sgm16gl2666cl21d-sgmax",
       "in_stock": true,
-      "observed_at": "2026-12-20T15:37:51Z",
+      "observed_at": "2026-12-24T00:45:09Z",
       "origin": "manual",
       "sold_by": "partner",
       "seller": "SGMAX TECNOLOGIA E COMERCIO",
@@ -1585,7 +1585,7 @@
       "currency": "BRL",
       "url": "https://www.kabum.com.br/produto/903780/memoria-8gb-ddr4-2666-cl-21-1-2v-desktop-udimm-sgm8gl2666l21d-sgmax",
       "in_stock": false,
-      "observed_at": "2026-12-20T15:37:54Z",
+      "observed_at": "2026-12-24T00:47:24Z",
       "origin": "manual",
       "sold_by": "partner",
       "seller": "SGMAX TECNOLOGIA E COMERCIO",

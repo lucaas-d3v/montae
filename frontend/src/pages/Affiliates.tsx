@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ContactLink } from '../components/ContactLink'
+import { searchStores } from '../lib/storeSearch'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 export function Component() {
@@ -14,6 +15,13 @@ export function Component() {
 
         <h2 id="recomendacoes">Comissão não muda a recomendação</h2>
         <p>O Montaê compara compatibilidade, adequação da fonte, preço, estoque e orçamento. Ele não sabe quais lojas pagam comissão nem quanto pagam, e nenhuma loja paga para aparecer ou subir na lista. As regras estão em <Link to="/como-funciona">Como funciona</Link>.</p>
+
+        {searchStores().length > 0 ? (
+          <>
+            <h2 id="busca">Procurar em outras lojas</h2>
+            <p>Esses links abrem a busca da peça na {searchStores().map(({ name }) => name).join(' e na ')}. Todos são de afiliado: estão ali porque essas lojas vendem peças e pagam comissão. Eles não mostram preço, não entram no total e não mudam a peça indicada.{searchStores().some(({ name }) => name === 'Amazon') ? ' Como associado da Amazon, o Montaê recebe por compras qualificadas.' : ''}</p>
+          </>
+        ) : null}
 
         <h2 id="precos">Preço e estoque</h2>
         <p>O preço mostrado foi observado na data indicada e pode ter mudado. Vale sempre o que a loja mostrar na hora da compra. Ofertas são válidas enquanto durarem os estoques.</p>

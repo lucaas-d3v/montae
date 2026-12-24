@@ -14,14 +14,18 @@ import { ComponentImage } from '../features/catalog/ComponentImage'
 import { OfferList } from '../features/catalog/OfferList'
 import { RelatedLinks } from '../features/catalog/RelatedLinks'
 import { SpecList } from '../features/catalog/SpecList'
+import { StoreSearch } from '../features/catalog/StoreSearch'
 import { keptHtml } from '../lib/entry'
 import { UnconfirmedNote } from '../features/catalog/UnconfirmedNote'
 import { CATEGORY_LABELS, CATEGORY_PLURAL, PLATFORM_LABELS } from '../lib/labels'
+import { searchNote, searchQuery, searchStores } from '../lib/storeSearch'
 import { recommendPath } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './ComponentDetail.module.css'
 
 function Detail({ component, catalogById, kits }: { component: ComponentOut; catalogById: ReadonlyMap<string, ComponentOut>; kits: readonly KitOut[] }) {
+  const query = searchQuery(component)
+  const stores = searchStores()
   return (
     <article className={styles.detail}>
       <nav aria-label="Trilha" className={styles.trail}>
@@ -68,6 +72,13 @@ function Detail({ component, catalogById, kits }: { component: ComponentOut; cat
             Onde comprar
           </h2>
           {component.prices.length === 0 && kits.length > 0 ? <p>Só achamos esta peça à venda em kit.</p> : <OfferList offers={component.prices} />}
+          {query && stores.length > 0 ? (
+            <div className={styles.kit}>
+              <h3>Procurar em outras lojas</h3>
+              <StoreSearch items={[{ label: component.short_name, query }]} stores={stores} />
+              <p className="text-secondary">{searchNote(stores)}</p>
+            </div>
+          ) : null}
           {kits.map((kit) => (
             <div key={kit.id} className={styles.kit}>
               <h3>Kit: {kit.name}</h3>

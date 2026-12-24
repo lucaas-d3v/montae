@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ContactLink } from '../components/ContactLink'
 import { COUNTS_VISITS } from '../lib/analytics'
+import { searchStores } from '../lib/storeSearch'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 /** Descreve o que o código faz hoje. Ao incluir analytics, contas ou banco de dados, esta página muda junto. */
@@ -11,7 +12,7 @@ export function Component() {
       <div className="prose">
         <header className="page-header">
           <h1>Privacidade</h1>
-          <p>O Montaê funciona sem cadastro e não pede nome, e-mail nem dados de pagamento. Esta página explica o pouco que passa por aqui. Atualizada em 22 de dezembro de 2026.</p>
+          <p>O Montaê funciona sem cadastro e não pede nome, e-mail nem dados de pagamento. Esta página explica o pouco que passa por aqui. Atualizada em 23 de dezembro de 2026.</p>
         </header>
 
         <h2 id="navegador">O que fica no seu navegador</h2>
@@ -32,6 +33,7 @@ export function Component() {
 
         <h2 id="lojas">Quando você vai para uma loja</h2>
         <p>Os botões "Ver na loja" passam por um redirecionamento próprio (<code>/r/</code>) antes de abrir a loja registrada no catálogo. Nessa etapa fazemos apenas uma contagem anônima de cliques (identificador da oferta, componente, loja, se o destino é link direto ou de afiliado e data/hora em UTC), sem guardar IP, navegador, origem da visita, cookie nem qualquer dado pessoal.</p>
+        {searchStores().length > 0 ? <p>Os links de "Procurar em outras lojas" abrem direto a busca da {searchStores().map(({ name }) => name).join(' ou da ')}, com o código de afiliado do Montaê e o nome da peça. Eles não passam pelo nosso servidor.</p> : null}
         <p>Depois do redirecionamento você entra no site de terceiros, que tem a própria política e pode usar cookies. Em um link de afiliado, a loja ou a rede de afiliados identifica que a visita veio do Montaê. Podemos receber relatórios de cliques e vendas, sem o seu nome nem os dados do pagamento. Veja o <Link to="/afiliados">aviso de afiliados</Link>.</p>
 
         <h2 id="email">Se você escrever para nós</h2>

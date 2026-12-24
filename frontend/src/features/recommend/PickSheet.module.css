@@ -297,6 +297,14 @@
   margin-top: var(--space-2);
 }
 
+.search p {
+  margin-top: var(--space-2);
+}
+
+.search ul + :is(h3, h4) {
+  margin-top: var(--space-3);
+}
+
 .next {
   font-size: var(--text-sm);
 }
@@ -448,6 +456,7 @@
   .swap,
   .swapToggle,
   .fps,
+  .search,
   .next,
   .actions {
     display: none;

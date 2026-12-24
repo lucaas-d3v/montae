@@ -59,6 +59,8 @@ A nota da placa de vídeo compensava qualquer sacrifício: a R$ 6.000, o melhor 
   para uma placa pelo menos tão boa com 16 GB, a de 8 GB nem entra nos destaques. Quando não dá, ela pode aparecer: ainda
   joga mais que uma placa de entrada com 16 GB.
 
+As páginas "X ou Y: qual comprar?" seguem as mesmas regras: o PC completo delas é o mais barato que cumpre os dois mínimos.
+
 O que ficou de fora, de propósito:
 
 - **RX 580 e RX 550 ainda saem com 8 GB.** Nas faixas de entrada, exigir 16 GB trocaria a placa por vídeo integrado, que é

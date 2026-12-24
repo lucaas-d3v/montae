@@ -975,11 +975,13 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 571286,
+          "totalCents": 614463,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
-          "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "ram": "SGMAX 16 GB DDR4 2666",
+          "ramGb": 16,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       },
       {
@@ -1005,11 +1007,13 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 535698,
+          "totalCents": 578875,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
-          "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "ram": "SGMAX 16 GB DDR4 2666",
+          "ramGb": 16,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       }
     ],
@@ -1037,11 +1041,13 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 634521,
+          "totalCents": 677698,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 5060 8 GB",
-          "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "ram": "SGMAX 16 GB DDR4 2666",
+          "ramGb": 16,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       },
       {
@@ -1067,11 +1073,13 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 571286,
+          "totalCents": 614463,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
-          "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "ram": "SGMAX 16 GB DDR4 2666",
+          "ramGb": 16,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       }
     ],
@@ -1099,11 +1107,13 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 634521,
+          "totalCents": 677698,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 5060 8 GB",
-          "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "ram": "SGMAX 16 GB DDR4 2666",
+          "ramGb": 16,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       },
       {
@@ -1129,11 +1139,13 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 535698,
+          "totalCents": 578875,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
-          "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "ram": "SGMAX 16 GB DDR4 2666",
+          "ramGb": 16,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       }
     ],
@@ -1161,11 +1173,13 @@
         "tier": 7,
         "basis": "Geração RTX 30, com 170 W e 12 GB. Fica abaixo da RTX 4060 nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 543943,
+          "totalCents": 587120,
           "cpu": "Ryzen 3 3200G",
           "gpu": "INNO3D RTX 3060 12 GB",
-          "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "ram": "SGMAX 16 GB DDR4 2666",
+          "ramGb": 16,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       },
       {
@@ -1191,11 +1205,13 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 571286,
+          "totalCents": 614463,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
-          "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "ram": "SGMAX 16 GB DDR4 2666",
+          "ramGb": 16,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       }
     ],
@@ -1223,11 +1239,13 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 535698,
+          "totalCents": 578875,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
-          "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "ram": "SGMAX 16 GB DDR4 2666",
+          "ramGb": 16,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       },
       {
@@ -1253,11 +1271,13 @@
         "tier": 4,
         "basis": "Placa intermediária de 2017, com 185 W e 8 GB",
         "pc": {
-          "totalCents": 279237,
+          "totalCents": 285836,
           "cpu": "Ryzen 3 3200G",
           "gpu": "Vinik RX 580 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "ramGb": 8,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       }
     ],
@@ -1287,11 +1307,13 @@
         "tier": 3,
         "basis": "4 núcleos Zen+ até 4,0 GHz, com 4 MB de cache L3 e vídeo integrado Radeon Vega 8",
         "pc": {
-          "totalCents": 173612,
+          "totalCents": 180211,
           "cpu": "Ryzen 3 3200G",
           "gpu": null,
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "ramGb": 8,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       },
       {
@@ -1319,11 +1341,13 @@
         "tier": 5,
         "basis": "4 núcleos e 8 threads de 2022, até 4,3 GHz, com 12 MB de cache e vídeo integrado UHD 730",
         "pc": {
-          "totalCents": 208210,
+          "totalCents": 214809,
           "cpu": "Core i3-12100",
           "gpu": null,
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "ramGb": 8,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       }
     ],
@@ -1353,11 +1377,13 @@
         "tier": 6,
         "basis": "6 núcleos Zen 3 até 4,2 GHz, com 16 MB de cache L3",
         "pc": {
-          "totalCents": 273751,
+          "totalCents": 280350,
           "cpu": "Ryzen 5 5500",
           "gpu": "PCYES RX 550 4 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "ramGb": 8,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       },
       {
@@ -1385,11 +1411,13 @@
         "tier": 3,
         "basis": "4 núcleos Zen+ até 4,0 GHz, com 4 MB de cache L3 e vídeo integrado Radeon Vega 8",
         "pc": {
-          "totalCents": 173612,
+          "totalCents": 180211,
           "cpu": "Ryzen 3 3200G",
           "gpu": null,
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "ramGb": 8,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       }
     ],
@@ -1419,11 +1447,13 @@
         "tier": 6,
         "basis": "6 núcleos Zen 3 até 4,2 GHz, com 16 MB de cache L3",
         "pc": {
-          "totalCents": 273751,
+          "totalCents": 280350,
           "cpu": "Ryzen 5 5500",
           "gpu": "PCYES RX 550 4 GB",
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "ramGb": 8,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       },
       {
@@ -1451,11 +1481,13 @@
         "tier": 5,
         "basis": "4 núcleos e 8 threads de 2022, até 4,3 GHz, com 12 MB de cache e vídeo integrado UHD 730",
         "pc": {
-          "totalCents": 208210,
+          "totalCents": 214809,
           "cpu": "Core i3-12100",
           "gpu": null,
           "ram": "Kingston 8 GB DDR4 3200",
-          "storage": "SSD S3+ 120 GB"
+          "ramGb": 8,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       }
     ],
@@ -1485,11 +1517,13 @@
         "tier": 10,
         "basis": "6 núcleos Zen 4 até 5,1 GHz, com 32 MB de cache L3",
         "pc": {
-          "totalCents": 580727,
+          "totalCents": 587326,
           "cpu": "Ryzen 5 7600",
           "gpu": null,
           "ram": "Kingston Fury 16 GB DDR5 5600",
-          "storage": "SSD S3+ 120 GB"
+          "ramGb": 16,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       },
       {
@@ -1517,11 +1551,13 @@
         "tier": 7,
         "basis": "6 núcleos Zen 4 até 5,0 GHz, com 16 MB de cache L3",
         "pc": {
-          "totalCents": 566957,
+          "totalCents": 573556,
           "cpu": "Ryzen 5 8500G",
           "gpu": null,
           "ram": "Kingston Fury 16 GB DDR5 5600",
-          "storage": "SSD S3+ 120 GB"
+          "ramGb": 16,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
         }
       }
     ]

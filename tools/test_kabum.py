@@ -67,12 +67,12 @@ class Run(unittest.TestCase):
     def run_tool(self, fetch):
         out = io.StringIO()
         with mock.patch.object(kabum, "fetch", side_effect=fetch) as fetched, contextlib.redirect_stdout(out):
-            kabum.main([str(self.batch), "--todas"])
+            self.code = kabum.main([str(self.batch), "--todas"])
         return fetched, out.getvalue()
 
     def test_reads_only_kabum_and_the_batch_can_be_applied(self):
         fetched, _ = self.run_tool(lambda url: page() if url == URL else page(id=11, friendlyName="ssd-2", sellerName="Loja B"))
-        self.assertEqual(fetched.call_count, 2)
+        self.assertEqual((fetched.call_count, self.code), (2, 0))
         with contextlib.redirect_stdout(io.StringIO()):
             precos.main(["aplicar", str(self.batch)])
         prices = {price["id"]: price for price in json.loads(self.catalog.read_text())["prices"]}
@@ -86,6 +86,11 @@ class Run(unittest.TestCase):
         self.assertEqual(fetched.call_count, 1)
         self.assertEqual(json.loads(self.batch.read_text()), [])
         self.assertIn("recusou", out)
+        self.assertEqual(self.code, 1)
+
+    def test_fails_when_most_pages_cannot_be_read(self):
+        self.run_tool(lambda url: "<html>nova página</html>")
+        self.assertEqual(self.code, 1)
 
     def ready(self, fetch):
         path = self.batch.parent / "pc-pronto.json"

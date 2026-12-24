@@ -60,7 +60,7 @@ export function Component() {
         <p>O total usa o preço normal, e o valor no PIX aparece à parte. Se você marcar que vai pagar no PIX, a conta e a escolha da loja passam a usar esse valor; a peça cuja loja não informa um entra pelo preço normal. Em peça importada, o total já inclui o imposto estimado; o valor final aparece no pagamento da loja.</p>
 
         <h2 id="lojas">Lojas e comissão</h2>
-        <p>O Montaê não vende peças, não tem estoque e não recebe pagamentos. Os links passam por <code>/r/</code>, que conta o clique sem guardar IP nem dado pessoal e abre o anúncio.</p>
+        <p>O Montaê não vende peças, não tem estoque e não recebe pagamentos. O link ao lado de cada preço passa por <code>/r/</code>, que conta o clique sem guardar IP nem dado pessoal e abre o anúncio.</p>
         <p>Podemos receber comissão por compras feitas pelos links. Ela não entra na nota nem muda a ordem. Veja o <Link to="/afiliados">aviso de afiliados</Link>.</p>
 
         <h2 id="limitacoes">O que ainda não fazemos</h2>

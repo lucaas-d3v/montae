@@ -7,6 +7,7 @@ import { readyMadePages } from './ready-made.ts'
 import { normalizeApiBase, offerUrl } from '../src/api/offerUrl.ts'
 import { hitUrl } from '../src/lib/goatcounter.ts'
 import { AFFILIATE_DISCLOSURE } from '../src/features/catalog/affiliate.ts'
+import { buttonsNote, queryFor, searchStores } from '../src/lib/storeSearch.ts'
 import { notIncluded, type Purchase } from '../src/lib/extras.ts'
 import { CATEGORY_PLURAL, checkText } from '../src/lib/labels.ts'
 import { biosNotice, driverNotice, lengthNotice, pairNotice, ramNotice, storageNotice } from '../src/lib/notices.ts'
@@ -299,6 +300,16 @@ export function newest(dates: readonly string[]): string {
   return dates.reduce((last, date) => (Date.parse(date) > Date.parse(last) ? date : last))
 }
 
+function priceCell({ name, store, priceId, priceCents }: { name: string; store: string; priceId: string; priceCents: number }, apiBase: string): string {
+  return `<span class="price">${formatBRL(priceCents)}<a class="store" href="${escapeHtml(offerUrl(apiBase, priceId))}" target="_blank" rel="sponsored noopener"><span class="sr-only">Preço </span>visto na ${escapeHtml(store)}<span class="sr-only">: ${escapeHtml(name)} (abre em nova aba)</span></a></span>`
+}
+
+/** Busca da peça nas lojas afiliadas: o destaque é delas, e o preço ao lado continua sendo o da loja citada. */
+export function shopButtons(type: ComponentType, name: string): string {
+  const buttons = searchStores().map((store) => `<a href="${escapeHtml(store.href(queryFor(type, name)))}" target="_blank" rel="sponsored noopener"><span class="sr-only">Procurar na </span>${store.name}<span class="sr-only">: ${escapeHtml(name)} (abre em nova aba)</span></a>`)
+  return `<span class="shops">${buttons.join('')}</span>`
+}
+
 function boardItem(board: GuideBoard, apiBase: string): string {
   const name = escapeHtml(board.name)
   const bios = board.minBios ? `Precisa da BIOS ${escapeHtml(board.minBios)} ou mais nova: pergunte ao vendedor. ` : board.biosUnlisted ? 'Ninguém informa a versão da BIOS: pergunte ao vendedor se ela já liga com este processador. ' : board.source === 'store' ? 'O anúncio não fala em versão de BIOS: pergunte ao vendedor. ' : ''
@@ -307,8 +318,8 @@ function boardItem(board: GuideBoard, apiBase: string): string {
           <li>
             <span class="type">${escapeHtml(board.memory)}</span>
             <span class="name"><a href="/catalogo/${encodeURIComponent(board.id)}">${name}</a><span class="note">${bios}<a href="${escapeHtml(board.sourceUrl)}" target="_blank" rel="noopener">${source}<span class="sr-only"> da ${name} (abre em nova aba)</span></a></span></span>
-            <span class="price">${formatBRL(board.priceCents)}</span>
-            <a class="store" href="${escapeHtml(offerUrl(apiBase, board.priceId))}" target="_blank" rel="sponsored noopener">Ver na ${escapeHtml(board.store)}<span class="sr-only">: ${name} (abre em nova aba)</span></a>
+            ${priceCell(board, apiBase)}
+            ${shopButtons('motherboard', board.name)}
           </li>`
 }
 
@@ -320,6 +331,7 @@ function boardsBody(cpu: CpuGuide, apiBase: string): string {
       <p>${escapeHtml(boardsIntro(cpu))} Encaixar no soquete não basta: a placa-mãe precisa conhecer o processador, então conferimos cada uma na lista do fabricante ou no anúncio.</p>
       <section class="sheet" aria-label="Placas-mãe que servem">
         <h2>Placas-mãe para ${name}</h2>
+        <p class="buttons-note">${escapeHtml(buttonsNote(searchStores()))}</p>
         <ul class="parts">${cpu.boards.map((board) => boardItem(board, apiBase)).join('')}
         </ul>
         <p class="date">Preços vistos a partir de <time datetime="${observed}">${dateBR(observed)}</time>. Podem ter mudado, sujeitos à disponibilidade de estoque.</p>
@@ -397,14 +409,13 @@ export function guidePages(data: GuidesData): GuidePage[] {
 }
 
 function partItem(part: GuidePart, apiBase: string): string {
-  const store = escapeHtml(part.store)
   const name = escapeHtml(part.name)
   return `
           <li>
             <span class="type">${escapeHtml(TYPE_LABELS[part.type] ?? part.type)}</span>
             <span class="name"><a href="/catalogo/${encodeURIComponent(part.id)}">${name}</a></span>
-            <span class="price">${formatBRL(part.priceCents)}</span>
-            <a class="store" href="${escapeHtml(offerUrl(apiBase, part.priceId))}" target="_blank" rel="sponsored noopener">Ver na ${store}<span class="sr-only">: ${name} (abre em nova aba)</span></a>
+            ${priceCell(part, apiBase)}
+            ${shopButtons(part.type as ComponentType, part.name)}
           </li>`
 }
 
@@ -425,6 +436,7 @@ function buildSection(page: GuidePage, apiBase: string): string {
   return `
       <section class="sheet" aria-label="A montagem">
         <h2>${escapeHtml(mainParts(build))}</h2>
+        <p class="buttons-note">${escapeHtml(buttonsNote(searchStores()))}</p>
         <ul class="parts">${build.parts.map((part) => partItem(part, apiBase)).join('')}${build.boxedCooler ? boxedCoolerItem(build.boxedCooler) : ''}
         </ul>${notices.map((notice) => `
         <p class="notice">${escapeHtml(notice)}</p>`).join('')}

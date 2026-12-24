@@ -48,7 +48,7 @@ export function OfferList({ offers, now }: OfferListProps) {
                   {imported ? <p className={`${styles.meta} num`}>{imported}. O prazo de entrega costuma ser maior.</p> : null}
                 </div>
                 {offer.url ? (
-                  <ExternalLink href={offerHref(offer.id)} sponsored variant="button" aria-label={`Ver na loja ${offer.store}`}>
+                  <ExternalLink href={offerHref(offer.id)} sponsored aria-label={`Ver na loja ${offer.store}`}>
                     Ver na loja
                   </ExternalLink>
                 ) : null}

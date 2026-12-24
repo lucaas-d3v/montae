@@ -8,7 +8,7 @@ import { notIncluded } from '../../lib/extras'
 import { FPS_PAGE, fpsFor, fpsText } from '../../lib/fps'
 import { inSentence } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
-import { ACCESSORIES, searchNote, searchQuery, searchStores, type SearchItem } from '../../lib/storeSearch'
+import { ACCESSORIES, buttonsNote, searchNote, searchQuery, searchStores } from '../../lib/storeSearch'
 import { DEFAULT_BUYING, listPath, type Buying } from '../../lib/url'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { importText, priceNotice } from '../catalog/price'
@@ -70,15 +70,6 @@ function rowNotes(entry: ComponentOut | null, owned = false): string[] {
   ].filter((note): note is string => note !== null)
 }
 
-/** As peças que a pessoa ainda vai comprar, com o que digitar na busca da loja. */
-function searchItems(rows: readonly SheetRow[], catalogById: ReadonlyMap<string, ComponentOut>): SearchItem[] {
-  return rows.flatMap((row) => {
-    const component = row.owned || row.boxed ? undefined : catalogById.get(row.id)
-    const query = component ? searchQuery(component) : null
-    return query ? [{ label: row.name, query }] : []
-  })
-}
-
 function oldestDate(rows: readonly SheetRow[]): string | null {
   const dates = rows.flatMap((row) => (!row.owned && row.entry?.price_updated_at ? [row.entry.price_updated_at] : []))
   return dates.length > 0 ? dates.reduce((a, b) => (a < b ? a : b)) : null
@@ -100,6 +91,8 @@ function Row({ row, sample, cpuOwned, kitNote, componentIds, catalogById, onSwap
   const swapButton = useRef<HTMLButtonElement>(null)
   const optionsId = useId()
   const canSwap = onSwap !== undefined && !sample && !row.boxed && !row.owned && (row.kit === null || row.swapCents !== null)
+  const component = row.owned || row.boxed ? undefined : catalogById.get(row.id)
+  const query = component ? searchQuery(component) : null
   return (
     <li className={styles.row}>
       <span className={styles.category}>{row.category}</span>
@@ -113,7 +106,18 @@ function Row({ row, sample, cpuOwned, kitNote, componentIds, catalogById, onSwap
           </span>
         ))}
       </span>
-      <span className={`${styles.price} num`}>{row.boxed ? 'Vem na caixa' : row.kit === 'part' ? 'Vem no kit' : row.owned ? 'Você já tem' : row.cents !== null ? formatBRL(row.cents) : 'Sem preço'}</span>
+      <span className={`${styles.price} num`}>
+        {row.boxed ? 'Vem na caixa' : row.kit === 'part' ? 'Vem no kit' : row.owned ? 'Você já tem' : row.cents !== null ? formatBRL(row.cents) : 'Sem preço'}
+        {!sample && !row.owned && row.entry?.price_id && row.entry.price_url ? (
+          <a className={styles.source} href={offerHref(row.entry.price_id)} target="_blank" rel="sponsored noopener">
+            <span className="sr-only">Preço </span>
+            visto na {row.entry.price_store}
+            <span className="sr-only">
+              : {row.name} (abre em nova aba)
+            </span>
+          </a>
+        ) : null}
+      </span>
       {sample ? null : (
         <span className={styles.store}>
           {canSwap ? (
@@ -121,14 +125,17 @@ function Row({ row, sample, cpuOwned, kitNote, componentIds, catalogById, onSwap
               Trocar
             </button>
           ) : null}
-          {!row.owned && row.entry?.price_id && row.entry.price_url ? (
-            <a href={offerHref(row.entry.price_id)} target="_blank" rel="sponsored noopener">
-              Ver na {row.entry.price_store}
-              <span className="sr-only">
-                : {row.name} (abre em nova aba)
-              </span>
-            </a>
-          ) : null}
+          {query
+            ? searchStores().map((store) => (
+                <a key={store.name} href={store.href(query)} target="_blank" rel="sponsored noopener">
+                  <span className="sr-only">Procurar na </span>
+                  {store.name}
+                  <span className="sr-only">
+                    : {row.name} (abre em nova aba)
+                  </span>
+                </a>
+              ))
+            : null}
         </span>
       )}
       {canSwap && swapping ? (
@@ -202,6 +209,8 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
 
       {total !== null ? <PriceBar rows={rows} totalCents={total} /> : null}
 
+      {!sample && stores.length > 0 ? <p className={styles.buttonsNote}>{buttonsNote(stores)}</p> : null}
+
       <ul className={styles.rows}>
         {rows.map((row) => (
           <Row key={row.category} row={row} sample={sample} cpuOwned={cpuOwned} kitNote={row.kit === 'lead' ? `Kit num anúncio só: ${kitCategories(rows)}` : null} componentIds={componentIds} catalogById={catalogById} onSwap={onSwap ? (component) => swap(row, component) : undefined} />
@@ -262,8 +271,6 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
         <>
           {stores.length > 0 ? (
             <section className={`${styles.extras} ${styles.search}`}>
-              <Subheading>Procurar em outras lojas</Subheading>
-              <StoreSearch items={searchItems(rows, catalogById)} stores={stores} />
               <Subheading>Falta para usar o PC</Subheading>
               <StoreSearch items={ACCESSORIES} stores={stores} />
               <p className={styles.fine}>{searchNote(stores)}</p>

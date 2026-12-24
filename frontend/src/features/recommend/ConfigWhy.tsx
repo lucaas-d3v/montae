@@ -9,6 +9,7 @@ import { StatusPill } from '../../components/ui/StatusPill'
 import { formatDateBR } from '../../lib/dates'
 import { BASIS_LABELS, CATEGORY_LABELS, COMPAT_LABELS, FINANCIAL_LABELS, PSU_LABELS, checkText, reviewReasonLabel, ruleLabel } from '../../lib/labels'
 import { offerHref } from '../../api/client'
+import { searchQuery, searchStores } from '../../lib/storeSearch'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { componentPrice, formatMoney, importText, pixText } from '../catalog/price'
 import { provenanceInline } from '../catalog/provenance'
@@ -281,6 +282,7 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
           // A oferta em destaque é a que o backend escolheu (`price_*`), a mesma que o motor soma.
           const price = componentPrice(component)
           const selectedOffer = component.prices.find((offer) => offer.id === component.price_id)
+          const query = searchQuery(component)
           return (
             <li key={component.id} className={styles.offer}>
               <div className={styles.offerInfo}>
@@ -297,6 +299,13 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
                   <span className={styles.note}>Sem preço registrado.</span>
                 )}
               </div>
+              {query
+                ? searchStores().map((store) => (
+                    <ExternalLink key={store.name} href={store.href(query)} sponsored aria-label={`Procurar na ${store.name}: ${component.short_name}`}>
+                      {store.name}
+                    </ExternalLink>
+                  ))
+                : null}
               {selectedOffer?.url ? (
                 <ExternalLink href={offerHref(selectedOffer.id)} sponsored aria-label={`Ver na loja ${price?.store ?? selectedOffer.store}: ${component.short_name}`}>
                   Ver na loja

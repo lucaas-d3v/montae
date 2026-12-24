@@ -37,11 +37,19 @@ const SEARCH_PREFIX: Record<ComponentType, string> = {
   other: '',
 }
 
+export function queryFor(type: ComponentType, shortName: string): string {
+  const prefix = SEARCH_PREFIX[type]
+  return prefix && !shortName.startsWith(prefix) ? `${prefix} ${shortName}` : shortName
+}
+
 /** Peça sem marca só existe dentro de um kit: buscar "Cooler do kit" não acha nada. */
 export function searchQuery({ component_type, short_name, brand }: { component_type: ComponentType; short_name: string; brand: string | null }): string | null {
-  if (!brand) return null
-  const prefix = SEARCH_PREFIX[component_type]
-  return prefix && !short_name.startsWith(prefix) ? `${prefix} ${short_name}` : short_name
+  return brand ? queryFor(component_type, short_name) : null
+}
+
+/** Fica junto dos botões: o preço ao lado deles é de outra loja. */
+export function buttonsNote(stores: readonly SearchStore[]): string {
+  return `Os botões abrem a busca da peça na ${stores.map(({ name }) => name).join(' ou na ')}, com link de afiliado. O preço da lista é o da loja escrita embaixo dele.`
 }
 
 /** O que falta para usar o PC e a lista não soma. */

@@ -18,8 +18,8 @@ export function Component() {
 
         {searchStores().length > 0 ? (
           <>
-            <h2 id="busca">Procurar em outras lojas</h2>
-            <p>Esses links abrem a busca da peça na {searchStores().map(({ name }) => name).join(' e na ')}. Todos são de afiliado: estão ali porque essas lojas vendem peças e pagam comissão. Eles não mostram preço, não entram no total e não mudam a peça indicada.{searchStores().some(({ name }) => name === 'Amazon') ? ' Como associado da Amazon, o Montaê recebe por compras qualificadas.' : ''}</p>
+            <h2 id="busca">Botões da {searchStores().map(({ name }) => name).join(' e da ')}</h2>
+            <p>Esses botões abrem a busca da peça na loja, com link de afiliado. Eles aparecem com mais destaque que o link da loja onde vimos o preço porque pagam comissão. Não entram no total e não mudam a peça indicada, que continua sendo escolhida pelo preço que vimos. Compare antes de comprar.{searchStores().some(({ name }) => name === 'Amazon') ? ' Como associado da Amazon, o Montaê recebe por compras qualificadas.' : ''}</p>
           </>
         ) : null}
 

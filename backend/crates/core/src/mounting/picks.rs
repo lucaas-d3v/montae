@@ -98,6 +98,36 @@ fn enough_storage<'c, 'a>(
         .collect()
 }
 
+/// Tira dos destaques, em Jogos, a placa atual com menos de 16 GB de RAM quando o orçamento dá para uma placa pelo menos
+/// tão boa com 16 GB. Sem isso, o "mais em conta" de quem tem R$ 7.000 vinha com uma RX 7600 e 8 GB. Se não dá, ela fica:
+/// ainda joga mais que uma placa de entrada com 16 GB, e a memória é o próximo passo sugerido.
+fn enough_memory<'c, 'a>(
+    candidates: Vec<&'c Candidate<'a>>,
+    usage: Usage,
+) -> Vec<&'c Candidate<'a>> {
+    if usage != Usage::Games {
+        return candidates;
+    }
+    let level = |candidate: &Candidate<'_>| {
+        let gpu = candidate.selection.gpu?;
+        gpu.performance_tier.map(u32::from)
+    };
+    let little = |candidate: &Candidate<'_>| capacity_gb(candidate.selection.ram) < 16;
+    let with_enough = candidates
+        .iter()
+        .filter(|candidate| !little(candidate) && !outpaced(candidate))
+        .filter_map(|candidate| level(candidate))
+        .max();
+    let starved = |candidate: &Candidate<'_>| {
+        let level = level(candidate);
+        little(candidate) && level > Some(GPU_LEVEL_WITH_LITTLE_RAM) && level <= with_enough
+    };
+    candidates
+        .into_iter()
+        .filter(|candidate| !starved(candidate))
+        .collect()
+}
+
 /// A placa de vídeo passa do limite do processador, então parte do que ela custa não vira desempenho.
 /// `false` sem classificação de alguma das duas: não há o que afirmar.
 pub(super) fn gpu_outpaces_cpu(cpu: &Component, gpu: &Component) -> bool {
@@ -191,7 +221,7 @@ fn risks(candidate: &Candidate<'_>) -> usize {
 /// fixou essas peças. Uma opção só aparece se a nota for maior que a da anterior: pagar mais sem ganhar nada
 /// não é opção.
 pub fn choose<'c, 'a>(recommended: &[&'c Candidate<'a>], usage: Usage) -> Vec<Pick<'c, 'a>> {
-    let recommended = enough_storage(recommended, usage);
+    let recommended = enough_memory(enough_storage(recommended, usage), usage);
     let Some(floor) = cheapest(&recommended) else {
         return Vec::new();
     };

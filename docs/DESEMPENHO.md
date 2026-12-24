@@ -55,7 +55,9 @@ A nota da placa de vídeo compensava qualquer sacrifício: a R$ 6.000, o melhor 
   pede 85 (https://www.corsair.com/us/cf/explorer/gamer/gaming-pcs/counter-strike-2-system-requirements-and-recommended-specs/).
 - **16 GB de RAM para placa atual.** Com menos, a placa de vídeo conta só até o nível 6: as de nível 7 ou mais perdem a
   vantagem, e o destaque vai para um PC com 16 GB. Battlefield 6 já pede 16 GB no mínimo, e um teste de janeiro de 2026
-  concluiu que 8 GB, em geral, não bastam (https://www.techspot.com/review/3076-how-much-ram-2026/).
+  concluiu que 8 GB, em geral, não bastam (https://www.techspot.com/review/3076-how-much-ram-2026/). Quando o orçamento dá
+  para uma placa pelo menos tão boa com 16 GB, a de 8 GB nem entra nos destaques. Quando não dá, ela pode aparecer: ainda
+  joga mais que uma placa de entrada com 16 GB.
 
 O que ficou de fora, de propósito:
 

@@ -77,6 +77,7 @@ test-tools:
 	@echo "Rodando testes das ferramentas..."
 	python3 tools/test_ofertas.py
 	python3 tools/test_precos.py
+	python3 tools/test_kabum.py
 	python3 tools/test_afiliados.py
 
 test-e2e:

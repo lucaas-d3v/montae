@@ -86,12 +86,12 @@ export interface CpuGuide {
   rejected: { id: string; name: string; code: string; reason: string }[]
 }
 
-/** Um lado da comparação, com o PC mais barato que o motor recomenda usando a peça. */
+/** Um lado da comparação, com o PC mais barato que usa a peça e segue o mínimo de SSD e memória (docs/DESEMPENHO.md). */
 export interface ComparedPart extends GuidePart {
   specs: Record<string, string>
   tier: number
   basis: string
-  pc: { totalCents: number; cpu: string; gpu: string | null; ram: string; storage: string }
+  pc: { totalCents: number; cpu: string; gpu: string | null; ram: string; ramGb: number; storage: string; storageGb: number }
 }
 
 /** PC pronto de uma loja e as mesmas peças principais compradas separadas, no PIX. */

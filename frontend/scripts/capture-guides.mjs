@@ -93,7 +93,24 @@ for (const cpu of components.filter((component) => component.component_type === 
   cpus.push({ id: cpu.id, name: cpu.short_name, socket: cpu.socket, boxedCooler: cpu.included_cooler?.name ?? null, integratedGraphics: cpu.specs.integrated_graphics === 'yes', boards, rejected })
 }
 
-// Pares que a pessoa costuma ter em dúvida. O PC é o mais barato que o motor recomenda com cada peça.
+/**
+ * O mais barato que o motor recomenda com a peça e que segue o mínimo dos destaques (docs/DESEMPENHO.md): SSD de 240 GB,
+ * 16 GB de RAM para placa de nível 7 ou mais, e placa até quatro níveis acima do processador. Sem isso, a comparação
+ * mostrava uma RTX 4060 com 8 GB e SSD de 120 GB. A lista vem em ordem de preço.
+ */
+async function cheapestWithMinimum(id) {
+  const level = (component) => ranking.get(component.id).performance_tier
+  const gigabytes = (component) => Number(component.specs.capacity_gb)
+  for (let page = 1; page !== null; ) {
+    const { configs, configs_pagination: pagination } = await post(`/api/v1/mount/recommend?config_page_size=100&config_page=${page}&review_page_size=1`, { budget_cents: NO_LIMIT_CENTS, must_use_existing: [id] })
+    const found = configs.find(({ cpu, gpu, ram, storage }) => gigabytes(storage[0]) >= 240 && (!gpu || (level(gpu) <= level(cpu) + 4 && (level(gpu) < 7 || gigabytes(ram[0]) >= 16))))
+    if (found) return found
+    page = pagination.next_page
+  }
+  return null
+}
+
+// Pares que a pessoa costuma ter em dúvida.
 const PAIRS = [
   ['gpu-pcyes-rtx4060-8gb', 'gpu-pcyes-rx7600-8gb-edge'],
   ['gpu-msi-rtx5060-ventus-2x-oc', 'gpu-pcyes-rtx4060-8gb'],
@@ -113,9 +130,7 @@ for (const pair of PAIRS) {
   for (const id of pair) {
     const component = byId.get(id)
     if (component?.price_in_stock !== true || component.price_currency !== 'BRL') break
-    const body = await post('/api/v1/mount/recommend?config_page_size=1&review_page_size=1', { budget_cents: NO_LIMIT_CENTS, must_use_existing: [id] })
-    // Fora das opções, ele vem à parte.
-    const config = body.cheapest_within_budget ?? body.picks[0]?.config
+    const config = await cheapestWithMinimum(id)
     if (!config) break
     if (typeof ranking.get(id).performance_tier !== 'number') throw new Error(`${id} sem classificação`)
     sides.push({
@@ -123,7 +138,7 @@ for (const pair of PAIRS) {
       specs: component.specs,
       tier: ranking.get(id).performance_tier,
       basis: ranking.get(id).performance_basis,
-      pc: { totalCents: config.total_price_cents, cpu: config.cpu.short_name, gpu: config.gpu?.short_name ?? null, ram: config.ram[0].short_name, storage: config.storage[0].short_name },
+      pc: { totalCents: config.total_price_cents, cpu: config.cpu.short_name, gpu: config.gpu?.short_name ?? null, ram: config.ram[0].short_name, ramGb: Number(config.ram[0].specs.capacity_gb), storage: config.storage[0].short_name, storageGb: Number(config.storage[0].specs.capacity_gb) },
     })
   }
   if (sides.length === 2) comparisons.push(sides)

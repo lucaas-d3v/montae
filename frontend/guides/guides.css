@@ -64,6 +64,8 @@ nav p { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); max-width: none; 
 .compare tbody tr:nth-child(odd) :is(th, td) { background: var(--paper-band); }
 .compare thead tr :is(th, td) { border-bottom: 1px solid var(--ink); font-size: var(--text-lg); }
 .compare tbody th { width: 30%; color: var(--ink-soft); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+/* Em 360 px, "Comprimento" precisa caber na coluna sem quebrar no meio. */
+@media (max-width: 767px) { .compare thead :first-child { width: 34%; } .compare tbody th { padding-inline: var(--space-1) 0; } }
 .compare thead td { width: 30%; }
 .compare a { color: var(--ink); }
 .compare :is(.shops, .store) { justify-content: flex-start; }

@@ -389,7 +389,7 @@ test.describe('Catálogo', () => {
 
     await page.getByLabel('Buscar').fill(target.id.replace('cpu-intel-xeon-', ''))
     await expect(page).toHaveURL(/q=/)
-    await page.getByRole('link', { name: target.short_name }).click()
+    await page.getByRole('link', { name: target.short_name, exact: true }).click()
     await expect(page).toHaveURL(new RegExp(`/catalogo/${target.id}$`))
     await expect(page.getByRole('heading', { level: 1, name: target.short_name })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Onde comprar' })).toBeVisible()
@@ -424,7 +424,7 @@ test.describe('Catálogo', () => {
     await expect(cards).toHaveCount(cpus.length)
 
     const cheapest = ready.reduce((best, component) => ((component.price_cents ?? Infinity) < (best.price_cents ?? Infinity) ? component : best))
-    await expect(cards.first().getByRole('link')).toHaveText(cheapest.short_name)
+    await expect(cards.first().getByRole('link').first()).toHaveText(cheapest.short_name)
     await expect(cards.first().getByText('Sem PC confirmado')).toHaveCount(0)
     const unconfirmed = cpus.filter((component) => component.build_status === 'unconfirmed')
     await expect(page.getByText('Sem PC confirmado', { exact: true })).toHaveCount(unconfirmed.length)
@@ -453,10 +453,10 @@ test.describe('Catálogo', () => {
     await page.getByRole('button', { name: 'Mostrar mais' }).click()
     await expect(cards).toHaveCount(24)
     await expect(page).toHaveURL(/\/catalogo\?mostrar=24$/)
-    await expect(cards.nth(12).getByRole('link')).toBeFocused()
+    await expect(cards.nth(12).getByRole('link').first()).toBeFocused()
 
     const scrolled = await page.evaluate(() => window.scrollY)
-    await cards.nth(12).getByRole('link').click()
+    await cards.nth(12).getByRole('link').first().click()
     await expect(page.getByRole('heading', { name: 'Onde comprar' })).toBeVisible()
     await page.goBack()
     await expect(cards).toHaveCount(24)

@@ -158,6 +158,9 @@ export function BuildPanel() {
   const check = useBenchCheck(checkIds)
   const verdict = check.status === 'ready' ? benchVerdict(check.data) : null
 
+  // No celular a barra cobre o pé da tela. Vazia no resultado do orçamento, ela só esconde os botões de compra.
+  const idle = !hasParts && !open && !canUndo && location.pathname === '/montar/orcamento'
+
   // Navegar fecha a bancada expandida: ajuste durante a renderização, sem efeito em cascata.
   const locationKey = `${location.pathname}${location.search}`
   const [openedAt, setOpenedAt] = useState(locationKey)
@@ -184,7 +187,7 @@ export function BuildPanel() {
   const difference = budget !== null && subtotal.complete ? budget - subtotal.knownCents : null
 
   return (
-    <aside className={`${styles.panel} ${open ? styles.open : ''}`} aria-label="Bancada de montagem">
+    <aside className={`${styles.panel} ${open ? styles.open : ''}`} aria-label="Bancada de montagem" data-idle={idle}>
       <div className="sr-only" role="status" aria-live="polite">
         {announcement}
       </div>

@@ -523,7 +523,7 @@ describe('Catálogo', () => {
     renderRoute(<CatalogPage />, { path: '/catalogo', route: '/catalogo?tipo=cpu' })
     await screen.findByRole('tab', { name: /Processadores/ })
     const cards = screen.getAllByRole('article')
-    expect(within(cards[0] as HTMLElement).getByRole('link').textContent).toBe('Ryzen 3 3200G')
+    expect(within(cards[0] as HTMLElement).getAllByRole('link')[0]?.textContent).toBe('Ryzen 3 3200G')
     expect(cards.map((card) => card.textContent?.includes('Sem PC confirmado')).indexOf(true)).toBe(cards.length - 1)
     expect(screen.getByRole('status').textContent).toBe('9 peças encontradas, 5 entram num PC conferido')
     const describedText = (name: RegExp) => {
@@ -548,7 +548,7 @@ describe('Catálogo', () => {
     const search = await screen.findByLabelText('Buscar')
     await userEvent.type(search, 'E5-2650 v4')
     await waitFor(() => expect(location()).toContain('q=E5-2650'))
-    expect(screen.getByRole('link', { name: /E5-2650 v4/ })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /E5-2650 v4$/ })).toBeTruthy()
     expect(screen.queryByRole('link', { name: /E3-1220 v2/ })).toBeNull()
 
     await userEvent.clear(search)
@@ -578,7 +578,7 @@ describe('Catálogo', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Mostrar mais' }))
     expect(screen.getAllByRole('article')).toHaveLength(24)
     expect(location()).toBe('/catalogo?mostrar=24')
-    expect(document.activeElement).toBe(within(screen.getAllByRole('article')[12] as HTMLElement).getByRole('link'))
+    expect(document.activeElement).toBe(within(screen.getAllByRole('article')[12] as HTMLElement).getAllByRole('link')[0])
 
     for (let shown = 24; shown < total; shown += 12) await userEvent.click(screen.getByRole('button', { name: 'Mostrar mais' }))
     expect(screen.getAllByRole('article')).toHaveLength(total)

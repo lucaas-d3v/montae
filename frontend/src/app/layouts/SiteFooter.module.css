@@ -7,7 +7,7 @@
 
 .inner {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-6) var(--space-10);
   padding-block: var(--space-8);
 }
@@ -26,9 +26,9 @@
 }
 
 .links {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-4);
 }
 
 .links a {

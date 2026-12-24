@@ -14,7 +14,7 @@ import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { importText, priceNotice } from '../catalog/price'
 import { StoreSearch } from '../catalog/StoreSearch'
 import { psuText } from './psuReason'
-import { configNotices, configSummary, kitCategories, listText, pixTotal, purchases, sellersText, sheetRows, storageGb, wholeReais, type SheetRow } from './pickSummary'
+import { configNotices, configSummary, kitCategories, kitQuery, listText, pixTotal, purchases, sellersText, sheetRows, storageGb, wholeReais, type SheetRow } from './pickSummary'
 import { configComponentIds } from './configHelpers'
 import { SwapOptions } from './SwapOptions'
 import styles from './PickSheet.module.css'
@@ -81,18 +81,21 @@ interface RowProps {
   cpuOwned: boolean
   /** O que mais vem no kit, na linha que leva o preço dele. */
   kitNote: string | null
+  /** A busca do kit inteiro, na mesma linha. */
+  kitSearch: string | null
   componentIds: readonly string[]
   catalogById: ReadonlyMap<string, ComponentOut>
   onSwap: ((component: ComponentOut) => void) | undefined
 }
 
-function Row({ row, sample, cpuOwned, kitNote, componentIds, catalogById, onSwap }: RowProps) {
+function Row({ row, sample, cpuOwned, kitNote, kitSearch, componentIds, catalogById, onSwap }: RowProps) {
   const [swapping, setSwapping] = useState(false)
   const swapButton = useRef<HTMLButtonElement>(null)
   const optionsId = useId()
   const canSwap = onSwap !== undefined && !sample && !row.boxed && !row.owned && (row.kit === null || row.swapCents !== null)
   const component = row.owned || row.boxed ? undefined : catalogById.get(row.id)
-  const query = component ? searchQuery(component) : null
+  // O resto do kit já vem na compra dele: um botão ali faria a pessoa pagar duas vezes.
+  const query = kitSearch ?? (component && row.kit === null ? searchQuery(component) : null)
   return (
     <li className={styles.row}>
       <span className={styles.category}>{row.category}</span>
@@ -131,7 +134,7 @@ function Row({ row, sample, cpuOwned, kitNote, componentIds, catalogById, onSwap
                   <span className="sr-only">Procurar na </span>
                   {store.name}
                   <span className="sr-only">
-                    : {row.name} (abre em nova aba)
+                    : {kitSearch ?? row.name} (abre em nova aba)
                   </span>
                 </a>
               ))
@@ -213,7 +216,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
 
       <ul className={styles.rows}>
         {rows.map((row) => (
-          <Row key={row.category} row={row} sample={sample} cpuOwned={cpuOwned} kitNote={row.kit === 'lead' ? `Kit num anúncio só: ${kitCategories(rows)}` : null} componentIds={componentIds} catalogById={catalogById} onSwap={onSwap ? (component) => swap(row, component) : undefined} />
+          <Row key={row.category} row={row} sample={sample} cpuOwned={cpuOwned} kitNote={row.kit === 'lead' ? `Kit num anúncio só: ${kitCategories(rows)}` : null} kitSearch={row.kit === 'lead' ? kitQuery(rows) : null} componentIds={componentIds} catalogById={catalogById} onSwap={onSwap ? (component) => swap(row, component) : undefined} />
         ))}
       </ul>
 

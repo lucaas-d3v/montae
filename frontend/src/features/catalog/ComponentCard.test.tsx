@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
-import type { ComponentOut } from '../../api/dto'
+import type { ComponentOut, PartOption } from '../../api/dto'
 import { makeComponent } from '../../test/factories'
 import { ComponentCard } from './ComponentCard'
 import { ComponentImage } from './ComponentImage'
@@ -42,6 +42,16 @@ describe('ComponentCard', () => {
     expect(screen.getByText('R$ 699,99')).toBeTruthy()
     expect(screen.getByText(/KaBuM!/)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Ação' })).toBeTruthy()
+  })
+
+  it('procura a peça nas lojas afiliadas, menos a que não serve na montagem', () => {
+    const { unmount } = renderCard(priced)
+    const link = screen.getByRole('link', { name: /na Amazon/ })
+    expect(new URL(link.getAttribute('href')!).searchParams.get('k')).toContain('Xeon')
+    expect(link.getAttribute('rel')).toContain('sponsored')
+    unmount()
+    render(<MemoryRouter><ComponentCard component={priced} fit={{ id: priced.id, fit: 'incompatible', problems: [] } as unknown as PartOption} /></MemoryRouter>)
+    expect(screen.queryByRole('link', { name: /na Amazon/ })).toBeNull()
   })
 
   it('sem preço, diz exatamente isso e não inventa valor', () => {

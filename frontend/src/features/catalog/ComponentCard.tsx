@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom'
 import type { ComponentOut, PartOption } from '../../api/dto'
 import { Controls } from '../../components/Kept'
 import { Badge } from '../../components/ui/Badge'
+import { ExternalLink } from '../../components/ui/ExternalLink'
 import { Icon } from '../../components/ui/Icon'
 import { HEADLINE_SPECS, checkText, specLabel, specValue } from '../../lib/labels'
+import { searchQuery, searchStores } from '../../lib/storeSearch'
 import { ComponentImage } from './ComponentImage'
 import { PriceTag } from './PriceTag'
 import { UnconfirmedNote } from './UnconfirmedNote'
@@ -53,6 +55,8 @@ export function ComponentCard({ component, action, fit }: ComponentCardProps) {
   const specs = headlineSpecs(component)
   // Quem não dá para comprar avulsa e montar hoje aparece com menos destaque.
   const quiet = component.build_status !== null && component.build_status !== 'ready'
+  // Não convida a comprar o que não serve na montagem da pessoa.
+  const query = fit?.fit === 'incompatible' ? null : searchQuery(component)
   return (
     <article className={`${styles.card} ${quiet ? styles.quiet : ''}`}>
       <ComponentImage component={component} size={72} className={styles.image} />
@@ -75,6 +79,15 @@ export function ComponentCard({ component, action, fit }: ComponentCardProps) {
           <Badge tone="warning" className={styles.conflict}>
             <Icon name="alert" size={12} /> A loja publica dados que se contradizem
           </Badge>
+        ) : null}
+        {query ? (
+          <p className={styles.stores}>
+            {searchStores().map((store) => (
+              <ExternalLink key={store.name} href={store.href(query)} sponsored aria-label={`Procurar ${component.short_name} na ${store.name} (abre em nova aba)`}>
+                {store.name}
+              </ExternalLink>
+            ))}
+          </p>
         ) : null}
       </div>
       <div className={styles.side}>

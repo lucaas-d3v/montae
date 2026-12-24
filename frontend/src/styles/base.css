@@ -177,7 +177,7 @@ code,
 
 /* Com a bancada em barra fixa, a página reserva a altura dela para o rodapé não ficar coberto. */
 @media (max-width: 1023px) {
-  body:has(aside[aria-label='Bancada de montagem']) {
+  body:has(aside[aria-label='Bancada de montagem']:not([data-idle='true'])) {
     padding-bottom: var(--bar-height);
   }
 }

@@ -94,12 +94,20 @@ test.describe('Celular (360 px)', () => {
   })
 
   test('resultados do orçamento cabem na tela e o último item não fica sob a barra', async ({ page }) => {
+    const barToggle = page.getByRole('button', { name: /Abrir bancada/ })
     await page.goto('/montar/orcamento?orcamento=500000')
     await expect(sheet(page)).toBeVisible()
     await expectNoHorizontalOverflow(page)
+    // Vazia, a barra só cobriria os botões de compra.
+    await expect(barToggle).toBeHidden()
+
+    await page.goto('/catalogo?tipo=psu&preco=com')
+    await page.getByRole('button', { name: /^Adicionar à bancada: / }).first().tap()
+    await page.goto('/montar/orcamento?orcamento=500000')
+    await expect(sheet(page)).toBeVisible()
     await page.getByRole('contentinfo').scrollIntoViewIfNeeded()
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    const bar = await page.getByRole('button', { name: /Abrir bancada/ }).boundingBox()
+    const bar = await barToggle.boundingBox()
     const engineText = await page.getByText(/Servidor:/).boundingBox()
     expect((engineText?.y ?? 0) + (engineText?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0)
   })

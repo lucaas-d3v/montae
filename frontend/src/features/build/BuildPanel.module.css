@@ -276,6 +276,15 @@
     flex-shrink: 0;
   }
 
+  .panel[data-idle='true'] {
+    border: 0;
+    box-shadow: none;
+  }
+
+  .panel[data-idle='true'] .bar {
+    display: none;
+  }
+
   .barToggle {
     display: flex;
     align-items: center;

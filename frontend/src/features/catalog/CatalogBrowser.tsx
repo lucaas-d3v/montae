@@ -9,6 +9,7 @@ import { tabIds } from '../../components/ui/tabIds'
 import { CATEGORY_PLURAL } from '../../lib/labels'
 import { entryTitle } from '../../lib/entry'
 import { SLOT_ORDER } from '../../lib/ids'
+import { searchStores, storeNames } from '../../lib/storeSearch'
 import { readInt, withParams } from '../../lib/url'
 import { CatalogFilters } from './CatalogFilters'
 import { ComponentCard } from './ComponentCard'
@@ -65,6 +66,7 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
     [data.components, query.category],
   )
   const activeCount = activeFilterCount(query)
+  const stores = searchStores()
   const ready = results.filter((component) => component.build_status === 'ready').length
   // O HTML do build traz todas as peças. Quem já rolou por elas enquanto a API acordava não perde o lugar. Só vale na
   // chegada: quem volta de uma peça ainda pode estar com a rolagem da outra página.
@@ -134,6 +136,7 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
             </>
           ) : null}
         </p>
+        {stores.length > 0 && results.length > 0 ? <p className={styles.storesNote}>Os links da {storeNames(stores)} abrem a busca da peça e podem render comissão.</p> : null}
         {unfit.length > 0 ? (
           <Button size="sm" className={styles.unfit} onClick={() => update({ [FIT_PARAM]: onlyFitting ? null : 1 })}>
             {onlyFitting ? 'Mostrar' : 'Esconder'} {unfit.length} que não {unfit.length === 1 ? 'serve' : 'servem'}
@@ -148,7 +151,7 @@ export function CatalogBrowser({ data, includeAll = true, renderAction, tabsLabe
           />
         ) : (
           <>
-            <ul ref={listRef}>
+            <ul ref={listRef} className={styles.list}>
               {results.slice(0, shown).map((component) => (
                 <li key={component.id}>
                   <ComponentCard component={component} action={renderAction?.(component)} fit={fits?.get(component.id)} />

@@ -145,6 +145,13 @@ describe('kit no resultado', () => {
     expect(row?.swapCents).toBe(kit.offer.price_cents - others.length * 1_000)
   })
 
+  it('os botões procuram o kit inteiro, e o que vem nele não tem botão para não ser comprado duas vezes', () => {
+    render(<MemoryRouter><PickSheet title="Lista" config={config} budgetCents={90_000} catalogById={byId} /></MemoryRouter>)
+    const searches = screen.getAllByRole('link', { name: /^Procurar na ?Amazon/ }).map((link) => new URL(link.getAttribute('href')!).searchParams.get('k')!)
+    expect(searches.filter((query) => query.startsWith('Kit '))).toEqual(['Kit Core i5-3470 Placa H61 DDR3 8 GB DDR3'])
+    expect(searches).toHaveLength(sheetRows(config, byId).filter((row) => row.kit !== 'part').length)
+  })
+
   it('diz quanto custa o mesmo PC sem o risco e leva até ele', () => {
     const pick = parseRecommendResponse(kitFixture).picks[0]
     if (!pick?.without_risk || pick.config.total_price_cents === null) throw new Error('fixture sem alternativa')

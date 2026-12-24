@@ -52,6 +52,11 @@ export function kitCategories(rows: readonly SheetRow[]): string {
   return AND_LIST.format(rows.filter((row) => row.kit !== null).map((row) => inSentence(row.category)))
 }
 
+/** O que procurar para achar o kit inteiro num anúncio. O cooler fica de fora: cada vendedor põe um. */
+export function kitQuery(rows: readonly SheetRow[]): string {
+  return `Kit ${rows.filter((row) => row.kit !== null && row.slot !== 'cooler').map((row) => row.name).join(' ')}`
+}
+
 export function sheetRows(config: BuildConfigOut, catalogById: ReadonlyMap<string, ComponentOut>, pix = false): SheetRow[] {
   const owned = new Set(config.owned_component_ids)
   const boxed = boxedCoolerName(config)

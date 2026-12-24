@@ -139,7 +139,7 @@ def main(argv=None):
     parser.add_argument("--prontos", action="store_true", help="atualiza também data/pc-pronto.json")
     args = parser.parse_args(argv)
     rows = [(price, name) for price, name, _ in queue(load(ofertas.CATALOG), args.todas) if price["url"].startswith(HOST)]
-    batch, review = [], []
+    batch, review, refused = [], [], False
     for index, (price, name) in enumerate(rows):
         try:
             address(price["url"])
@@ -148,6 +148,7 @@ def main(argv=None):
             product = read_product(fetch(price["url"]))
             batch.append(entry(price, product, now(), price["id"] in args.aceitar))
         except Refused as error:
+            refused = True
             review.append(f"A loja recusou a leitura ({error}). Parei em {name}, com {len(rows) - index} por ler.")
             break
         except (ValueError, OSError) as error:
@@ -159,6 +160,8 @@ def main(argv=None):
     print(f"{len(batch)} de {len(rows)} ofertas lidas para {args.lote}.")
     if review:
         print("\nPara uma pessoa olhar:\n- " + "\n- ".join(review))
+    # Quem roda sozinho (`.github/workflows/precos.yml`) para aqui: recusa ou página mudada pede uma pessoa.
+    return int(refused or len(batch) * 2 < len(rows))
 
 
 if __name__ == "__main__":

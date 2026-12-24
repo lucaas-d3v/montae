@@ -1,62 +1,77 @@
-# Confere todo dia a idade dos preços do catálogo e abre uma issue quando algum está perto de vencer. Uma issue
-# aberta não é repetida; ela é fechada sozinha quando os preços voltam a ficar em dia.
-name: Validade dos preços
+# Lê os preços da KaBuM! duas vezes por semana e abre um PR com o que mudou. Não publica sozinho: quem junta o PR decide.
+# Se a loja recusar a leitura, o programa para e o job falha. Não contorne: confira à mão (`docs/process/ATUALIZACAO_PRECOS.md`).
+name: Atualizar preços
 
 on:
   schedule:
-    - cron: "17 11 * * *"
+    - cron: "40 8 * * 1,4"
   workflow_dispatch:
 
 permissions:
-  contents: read
-  issues: write
+  contents: write
+  pull-requests: write
+  # Só para disparar o CI no PR: o que o próprio Actions envia não dispara outros workflows.
+  actions: write
 
 concurrency:
   group: precos
 
-env:
-  RUST_TOOLCHAIN: 1.97.1
-  TITLE: "Preços do catálogo perto de vencer"
-
 jobs:
   precos:
-    name: Conferir validade
+    name: Ler a KaBuM! e abrir o PR
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      CARGO_PROFILE_RELEASE_LTO: "false"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Ler e gravar os preços
+        run: |
+          set -o pipefail
+          python3 tools/kabum.py lote.json --todas --prontos | tee leitura.txt
+          python3 tools/precos.py aplicar lote.json | tee gravado.txt
+          {
+            echo "Preços lidos nas páginas da KaBuM!. Os que não aparecem aqui continuam iguais."
+            echo
+            echo '```text'
+            grep -v ': igual$' gravado.txt || true
+            echo
+            cat leitura.txt
+            echo '```'
+          } > resumo.md
+          cat resumo.md >> "$GITHUB_STEP_SUMMARY"
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          toolchain: 1.97.1
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: backend
-      - run: cargo build --quiet --locked --manifest-path backend/Cargo.toml --bin montador-backend
-      - name: Abrir ou fechar a issue
+          key: e2e
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.2
+      # Os dois programas só usam o que já vem no Node, então não precisa instalar dependência.
+      - name: Recapturar o que depende do catálogo
+        working-directory: frontend
+        run: bash scripts/capture-fixtures.sh && bash scripts/capture-guides.sh
+      - name: Abrir ou atualizar o PR
         env:
+          BRANCH: precos/automatico
           GH_TOKEN: ${{ github.token }}
         run: |
-          set +e
-          backend/target/debug/montador-backend check-prices > relatorio.txt
-          code=$?
-          set -e
-          cat relatorio.txt
-          open="$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title --jq "map(select(.title == \"$TITLE\"))[0].number // empty")"
-          case "$code" in
-            0)
-              if [ -n "$open" ]; then gh issue close "$open" --comment "Os preços estão em dia de novo."; fi
-              ;;
-            1 | 2)
-              if [ -z "$open" ]; then
-                {
-                  echo "Sem nova coleta, as peças abaixo saem das recomendações. Passo a passo em \`docs/process/ATUALIZACAO_PRECOS.md\`."
-                  echo
-                  echo '```text'
-                  head -c 6000 relatorio.txt
-                  echo '```'
-                } > corpo.md
-                gh issue create --title "$TITLE" --body-file corpo.md
-              fi
-              ;;
-            *) exit "$code" ;;
-          esac
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add data frontend
+          git commit -m "Atualiza os preços da KaBuM!"
+          git push --force origin "$BRANCH"
+          aberto="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$aberto" ]; then
+            gh pr edit "$aberto" --body-file resumo.md
+          else
+            gh pr create --base main --head "$BRANCH" --title "Preços da KaBuM! atualizados" --body-file resumo.md
+          fi
+          gh workflow run ci.yml --ref "$BRANCH"

@@ -1,6 +1,8 @@
 # Atualização de preços
 
-**Responsável: a definir.** O catálogo não se atualiza sozinho. Sem essa rotina, o site para de recomendar.
+O workflow **Atualizar preços** lê a KaBuM! às segundas e quintas de manhã e abre o PR "Preços da KaBuM! atualizados". Ele
+**não publica**: confira a lista de mudanças e junte o PR quando os testes passarem. Sem isso, o site para de recomendar.
+Se o job falhar na leitura, a loja recusou ou mudou a página: siga o passo a passo à mão.
 
 | Item | Situação em 24/12/2026 |
 | --- | --- |
@@ -15,7 +17,7 @@ Pelo menos a cada 7 dias enquanto o site estiver no ar. Em 7 dias, de 25/10 a 01
 esgotaram, entre elas a única placa de vídeo e o único gabinete com preço, e 10 de 24 mudaram de preço, com variação de
 até 23%. **Olhar só o vencimento em 30 dias não basta.**
 
-## KaBuM!, sem abrir página por página
+## KaBuM! no seu computador
 
 ```bash
 python3 tools/kabum.py lote.json --todas --prontos   # lê as páginas, uma a cada 3 segundos

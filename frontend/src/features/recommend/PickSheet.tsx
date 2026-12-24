@@ -4,7 +4,7 @@ import type { BuildConfigOut, ComponentOut, PsuAdequacy, WithoutRiskOut } from '
 import { offerHref } from '../../api/client'
 import { Icon } from '../../components/ui/Icon'
 import { formatDateBR } from '../../lib/dates'
-import { notIncluded } from '../../lib/extras'
+import { ACCESSORIES_PAGE, notIncluded } from '../../lib/extras'
 import { FPS_PAGE, fpsFor, fpsText } from '../../lib/fps'
 import { inSentence } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
@@ -273,6 +273,9 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
             <section className={`${styles.extras} ${styles.search}`}>
               <Subheading>Falta para usar o PC</Subheading>
               <StoreSearch items={ACCESSORIES} stores={stores} />
+              <p>
+                <a href={ACCESSORIES_PAGE}>O que olhar em cada um, e o que pode esperar</a>
+              </p>
               <p className={styles.fine}>{searchNote(stores)}</p>
             </section>
           ) : null}

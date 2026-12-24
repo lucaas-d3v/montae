@@ -7,6 +7,9 @@ export interface Purchase {
   seller: string | null
 }
 
+/** Guia estático, fora do React Router. */
+export const ACCESSORIES_PAGE = '/acessorios-para-pc'
+
 const LIST = new Intl.ListFormat('pt-BR', { type: 'conjunction' })
 
 /** Quantos vendedores diferentes, e se há algum que a página não identifica. */

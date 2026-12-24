@@ -1,5 +1,6 @@
 /** Páginas estáticas de busca, geradas no build a partir de guides.json (capturado do motor). */
 import type { CatalogResponse, ComponentType } from '../src/api/dto.ts'
+import { accessoriesPage } from './accessories.ts'
 import { assemblyPage } from './assembly.ts'
 import { comparisonPages } from './comparison.ts'
 import { fpsPage } from './fps.ts'
@@ -8,7 +9,7 @@ import { normalizeApiBase, offerUrl } from '../src/api/offerUrl.ts'
 import { hitUrl } from '../src/lib/goatcounter.ts'
 import { AFFILIATE_DISCLOSURE } from '../src/features/catalog/affiliate.ts'
 import { buttonsNote, queryFor, searchStores } from '../src/lib/storeSearch.ts'
-import { notIncluded, type Purchase } from '../src/lib/extras.ts'
+import { ACCESSORIES_PAGE, notIncluded, type Purchase } from '../src/lib/extras.ts'
 import { CATEGORY_PLURAL, checkText } from '../src/lib/labels.ts'
 import { biosNotice, driverNotice, lengthNotice, pairNotice, ramNotice, storageNotice } from '../src/lib/notices.ts'
 import { formatBRL } from '../src/lib/money.ts'
@@ -387,7 +388,7 @@ export function searchPages(data: GuidesData): SearchPage[] {
     body: (apiBase) => `
       <p>${escapeHtml(page.intro)}</p>${buildSection(page, apiBase)}`,
   }))
-  return [...budgets, assemblyPage, ...readyMadePages(data), fpsPage(data.parts), ...comparisonPages(data), ...boardPages(data)]
+  return [...budgets, assemblyPage, ...readyMadePages(data), accessoriesPage, fpsPage(data.parts), ...comparisonPages(data), ...boardPages(data)]
 }
 
 export function guidePages(data: GuidesData): GuidePage[] {
@@ -451,7 +452,8 @@ function buildSection(page: GuidePage, apiBase: string): string {
       <h2>O que não entra nesta conta</h2>
       <ul>${notIncluded({ storageGb: build.storageGb, purchases: build.parts }).map((extra) => `
         <li><strong>${escapeHtml(extra.label)}:</strong> ${escapeHtml(extra.text)}</li>`).join('')}
-      </ul>`
+      </ul>
+      <p><a href="${ACCESSORIES_PAGE}">Veja o que olhar no monitor, no teclado e no Wi-Fi</a></p>`
 }
 
 const TYPE_ARTICLES: Record<string, string> = { cpu: 'do processador', motherboard: 'da placa-mãe', ram: 'da memória', storage: 'do SSD', gpu: 'da placa de vídeo', cooler: 'do cooler', case: 'do gabinete', psu: 'da fonte' }
@@ -667,7 +669,7 @@ export const GUIDE_INDEX = {
 
 const GROUP_INTROS: Record<(typeof GUIDE_GROUPS)[number], string> = {
   'PC por valor': 'Uma lista completa para cada valor, com o total e o link das lojas.',
-  'Qual comprar': 'Pronto ou por peças, e duas peças lado a lado com o preço do PC inteiro.',
+  'Qual comprar': 'Pronto ou por peças, o que falta além delas, e duas peças lado a lado com o preço do PC inteiro.',
   'Placa-mãe certa': 'As placas-mãe que aceitam cada processador, com a fonte de cada confirmação.',
   'Depois da compra': 'O passo a passo para montar em casa.',
 }

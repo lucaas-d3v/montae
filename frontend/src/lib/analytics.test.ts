@@ -76,4 +76,13 @@ describe('contagem no site', () => {
     expect(sent[0]?.searchParams.get('p')).toBe('ir-para-loja')
     expect(sent[0]?.searchParams.get('e')).toBe('true')
   })
+
+  it('conta à parte quem vai procurar a peça em outra loja', async () => {
+    const { sent, countStoreClicks } = await load('montae')
+    document.body.innerHTML = '<a href="https://www.amazon.com.br/s?k=x&tag=montae-20">Amazon</a>'
+    document.addEventListener('click', countStoreClicks)
+    document.querySelector('a')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    document.removeEventListener('click', countStoreClicks)
+    expect(sent.map((url) => url.searchParams.get('p'))).toEqual(['procurar-na-loja'])
+  })
 })

@@ -113,3 +113,15 @@ Uma linha por clique, no log do backend, no alvo `montae::offer_click`. A mensag
 - Rodapé, em todas as páginas, e abaixo de cada lista de ofertas (página do componente e "Onde comprar"):
   o texto em `frontend/src/features/catalog/affiliate.ts`.
 - `/privacidade` documenta a contagem anônima de cliques via `/r/{price_id}`.
+
+## Busca em outras lojas
+
+`frontend/src/lib/storeSearch.ts` monta, para cada peça e para os acessórios, um link que abre a busca da loja com o código de
+afiliado. Não há preço nem anúncio escolhido, então nada disso entra no total ou na recomendação. Os códigos ficam em
+`AMAZON_TAG` e `SHOPEE_AFFILIATE_ID`, no próprio arquivo, porque aparecem em todo link; vazio desliga a loja.
+
+- **Amazon:** as políticas do programa aceitam link para resultado de busca em página com conteúdo próprio e pedem o código como
+  parâmetro da URL. Preço da Amazon só com a API deles.
+- **Shopee:** formato `an_redir` do guia oficial. O guia só mostra página de produto como destino: confira no painel se o clique em
+  uma busca foi contado antes de contar com essa comissão.
+- **Mercado Livre:** fora. Link de busca não rende comissão, e o programa não deixa montar nem editar o link à mão.

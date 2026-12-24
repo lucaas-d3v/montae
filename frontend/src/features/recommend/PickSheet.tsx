@@ -8,9 +8,11 @@ import { notIncluded } from '../../lib/extras'
 import { FPS_PAGE, fpsFor, fpsText } from '../../lib/fps'
 import { inSentence } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
+import { ACCESSORIES, searchNote, searchQuery, searchStores, type SearchItem } from '../../lib/storeSearch'
 import { DEFAULT_BUYING, listPath, type Buying } from '../../lib/url'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { importText, priceNotice } from '../catalog/price'
+import { StoreSearch } from '../catalog/StoreSearch'
 import { psuText } from './psuReason'
 import { configNotices, configSummary, kitCategories, listText, pixTotal, purchases, sellersText, sheetRows, storageGb, wholeReais, type SheetRow } from './pickSummary'
 import { configComponentIds } from './configHelpers'
@@ -66,6 +68,15 @@ function rowNotes(entry: ComponentOut | null, owned = false): string[] {
     entry.price_freshness === 'aging' ? priceNotice(entry.price_updated_at) : null,
     entry.price_in_stock === false ? 'Esgotado quando vimos' : null,
   ].filter((note): note is string => note !== null)
+}
+
+/** As peças que a pessoa ainda vai comprar, com o que digitar na busca da loja. */
+function searchItems(rows: readonly SheetRow[], catalogById: ReadonlyMap<string, ComponentOut>): SearchItem[] {
+  return rows.flatMap((row) => {
+    const component = row.owned || row.boxed ? undefined : catalogById.get(row.id)
+    const query = component ? searchQuery(component) : null
+    return query ? [{ label: row.name, query }] : []
+  })
 }
 
 function oldestDate(rows: readonly SheetRow[]): string | null {
@@ -163,6 +174,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
   }
 
   const cpuOwned = config.owned_component_ids.includes(config.cpu.id)
+  const stores = searchStores()
 
   const copy = async (text: string, message: string) => {
     try {
@@ -248,6 +260,15 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
 
       {sample ? null : (
         <>
+          {stores.length > 0 ? (
+            <section className={`${styles.extras} ${styles.search}`}>
+              <Subheading>Procurar em outras lojas</Subheading>
+              <StoreSearch items={searchItems(rows, catalogById)} stores={stores} />
+              <Subheading>Falta para usar o PC</Subheading>
+              <StoreSearch items={ACCESSORIES} stores={stores} />
+              <p className={styles.fine}>{searchNote(stores)}</p>
+            </section>
+          ) : null}
           <section className={styles.extras}>
             <Subheading>O que não entra nesta conta</Subheading>
             <ul>

@@ -1,0 +1,29 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  max-width: 70ch;
+  margin-top: var(--space-2);
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-4);
+}
+
+.links {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.links a {
+  min-height: var(--touch-target);
+}
+
+/* Vale no papel claro do orçamento e no fundo escuro do catálogo. */
+.links a,
+.links a:hover {
+  color: inherit;
+}

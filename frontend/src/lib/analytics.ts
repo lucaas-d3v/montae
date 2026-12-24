@@ -1,4 +1,5 @@
 import { goatcounterUrl, hitUrl, type Hit } from './goatcounter'
+import { isSearchLink } from './storeSearch'
 
 const BASE = goatcounterUrl(import.meta.env.VITE_GOATCOUNTER)
 
@@ -24,7 +25,7 @@ export function countView(path: string, search: string): void {
   firstView = false
 }
 
-export type CountedEvent = 'montagem' | 'montagem-sem-resultado' | 'ir-para-loja'
+export type CountedEvent = 'montagem' | 'montagem-sem-resultado' | 'ir-para-loja' | 'procurar-na-loja'
 
 export function countEvent(path: CountedEvent): void {
   send({ path, event: true })
@@ -33,5 +34,8 @@ export function countEvent(path: CountedEvent): void {
 /** Conta a saída para a loja em qualquer tela, sem espalhar a chamada por cada botão. */
 export function countStoreClicks(event: MouseEvent): void {
   const link = event.target instanceof Element ? event.target.closest('a[href]') : null
-  if (link instanceof HTMLAnchorElement && new URL(link.href).pathname.startsWith('/r/')) countEvent('ir-para-loja')
+  if (!(link instanceof HTMLAnchorElement)) return
+  const url = new URL(link.href)
+  if (url.pathname.startsWith('/r/')) countEvent('ir-para-loja')
+  else if (isSearchLink(url)) countEvent('procurar-na-loja')
 }

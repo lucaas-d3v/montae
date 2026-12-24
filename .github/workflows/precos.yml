@@ -6,6 +6,8 @@ on:
   schedule:
     - cron: "40 8 * * 1,4"
   workflow_dispatch:
+  push:
+    branches: [teste/precos]
 
 permissions:
   contents: write
@@ -27,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main
+          ref: teste/precos
       - name: Ler e gravar os preços
         run: |
           set -o pipefail

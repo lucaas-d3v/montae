@@ -140,3 +140,9 @@ vê o erro de conexão em vez de "Muitas consultas seguidas".
 
 Apague o site estático. O serviço `montae` continua servindo o site completo. Tire dele `VITE_SITE_URL` e
 `MONTADOR_CORS_ORIGINS` e salve com **Save, rebuild, and deploy**.
+
+## Avisar os buscadores
+
+Depois de publicar página nova ou mudada, rode `python3 tools/indexnow.py --enviar`. Ele avisa o Bing e outros buscadores que usam o
+IndexNow, sem conta. O Google não participa: para ele, cadastre o sitemap no Search Console. Se o domínio mudar, troque `SITE` no
+script.

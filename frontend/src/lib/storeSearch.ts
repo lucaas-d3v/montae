@@ -5,8 +5,8 @@ import type { ComponentType } from '../api/dto.ts'
  * Os códigos são públicos: aparecem em todo link. Vazio desliga a loja.
  * O Mercado Livre fica de fora: link de busca não rende comissão, e o programa não deixa montar o link à mão.
  */
-export const AMAZON_TAG = ''
-export const SHOPEE_AFFILIATE_ID = ''
+export const AMAZON_TAG = 'montae04-20'
+export const SHOPEE_AFFILIATE_ID = '18315201435'
 
 export interface SearchStore {
   name: 'Amazon' | 'Shopee'

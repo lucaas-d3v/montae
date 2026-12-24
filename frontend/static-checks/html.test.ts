@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { CatalogResponse } from '../src/api/dto.ts'
 import { formatDateBR } from '../src/lib/dates.ts'
 import { formatBRL } from '../src/lib/money.ts'
+import { searchQuery } from '../src/lib/storeSearch.ts'
 import { GUIDE_INDEX, HOME, UNLISTED_PAGES, appPages, searchPages, type GuidesData } from '../guides/render.ts'
 
 /** Lê o que o build publica, sem executar nenhum script: é o que o Google e quem está sem JavaScript recebem primeiro. */
@@ -82,7 +83,7 @@ describe('HTML do build', () => {
       const page = open(`/catalogo/${component.id}`)
       const main = page.querySelector('main')!
       expect(text(page.querySelector('h1'))).toBe(component.short_name)
-      const offers = [...main.querySelectorAll('li:has(a[rel="sponsored noopener"])')]
+      const offers = [...main.querySelectorAll('li:has(a[href*="/r/"])')]
       const kits = snapshot.kits.filter((kit) => component.kit_ids.includes(kit.id))
       const expected = [component, ...kits].flatMap((owner) => owner.prices)
       expect(offers, component.id).toHaveLength(expected.length)
@@ -91,6 +92,11 @@ describe('HTML do build', () => {
         expect(text(offers[index])).toContain(formatDateBR(price.last_updated_iso8601))
       })
       for (const risk of kits.flatMap((kit) => kit.risks)) expect(text(main)).toContain(risk)
+      const query = searchQuery(component)
+      const outside = links(main).filter((href) => href.startsWith('https://')).map((href) => new URL(href))
+      const amazon = outside.filter((url) => url.hostname === 'www.amazon.com.br').map((url) => [url.searchParams.get('k'), url.searchParams.get('tag')])
+      const shopee = outside.filter((url) => url.hostname === 's.shopee.com.br').map((url) => [new URL(url.searchParams.get('origin_link') ?? '').searchParams.get('keyword'), url.searchParams.get('affiliate_id')])
+      expect({ amazon, shopee }, component.id).toEqual(query ? { amazon: [[query, 'montae04-20']], shopee: [[query, '18315201435']] } : { amazon: [], shopee: [] })
       expect(links(main).filter((href) => href.startsWith('/catalogo/')).length).toBeGreaterThan(0)
     }
     expect(links(open('/catalogo/cpu-amd-ryzen-5-5500').querySelector('main')!)).toContain('/placa-mae-para-ryzen-5-5500')

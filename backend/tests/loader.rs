@@ -338,6 +338,36 @@ fn affiliate_url_on_store_domain_is_accepted() {
 }
 
 #[test]
+fn affiliate_url_on_meli_la_is_accepted_only_for_mercado_livre_short_links() {
+    let check = |listing: &str, affiliate: &str| {
+        let mut payload = valid_payload();
+        payload["prices"][0]["url"] = json!(listing);
+        payload["prices"][0]["affiliate_url"] = json!(affiliate);
+        load(&payload).is_ok()
+    };
+    let listing = "https://www.mercadolivre.com.br/p/MLB19444510";
+    assert!(check(listing, "https://meli.la/2aBcD3e"));
+    assert!(check(listing, "https://mercadolivre.com/sec/2aBcD3e"));
+    for refused in [
+        "http://meli.la/2aBcD3e",
+        "https://meli.la",
+        "https://meli.la/",
+        "https://meli.la/2aBcD3e/extra",
+        "https://meli.la/2aBcD3e?to=https://exemplo.com",
+        "https://meli.la/2aBcD3e#x",
+        "https://meli.la:8443/2aBcD3e",
+        "https://sub.meli.la/2aBcD3e",
+        "https://meli.la.exemplo.com/2aBcD3e",
+    ] {
+        assert!(!check(listing, refused), "{refused}");
+    }
+    assert!(!check(
+        "https://www.kabum.com.br/produto/1",
+        "https://meli.la/2aBcD3e"
+    ));
+}
+
+#[test]
 fn affiliate_url_on_awin_is_accepted_only_for_valid_kabum_links() {
     let kabum_url = "https://www.kabum.com.br/produto/998284/cpu-xeon";
     let encoded = "https%3A%2F%2Fwww.kabum.com.br%2Fproduto%2F998284%2Fcpu-xeon";

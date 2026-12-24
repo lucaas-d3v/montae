@@ -6,6 +6,8 @@ use crate::py::url::scheme_and_netloc;
 const AWIN_HOST: &str = "www.awin1.com";
 const AWIN_PATH: &str = "/cread.php";
 const MERCADO_LIVRE_DOMAIN: &str = "mercadolivre.com.br";
+/// Encurtador do próprio Mercado Livre, usado pelo gerador de links de afiliado.
+const MERCADO_LIVRE_SHORT_HOST: &str = "meli.la";
 const KABUM_STORE: &str = "KaBuM!";
 const KABUM_DOMAIN: &str = "kabum.com.br";
 const KABUM_AWIN_MID: &str = "17729";
@@ -258,12 +260,35 @@ fn validate_affiliate_url(
     {
         return Ok(());
     }
+    if affiliate_host == MERCADO_LIVRE_SHORT_HOST {
+        return validate_mercado_livre_short_url(&store_domain, port, affiliate_url);
+    }
     if affiliate_host == AWIN_HOST {
         return validate_kabum_awin_url(store, &store_domain, port, affiliate_url, listing_url);
     }
     Err(format!(
         "affiliate_url host {affiliate_host} must belong to the store domain {store_domain}"
     ))
+}
+
+/// O link curto não mostra o destino, então só entra no formato exato que o gerador entrega.
+fn validate_mercado_livre_short_url(
+    store_domain: &str,
+    port: Option<u16>,
+    affiliate_url: &str,
+) -> Result<(), String> {
+    if store_domain != MERCADO_LIVRE_DOMAIN {
+        return Err("affiliate_url on meli.la is only allowed for Mercado Livre".to_owned());
+    }
+    let code = affiliate_url
+        .strip_prefix("https://meli.la/")
+        .unwrap_or_default();
+    if port.is_some() || code.is_empty() || !code.bytes().all(|byte| byte.is_ascii_alphanumeric()) {
+        return Err(
+            "affiliate_url on meli.la must be https://meli.la/ and a single code".to_owned(),
+        );
+    }
+    Ok(())
 }
 
 fn validate_kabum_awin_url(

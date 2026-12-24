@@ -305,10 +305,12 @@
 }
 
 .total strong {
-  font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  /* Em 360 px, "Total no PIX" e o valor precisam caber na mesma linha. */
+  font-size: clamp(1.625rem, 0.6rem + 5vw, 3rem);
   font-weight: 800;
   font-stretch: var(--width-display);
   line-height: 1.05;
+  white-space: nowrap;
 }
 
 .pix {

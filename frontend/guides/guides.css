@@ -39,7 +39,7 @@ main > ul li { margin-block: var(--space-2); }
 .store:hover, .name a:hover { color: var(--ink); }
 .sheet .notice { max-width: 70ch; margin: 0 0 var(--space-5); padding: var(--space-3) var(--space-4); border: 1px solid var(--ink-warning); font-size: var(--text-sm); }
 .total, .sheet .pix { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); max-width: none; margin: 0; color: var(--ink); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
-.total strong { font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem); font-stretch: var(--width-display); font-weight: 800; line-height: 1.05; }
+.total strong { font-size: clamp(1.625rem, 0.6rem + 5vw, 3rem); font-stretch: var(--width-display); font-weight: 800; line-height: 1.05; white-space: nowrap; }
 .sheet .date { color: var(--ink-soft); }
 .sheet p a:not(.cta) { color: var(--ink); }
 .sheet .cta { background: var(--ink); color: var(--paper); }

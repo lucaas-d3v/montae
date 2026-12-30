@@ -41,8 +41,14 @@ describe('preço do componente', () => {
 })
 
 describe('resumo do catálogo', () => {
+  // A validade de cada preço do catálogo real muda toda semana: aqui todos começam em dia.
+  const current = {
+    ...catalog,
+    components: catalog.components.map((component) => (component.price_cents === null ? component : { ...component, price_freshness: 'current' as const })),
+  }
+
   it('conta com os dados da API e nunca recalcula a janela no cliente', () => {
-    const fresh = summarizePrices(catalog, new Date('2026-12-20T18:00:00Z'))
+    const fresh = summarizePrices(current, new Date('2026-12-20T18:00:00Z'))
     expect(fresh.total).toBe(catalog.catalog.component_count)
     expect(fresh.withPrice).toBe(catalog.components.filter((component) => component.price_cents !== null).length)
     expect(fresh.aging).toBe(0)
@@ -53,8 +59,8 @@ describe('resumo do catálogo', () => {
   it('conta preços aging e stale vindos da API', () => {
     const [first, second] = catalog.components.filter((component) => component.price_cents !== null)
     const mixed = {
-      ...catalog,
-      components: catalog.components.map((component) => {
+      ...current,
+      components: current.components.map((component) => {
         if (component.id === first?.id) return { ...component, price_freshness: 'aging' as const }
         if (component.id === second?.id) return { ...component, price_freshness: 'stale' as const }
         return component

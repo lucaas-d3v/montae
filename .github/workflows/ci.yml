@@ -80,6 +80,8 @@ jobs:
     needs: [backend, frontend]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: write
     env:
       # O E2E não precisa da otimização máxima de produção; isso encurta a compilação.
       CARGO_PROFILE_RELEASE_LTO: "false"
@@ -116,6 +118,13 @@ jobs:
       - name: E2E
         working-directory: frontend
         run: npm run build && npx playwright test e2e/prints.spec.ts --project=desktop
+      - name: Guardar os prints no branch ui/prints
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p prints && cp frontend/test-results/prints/*.png prints/
+          git add prints && git commit -m "Prints da UI nova" && git push origin HEAD:ui/prints
       - name: Relatório em caso de falha
         if: always()
         uses: actions/upload-artifact@v7

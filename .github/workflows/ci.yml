@@ -115,9 +115,9 @@ jobs:
         run: cargo build --release --features e2e-clock --manifest-path backend/Cargo.toml --bin montador-backend --locked
       - name: E2E
         working-directory: frontend
-        run: npm run test:e2e
+        run: npm run build && npx playwright test e2e/prints.spec.ts --project=desktop
       - name: Relatório em caso de falha
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: playwright-results

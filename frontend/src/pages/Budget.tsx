@@ -59,6 +59,9 @@ export function Component() {
   const pins = useMemo(() => readIds(params, 'pecas'), [params])
   const ownedIds = useMemo(() => readIds(params, 'ja_tenho'), [params])
   const buying = useMemo(() => readBuying(params), [params])
+  // Valor de antes do próximo passo: só vale se for menor que o atual, senão o link foi editado à mão.
+  const fromParam = readInt(params, 'de')
+  const fromCents = fromParam !== null && budgetCents !== null && isPlausibleBudget(fromParam) && fromParam < budgetCents ? fromParam : null
 
   const query: RecommendParams | null = useMemo(
     () =>
@@ -118,7 +121,12 @@ export function Component() {
       result.retry()
       return
     }
-    setParams((current) => withParams(current, { orcamento: cents, valor: null, opcao: null, config_page: null, review_page: null, config: null }))
+    setParams((current) => withParams(current, { orcamento: cents, de: null, valor: null, opcao: null, config_page: null, review_page: null, config: null }))
+  }
+
+  const upgradeBudget = (cents: number) => {
+    if (budgetCents === null) return
+    setParams((current) => withParams(current, { orcamento: cents, de: budgetCents, valor: null, opcao: null, config_page: null, review_page: null, config: null }))
   }
 
   const applyConfig = (config: BuildConfigOut, position: number) => {
@@ -243,6 +251,8 @@ export function Component() {
             onReviewPage={(page) => setParams((current) => withParams(current, { review_page: page, config: null }))}
             onApply={applyConfig}
             onSuggest={submitBudget}
+            onUpgrade={upgradeBudget}
+            fromCents={fromCents}
             onPayWithPix={() => changeBuying({ ...buying, pix: true })}
           />
         ) : null}

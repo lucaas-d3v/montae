@@ -1,38 +1,59 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { ComponentType } from '../api/dto'
-import type { RecommendParams } from '../api/endpoints'
+import { getHealth, type RecommendParams } from '../api/endpoints'
 import { Keep, Kept } from '../components/Kept'
-import { useBuildBudget } from '../features/build/useBuild'
+import { useBuildBudget, useBuildBuying } from '../features/build/useBuild'
 import { useCatalog, useCatalogIndex } from '../features/catalog/catalogStore'
 import { READY_FILTER, STATUS_PARAM } from '../features/catalog/filters'
 import { catalogFor } from '../features/catalog/price'
 import { BudgetForm } from '../features/recommend/BudgetForm'
 import { PickSheet } from '../features/recommend/PickSheet'
-import { pickTitle } from '../features/recommend/pickSummary'
+import { pickTitle, sheetRows, wholeReais } from '../features/recommend/pickSummary'
 import { useRecommend } from '../features/recommend/useRecommend'
 import { SLOT_ORDER } from '../lib/ids'
 import { CATEGORY_PLURAL } from '../lib/labels'
-import { DEFAULT_BUYING, recommendPath } from '../lib/url'
+import { formatDateBR } from '../lib/dates'
+import { DEFAULT_BUYING, recommendPath, type Buying } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './Home.module.css'
 
-const SAMPLE_BUDGET = 500_000
+/** Um valor do público (R$ 1.000 a R$ 3.000), no modo que não traz kit de risco. */
+const SAMPLE_BUDGET = 300_000
 /** O exemplo é a primeira impressão: modo Seguro, sem kit de risco. */
 const SAMPLE_BUYING = { ...DEFAULT_BUYING, safe: true }
+/** No celular, o exemplo mostra só as primeiras linhas (`Home.module.css`), e o resto abre com um toque. */
+const SAMPLE_ROWS_FOLDED = 4
 
-/** Um PC de verdade, com os dados da API. Se ela não responder, a home segue sem a amostra. */
+/** Um PC de verdade, com os dados da API. O espaço fica guardado enquanto ele chega; se a API falhar, a home segue sem ele. */
 function Sample() {
   const params: RecommendParams = useMemo(() => ({ budgetCents: SAMPLE_BUDGET, configPage: 1, configPageSize: 1, reviewPage: 1, reviewPageSize: 1, buying: SAMPLE_BUYING }), [])
-  const { data } = useRecommend(params)
+  const { data, status } = useRecommend(params)
+  const catalogStatus = useCatalog().status
   const catalogIndex = useCatalogIndex()
   const catalogById = useMemo(() => catalogFor(catalogIndex, SAMPLE_BUYING), [catalogIndex])
+  const [open, setOpen] = useState(false)
   const best = data?.picks[data.picks.length - 1]
-  if (!best || catalogById.size === 0) return <div className={styles.samplePlaceholder} aria-hidden="true" />
+  // Sem resposta, o espaço guardado sai: a home segue sem a amostra em vez de mostrar um buraco.
+  if (status === 'error' || catalogStatus === 'error' || (status === 'success' && !best)) return null
+  if (!best || catalogById.size === 0) return <div className={styles.sample} aria-hidden="true" />
+  const rows = sheetRows(best.config, catalogById)
+  const dates = rows.flatMap((row) => (row.entry?.price_updated_at ? [row.entry.price_updated_at] : []))
+  const seenAt = dates.length > 0 ? dates.reduce((a, b) => (a < b ? a : b)) : null
+  const folds = rows.length > SAMPLE_ROWS_FOLDED
   return (
-    <div>
-      <PickSheet sample title={pickTitle(best.kind, SAMPLE_BUDGET)} config={best.config} budgetCents={SAMPLE_BUDGET} catalogById={catalogById} buying={SAMPLE_BUYING} />
-      <p className={styles.sampleNote}>Exemplo no modo Seguro: só peças vendidas pela própria loja. O modo Econômico pode sair mais barato e avisa quando há risco.</p>
+    <div className={styles.sample}>
+      <div id="exemplo-pc" className={styles.sampleSheet} data-folded={folds && !open ? true : undefined}>
+        <PickSheet sample title={pickTitle(best.kind, SAMPLE_BUDGET)} config={best.config} budgetCents={SAMPLE_BUDGET} catalogById={catalogById} buying={SAMPLE_BUYING} />
+      </div>
+      {folds ? (
+        <button type="button" className={styles.sampleToggle} aria-expanded={open} aria-controls="exemplo-pc" onClick={() => setOpen(!open)}>
+          {open ? 'Mostrar menos' : `Ver o PC inteiro: as ${rows.length} peças`}
+        </button>
+      ) : null}
+      <p className={styles.sampleNote}>
+        Exemplo real de {wholeReais(SAMPLE_BUDGET)} no modo Seguro: só peças vendidas pela própria loja{seenAt ? `, com preços vistos em ${formatDateBR(seenAt)}` : ''}.{best.config.gpu ? '' : ' Sem placa de vídeo: dá para pôr uma depois.'} O modo Econômico pode sair mais barato e avisa quando há risco.
+      </p>
       <Link to={recommendPath(SAMPLE_BUDGET, [], [], SAMPLE_BUYING)} className={styles.sampleLink}>
         Abrir este PC com os links das lojas
       </Link>
@@ -63,17 +84,33 @@ function PartLinks() {
   )
 }
 
+/** Acorda o servidor assim que a Home abre: no plano gratuito ele dorme, e o primeiro envio esperaria até um minuto. */
+function useWakeServer() {
+  useEffect(() => {
+    // Sem `abort` ao sair: o pedido só precisa chegar, e a página do orçamento aproveita o servidor acordado.
+    getHealth().catch(() => {
+      // Silencioso: se falhar, o envio mostra o aviso de espera de sempre.
+    })
+  }, [])
+}
+
 export function Component() {
   useDocumentTitle(null)
+  useWakeServer()
   const navigate = useNavigate()
   const budget = useBuildBudget()
+  const stored = useBuildBuying()
+  // Até a pessoa tocar numa opção, vale a última escolha guardada (ou o padrão: Econômico, Jogos). O PIX não aparece
+  // aqui, então não vai escondido no endereço: ele se marca na página do orçamento.
+  const [chosen, setChosen] = useState<Buying | null>(null)
+  const buying = chosen ?? (stored.pix ? { ...stored, pix: false } : stored)
   return (
     <div>
       <section className={`container ${styles.hero}`}>
         <div className={styles.text}>
           <h1 className={styles.title}>O melhor PC que cabe no seu bolso</h1>
           <p className={styles.lead}>Diga quanto dá para gastar. A gente junta as peças, confere se elas combinam e mostra o preço e o link de cada uma.</p>
-          <BudgetForm budgetCents={budget} onSubmit={(cents) => void navigate(`/montar/orcamento?orcamento=${cents}`)} />
+          <BudgetForm layout="stacked" showPix={false} budgetCents={budget} buying={buying} onBuying={setChosen} onSubmit={(cents, next) => void navigate(recommendPath(cents, [], [], next))} />
           <p>
             Já tem alguma peça? <Link to="/montar/pecas">Monte a partir dela</Link>
           </p>
@@ -86,7 +123,7 @@ export function Component() {
         <dl className={styles.reasons}>
           <div>
             <dt>As peças são conferidas</dt>
-            <dd>Conferimos soquete, memória, cooler, gabinete e fonte pelas fichas. O que não dá para confirmar aparece como não confirmado. No modo Econômico, um kit barato com alguma dúvida pode aparecer, sempre com o risco escrito.</dd>
+            <dd>Conferimos pelas fichas se o processador encaixa na placa-mãe, e também a memória, o cooler, o gabinete e a fonte. O que não dá para confirmar aparece como não confirmado. No modo Econômico, um kit barato com alguma dúvida pode aparecer, sempre com o risco escrito.</dd>
           </div>
           <div>
             <dt>O preço tem data</dt>

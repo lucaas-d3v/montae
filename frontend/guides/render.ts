@@ -307,7 +307,7 @@ function priceCell({ name, store, priceId, priceCents }: { name: string; store: 
 
 /** Busca da peça nas lojas afiliadas: o destaque é delas, e o preço ao lado continua sendo o da loja citada. */
 export function shopButtons(type: ComponentType, name: string): string {
-  const buttons = searchStores().map((store) => `<a href="${escapeHtml(store.href(queryFor(type, name)))}" target="_blank" rel="sponsored noopener"><span class="sr-only">Procurar na </span>${store.name}<span class="sr-only">: ${escapeHtml(name)} (abre em nova aba)</span></a>`)
+  const buttons = searchStores().map((store) => `<a href="${escapeHtml(store.href(queryFor(type, name), 'guia'))}" target="_blank" rel="sponsored noopener">Procurar na ${store.name}<span class="sr-only">: ${escapeHtml(name)} (abre em nova aba)</span></a>`)
   return `<span class="shops">${buttons.join('')}</span>`
 }
 
@@ -329,7 +329,7 @@ function boardsBody(cpu: CpuGuide, apiBase: string): string {
   const observed = oldest(cpu.boards.map((board) => board.observedAt))
   const memories = [...new Set(cpu.boards.map((board) => board.memory))].join(' ou ')
   return `
-      <p>${escapeHtml(boardsIntro(cpu))} Encaixar no soquete não basta: a placa-mãe precisa conhecer o processador, então conferimos cada uma na lista do fabricante ou no anúncio.</p>
+      <p>${escapeHtml(boardsIntro(cpu))} Caber no soquete, o encaixe do processador na placa, não basta: a placa-mãe precisa conhecer o processador, então conferimos cada uma na lista do fabricante ou no anúncio.</p>
       <section class="sheet" aria-label="Placas-mãe que servem">
         <h2>Placas-mãe para ${name}</h2>
         <p class="buttons-note">${escapeHtml(buttonsNote(searchStores()))}</p>
@@ -448,7 +448,7 @@ function buildSection(page: GuidePage, apiBase: string): string {
         <p>${toolText(page)}</p>
       </section>
       <h2>Por que esta</h2>
-      <p>Conferimos soquete, a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga${build.gpuRecommendedPsuWatts !== null ? `, e o fabricante da placa de vídeo pede ${build.gpuRecommendedPsuWatts} W` : ''}. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral, sem pagar caro por pouco ganho. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da fonte a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>
+      <p>Conferimos o soquete (o encaixe do processador na placa), a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga${build.gpuRecommendedPsuWatts !== null ? `, e o fabricante da placa de vídeo pede ${build.gpuRecommendedPsuWatts} W` : ''}. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral, sem pagar caro por pouco ganho. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da fonte a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>
       <h2>O que não entra nesta conta</h2>
       <ul>${notIncluded({ storageGb: build.storageGb, purchases: build.parts }).map((extra) => `
         <li><strong>${escapeHtml(extra.label)}:</strong> ${escapeHtml(extra.text)}</li>`).join('')}

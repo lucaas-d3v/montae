@@ -40,8 +40,12 @@ export function Picks({ picks, selected, budgetCents, catalogById, buying, onSel
     <section aria-label="Opções para o seu orçamento">
       {picks.length > 1 ? (
         <div ref={list} role="tablist" aria-label="Opções para o seu orçamento" className={styles.tabs} onKeyDown={onKeyDown}>
-          {picks.map((pick) => {
+          {picks.map((pick, index) => {
             const active = pick === current
+            const base = picks[0]?.config.total_price_cents ?? null
+            const total = pick.config.total_price_cents
+            // Quanto a mais que a opção mais barata: a escolha fica em reais, não em adjetivos.
+            const diff = index > 0 && base !== null && total !== null && total > base ? Math.round((total - base) / 100) * 100 : null
             return (
               <button key={pick.kind} type="button" role="tab" data-kind={pick.kind} id={`${id}-${pick.kind}`} aria-selected={active} aria-controls={`${id}-panel`} tabIndex={active ? 0 : -1} className={styles.tab} onClick={() => onSelect(pick.kind)}>
                 <span className={styles.label}>{PICK_LABELS[pick.kind]}</span>
@@ -51,6 +55,7 @@ export function Picks({ picks, selected, budgetCents, catalogById, buying, onSel
                   </span>
                 ) : null}
                 <span className={`${styles.amount} num`}>{pick.config.total_price_cents !== null ? wholeReais(Math.round(pick.config.total_price_cents / 100) * 100) : ''}</span>
+                {diff !== null ? <span className={`${styles.diff} num`}>+{wholeReais(diff)}</span> : null}
                 <span className={styles.card}>{pick.config.gpu?.short_name ?? (buying.work ? 'Vídeo integrado' : 'Sem placa de vídeo')}</span>
               </button>
             )

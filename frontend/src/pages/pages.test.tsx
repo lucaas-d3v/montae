@@ -205,6 +205,26 @@ describe('Montagem por orçamento', () => {
     expect(screen.getByRole('tab', { name: /^Melhor/ }).textContent).not.toContain('Tem risco')
   })
 
+  it('as abas dizem quanto cada opção custa a mais que a mais em conta', async () => {
+    stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
+    const tabs = await screen.findAllByRole('tab')
+    expect(tabs[0]!.textContent).not.toMatch(/\+R\$/)
+    const [first, , last] = recommendFixture.picks
+    const diff = Math.round((last!.config.total_price_cents - first!.config.total_price_cents) / 100) * 100
+    expect(tabs.at(-1)!.textContent).toContain(`+R$ ${(diff / 100).toLocaleString('pt-BR')}`)
+  })
+
+  it('quando todas as opções têm kit com risco, o PC sem risco aparece antes das abas', async () => {
+    const risky = kitFixture.picks[0]!
+    stubApi({ recommend: () => jsonResponse({ ...recommendFixture, picks: [risky], next_upgrade: null, pix_upgrade: null }) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=90000' })
+    const link = await screen.findByRole('link', { name: 'Ver o PC sem risco' })
+    expect(link.closest('p')!.textContent).toContain(formatBRL(risky.without_risk!.total_price_cents))
+    const sheet = screen.getAllByRole('article')[0]!
+    expect(Boolean(link.compareDocumentPosition(sheet) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true)
+  })
+
   it('para jogos, o PC sem placa de vídeo avisa o que ele não roda; para trabalho, não', async () => {
     const risky = { ...kitFixture.picks[0]!, kind: 'best' }
     stubApi({ recommend: () => jsonResponse({ ...recommendFixture, picks: [risky] }) })
@@ -265,7 +285,12 @@ describe('Montagem por orçamento', () => {
     const reais = Math.ceil(upgrade.config.total_price_cents / 100)
     await userEvent.click(screen.getByRole('button', { name: `Ver com R$ ${reais.toLocaleString('pt-BR')}` }))
     await waitFor(() => expect(recommendBody(fetchMock.mock.calls.filter(([url]) => String(url).includes('recommend')).at(-1))).toEqual({ budget_cents: reais * 100 }))
-    expect(location()).toBe(`/montar/orcamento?orcamento=${reais * 100}`)
+    expect(location()).toBe(`/montar/orcamento?orcamento=${reais * 100}&de=500000`)
+    // Um salto só: o valor original fica na tela, com volta, e não aparece outro próximo passo.
+    expect(await screen.findByRole('button', { name: 'Voltar para R$ 5.000' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: /^Com mais / })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Voltar para R$ 5.000' }))
+    await waitFor(() => expect(location()).toBe('/montar/orcamento?orcamento=500000'))
   })
 
   it.each(['abc', '-5', '0', '99999999999999'])('link com orçamento "%s" explica o problema e não consulta o motor', async (value) => {
@@ -352,12 +377,29 @@ describe('Montagem por orçamento', () => {
     expect(recommendBody(fetchMock.mock.calls.find(([url]) => String(url).includes('recommend')))).toEqual({ budget_cents: 300_000 })
   })
 
-  it('separa recomendadas de revisão, com totais reais da API', async () => {
+  it('enquanto monta, o botão fica ocupado sem perder o foco e não envia de novo', async () => {
+    const fetchMock = stubApi({ recommend: () => new Promise<Response>(() => {}) })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento' })
+    await userEvent.type(screen.getByLabelText('Quanto você pretende gastar?'), '2000')
+    const submit = screen.getByRole('button', { name: 'Montar meu PC' })
+    await userEvent.click(submit)
+    await waitFor(() => expect(submit.getAttribute('aria-disabled')).toBe('true'))
+    expect(submit.textContent).toBe('Montando…')
+    expect(submit.hasAttribute('disabled')).toBe(false)
+    expect(document.activeElement).toBe(submit)
+    const sent = () => fetchMock.mock.calls.filter(([url]) => String(url).includes('recommend')).length
+    const before = sent()
+    await userEvent.click(submit)
+    expect(sent()).toBe(before)
+  })
+
+  it('separa recomendadas de revisão, sem contagens gigantes', async () => {
     stubApi({ recommend: () => jsonResponse(listFixture) })
     renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=300000' })
     const recommended = await screen.findByRole('region', { name: /Cabem no orçamento/ })
     expect(within(recommended).getAllByRole('article')).toHaveLength(recommendFixture.configs.length)
-    expect(within(recommended).getByText(recommendFixture.configs_pagination.total.toLocaleString('pt-BR'))).toBeTruthy()
+    // Sem contagem gigante no título: o número de montagens não ajuda a escolher.
+    expect(within(recommended).queryByText(recommendFixture.configs_pagination.total.toLocaleString('pt-BR'))).toBeNull()
     const review = screen.getByRole('region', { name: /Com ressalva/ })
     expect(within(review).queryByRole('article')).toBeNull()
     await userEvent.click(within(review).getByRole('button', { name: 'Mostrar com ressalva' }))
@@ -823,18 +865,88 @@ describe('Início e Como funciona', () => {
     expect(screen.getByRole('status').textContent).toBe(`${ready} peças encontradas`)
   })
 
-  it('o exemplo do início pede o modo Seguro, e o link abre o mesmo PC', async () => {
+  it('o exemplo do início é de R$ 3.000 no modo Seguro, e o link abre o mesmo PC', async () => {
     const fetchMock = stubApi({ recommend: () => jsonResponse(recommendFixture) })
     renderRoute(<HomePage />)
-    const sample = await screen.findByRole('article', { name: 'O melhor PC até R$ 5.000' })
+    const sample = await screen.findByRole('article', { name: 'O melhor PC até R$ 3.000' })
     const calls = fetchMock.mock.calls.filter(([url]) => String(url).includes('recommend'))
-    expect(calls.map(recommendBody)).toEqual([{ budget_cents: 500_000, store_sold_only: true }])
-    expect(screen.getByRole('link', { name: 'Abrir este PC com os links das lojas' }).getAttribute('href')).toBe('/montar/orcamento?orcamento=500000&modo=seguro')
+    expect(calls.map(recommendBody)).toEqual([{ budget_cents: 300_000, store_sold_only: true }])
+    expect(screen.getByRole('link', { name: 'Abrir este PC com os links das lojas' }).getAttribute('href')).toBe('/montar/orcamento?orcamento=300000&modo=seguro')
+    expect(screen.getByText(/^Exemplo real de R\$ 3\.000 no modo Seguro/)).toBeTruthy()
     // Cada linha usa a oferta da própria loja, a mesma que o motor somou.
     const gpu = catalogFixture.components.find((component) => component.id === recommendFixture.picks.at(-1)!.config.gpu!.id)!
     const offer = gpu.prices.find((price) => price.id === gpu.store_price_id)
     const row = within(sample).getByText(gpu.short_name).closest('li') as HTMLElement
     expect(within(row).getByText(offer ? formatBRL(offer.price_cents) : 'Sem preço')).toBeTruthy()
+  })
+
+  it('no celular, o exemplo abre inteiro com um toque, e o botão diz o que mostra', async () => {
+    stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    renderRoute(<HomePage />)
+    const sample = await screen.findByRole('article', { name: 'O melhor PC até R$ 3.000' })
+    const rows = within(sample).getAllByRole('listitem').filter((item) => item.parentElement?.parentElement === sample).length
+    const toggle = screen.getByRole('button', { name: `Ver o PC inteiro: as ${rows} peças` })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    const folded = document.getElementById(toggle.getAttribute('aria-controls') ?? '')
+    expect(folded?.contains(sample)).toBe(true)
+    expect(folded?.hasAttribute('data-folded')).toBe(true)
+    await userEvent.click(toggle)
+    expect(screen.getByRole('button', { name: 'Mostrar menos' }).getAttribute('aria-expanded')).toBe('true')
+    expect(folded?.hasAttribute('data-folded')).toBe(false)
+  })
+
+  it('sem resposta da API, o início segue sem o exemplo e sem o espaço guardado para ele', async () => {
+    stubApi({ recommend: () => jsonResponse(errorValidation, 500) })
+    const { container } = renderRoute(<HomePage />)
+    await waitFor(() => expect(container.querySelector('[class*="sample"]')).toBeNull())
+    expect(screen.queryByRole('article')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Montar meu PC' })).toBeTruthy()
+  })
+
+  it('o início acorda o servidor ao abrir, sem mostrar nada se falhar', async () => {
+    const fetchMock = stubApi({ health: () => Promise.reject(new TypeError('offline')), recommend: () => jsonResponse(recommendFixture) })
+    renderRoute(<HomePage />)
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/health'))).toBe(true))
+    await screen.findByRole('article', { name: 'O melhor PC até R$ 3.000' })
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('o formulário do início mostra valor, uso e modo, com atalhos do público e teclado numérico', () => {
+    stubApi({ recommend: () => jsonResponse(recommendFixture) })
+    renderRoute(<HomePage />)
+    const input = screen.getByLabelText('Quanto você pretende gastar?')
+    expect(input.getAttribute('inputmode')).toBe('numeric')
+    expect(input.getAttribute('placeholder')).toBe('1.500')
+    const presets = within(screen.getByRole('group', { name: 'Ou escolha um valor' })).getAllByRole('button')
+    expect(presets.map((button) => button.textContent)).toEqual(['R$ 1.000', 'R$ 1.500', 'R$ 2.000', 'R$ 3.000'])
+    const use = screen.getByRole('group', { name: 'Para que é o PC?' })
+    expect((within(use).getByRole('radio', { name: 'Jogos' }) as HTMLInputElement).checked).toBe(true)
+    const mode = screen.getByRole('group', { name: 'Como prefere comprar?' })
+    expect((within(mode).getByRole('radio', { name: 'Econômico' }) as HTMLInputElement).checked).toBe(true)
+    // A dica é só a da opção marcada, ligada ao grupo.
+    expect(mode.getAttribute('aria-describedby')).toBeTruthy()
+    expect(document.getElementById(mode.getAttribute('aria-describedby') ?? '')?.textContent).toContain('Menor preço')
+    // O PIX fica para a página do orçamento.
+    expect(screen.queryByRole('checkbox', { name: /PIX/ })).toBeNull()
+  })
+
+  it('no padrão (Econômico, Jogos), o início leva só o valor', async () => {
+    stubApi({ recommend: () => jsonResponse(listFixture) })
+    const { router } = renderRoute(<HomePage />, { extraRoutes: [{ path: '/montar/orcamento', element: <BudgetPage /> }] })
+    await userEvent.click(screen.getByRole('button', { name: 'R$ 1.500' }))
+    await waitFor(() => expect(router.state.location.pathname + router.state.location.search).toBe('/montar/orcamento?orcamento=150000'))
+  })
+
+  it('uso e modo escolhidos no início vão para a página do orçamento', async () => {
+    const fetchMock = stubApi({ recommend: () => jsonResponse(listFixture) })
+    const { router } = renderRoute(<HomePage />, { extraRoutes: [{ path: '/montar/orcamento', element: <BudgetPage /> }] })
+    await userEvent.click(screen.getByRole('radio', { name: 'Estudo e trabalho' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Seguro' }))
+    expect(document.getElementById(screen.getByRole('group', { name: 'Como prefere comprar?' }).getAttribute('aria-describedby') ?? '')?.textContent).toContain('Só o que a própria loja vende')
+    await userEvent.type(screen.getByLabelText('Quanto você pretende gastar?'), '2000')
+    await userEvent.click(screen.getByRole('button', { name: 'Montar meu PC' }))
+    await waitFor(() => expect(router.state.location.pathname + router.state.location.search).toBe('/montar/orcamento?orcamento=200000&modo=seguro&uso=trabalho'))
+    await waitFor(() => expect(recommendBody(fetchMock.mock.calls.filter(([url]) => String(url).includes('recommend')).at(-1))).toEqual({ budget_cents: 200_000, store_sold_only: true, usage: 'work' }))
   })
 
   it('se um kit com risco chegar ao exemplo do início, o risco aparece', async () => {

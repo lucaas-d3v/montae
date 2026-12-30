@@ -39,15 +39,15 @@ export interface RecommendResultsProps {
   onReviewPage: (page: number) => void
   onApply: (config: BuildConfigOut, position: number) => void
   onSuggest: (cents: number) => void
+  /** O próximo passo: sobe o valor uma vez e guarda o original na URL (`de`). */
+  onUpgrade?: (cents: number) => void
+  /** O valor que a pessoa digitou antes de aceitar o próximo passo; `null` se ela não subiu o valor. */
+  fromCents?: number | null
   onPayWithPix: () => void
 }
 
 function offset(info: PageInfoOut): number {
   return (info.page - 1) * info.page_size
-}
-
-function plural(count: number, one: string, many: string): string {
-  return `${count.toLocaleString('pt-BR')} ${count === 1 ? one : many}`
 }
 
 /** O PC mais barato que cabe, quando ele não serve de opção: existe, tem preço e tem link, mas não é destaque. */
@@ -59,6 +59,30 @@ function CheapestLine({ config, budgetCents, buying }: { config: BuildConfigOut;
     <p className={styles.spare}>
       Quer só o mais barato? {config.cpu.short_name} {config.gpu ? `com ${config.gpu.short_name}` : 'sem placa de vídeo'}. {riskText(config)} {owned.length > 0 ? 'Falta comprar' : 'Sai por'}{' '}
       <span className="num">{formatBRL(config.total_price_cents)}</span>. <Link to={listPath(toBuy, owned, budgetCents, buying)}>Ver o PC mais barato</Link>
+    </p>
+  )
+}
+
+/**
+ * Quando todas as opções em destaque levam kit com risco, o PC sem risco aparece antes das abas, sem destaque:
+ * a pessoa precisa saber que ele existe antes de escolher.
+ */
+function WithoutRiskLine({ data, budgetCents, buying }: { data: MountRecommendResponse; budgetCents: number; buying: Buying }) {
+  const best = data.picks[data.picks.length - 1]
+  if (!best || !data.picks.every((pick) => (pick.config.kit?.risks.length ?? 0) > 0)) return null
+  const safe = best.without_risk
+  if (!safe) return null
+  const owned = best.config.owned_component_ids
+  const over = safe.total_price_cents - budgetCents
+  return (
+    <p className={styles.spare}>
+      Todas as opções abaixo levam um kit com risco. Sem risco, o PC sai por <span className="num">{formatBRL(safe.total_price_cents)}</span>
+      {over > 0 ? (
+        <>
+          , <span className="num">{formatBRL(over)}</span> acima do seu valor
+        </>
+      ) : null}
+      . <Link to={listPath(safe.component_ids.filter((id) => !owned.includes(id)), owned, budgetCents, buying)}>Ver o PC sem risco</Link>
     </p>
   )
 }
@@ -92,6 +116,8 @@ export function RecommendResults({
   onReviewPage,
   onApply,
   onSuggest,
+  onUpgrade,
+  fromCents = null,
   onPayWithPix,
 }: RecommendResultsProps) {
   const recommendedTotal = data.configs_pagination.total
@@ -139,13 +165,23 @@ export function RecommendResults({
   return (
     <div className={styles.results} aria-busy={isFetching} data-fetching={isFetching}>
       <p className="sr-only" role="status">
-        {hasRecommended ? `${plural(recommendedTotal, 'montagem cabe', 'montagens cabem')} em ${formatBRL(budgetCents)}.` : `Nenhuma montagem cabe em ${formatBRL(budgetCents)}.`}
+        {hasRecommended ? `Pronto: as opções para ${formatBRL(budgetCents)} estão logo abaixo.` : `Nenhuma montagem cabe em ${formatBRL(budgetCents)}.`}
       </p>
 
+      {fromCents !== null ? (
+        <p className={styles.spare}>
+          Você começou com <span className="num">{wholeReais(fromCents)}</span> e subiu para <span className="num">{wholeReais(budgetCents)}</span>.{' '}
+          <button type="button" className={styles.inlineButton} onClick={() => onSuggest(fromCents)}>
+            Voltar para {wholeReais(fromCents)}
+          </button>
+        </p>
+      ) : null}
+      <WithoutRiskLine data={data} budgetCents={budgetCents} buying={buying} />
       {data.picks.length > 0 ? <Picks picks={data.picks} selected={pick} budgetCents={budgetCents} catalogById={catalogById} buying={buying} onSelect={onPick} onEdit={onEdit} onSwap={onSwap} /> : null}
       {data.pix_upgrade ? <PixUpgrade upgrade={data.pix_upgrade} budgetCents={budgetCents} onPayWithPix={onPayWithPix} /> : null}
       {data.cheapest_within_budget ? <CheapestLine config={data.cheapest_within_budget} budgetCents={budgetCents} buying={buying} /> : null}
-      {data.next_upgrade && !data.pix_upgrade ? <NextUpgrade upgrade={data.next_upgrade} budgetCents={budgetCents} onSuggest={onSuggest} /> : null}
+      {/* Um salto só: depois de subir o valor uma vez, o site não oferece outro. */}
+      {data.next_upgrade && !data.pix_upgrade && fromCents === null ? <NextUpgrade upgrade={data.next_upgrade} budgetCents={budgetCents} onSuggest={onUpgrade ?? onSuggest} /> : null}
       {spare !== null ? (
         <p className={styles.spare}>
           Sobram <span className="num">{formatBRL(spare)}</span> do seu valor. Não achamos uma melhoria que valha a pena perto dele, então dá para guardar a diferença.
@@ -165,7 +201,7 @@ export function RecommendResults({
         </section>
       ) : null}
 
-      <Disclosure summary={hasRecommended ? `Ver ${recommendedTotal === 1 ? 'a montagem que cabe' : `todas as ${recommendedTotal.toLocaleString('pt-BR')} montagens que cabem`}` : 'Ver outras montagens'} open={allOpen} onToggle={setAllChoice}>
+      <Disclosure summary={hasRecommended ? `Ver ${recommendedTotal === 1 ? 'a montagem que cabe' : 'todas as montagens que cabem'}` : 'Ver outras montagens'} open={allOpen} onToggle={setAllChoice}>
         <div className={styles.all}>
 
       {compare.length > 0 ? (
@@ -180,7 +216,7 @@ export function RecommendResults({
       <section aria-labelledby="titulo-recomendadas" className={styles.section}>
         <div className={styles.sectionHead}>
           <h2 id="titulo-recomendadas" ref={recommendedHeading} tabIndex={-1} className={styles.sectionTitle}>
-            Cabem no orçamento <span className={`${styles.count} num`}>{recommendedTotal.toLocaleString('pt-BR')}</span>
+            Cabem no orçamento
           </h2>
           <p className={styles.sectionHint}>Compatibilidade confirmada, fonte adequada e peças em estoque. A mais barata vem primeiro.</p>
         </div>
@@ -224,7 +260,7 @@ export function RecommendResults({
       <section aria-labelledby="titulo-revisao" className={styles.section}>
         <div className={styles.sectionHead}>
           <h2 id="titulo-revisao" ref={reviewHeading} tabIndex={-1} className={styles.sectionTitle}>
-            Com ressalva <span className={`${styles.count} num`}>{reviewTotal.toLocaleString('pt-BR')}</span>
+            Com ressalva
           </h2>
           <p className={styles.sectionHint}>Passam do valor, têm peça esgotada ou alguma compatibilidade que não deu para confirmar.{data.limit_reached ? ' A busca parou antes do fim, então esta lista não está completa. As que cabem no valor estão todas.' : ''}</p>
           {reviewTotal > 0 ? (

@@ -2,7 +2,9 @@ import { useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { BuildConfigOut, ComponentOut, PsuAdequacy, WithoutRiskOut } from '../../api/dto'
 import { offerHref } from '../../api/client'
+import { Disclosure } from '../../components/ui/Disclosure'
 import { Icon } from '../../components/ui/Icon'
+import { exitAttributes } from '../../lib/analytics'
 import { formatDateBR } from '../../lib/dates'
 import { ACCESSORIES_PAGE, notIncluded } from '../../lib/extras'
 import { FPS_PAGE, fpsFor, fpsText } from '../../lib/fps'
@@ -10,6 +12,7 @@ import { inSentence } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
 import { ACCESSORIES, buttonsNote, searchNote, searchQuery, searchStores } from '../../lib/storeSearch'
 import { DEFAULT_BUYING, listPath, type Buying } from '../../lib/url'
+import { beforePaying, whatsappHref, windowsNote } from './sheetHelpers'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { importText, priceNotice } from '../catalog/price'
 import { StoreSearch } from '../catalog/StoreSearch'
@@ -86,9 +89,11 @@ interface RowProps {
   componentIds: readonly string[]
   catalogById: ReadonlyMap<string, ComponentOut>
   onSwap: ((component: ComponentOut) => void) | undefined
+  /** Lugar da linha na folha, de 1 em diante, para a medição de saída. */
+  position: number
 }
 
-function Row({ row, sample, cpuOwned, kitNote, kitSearch, componentIds, catalogById, onSwap }: RowProps) {
+function Row({ row, sample, cpuOwned, kitNote, kitSearch, componentIds, catalogById, onSwap, position }: RowProps) {
   const [swapping, setSwapping] = useState(false)
   const swapButton = useRef<HTMLButtonElement>(null)
   const optionsId = useId()
@@ -97,7 +102,7 @@ function Row({ row, sample, cpuOwned, kitNote, kitSearch, componentIds, catalogB
   // O resto do kit já vem na compra dele: um botão ali faria a pessoa pagar duas vezes.
   const query = kitSearch ?? (component && row.kit === null ? searchQuery(component) : null)
   return (
-    <li className={styles.row}>
+    <li className={styles.row} {...(sample ? {} : exitAttributes({ tela: 'folha', categoria: row.entry?.component_type ?? catalogById.get(row.id)?.component_type, posicao: position }))}>
       <span className={styles.category}>{row.category}</span>
       <span className={styles.name}>
         {sample || row.boxed ? row.name : <Link to={`/catalogo/${encodeURIComponent(row.id)}`}>{row.name}</Link>}
@@ -112,9 +117,8 @@ function Row({ row, sample, cpuOwned, kitNote, kitSearch, componentIds, catalogB
       <span className={`${styles.price} num`}>
         {row.boxed ? 'Vem na caixa' : row.kit === 'part' ? 'Vem no kit' : row.owned ? 'Você já tem' : row.cents !== null ? formatBRL(row.cents) : 'Sem preço'}
         {!sample && !row.owned && row.entry?.price_id && row.entry.price_url ? (
-          <a className={styles.source} href={offerHref(row.entry.price_id)} target="_blank" rel="sponsored noopener">
-            <span className="sr-only">Preço </span>
-            visto na {row.entry.price_store}
+          <a className={styles.source} href={offerHref(row.entry.price_id)} target="_blank" rel="sponsored noopener" {...exitAttributes({ tela: 'folha', loja: row.entry.price_store ?? undefined })}>
+            Preço visto na {row.entry.price_store}
             <span className="sr-only">
               : {row.name} (abre em nova aba)
             </span>
@@ -130,9 +134,8 @@ function Row({ row, sample, cpuOwned, kitNote, kitSearch, componentIds, catalogB
           ) : null}
           {query
             ? searchStores().map((store) => (
-                <a key={store.name} href={store.href(query)} target="_blank" rel="sponsored noopener">
-                  <span className="sr-only">Procurar na </span>
-                  {store.name}
+                <a key={store.name} href={store.href(query, 'folha')} target="_blank" rel="sponsored noopener">
+                  Procurar na {store.name}
                   <span className="sr-only">
                     : {kitSearch ?? row.name} (abre em nova aba)
                   </span>
@@ -194,10 +197,20 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
       setCopied('Não deu para copiar neste navegador.')
     }
   }
+  const toBuy = componentIds.filter((id) => !config.owned_component_ids.includes(id))
+  // O link que vai para outra pessoa é o da lista fixa: o da página de orçamento recalcula e pode mostrar outro PC.
+  const stableUrl = `${window.location.origin}${listPath(toBuy, config.owned_component_ids, budgetCents, buying)}`
+  const extras = notIncluded({ storageGb: storageGb(config), boardOwned: config.owned_component_ids.includes(config.motherboard.id), purchases: purchases(rows) })
+  const listNotices = [...risks.map((risk) => `Risco: ${risk}`), ...notices]
+  const fullList = () => listText(title, rows, total, stableUrl, listNotices, buying.pix, extras.map((extra) => `${extra.label}: ${extra.text}`), seenAt ? formatDateBR(seenAt) : null)
+  const checklist = beforePaying(rows, risks.length > 0)
+  const windows = windowsNote(config)
+  const riskSummary = config.kit?.risk_summary ?? (risks.length > 0 ? risks[0] : null)
+
   const share = async () => {
-    if (typeof navigator.share !== 'function') return copy(window.location.href, 'Link copiado.')
+    if (typeof navigator.share !== 'function') return copy(stableUrl, 'Link copiado.')
     try {
-      await navigator.share({ title: `${title} no Montaê`, url: window.location.href })
+      await navigator.share({ title: `${title} no Montaê`, url: stableUrl })
     } catch {
       // Fechar a janela de compartilhamento não é erro.
     }
@@ -208,17 +221,12 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
       <header className={styles.head}>
         <Heading className={styles.title}>{title}</Heading>
         <p className={styles.summary}>{configSummary(config)}</p>
+        {riskSummary ? (
+          <p className={styles.riskLead}>
+            <Icon name="alert" size={16} /> <span><strong>Tem risco:</strong> {riskSummary}</span>
+          </p>
+        ) : null}
       </header>
-
-      {total !== null ? <PriceBar rows={rows} totalCents={total} /> : null}
-
-      {!sample && stores.length > 0 ? <p className={styles.buttonsNote}>{buttonsNote(stores)}</p> : null}
-
-      <ul className={styles.rows}>
-        {rows.map((row) => (
-          <Row key={row.category} row={row} sample={sample} cpuOwned={cpuOwned} kitNote={row.kit === 'lead' ? `Kit num anúncio só: ${kitCategories(rows)}` : null} kitSearch={row.kit === 'lead' ? kitQuery(rows) : null} componentIds={componentIds} catalogById={catalogById} onSwap={onSwap ? (component) => swap(row, component) : undefined} />
-        ))}
-      </ul>
 
       {risks.length > 0 ? (
         <section className={`${styles.notice} ${styles.risks}`}>
@@ -256,6 +264,16 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
         </section>
       ) : null}
 
+      {total !== null ? <PriceBar rows={rows} totalCents={total} /> : null}
+
+      {!sample && stores.length > 0 ? <p className={styles.buttonsNote}>{buttonsNote(stores)}</p> : null}
+
+      <ul className={styles.rows}>
+        {rows.map((row, index) => (
+          <Row key={row.category} position={index + 1} row={row} sample={sample} cpuOwned={cpuOwned} kitNote={row.kit === 'lead' ? `Kit num anúncio só: ${kitCategories(rows)}` : null} kitSearch={row.kit === 'lead' ? kitQuery(rows) : null} componentIds={componentIds} catalogById={catalogById} onSwap={onSwap ? (component) => swap(row, component) : undefined} />
+        ))}
+      </ul>
+
       <div className={styles.totals}>
         <p className={styles.total}>
           <span>{config.owned_component_ids.length > 0 ? 'Falta comprar' : 'Total'}{buying.pix ? ' no PIX' : ''}</span>
@@ -272,56 +290,81 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
 
       {sample ? null : (
         <>
-          {stores.length > 0 ? (
-            <section className={`${styles.extras} ${styles.search}`}>
-              <Subheading>Falta para usar o PC</Subheading>
-              <StoreSearch items={ACCESSORIES} stores={stores} />
-              <p>
-                <a href={ACCESSORIES_PAGE}>O que olhar em cada um, e o que pode esperar</a>
-              </p>
-              <p className={styles.fine}>{searchNote(stores)}</p>
-            </section>
-          ) : null}
-          <section className={styles.extras}>
-            <Subheading>O que não entra nesta conta</Subheading>
-            <ul>
-              {notIncluded({ storageGb: storageGb(config), boardOwned: config.owned_component_ids.includes(config.motherboard.id), purchases: purchases(rows) }).map((extra) => (
-                <li key={extra.label}>
-                  <strong>{extra.label}:</strong> {extra.text}
-                </li>
-              ))}
-            </ul>
-          </section>
-          <p className={styles.checks}>
-            {config.compatibility === 'confirmed' ? 'As fichas das peças confirmam que elas funcionam juntas. ' : null}
-            {config.compatibility === 'unknown' && risks.length > 0 && config.recommendation_status === 'recommended' ? 'As fichas confirmam o resto, mas não o que está no aviso de risco. ' : null}
-            {power.psu_watts !== null && power.required_watts > 0 && ENOUGH.includes(power.adequacy) ? psuText(power) : null}
-          </p>
-          {fps ? (
-            <p className={`${styles.checks} ${styles.fps}`}>
-              {fpsText(fps, config.gpu?.id)} <a href={FPS_PAGE}>Ver os testes e o que muda no seu PC</a>
-            </p>
-          ) : null}
-          {sellers ? <p className={`${styles.checks} ${styles.sellers}`}>{sellers}</p> : null}
           <div className={styles.actions}>
+            <a className={styles.primary} href={whatsappHref(title, total, stableUrl)} target="_blank" rel="noopener">
+              <Icon name="share" size={16} /> Mandar no WhatsApp
+            </a>
+            <button type="button" className={styles.secondary} onClick={() => void copy(fullList(), 'Lista copiada, com o que fica fora da conta.')}>
+              <Icon name="clipboard" size={16} /> Copiar lista
+            </button>
             {onEdit ? (
-              <button type="button" className={styles.primary} onClick={onEdit}>
+              <button type="button" className={styles.secondary} onClick={onEdit}>
                 Editar na bancada
               </button>
             ) : null}
-            <button type="button" className={styles.secondary} onClick={() => void copy(listText(title, rows, total, window.location.href, [...risks.map((risk) => `Risco: ${risk}`), ...notices], buying.pix), 'Lista copiada.')}>
-              <Icon name="clipboard" size={16} /> Copiar lista
-            </button>
             <button type="button" className={styles.secondary} onClick={() => void share()}>
-              <Icon name="share" size={16} /> Compartilhar
+              Compartilhar
             </button>
             <button type="button" className={styles.secondary} onClick={() => window.print()}>
-              <Icon name="printer" size={16} /> Imprimir ou salvar PDF
+              <Icon name="printer" size={16} /> Imprimir ou PDF
             </button>
             <span role="status" className={styles.feedback}>
               {copied}
             </span>
           </div>
+
+          <Disclosure summary="Antes de pagar: o que conferir e o que fica fora da conta" className={styles.before}>
+            <div className={styles.beforeBody}>
+              {checklist.length > 0 ? (
+                <section className={styles.extras}>
+                  <Subheading>Na hora de comprar</Subheading>
+                  <ul className={styles.checklist}>
+                    {checklist.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+              {windows ? (
+                <section className={styles.extras}>
+                  <Subheading>Sobre o Windows 11</Subheading>
+                  <p>{windows}</p>
+                </section>
+              ) : null}
+              <section className={styles.extras}>
+                <Subheading>O que não entra nesta conta</Subheading>
+                <ul>
+                  {extras.map((extra) => (
+                    <li key={extra.label}>
+                      <strong>{extra.label}:</strong> {extra.text}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+              {stores.length > 0 ? (
+                <section className={`${styles.extras} ${styles.search}`} {...exitAttributes({ tela: 'acessorios' })}>
+                  <Subheading>Falta para usar o PC</Subheading>
+                  <StoreSearch items={ACCESSORIES} stores={stores} />
+                  <p>
+                    <a href={ACCESSORIES_PAGE}>O que olhar em cada um, e o que pode esperar</a>
+                  </p>
+                  <p className={styles.fine}>{searchNote(stores)}</p>
+                </section>
+              ) : null}
+              <p className={styles.checks}>
+                {config.compatibility === 'confirmed' ? 'As fichas das peças confirmam que elas funcionam juntas. ' : null}
+                {config.compatibility === 'unknown' && risks.length > 0 && config.recommendation_status === 'recommended' ? 'As fichas confirmam o resto, mas não o que está no aviso de risco. ' : null}
+                {power.psu_watts !== null && power.required_watts > 0 && ENOUGH.includes(power.adequacy) ? psuText(power) : null}
+              </p>
+              {fps ? (
+                <p className={`${styles.checks} ${styles.fps}`}>
+                  {fpsText(fps, config.gpu?.id)} <a href={FPS_PAGE}>Ver os testes e o que muda no seu PC</a>
+                </p>
+              ) : null}
+              {sellers ? <p className={`${styles.checks} ${styles.sellers}`}>{sellers}</p> : null}
+            </div>
+          </Disclosure>
+
           <p className={styles.next}>
             {/* Páginas estáticas, fora do React Router. */}
             Em dúvida? <a href="/pc-pronto-ou-montar">Compare com PC pronto</a>. As peças chegaram? <a href="/como-montar-pc">Veja como montar o PC</a>.
@@ -331,7 +374,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
             {pix && pix.withoutPix.length > 0 ? `No PIX, entram pelo preço normal, porque a loja não informa outro: ${pix.withoutPix.join(', ')}. ` : ''}
             {AFFILIATE_DISCLOSURE}
           </p>
-          <p className={styles.printed}>Lista do Montaê. Preços e links atualizados: {window.location.href}</p>
+          <p className={styles.printed}>Lista do Montaê. Preços e links atualizados: {stableUrl}</p>
         </>
       )}
     </article>

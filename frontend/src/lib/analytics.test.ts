@@ -77,12 +77,54 @@ describe('contagem no site', () => {
     expect(sent[0]?.searchParams.get('e')).toBe('true')
   })
 
-  it('conta à parte quem vai procurar a peça em outra loja', async () => {
+  it('conta à parte quem vai procurar a peça em outra loja, com o nome da loja', async () => {
     const { sent, countStoreClicks } = await load('montae')
-    document.body.innerHTML = '<a href="https://www.amazon.com.br/s?k=x&tag=montae-20">Amazon</a>'
+    document.body.innerHTML = '<a href="https://www.amazon.com.br/s?k=x&tag=montae-20">Amazon</a><a href="https://s.shopee.com.br/an_redir?sub_id=montae">Shopee</a>'
     document.addEventListener('click', countStoreClicks)
-    document.querySelector('a')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    for (const link of document.querySelectorAll('a')) link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
     document.removeEventListener('click', countStoreClicks)
-    expect(sent.map((url) => url.searchParams.get('p'))).toEqual(['procurar-na-loja'])
+    expect(sent.map((url) => url.searchParams.get('p'))).toEqual(['procurar-na-loja/amazon', 'procurar-na-loja/shopee'])
+  })
+})
+
+describe('saída medida por tela', () => {
+  it('leva loja, tela, categoria e posição, do link ou de um elemento acima dele', async () => {
+    const { sent, exitAttributes, listenStoreExits } = await load('montae')
+    const row = exitAttributes({ tela: 'folha', categoria: 'gpu', posicao: 3 })
+    expect(row).toEqual({ 'data-tela': 'folha', 'data-categoria': 'gpu', 'data-posicao': '3' })
+    expect(exitAttributes({ tela: 'peca' })).toEqual({ 'data-tela': 'peca' })
+    const attrs = (record: object) => Object.entries(record).map(([name, value]) => `${name}="${String(value)}"`).join(' ')
+    document.body.innerHTML = `<ul><li ${attrs(row)}><a href="https://www.amazon.com.br/s?k=x">Procurar na Amazon</a><a href="https://api.test/r/1" ${attrs(exitAttributes({ tela: 'folha', loja: 'KaBuM!' }))}>visto na KaBuM!</a></li></ul>`
+    const stop = listenStoreExits()
+    for (const link of document.querySelectorAll('a')) link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    stop()
+    document.querySelector('a')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    expect(sent.map((url) => url.searchParams.get('p'))).toEqual(['procurar-na-loja/amazon/folha/gpu/3', 'ir-para-loja/kabum/folha/gpu/3'])
+  })
+
+  it('conta o clique do meio (nova aba), mas não o botão direito', async () => {
+    const { sent, listenStoreExits } = await load('montae')
+    document.body.innerHTML = '<a href="https://www.amazon.com.br/s?k=x" data-tela="peca">Procurar na Amazon</a>'
+    const stop = listenStoreExits()
+    const link = document.querySelector('a')!
+    link.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 }))
+    link.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 2 }))
+    stop()
+    expect(sent.map((url) => url.searchParams.get('p'))).toEqual(['procurar-na-loja/amazon/peca'])
+  })
+
+  it('só aceita valores das listas fixas: nem orçamento nem nome de peça vão no evento', async () => {
+    const { exitEvent } = await load('montae')
+    document.body.innerHTML = `
+      <a id="a" href="https://www.amazon.com.br/s?k=Ryzen" data-tela="orcamento-300000" data-categoria="Ryzen 5 5500" data-posicao="300000">x</a>
+      <a id="b" href="https://api.test/r/1" data-loja="Fulano da Silva 123.456.789-00 de São Paulo" data-posicao="0">x</a>
+      <a id="c" href="https://api.test/r/1" data-tela="lista" data-posicao="2">x</a>
+      <a id="d" href="/catalogo/x" data-tela="folha">x</a>`
+    const event = (id: string) => exitEvent(document.getElementById(id) as HTMLAnchorElement)
+    expect(event('a')).toBe('procurar-na-loja/amazon')
+    expect(event('b')).toBe('ir-para-loja/outra')
+    expect(event('c')).toBe('ir-para-loja/-/lista/-/2')
+    expect(event('d')).toBeNull()
+    for (const id of ['a', 'b', 'c']) expect(event(id)).not.toMatch(/300000|ryzen|\d{3}\.\d{3}|silva/i)
   })
 })

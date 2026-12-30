@@ -138,10 +138,11 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  min-height: 24px;
-  font-size: var(--text-xs);
-  color: var(--ink-soft);
-  text-underline-offset: 2px;
+  min-height: var(--touch-target);
+  font-size: var(--text-sm);
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .source:hover {
@@ -229,7 +230,7 @@
   align-items: center;
   justify-content: center;
   min-width: 5rem;
-  min-height: 38px;
+  min-height: var(--touch-target);
   padding-inline: var(--space-3);
   border: 1px solid var(--ink);
   border-radius: var(--radius-md);
@@ -306,11 +307,11 @@
 
 .total strong {
   /* Em 360 px, "Total no PIX" e o valor precisam caber na mesma linha. */
-  font-size: clamp(1.625rem, 0.6rem + 5vw, 3rem);
-  font-weight: 800;
+  font-size: var(--text-total);
+  font-weight: var(--weight-black);
   font-stretch: var(--width-display);
   line-height: 1.05;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .pix {
@@ -385,6 +386,7 @@
 .primary {
   background: var(--ink);
   color: var(--paper);
+  text-decoration: none;
 }
 
 .primary:hover {
@@ -485,7 +487,8 @@
   }
 
   .store,
-  .buttonsNote {
+  .buttonsNote,
+  .before > button {
     display: none;
   }
 
@@ -574,4 +577,64 @@
     font-size: var(--text-xs);
     overflow-wrap: anywhere;
   }
+}
+
+/* A frase do risco fica logo abaixo do título: antes de qualquer preço ou botão. */
+.riskLead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 70ch;
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--ink-warning);
+  background: var(--paper-band);
+  font-size: var(--text-sm);
+}
+
+.riskLead svg {
+  flex: none;
+  margin-top: 0.2em;
+  color: var(--ink-warning);
+}
+
+.before {
+  border-top: 1px dashed var(--paper-line);
+}
+
+.beforeBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.beforeBody .extras:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.checklist {
+  padding-left: var(--space-4);
+  list-style: disc;
+}
+
+@media (max-width: 40rem) {
+  .actions > :first-child {
+    flex-basis: 100%;
+  }
+}
+
+/* O Disclosure nasce para o fundo escuro: no papel, o texto e a seta usam a tinta da folha. */
+.before > button {
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.before > button:hover {
+  color: var(--ink-accent);
+}
+
+.before > button svg {
+  color: var(--ink-soft);
 }

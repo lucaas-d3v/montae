@@ -14,8 +14,8 @@
 }
 
 .title {
-  font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
-  font-weight: 800;
+  font-size: var(--text-display);
+  font-weight: var(--weight-black);
   line-height: 1;
 }
 
@@ -25,8 +25,17 @@
   color: var(--color-text-secondary);
 }
 
-.samplePlaceholder {
-  min-height: 480px;
+/*
+ * O exemplo chega depois da API: o espaço já fica guardado, para a página não pular. A altura é a de uma folha de 8 linhas
+ * com a nota e o link; no celular, a da folha dobrada (4 linhas, o total e o botão que abre o resto).
+ */
+.sample {
+  min-width: 0;
+  min-height: 42rem;
+}
+
+.sampleToggle {
+  display: none;
 }
 
 .sampleNote {
@@ -92,7 +101,34 @@
     gap: var(--space-5);
   }
 
-  .samplePlaceholder {
-    min-height: 0;
+}
+
+@media (max-width: 767px) {
+  .sample {
+    min-height: 40rem;
+  }
+
+  /* Dobrada (`SAMPLE_ROWS_FOLDED` em Home.tsx): título, resumo, barra, as primeiras linhas e o total. Sem botão de loja no exemplo, nada de compra fica escondido. */
+  .sampleSheet[data-folded] article > ul > li:nth-child(n + 5) {
+    display: none;
+  }
+
+  .sampleToggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    margin-top: var(--space-2);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-primary-hover);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    cursor: pointer;
+  }
+
+  .sampleToggle:hover {
+    color: var(--color-text);
   }
 }

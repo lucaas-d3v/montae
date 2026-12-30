@@ -55,6 +55,20 @@ describe('contraste WCAG 2.2 AA', () => {
   it('o cobre como indicador de foco e de interface tem pelo menos 3:1', () => {
     for (const surface of surfaces) expect(contrast(token('color-primary'), token(surface))).toBeGreaterThanOrEqual(3)
   })
+
+  it('a borda de campo tem pelo menos 3:1 em toda superfície escura (1.4.11)', () => {
+    for (const surface of surfaces) expect(contrast(token('color-border-input'), token(surface)), `borda sobre ${surface}`).toBeGreaterThanOrEqual(3)
+  })
+
+  it.each(['paper', 'paper-band'])('as tintas da folha têm pelo menos 4,5:1 sobre %s', (paper) => {
+    for (const ink of ['ink', 'ink-soft', 'ink-warning', 'ink-accent']) {
+      expect(contrast(token(ink), token(paper)), `${ink} sobre ${paper}`).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('o laranja da marca não serve de texto no papel: por isso existe --ink-accent', () => {
+    expect(contrast(token('color-primary'), token('paper-band'))).toBeLessThan(4.5)
+  })
 })
 
 describe('tokens em um único lugar', () => {

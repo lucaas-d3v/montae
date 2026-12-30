@@ -86,6 +86,15 @@
 
 /* Em telas de toque, todo botão mantém a área mínima confortável. */
 @media (max-width: 1023px) {
+  /* Com a fonte em 200%, o texto quebra em vez de vazar da tela. */
+  .button {
+    white-space: normal;
+    text-wrap: balance;
+    text-align: center;
+    line-height: var(--leading-tight);
+    padding-block: var(--space-2);
+  }
+
   .sm {
     min-height: var(--touch-target);
     font-size: var(--text-sm);

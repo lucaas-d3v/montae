@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AMAZON_TAG, SHOPEE_AFFILIATE_ID, buttonsNote, isSearchLink, searchNote, searchQuery, searchStores } from './storeSearch'
+import { AMAZON_TAG, SCREENS, SHOPEE_AFFILIATE_ID, buttonsNote, isScreen, isSearchLink, searchNote, searchQuery, searchStoreOf, searchStores, shopeeSubId, type Screen } from './storeSearch'
 
 describe('busca em lojas afiliadas', () => {
   it('sem código, a loja não aparece', () => {
@@ -51,5 +51,24 @@ describe('busca em lojas afiliadas', () => {
     expect(searchQuery({ component_type: 'storage', short_name: 'SSD Hawking 480 GB', brand: 'Hawking' })).toBe('SSD Hawking 480 GB')
     expect(searchQuery({ component_type: 'cooler', short_name: 'Cooler Master Hyper 212', brand: 'Cooler Master' })).toBe('Cooler Master Hyper 212')
     expect(searchQuery({ component_type: 'cooler', short_name: 'Cooler do kit', brand: null })).toBeNull()
+  })
+
+  it('o sub_id da Shopee diz a tela, de uma lista fixa, sem mudar o resto do link', () => {
+    const [amazon, shopee] = searchStores('montae-20', '18300000000')
+    expect(new URL(shopee!.href('Fonte')).searchParams.get('sub_id')).toBe('montae')
+    for (const screen of SCREENS) {
+      const link = new URL(shopee!.href('Fonte', screen))
+      expect(link.searchParams.get('sub_id')).toBe(`montae-${screen}`)
+      expect(link.searchParams.get('sub_id')).toMatch(/^[a-z0-9-]+$/)
+      expect([...link.searchParams.keys()]).toEqual(['origin_link', 'affiliate_id', 'sub_id'])
+      expect(amazon!.href('Fonte', screen)).toBe(amazon!.href('Fonte'))
+    }
+    // Texto livre que escape do tipo não entra no link.
+    expect(shopeeSubId('orcamento 3000' as Screen)).toBe('montae')
+    expect([isScreen('folha'), isScreen('Folha'), isScreen('home'), isScreen(undefined)]).toEqual([true, false, false, false])
+  })
+
+  it('diz qual loja o link de busca abre', () => {
+    expect(['https://www.amazon.com.br/s?k=x', 'https://s.shopee.com.br/an_redir', 'https://www.awin1.com/cread.php', 'https://www.kabum.com.br/'].map((href) => searchStoreOf(new URL(href)))).toEqual(['amazon', 'shopee', 'aliexpress', null])
   })
 })

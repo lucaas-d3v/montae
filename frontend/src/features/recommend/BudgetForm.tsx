@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Field } from '../../components/ui/Field'
 import { MoneyInput } from '../../components/ui/MoneyInput'
@@ -16,7 +16,8 @@ const MODES = [
   { safe: true, title: 'Seguro', hint: 'Só o que a própria loja vende. Sai mais caro.' },
 ] as const
 
-const PRESETS = [200_000, 300_000, 400_000, 800_000] as const
+/** Valores do público: a maioria monta o PC com R$ 1.000 a R$ 3.000. */
+const PRESETS = [100_000, 150_000, 200_000, 300_000] as const
 
 function centsToInput(cents: number | null): string {
   return cents === null ? '' : formatBRL(cents).replace('R$ ', '')
@@ -24,7 +25,8 @@ function centsToInput(cents: number | null): string {
 
 interface BudgetFormProps {
   budgetCents: number | null
-  onSubmit: (cents: number) => void
+  /** `buying` é a escolha marcada no formulário na hora do envio. */
+  onSubmit: (cents: number, buying: Buying) => void
   busy?: boolean
   /** Erro do backend associado ao campo. */
   serverError?: string | null
@@ -34,9 +36,18 @@ interface BudgetFormProps {
   onBuying?: (buying: Buying) => void
   /** Já há um resultado na tela: no celular, as opções cabem em uma linha, que abre com um toque. */
   compact?: boolean
+  /** Sem ele, o PIX fica de fora: na Home, ele só aparece na página do orçamento. */
+  showPix?: boolean
+  /**
+   * `stacked` (a Home): valor e atalhos, depois uso e modo com a dica só da opção marcada, e o botão no fim, porque ele
+   * envia tudo o que está acima. `inline`: o botão ao lado do campo.
+   */
+  layout?: 'inline' | 'stacked'
 }
 
-export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = null, submitLabel = 'Montar meu PC', buying = DEFAULT_BUYING, onBuying, compact = false }: BudgetFormProps) {
+export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = null, submitLabel = 'Montar meu PC', buying = DEFAULT_BUYING, onBuying, compact = false, showPix = true, layout = 'inline' }: BudgetFormProps) {
+  const ids = useId()
+  const stacked = layout === 'stacked'
   const [text, setText] = useState(() => centsToInput(budgetCents))
   const [open, setOpen] = useState(false)
   const [localError, setLocalError] = useState<string | null>(null)
@@ -68,6 +79,8 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    // Ocupado, o botão continua focável (`aria-disabled`), mas não envia de novo.
+    if (busy) return
     const cents = parseBRLInput(text)
     if (cents === null) {
       setLocalError('Informe um valor em reais, como 3000, 3.000 ou 3.000,00.')
@@ -78,8 +91,16 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
       return
     }
     setLocalError(null)
-    onSubmit(cents)
+    onSubmit(cents, chosen)
   }
+
+  const submitButton = (
+    <Button type="submit" variant="primary" size="lg" aria-disabled={busy || undefined} className={stacked ? styles.submitEnd : styles.submit}>
+      {busy ? 'Montando…' : submitLabel}
+    </Button>
+  )
+  const useHint = USES.find((use) => use.work === chosen.work)?.hint
+  const modeHint = MODES.find((mode) => mode.safe === chosen.safe)?.hint
 
   return (
     // `action` e `name` valem para quem envia antes de o React carregar: a página do orçamento lê `valor`.
@@ -87,18 +108,16 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
       <div className={styles.row}>
         <Field label="Quanto você pretende gastar?" error={error} className={styles.field}>
           {({ id, describedBy, invalid }) => (
-            <MoneyInput ref={inputRef} id={id} name="valor" value={text} onChange={setText} aria-describedby={describedBy} aria-invalid={invalid} placeholder="3.000" />
+            <MoneyInput ref={inputRef} id={id} name="valor" inputMode="numeric" enterKeyHint="go" value={text} onChange={setText} aria-describedby={describedBy} aria-invalid={invalid} placeholder="1.500" />
           )}
         </Field>
-        <Button type="submit" variant="primary" size="lg" disabled={busy} className={styles.submit}>
-          {busy ? 'Montando…' : submitLabel}
-        </Button>
+        {stacked ? null : submitButton}
       </div>
       <div className={styles.presets}>
-        <span className={styles.presetsLabel} id="atalhos-orcamento">
+        <span className={styles.presetsLabel} id={`${ids}-atalhos`}>
           Ou escolha um valor
         </span>
-        <div className="row" role="group" aria-labelledby="atalhos-orcamento">
+        <div className={`row ${styles.presetButtons}`} role="group" aria-labelledby={`${ids}-atalhos`}>
           {PRESETS.map((cents) => (
             <Button
               key={cents}
@@ -107,7 +126,7 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
               onClick={() => {
                 setLocalError(null)
                 setText(centsToInput(cents))
-                onSubmit(cents)
+                onSubmit(cents, chosen)
               }}
             >
               <span className="num">{formatBRL(cents).replace(',00', '')}</span>
@@ -116,46 +135,59 @@ export function BudgetForm({ budgetCents, onSubmit, busy = false, serverError = 
         </div>
       </div>
       {onBuying && compact ? (
-        <button type="button" className={styles.summary} aria-expanded={open} aria-controls="opcoes-orcamento" onClick={() => setOpen(!open)}>
-          <span>{[USES.find((use) => use.work === chosen.work)?.title, MODES.find((mode) => mode.safe === chosen.safe)?.title, chosen.pix ? 'no PIX' : 'no cartão'].join(', ')}</span>
+        <button type="button" className={styles.summary} aria-expanded={open} aria-controls={`${ids}-opcoes`} onClick={() => setOpen(!open)}>
+          <span>{[USES.find((use) => use.work === chosen.work)?.title, MODES.find((mode) => mode.safe === chosen.safe)?.title, ...(showPix ? [chosen.pix ? 'no PIX' : 'no cartão'] : [])].join(', ')}</span>
           <span className={styles.change}>{open ? 'Fechar' : 'Mudar'}</span>
         </button>
       ) : null}
       {onBuying ? (
-        <div id="opcoes-orcamento" className={styles.options}>
-          <fieldset className={styles.modes}>
+        <div id={`${ids}-opcoes`} className={styles.options}>
+          <fieldset className={styles.modes} data-stacked={stacked || undefined} aria-describedby={stacked ? `${ids}-uso` : undefined}>
             <legend className={styles.presetsLabel}>Para que é o PC?</legend>
             {USES.map((use) => (
               <label key={use.title} className={styles.mode} data-checked={chosen.work === use.work}>
                 <input type="radio" name="uso" value={use.work ? 'trabalho' : 'jogos'} checked={chosen.work === use.work} onChange={() => choose({ ...chosen, work: use.work })} />
                 <span>
                   {use.title}
-                  <span className={styles.hint}>{use.hint}</span>
+                  {stacked ? null : <span className={styles.hint}>{use.hint}</span>}
                 </span>
               </label>
             ))}
+            {stacked ? (
+              <p id={`${ids}-uso`} className={styles.choiceHint}>
+                {useHint}
+              </p>
+            ) : null}
           </fieldset>
-          <fieldset className={styles.modes}>
+          <fieldset className={styles.modes} data-stacked={stacked || undefined} aria-describedby={stacked ? `${ids}-modo` : undefined}>
             <legend className={styles.presetsLabel}>Como prefere comprar?</legend>
             {MODES.map((mode) => (
               <label key={mode.title} className={styles.mode} data-checked={chosen.safe === mode.safe}>
                 <input type="radio" name="modo" value={mode.safe ? 'seguro' : 'economico'} checked={chosen.safe === mode.safe} onChange={() => choose({ ...chosen, safe: mode.safe })} />
                 <span>
                   {mode.title}
-                  <span className={styles.hint}>{mode.hint}</span>
+                  {stacked ? null : <span className={styles.hint}>{mode.hint}</span>}
                 </span>
               </label>
             ))}
+            {stacked ? (
+              <p id={`${ids}-modo`} className={styles.choiceHint}>
+                {modeHint}
+              </p>
+            ) : null}
           </fieldset>
-          <label className={styles.pix}>
-            <input type="checkbox" name="pagar" value="pix" checked={chosen.pix} onChange={(event) => choose({ ...chosen, pix: event.target.checked })} />
-            <span>
-              Vou pagar no PIX
-              <span className={styles.hint}>A conta usa o desconto à vista das lojas que informam um.</span>
-            </span>
-          </label>
+          {showPix ? (
+            <label className={styles.pix}>
+              <input type="checkbox" name="pagar" value="pix" checked={chosen.pix} onChange={(event) => choose({ ...chosen, pix: event.target.checked })} />
+              <span>
+                Vou pagar no PIX
+                <span className={styles.hint}>A conta usa o desconto à vista das lojas que informam um.</span>
+              </span>
+            </label>
+          ) : null}
         </div>
       ) : null}
+      {stacked ? submitButton : null}
     </form>
   )
 }

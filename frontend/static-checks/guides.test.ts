@@ -93,6 +93,24 @@ describe('páginas de busca', () => {
     }
   })
 
+  it('os botões de busca dizem o verbo e a loja, e a Shopee sabe que o clique veio do guia', () => {
+    const page = new DOMParser().parseFromString(renderGuide(pages[0]!, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
+    const buttons = [...page.querySelectorAll('.parts .shops a')]
+    expect(buttons.length).toBeGreaterThan(0)
+    for (const button of buttons) {
+      const visible = [...button.childNodes].filter((node) => node.nodeType === node.TEXT_NODE).map((node) => node.textContent).join('')
+      expect(visible).toMatch(/^Procurar na (Amazon|Shopee|AliExpress)$/)
+      const url = new URL(button.getAttribute('href') ?? '')
+      if (url.hostname === 's.shopee.com.br') expect(url.searchParams.get('sub_id')).toBe('montae-guia')
+    }
+  })
+
+  it('o botão laranja não perde o contraste no hover, e o total quebra em vez de vazar', () => {
+    const css = readFileSync(join(root, 'guides', 'guides.css'), 'utf8')
+    expect(css).toMatch(/\.cta:hover \{ background: var\(--color-primary-hover\); color: var\(--color-text-on-primary\); \}/)
+    expect(css).not.toMatch(/\.total strong \{[^}]*nowrap/)
+  })
+
   it('cada guia de orçamento tem um link de loja por peça', () => {
     guides.forEach((guide, index) => {
       const page = new DOMParser().parseFromString(renderGuide(pages[index]!, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')

@@ -21,6 +21,10 @@
   flex: 0 0 auto;
 }
 
+.submitEnd {
+  align-self: flex-start;
+}
+
 .presets {
   display: flex;
   flex-wrap: wrap;
@@ -80,7 +84,7 @@
   gap: var(--space-3);
   min-height: var(--touch-target);
   padding: var(--space-3);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border-input);
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
@@ -99,6 +103,18 @@
   accent-color: var(--color-primary);
 }
 
+/* Na Home, sem a dica em cada opção: só a da marcada, numa linha, para o formulário caber no celular. */
+.modes[data-stacked] .mode {
+  align-items: center;
+}
+
+.choiceHint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
 .hint {
   font-weight: var(--weight-regular);
   display: block;
@@ -112,7 +128,11 @@
     margin-top: 0;
   }
 
-  .presets > :last-child {
+  .submitEnd {
+    align-self: stretch;
+  }
+
+  .presets .presetButtons {
     display: grid;
     flex: 1 1 100%;
     grid-template-columns: repeat(4, minmax(0, 1fr));

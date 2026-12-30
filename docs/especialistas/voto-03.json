@@ -1,0 +1,474 @@
+{
+ "painel": "03",
+ "itens": {
+  "C01": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C02": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C03": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C04": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C05": {
+   "sim": 6,
+   "nao": 3,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": "Consome quase toda a cota de horas grátis do workspace e pode suspender outros serviços; depois do site estático o SEO não depende da API acordada."
+  },
+  "C06": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C07": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C08": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C09": {
+   "sim": 6,
+   "nao": 1,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": "Autoaprovar anúncio sem revisão humana nas primeiras semanas pode publicar variação errada de produto em página indexada."
+  },
+  "C10": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C11": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C12": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C13": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C14": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C15": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C16": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C17": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C18": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C19": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C20": {
+   "sim": 4,
+   "nao": 2,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": "Com tráfego quase zero a renda é irrisória e o bloco tira atenção do botão de afiliado, que é o que paga."
+  },
+  "C21": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C22": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C23": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C24": {
+   "sim": 4,
+   "nao": 0,
+   "abst": 6,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C25": {
+   "sim": 5,
+   "nao": 2,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": "Sem a lista de CPUs aceitas pela placa (B19) o site passaria a recomendar kit sem confirmação, o que fere a confiança das páginas."
+  },
+  "C26": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C27": {
+   "sim": 4,
+   "nao": 2,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": "O i5-3470 com RX 580 é o PC real de R$ 2.000, e o guia dessa faixa, o mais buscado, ficaria sem opção de jogo."
+  },
+  "C28": {
+   "sim": 3,
+   "nao": 3,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": "O painel decidiu manter indexadas as faixas de R$ 6.000 e 8.000, e arquivar AM5 e RTX 5060 esvazia essas páginas sem ganho."
+  },
+  "C29": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C30": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C31": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C32": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C33": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C34": {
+   "sim": 6,
+   "nao": 1,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": "Tira o clique pago mais provável da faixa de R$ 1.000 sem nenhum dado de quanto ele rende hoje."
+  },
+  "C35": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C36": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C37": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C38": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C39": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C40": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C41": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C42": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C43": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C44": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C45": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C46": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C47": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C48": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C49": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C50": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C51": {
+   "sim": 4,
+   "nao": 2,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": "Parcelamento é mais um dado manual que varia por cartão e loja e envelhece; a linha honesta sobre juros basta."
+  },
+  "C52": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C53": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C54": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C55": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C56": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C57": {
+   "sim": 8,
+   "nao": 1,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": "Prefere gerar todas as combinações de uma vez, como SEO programático, em vez de priorizar lotes."
+  },
+  "C58": {
+   "sim": 7,
+   "nao": 2,
+   "abst": 1,
+   "prio": 3,
+   "nao_motivo": "Melhor esperar o B19: com buscas de afiliado no fim e nenhum Xeon confirmado, a página parece isca."
+  },
+  "C59": {
+   "sim": 6,
+   "nao": 3,
+   "abst": 1,
+   "prio": 3,
+   "nao_motivo": "O Google não usa llms.txt e o efeito é provavelmente nulo; o tempo rende mais em outra proposta."
+  },
+  "C60": {
+   "sim": 8,
+   "nao": 1,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": "Vídeo com preço envelhece à vista e não pode ser corrigido depois de postado."
+  },
+  "C61": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C62": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C63": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C64": {
+   "sim": 4,
+   "nao": 0,
+   "abst": 6,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C65": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C66": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C67": {
+   "sim": 8,
+   "nao": 1,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": "Rever quando houver feed oficial de ofertas (API do AliExpress) em vez de descartar o canal."
+  }
+ }
+}

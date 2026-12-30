@@ -33,13 +33,13 @@ main > ul li { margin-block: var(--space-2); }
 .price { text-align: right; font-variant-numeric: tabular-nums; }
 .store { display: flex; align-items: center; justify-content: flex-end; min-height: 24px; color: var(--ink-soft); font-size: var(--text-xs); }
 .shops { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
-.shops a { display: inline-flex; align-items: center; justify-content: center; min-width: 5rem; min-height: 38px; padding-inline: var(--space-3); border: 1px solid var(--ink); border-radius: var(--radius-md); color: var(--ink); font-size: var(--text-sm); font-weight: var(--weight-semibold); text-decoration: none; }
+.shops a { display: inline-flex; flex: 1 1 10rem; align-items: center; justify-content: center; min-width: 5rem; min-height: var(--touch-target); text-align: center; line-height: var(--leading-tight); padding-inline: var(--space-3); border: 1px solid var(--ink); border-radius: var(--radius-md); color: var(--ink); font-size: var(--text-sm); font-weight: var(--weight-semibold); text-decoration: none; }
 .shops a:hover { background: var(--ink); color: var(--paper); }
 .sheet .buttons-note { margin: var(--space-2) 0 0; color: var(--ink-soft); font-size: var(--text-xs); }
 .store:hover, .name a:hover { color: var(--ink); }
 .sheet .notice { max-width: 70ch; margin: 0 0 var(--space-5); padding: var(--space-3) var(--space-4); border: 1px solid var(--ink-warning); font-size: var(--text-sm); }
 .total, .sheet .pix { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); max-width: none; margin: 0; color: var(--ink); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
-.total strong { font-size: clamp(1.625rem, 0.6rem + 5vw, 3rem); font-stretch: var(--width-display); font-weight: 800; line-height: 1.05; white-space: nowrap; }
+.total strong { font-size: var(--text-total); font-stretch: var(--width-display); font-weight: var(--weight-black); line-height: var(--leading-display); overflow-wrap: anywhere; }
 .sheet .date { color: var(--ink-soft); }
 .sheet p a:not(.cta) { color: var(--ink); }
 .sheet .cta { background: var(--ink); color: var(--paper); }
@@ -47,10 +47,14 @@ main > ul li { margin-block: var(--space-2); }
   .sheet { padding: var(--space-5) calc(var(--feed-width) + var(--space-3)); }
   .parts { margin-inline: calc(var(--space-3) * -1); }
   .parts li { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name price' 'type price' 'shops shops'; gap: 0 var(--space-3); padding: var(--space-2) var(--space-3); }
-  .type { grid-area: type; } .name { grid-area: name; } .price { grid-area: price; align-self: start; } .shops { grid-area: shops; } .shops a { min-height: var(--touch-target); }
+  .type { grid-area: type; } .name { grid-area: name; } .price { grid-area: price; align-self: start; } .shops { grid-area: shops; }
+  /* Dois botões lado a lado em 360 px; com a fonte em 200%, um por linha. */
+  .shops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); margin-top: var(--space-2); }
+  .shops a { padding-inline: var(--space-1); }
 }
 .cta { display: inline-flex; align-items: center; min-height: var(--touch-target); padding: 0 var(--space-5); border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-text-on-primary); font-weight: var(--weight-semibold); text-decoration: none; }
-.cta:hover { background: var(--bar-1); }
+.cta:hover { background: var(--color-primary-hover); color: var(--color-text-on-primary); }
+.sheet .cta:hover { background: var(--bar-1); color: var(--paper); }
 .search { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .search span:first-child { flex: 1 1 100%; font-weight: var(--weight-semibold); }
 .guides { padding: 0; list-style: none; }

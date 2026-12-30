@@ -14,12 +14,13 @@ export function Component() {
         </header>
 
         <h2 id="recomendacoes">Comissão não muda a recomendação</h2>
-        <p>O Montaê compara compatibilidade, adequação da fonte, preço, estoque e orçamento. Ele não sabe quais lojas pagam comissão nem quanto pagam, e nenhuma loja paga para aparecer ou subir na lista. As regras estão em <Link to="/como-funciona">Como funciona</Link>.</p>
+        <p>O Montaê acompanha os preços de um conjunto de lojas e, entre elas, prefere listar as que pagam comissão. A comissão não muda a ordem das montagens nem a compatibilidade: as peças são escolhidas por compatibilidade, adequação da fonte, preço, estoque e orçamento, do mesmo jeito com ou sem comissão. Nenhuma loja paga para aparecer ou subir na lista.</p>
+        <p>Quando falamos em menor preço, é o menor entre as lojas que acompanhamos, não o de toda a internet. As regras estão em <Link to="/como-funciona">Como funciona</Link>.</p>
 
         {searchStores().length > 0 ? (
           <>
             <h2 id="busca">Botões {storeNames(searchStores())}</h2>
-            <p>Esses botões abrem a busca da peça na loja, com link de afiliado. Eles aparecem com mais destaque que o link da loja onde vimos o preço porque pagam comissão. Não entram no total e não mudam a peça indicada, que continua sendo escolhida pelo preço que vimos. Compare antes de comprar.{searchStores().some(({ name }) => name === 'Amazon') ? ' Como associado da Amazon, o Montaê recebe por compras qualificadas.' : ''}</p>
+            <p>Esses botões abrem a busca da peça na loja, com link de afiliado. Eles aparecem com mais destaque que o link da loja onde vimos o preço porque pagam comissão. Não entram no total e não mudam a peça indicada, que continua sendo escolhida pelo menor preço entre as lojas que acompanhamos. Compare antes de comprar.{searchStores().some(({ name }) => name === 'Amazon') ? ' Como associado da Amazon, o Montaê recebe por compras qualificadas.' : ''}</p>
           </>
         ) : null}
 

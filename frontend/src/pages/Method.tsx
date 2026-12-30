@@ -39,7 +39,7 @@ export function Component() {
 
         <h2 id="compatibilidade">O que conferimos entre as peças</h2>
         <ul>
-          <li>Processador e placa-mãe: soquete e a lista de processadores aceitos pela placa. Quando ela exige uma versão mínima da BIOS, avisamos junto do PC.</li>
+          <li>Processador e placa-mãe: soquete, o encaixe do processador na placa, e a lista de processadores aceitos pela placa. Quando ela exige uma versão mínima da BIOS, avisamos junto do PC.</li>
           <li>Memória e placa-mãe: tipo, quantidade de encaixes e suporte a memória ECC registrada.</li>
           <li>Cooler e processador: soquete e, quando a ficha informa, capacidade de resfriamento.</li>
           <li>Gabinete e placa-mãe: formato.</li>

@@ -4,6 +4,11 @@ import type { ComponentType } from '../api/dto.ts'
  * Busca da peça em lojas com programa de afiliados, sem preço nem anúncio escolhido.
  * Os códigos são públicos: aparecem em todo link. Vazio desliga a loja.
  * O Mercado Livre fica de fora: link de busca não rende comissão, e o programa não deixa montar o link à mão.
+ *
+ * De qual tela veio o clique: `store.href(busca, 'folha')`. Na Shopee isso vira `sub_id=montae-folha`, e o relatório
+ * de afiliados separa as vendas por tela (o hífen divide os sub_ids; confira no painel que chegam como Sub_id1 e Sub_id2).
+ * Sem tela, o link fica como sempre foi, com `sub_id=montae`. A Amazon ainda usa uma tag só: um tracking ID por tela
+ * depende de o dono criá-los no painel de associados.
  */
 export const AMAZON_TAG = 'montae04-20'
 export const SHOPEE_AFFILIATE_ID = '18315201435'
@@ -13,9 +18,20 @@ export const ALIEXPRESS_APPROVED = false
 const AWIN_PUBLISHER = '3196224'
 const AWIN_ALIEXPRESS = '125862'
 
+/** As telas que levam a uma loja. Lista fixa: o nome vai no link e na contagem, então nunca é texto livre. */
+export const SCREENS = ['folha', 'peca', 'lista', 'catalogo', 'acessorios', 'guia'] as const
+export type Screen = (typeof SCREENS)[number]
+
+export const isScreen = (value: unknown): value is Screen => typeof value === 'string' && (SCREENS as readonly string[]).includes(value)
+
+/** `montae` ou `montae-folha`: só letras minúsculas, número e hífen, do jeito que a Shopee aceita. */
+export function shopeeSubId(screen?: Screen): string {
+  return screen !== undefined && isScreen(screen) ? `montae-${screen}` : 'montae'
+}
+
 export interface SearchStore {
   name: 'Amazon' | 'Shopee' | 'AliExpress'
-  href: (query: string) => string
+  href: (query: string, screen?: Screen) => string
 }
 
 export function searchStores(amazonTag: string = AMAZON_TAG, shopeeId: string = SHOPEE_AFFILIATE_ID, aliexpress: boolean = ALIEXPRESS_APPROVED): SearchStore[] {
@@ -26,7 +42,7 @@ export function searchStores(amazonTag: string = AMAZON_TAG, shopeeId: string = 
     // Formato do guia da Shopee: a página de destino vai codificada em `origin_link`.
     ...(shopeeId === ''
       ? []
-      : [{ name: 'Shopee' as const, href: (query: string) => `https://s.shopee.com.br/an_redir?${new URLSearchParams({ origin_link: `https://shopee.com.br/search?${new URLSearchParams({ keyword: query })}`, affiliate_id: shopeeId, sub_id: 'montae' })}` }]),
+      : [{ name: 'Shopee' as const, href: (query: string, screen?: Screen) => `https://s.shopee.com.br/an_redir?${new URLSearchParams({ origin_link: `https://shopee.com.br/search?${new URLSearchParams({ keyword: query })}`, affiliate_id: shopeeId, sub_id: shopeeSubId(screen) })}` }]),
     ...(aliexpress
       ? [{ name: 'AliExpress' as const, href: (query: string) => `https://www.awin1.com/cread.php?${new URLSearchParams({ awinmid: AWIN_ALIEXPRESS, awinaffid: AWIN_PUBLISHER, ued: `https://pt.aliexpress.com/w/wholesale.html?${new URLSearchParams({ SearchText: query })}` })}` }]
       : []),
@@ -88,6 +104,10 @@ export function searchNote(stores: readonly SearchStore[]): string {
   return `São links de afiliado que abrem a busca da loja. Confira se é o mesmo modelo, o vendedor e o preço com frete.${importNote(stores)}${amazon}`
 }
 
-const SEARCH_HOSTS = ['www.amazon.com.br', 's.shopee.com.br', 'www.awin1.com']
+/** Host do link de busca e a loja que ele abre, como vai na contagem. */
+const SEARCH_HOSTS: Readonly<Record<string, string>> = { 'www.amazon.com.br': 'amazon', 's.shopee.com.br': 'shopee', 'www.awin1.com': 'aliexpress' }
 
-export const isSearchLink = (url: URL): boolean => SEARCH_HOSTS.includes(url.hostname)
+export const isSearchLink = (url: URL): boolean => Object.hasOwn(SEARCH_HOSTS, url.hostname)
+
+/** "amazon", "shopee" ou "aliexpress"; `null` se o link não é de busca. */
+export const searchStoreOf = (url: URL): string | null => SEARCH_HOSTS[url.hostname] ?? null

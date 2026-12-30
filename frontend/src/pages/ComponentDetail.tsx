@@ -74,8 +74,8 @@ function Detail({ component, catalogById, kits }: { component: ComponentOut; cat
             <div className={styles.search}>
               <div className="row">
                 {stores.map((store) => (
-                  <ExternalLink key={store.name} href={store.href(query)} sponsored variant="button" aria-label={`Procurar na ${store.name}: ${component.short_name}`}>
-                    Procurar na {store.name}
+                  <ExternalLink key={store.name} href={store.href(query)} sponsored variant="button" aria-label={`Buscar na ${store.name}: ${component.short_name}`}>
+                    Buscar na {store.name}
                   </ExternalLink>
                 ))}
               </div>

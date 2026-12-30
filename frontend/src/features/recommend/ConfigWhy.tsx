@@ -301,7 +301,7 @@ function ConfigOffers({ config, catalogById }: { config: BuildConfigOut; catalog
               </div>
               {query
                 ? searchStores().map((store) => (
-                    <ExternalLink key={store.name} href={store.href(query)} sponsored aria-label={`Procurar na ${store.name}: ${component.short_name}`}>
+                    <ExternalLink key={store.name} href={store.href(query)} sponsored aria-label={`Buscar na ${store.name}: ${component.short_name}`}>
                       {store.name}
                     </ExternalLink>
                   ))

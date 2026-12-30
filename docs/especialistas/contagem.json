@@ -1,0 +1,829 @@
+[
+ [
+  "C01",
+  97,
+  0,
+  3,
+  1,
+  1.0,
+  []
+ ],
+ [
+  "C02",
+  77,
+  5,
+  18,
+  2,
+  1.68,
+  [
+   "P01: Carlos: preço errado iria ao ar sozinho; quer duas semanas de PR revisado à mão antes do auto-merge.",
+   "P02: Dr. Henrique quer duas semanas de PR manual antes de ligar o auto-merge.",
+   "P05: Eduardo: dado errado vai ao ar sem nenhum olho humano; quer algumas semanas de PR manual antes do auto-merge.",
+   "P08: Otávio quer duas semanas de PR manual e um humano olhando altas acima de 30% antes de ligar o auto-merge e a aceitação na segunda leitura.",
+   "P09: Larissa: um PAT com escrita em repo público amplia a superfície de ataque; preferia GitHub App com escopo mínimo."
+  ]
+ ],
+ [
+  "C03",
+  90,
+  0,
+  10,
+  1,
+  1.0,
+  []
+ ],
+ [
+  "C04",
+  81,
+  0,
+  19,
+  1,
+  1.0,
+  []
+ ],
+ [
+  "C05",
+  78,
+  4,
+  18,
+  1,
+  1.23,
+  [
+   "P03: Consome quase toda a cota de horas grátis do workspace e pode suspender outros serviços; depois do site estático o SEO não depende da API acordada.",
+   "P05: Eduardo: ping só para impedir o sono do plano grátis pode ferir os termos do Render; conferir antes ou pagar."
+  ]
+ ],
+ [
+  "C06",
+  92,
+  0,
+  8,
+  1,
+  1.09,
+  []
+ ],
+ [
+  "C07",
+  82,
+  0,
+  18,
+  1,
+  1.44,
+  []
+ ],
+ [
+  "C08",
+  84,
+  0,
+  16,
+  1,
+  1.08,
+  []
+ ],
+ [
+  "C09",
+  74,
+  8,
+  18,
+  2,
+  1.62,
+  [
+   "P02: Dr. Henrique quer revisão humana das ofertas nas primeiras duas semanas antes do automático.",
+   "P03: Autoaprovar anúncio sem revisão humana nas primeiras semanas pode publicar variação errada de produto em página indexada.",
+   "P04: Aprovar anúncio de marketplace sozinho, sem revisão humana nas primeiras semanas, pode mandar variação errada e gerar devolução (André).",
+   "P05: Marcos, Jorge e Rosa: aprovar anúncio de marketplace sozinho publica variação errada e vendedor não avaliado; as primeiras semanas precisam de revisão humana.",
+   "P06: Beatriz: aprovar oferta importada sozinha, sem revisão humana no começo, expõe o público jovem a prazo longo e imposto surpresa, que é a maior causa de arrependimento.",
+   "P07: Caio: oferta aprovada sozinha com variação errada vira recomendação errada pública e queima o nome nas comunidades; quer revisão humana no começo."
+  ]
+ ],
+ [
+  "C10",
+  75,
+  1,
+  24,
+  2,
+  1.64,
+  [
+   "P09: Paulo: mais um arquivo e um robô para manter antes de provar que as APIs respondem com credencial real."
+  ]
+ ],
+ [
+  "C11",
+  66,
+  3,
+  31,
+  2,
+  1.8,
+  [
+   "P05: Marcos e Jorge: religar a busca genérica do AliExpress manda o iniciante para vendedores que ninguém avaliou; só link de produto fixado.",
+   "P06: Beatriz: AliExpress traz prazo de 15 a 40 dias e imposto; sem o aviso de imposto por pedido (C36) pronto, vira arrependimento e devolução difícil."
+  ]
+ ],
+ [
+  "C12",
+  86,
+  4,
+  10,
+  1,
+  1.48,
+  [
+   "P02: Wei Lin prefere gastar a noite nas APIs automáticas (C09/C10) em vez de links gerados à mão.",
+   "P07: Bruno e Luana: esperar o teste de compra (C08) mostrar se a busca já paga antes de gastar noites com links manuais.",
+   "P08: Juliano: o meli.la continua sendo toque manual que volta a cada peça nova ou anúncio que morre."
+  ]
+ ],
+ [
+  "C13",
+  89,
+  0,
+  11,
+  2,
+  1.78,
+  []
+ ],
+ [
+  "C14",
+  75,
+  14,
+  11,
+  2,
+  2.0,
+  [
+   "P01: Aline e Leandro: o mais barato deve vir sempre primeiro; com max(2%, R$ 10) a tolerância passa de 10% em peça barata como cooler ou SSD.",
+   "P02: Marcos, Dr. Henrique e Patrícia querem tolerância zero ou ao menos o MENOR entre 2% e R$ 10 (como o painel fechou), não o maior: com max, numa peça de R$ 100 a pessoa veria 10% a mais por causa da comissão.",
+   "P04: Qualquer real a mais por causa de comissão mina a confiança de quem está comparando preço (André).",
+   "P05: Rosa e Camila: o painel pediu o MENOR entre 2% e R$ 10; com max(2%, R$ 10) uma peça de R$ 50 pode custar 20% a mais só pela comissão.",
+   "P06: Joana e Clara: até R$ 10 a mais por peça somam dezenas de reais numa montagem de 8 peças para quem já está no limite; mostrar a mais barata primeiro.",
+   "P08: Otávio prefere mostrar sempre o mais barato primeiro, sem tolerância nenhuma.",
+   "P09: Henrique: o total exibido passa a divergir da soma das ofertas mostradas, o que confunde e complica os testes.",
+   "P10: Quem tem R$ 1.500 não pode pagar R$ 10 a mais por causa de comissão; a loja mais barata tem que vir primeiro (Kauã e Rosângela)."
+  ]
+ ],
+ [
+  "C15",
+  82,
+  5,
+  13,
+  1,
+  1.48,
+  [
+   "P02: Renata e Camila querem cortar a KaBuM! do Econômico já, porque o clique nela rende zero.",
+   "P04: Deixar o preço da KaBuM! visível desvia o clique para uma loja que não paga nada (Renata).",
+   "P08: Bianca e Juliano tirariam a KaBuM! do Econômico já, assim que AliExpress e Shopee cobrirem as peças."
+  ]
+ ],
+ [
+  "C16",
+  64,
+  4,
+  32,
+  3,
+  2.28,
+  [
+   "P07: Bruno e Luana: até 2% com cookie de 1 dia não paga a noite investida.",
+   "P08: Comissão de até 2% com cookie de 24 h, e o preço da Terabyte continua manual porque ela bloqueia robôs."
+  ]
+ ],
+ [
+  "C17",
+  67,
+  1,
+  32,
+  2,
+  1.52,
+  [
+   "P10: A busca da Amazon abre o app com outro preço no celular; pôr ela como primeiro botão aumenta a sensação de que o site errou (Edson)."
+  ]
+ ],
+ [
+  "C18",
+  95,
+  0,
+  5,
+  1,
+  1.0,
+  []
+ ],
+ [
+  "C19",
+  88,
+  3,
+  9,
+  1,
+  1.0,
+  [
+   "P02: Beatriz quer uma lista de espera de PC montado como teste barato de demanda.",
+   "P07: Patrícia: queria R$ 2/dia de anúncio já, só para aprender quais palavras convertem.",
+   "P10: Cupom e cashback são o que faz o adolescente fechar a compra na Shopee; descartar já é cedo (Kauã)."
+  ]
+ ],
+ [
+  "C20",
+  45,
+  26,
+  29,
+  3,
+  2.84,
+  [
+   "P01: Patrícia e Edson: distrai do botão de compra e rende pouco com tráfego baixo.",
+   "P02: Diego e Marcos acham que o bloco de apoio distrai do botão de compra, que é a receita principal.",
+   "P03: Com tráfego quase zero a renda é irrisória e o bloco tira atenção do botão de afiliado, que é o que paga.",
+   "P04: Pedido de apoio no fim da lista compete com o botão de compra e rende quase nada com o tráfego atual.",
+   "P05: Camila: pedir dinheiro em site desconhecido derruba confiança; Patrícia: doação recebida por pessoa física exige controle (ITCMD) e não compensa agora.",
+   "P06: Joana, Clara e Tiago: pedir PIX no fim da lista a um público de baixa renda que acabou de esticar o orçamento soa como cobrança e disputa atenção com a decisão de compra.",
+   "P07: Marcelo, Caio e Bruno: distrai do botão de compra, soa pedinte na comunidade e a renda é imprevisível.",
+   "P08: Renda imprevisível que tira espaço e atenção do clique de afiliado.",
+   "P09: Distrai do botão de compra e a renda é imprevisível; tempo melhor gasto na base.",
+   "P10: Mais um bloco na folha do celular e soa como pedido de dinheiro a quem já está contando cada real (Fernanda e Lúcia)."
+  ]
+ ],
+ [
+  "C21",
+  71,
+  0,
+  29,
+  2,
+  1.72,
+  []
+ ],
+ [
+  "C22",
+  70,
+  3,
+  27,
+  1,
+  1.44,
+  [
+   "P01: Juliana: para Xeon sem vídeo integrado a RX 550 é a única saída nova barata; não pode sumir do catálogo.",
+   "P10: Com o i5-3470, que só tem o HD 2500, a RX 550 é a única placa que cabe em R$ 1.500 e roda Valorant bem melhor que o integrado (Kauã e Diego)."
+  ]
+ ],
+ [
+  "C23",
+  54,
+  10,
+  36,
+  2,
+  1.93,
+  [
+   "P01: Bruno e Leandro: com a DRAM 172% mais cara, 8 GB com upgrade depois é o que o público consegue pagar.",
+   "P04: Na crise da memória, exigir 16 GB empurra o total acima do orçamento e tira a placa de vídeo de faixas que convertem.",
+   "P05: Bruno: com a DRAM cara, a exigência tira a placa de vídeo de faixas inteiras.",
+   "P06: Joana e Diego: na crise da memória, exigir 16 GB encarece o PC de jogo de quem está no limite; 8 GB com aviso e upgrade depois é a progressão saudável.",
+   "P07: Bruno: na crise da RAM, exigir 16 GB tira a placa de vídeo de algumas faixas; 8 GB com upgrade depois é aceitável.",
+   "P08: Caio: com a DRAM cara, faixas inteiras perdem a placa de vídeo antes de o catálogo ter cobertura para compensar.",
+   "P10: Na crise da memória, 8 GB agora e outro pente depois é o que cabe no bolso de quem tem R$ 2.000 (Kauã)."
+  ]
+ ],
+ [
+  "C24",
+  44,
+  8,
+  48,
+  3,
+  2.8,
+  [
+   "P04: Mais um aviso técnico na folha que o público de entrada não lê e que alonga o caminho até o total.",
+   "P06: Paulo: mais um aviso técnico na folha do celular, que o público não lê e que aumenta a carga sem mudar a decisão.",
+   "P07: Luana: aviso técnico que o público não lê; a noite rende mais em distribuição.",
+   "P09: Novo campo sem dado confiável nas placas chinesas; complexidade de motor para um aviso que o público não lê.",
+   "P10: Mais um aviso técnico na folha que o público de entrada não lê (Fernanda)."
+  ]
+ ],
+ [
+  "C25",
+  55,
+  17,
+  28,
+  2,
+  1.95,
+  [
+   "P02: Dr. Henrique: kit importado que troca de CPU sem aviso é o maior risco de reclamação; só depois do B19 e com aprovação humana do anúncio.",
+   "P03: Sem a lista de CPUs aceitas pela placa (B19) o site passaria a recomendar kit sem confirmação, o que fere a confiança das páginas.",
+   "P04: Kit chinês com prazo de 15 a 40 dias e CPU que muda no anúncio é a maior fonte de arrependimento e devolução (André).",
+   "P05: Marcos, Jorge, Helena, Rosa e Camila: kit X99 chinês troca CPU/BIOS/VRM sem aviso e o B19 não está resolvido; recomendar agora empurra o maior risco de RMA para o iniciante.",
+   "P06: Beatriz, Tiago e Clara: kit chinês importado com prazo de 15 a 40 dias e variação de CPU é o maior risco de arrependimento para adolescente; só depois do B19 e do checklist de compra.",
+   "P07: Caio, Marcelo e Bruno: sem a lista de CPUs do B19 e com prazo de 15-40 dias, recomendar kit chinês queima a credibilidade e não é prioridade.",
+   "P09: Paulo: depende do B19 e de kits que trocam de CPU sem aviso; escopo grande demais para agora.",
+   "P10: Kit importado com prazo de até 40 dias, imposto e CPU que pode vir trocada não é pra quem nunca abriu um gabinete (Rosângela)."
+  ]
+ ],
+ [
+  "C26",
+  73,
+  2,
+  25,
+  2,
+  1.95,
+  [
+   "P01: Aline: Loja Oficial no Mercado Livre ainda é marketplace e dilui o significado de Seguro.",
+   "P05: Rosa: Loja Oficial ainda é marketplace; 'Seguro' tem de significar a própria loja vendendo e entregando."
+  ]
+ ],
+ [
+  "C27",
+  42,
+  24,
+  34,
+  2,
+  1.88,
+  [
+   "P01: Bruno e Juliana: i5-3470 com RX 580 roda e-sports e é o PC real de quem tem R$ 2 mil.",
+   "P02: Diego e Camila: tirar o kit das montagens de jogos deixa a faixa de R$ 2.000 sem opção (e sem clique) até o X99 voltar.",
+   "P03: O i5-3470 com RX 580 é o PC real de R$ 2.000, e o guia dessa faixa, o mais buscado, ficaria sem opção de jogo.",
+   "P04: i5-3470 com RX 580 é o PC de jogo real de quem tem R$ 2 mil; tirar deixa a faixa sem opção de jogo até o X99 voltar.",
+   "P05: Bruno: i5-3470 com RX 580 é o único PC de jogo real que cabe em R$ 2 mil.",
+   "P06: Helena, Rafael, Marina, Diego e Severino: tirar o kit dos jogos deixa R$ 1.000 a 2.000 sem resposta e manda a pessoa a um anúncio pior sem aviso; melhor manter o kit com proteção prática.",
+   "P07: Diego, Renata, Bruno e Felipe: i5-3470 + RX 580 é o PC de jogo real de quem tem R$ 2 mil e o melhor roteiro de vídeo; tirar deixa o Econômico de R$ 2.000 sem jogo.",
+   "P08: O Econômico de R$ 2.000 fica sem opção de jogo até o X99 importado entrar.",
+   "P10: Com R$ 1.500 o i5-3470 é hoje o único PC de jogo que cabe; tirar ele dos jogos antes de ter alternativa deixa esse público sem nada (Kauã, Bruna e Diego)."
+  ]
+ ],
+ [
+  "C28",
+  56,
+  9,
+  35,
+  3,
+  2.62,
+  [
+   "P01: Marina, Aline e Edson (só contra arquivar o AM5): é o caminho de upgrade e aparece em busca.",
+   "P03: O painel decidiu manter indexadas as faixas de R$ 6.000 e 8.000, e arquivar AM5 e RTX 5060 esvazia essas páginas sem ganho.",
+   "P04: Quem testa valores altos perde opções e o clique afiliado de peça cara (Renata).",
+   "P07: Felipe: AM5 aparece em busca e é o caminho de upgrade; arquivar perde essa página.",
+   "P08: Caio: quem testa R$ 5.000 perde opções e a cobertura dessa faixa cai."
+  ]
+ ],
+ [
+  "C29",
+  64,
+  0,
+  36,
+  2,
+  2.45,
+  []
+ ],
+ [
+  "C30",
+  62,
+  3,
+  35,
+  3,
+  2.53,
+  [
+   "P02: Diego não vê uso para o histórico antes de haver tráfego medido.",
+   "P08: Juliano não vê uso para o histórico antes de existir tráfego.",
+   "P09: Paulo: sem uso antes de haver tráfego; mais um arquivo crescendo no repositório."
+  ]
+ ],
+ [
+  "C31",
+  86,
+  3,
+  11,
+  1,
+  1.0,
+  [
+   "P02: Diego: pode derrubar o clique no kit, a saída de afiliado mais provável na faixa de R$ 1.000, sem dado medido ainda.",
+   "P04: A frase de risco antes do preço assusta e derruba o clique antes de a pessoa ver o valor (Renata e Fernando)."
+  ]
+ ],
+ [
+  "C32",
+  78,
+  3,
+  19,
+  2,
+  1.58,
+  [
+   "P04: Mostrar no topo um PC acima do orçamento parece empurrar a compra mais cara (Fernando).",
+   "P06: Joana e Clara: pôr no topo, com o mesmo peso, um PC que custa o dobro do orçamento repete o empurrão que o painel cortou no próximo passo; mostrar abaixo, dizendo quanto passa."
+  ]
+ ],
+ [
+  "C33",
+  84,
+  0,
+  16,
+  2,
+  1.55,
+  []
+ ],
+ [
+  "C34",
+  66,
+  13,
+  21,
+  2,
+  1.53,
+  [
+   "P01: Bruno e Patrícia: a busca de kit é o clique pago mais provável na faixa baixa; rótulo honesto mais checklist bastam.",
+   "P02: Camila, Thiago e Diego: a busca de kit é o clique pago mais provável na faixa baixa; rótulo honesto basta, sem tirar o botão.",
+   "P03: Tira o clique pago mais provável da faixa de R$ 1.000 sem nenhum dado de quanto ele rende hoje.",
+   "P04: Kit barato é o que o público procura e é o clique pago mais provável da faixa de R$ 1.000 (Renata e Fernando).",
+   "P05: Bruno: o kit é o único item barato com clique de afiliado; prefere rótulo honesto mais checklist a tirar a busca.",
+   "P06: Diego: a busca do kit é o clique pago mais provável na faixa de R$ 1.000; um rótulo honesto bastaria sem zerar a renda.",
+   "P07: Diego e Bruno: a busca de kit é uma das poucas fontes de comissão hoje e kit barato é o que o público procura; o rótulo honesto basta.",
+   "P10: A busca na Shopee acha o mesmo kit com cupom; tirar o botão tira a forma como ele compra (Kauã)."
+  ]
+ ],
+ [
+  "C35",
+  82,
+  0,
+  18,
+  1,
+  1.33,
+  []
+ ],
+ [
+  "C36",
+  70,
+  0,
+  30,
+  2,
+  1.86,
+  []
+ ],
+ [
+  "C37",
+  74,
+  0,
+  26,
+  2,
+  1.74,
+  []
+ ],
+ [
+  "C38",
+  63,
+  0,
+  37,
+  2,
+  1.86,
+  []
+ ],
+ [
+  "C39",
+  81,
+  0,
+  19,
+  2,
+  2.26,
+  []
+ ],
+ [
+  "C40",
+  62,
+  10,
+  28,
+  2,
+  2.48,
+  [
+   "P01: Patrícia: mais uma conferência manual, contra a decisão do dono de não garimpar.",
+   "P02: Diego e Wei Lin: mais conferência manual, contra a decisão do dono de não garimpar, e os kits sumiriam junto com os preços.",
+   "P04: Mais conferência manual que, se o dono não fizer, tira das recomendações os kits mais clicados (Renata).",
+   "P05: Bruno: mais uma conferência manual, contra a decisão do dono de não garimpar.",
+   "P07: Bruno e Luana: mais conferência manual, contra a decisão do dono de não garimpar.",
+   "P08: Juliano: mais uma conferência manual recorrente (a nota do vendedor) para um dono sem tempo.",
+   "P09: Mais uma validade manual que pode derrubar os kits das recomendações se o dono não conferir, como já acontece com os preços."
+  ]
+ ],
+ [
+  "C41",
+  69,
+  4,
+  27,
+  2,
+  1.74,
+  [
+   "P01: Bruno: a R$ 1.500 o salto até a placa de vídeo é o que muda a experiência em jogos; o teto de 20% esconde isso.",
+   "P02: Diego: o teto de 20%/R$ 400 corta montagens com placa de vídeo, que têm o maior ticket e a maior comissão.",
+   "P04: Teto baixo faz o próximo passo sumir em várias faixas e reduz o valor do carrinho (Renata).",
+   "P06: Joana: 20% ou R$ 400 ainda é muito para quem tem R$ 1.000 a 1.500 contados; o teto deveria ser 10%."
+  ]
+ ],
+ [
+  "C42",
+  58,
+  7,
+  35,
+  3,
+  2.57,
+  [
+   "P04: Mais um card na tela do celular antes de cortar o texto que já sobra (Larissa).",
+   "P06: Paulo: mais um card na tela do celular, que já está carregada.",
+   "P07: Bruno: muda o contrato da API e custa noites sem retorno medido.",
+   "P08: Patrícia: muda o contrato da API e o motor sem necessidade concreta agora.",
+   "P09: Muda o contrato da API e o motor para um card a mais; esforço alto para dev solo agora.",
+   "P10: Mais um cartão na folha do celular, que já é longa (Fernanda)."
+  ]
+ ],
+ [
+  "C43",
+  85,
+  2,
+  13,
+  1,
+  1.0,
+  [
+   "P06: Helena: queria manter um valor alto (R$ 4.000) como referência de teto entre os atalhos.",
+   "P10: Esconder o exemplo no celular tira a prova visual do produto logo na primeira tela (Edson)."
+  ]
+ ],
+ [
+  "C44",
+  72,
+  1,
+  27,
+  2,
+  1.64,
+  [
+   "P04: Cada campo a mais no formulário da primeira tela derruba quem só quer digitar o valor (Larissa)."
+  ]
+ ],
+ [
+  "C45",
+  72,
+  12,
+  16,
+  2,
+  1.53,
+  [
+   "P01: Patrícia: a régua de referência manda clique para a KaBuM!, que não paga comissão.",
+   "P02: Renata, Camila, Thiago, Diego e Juliana: dar ao link da KaBuM! o mesmo peso dos botões contraria o fechamento do painel (KaBuM! sem destaque) e manda clique para loja que paga zero; o verbo visível sim, o resto não.",
+   "P04: Dar o mesmo peso ao link da KaBuM!, que não paga, tira clique pago antes de existir link de produto (Renata).",
+   "P06: Diego: a régua de preço de referência manda parte dos cliques para a KaBuM!, que não paga, e conflita com a renda.",
+   "P07: Marcelo e Luana: dar o mesmo peso ao link da KaBuM!, que não paga, tira clique da busca afiliada antes de existir link de produto; medir antes.",
+   "P10: Compram pela Shopee por causa do cupom e querem a busca em destaque, não com o mesmo peso do link da KaBuM! (Kauã e Bruna)."
+  ]
+ ],
+ [
+  "C46",
+  67,
+  0,
+  33,
+  2,
+  2.27,
+  []
+ ],
+ [
+  "C47",
+  79,
+  3,
+  18,
+  2,
+  1.66,
+  [
+   "P04: O número de montagens analisadas é prova de método e passa autoridade (Camila).",
+   "P06: Marina: o número de montagens passa autoridade e mostra que o site varreu tudo; traduzir o jargão sim, tirar a contagem não.",
+   "P10: Técnico gosta de ver quantas combinações o site conferiu; o número passa confiança (Edson)."
+  ]
+ ],
+ [
+  "C48",
+  82,
+  2,
+  16,
+  1,
+  1.33,
+  [
+   "P05: Eduardo: imagem com preço circula semanas fora de controle; só com data e aviso de risco gravados nela.",
+   "P09: Paulo: o gerador de imagem em canvas é código a mais para manter; o link do WhatsApp sozinho já resolve."
+  ]
+ ],
+ [
+  "C49",
+  80,
+  0,
+  20,
+  1,
+  1.96,
+  []
+ ],
+ [
+  "C50",
+  58,
+  2,
+  40,
+  3,
+  2.86,
+  [
+   "P07: Bruno: esforço M sem nenhum dado de que alguém volta à lista.",
+   "P08: Juliano: não mexe em renda nem em cobertura, só em conveniência."
+  ]
+ ],
+ [
+  "C51",
+  49,
+  23,
+  28,
+  3,
+  2.65,
+  [
+   "P01: Carlos: mais um número na folha, e a parcela encolhe o preço na percepção de quem já está apertado.",
+   "P02: Marcos: o parcelamento muda por loja e cartão; mostrar 10x de uma loja e mandar a pessoa para outra engana.",
+   "P03: Parcelamento é mais um dado manual que varia por cartão e loja e envelhece; a linha honesta sobre juros basta.",
+   "P04: Mais um número na folha antes de cortar texto, e a parcela varia por cartão e por loja (Priscila e Larissa).",
+   "P05: Helena, Patrícia e Eduardo: parcela varia por cartão e loja e envelhece; '10x sem juros' errado é oferta enganosa (CDC art. 30/37); basta a linha honesta sobre juros.",
+   "P06: Joana, Clara, Tiago, Beatriz, Paulo e Rafael: parcela encolhe o preço na cabeça e é o mecanismo de endividamento desse público; só a linha honesta sobre juros, sem mostrar \"10x\".",
+   "P07: Bruno: mais um número na folha e depende de o coletor gravar parcelas em todas as linhas.",
+   "P08: Rafael e Helena: coletar parcelas é mais um campo que envelhece rápido, e a fonte que o mostraria (KaBuM!) está saindo.",
+   "P09: Muda o coletor e o contrato da API por um dado que varia por cartão e por loja e envelhece rápido.",
+   "P10: Mais um número na folha antes de cortar o texto que já sobra no celular (Fernanda)."
+  ]
+ ],
+ [
+  "C52",
+  68,
+  5,
+  27,
+  2,
+  2.1,
+  [
+   "P01: Carlos e Edson: FPS medido com CPU forte engana quem leva processador de 2012.",
+   "P04: Mais um bloco antes do total numa folha que já está longa demais no celular (Larissa).",
+   "P05: Jorge: FPS medido com CPU forte engana quem compra plataforma de 2012.",
+   "P10: Os testes publicados usam processador forte; o número engana quem vai rodar num i5-3470 de 2012 (Edson)."
+  ]
+ ],
+ [
+  "C53",
+  59,
+  1,
+  40,
+  3,
+  2.42,
+  [
+   "P08: Otávio: peças sem preço misturadas ao catálogo confundem a validação e a medida de cobertura."
+  ]
+ ],
+ [
+  "C54",
+  45,
+  5,
+  50,
+  3,
+  2.84,
+  [
+   "P04: Mais avisos na folha para um público minoritário, contra o corte de texto que o painel defende (Larissa e Camila).",
+   "P06: Paulo: menos avisos na folha; o público de trabalho é minoria e o texto pesa para todos.",
+   "P07: Luana: mais um aviso na folha para um público que não é o principal.",
+   "P10: Quer menos avisos na folha, não mais (Fernanda)."
+  ]
+ ],
+ [
+  "C55",
+  84,
+  2,
+  14,
+  1,
+  1.44,
+  [
+   "P05: Rosa: guia indexado no Google com kit de vendedor nota 2,7 multiplica quem compra sem ler o risco.",
+   "P06: Tiago: indexar no Google um kit de vendedor nota 2,7 amplia o alcance de um eventual golpe com usuário do site."
+  ]
+ ],
+ [
+  "C56",
+  69,
+  0,
+  31,
+  2,
+  1.77,
+  []
+ ],
+ [
+  "C57",
+  56,
+  1,
+  43,
+  2,
+  2.39,
+  [
+   "P03: Prefere gerar todas as combinações de uma vez, como SEO programático, em vez de priorizar lotes."
+  ]
+ ],
+ [
+  "C58",
+  60,
+  13,
+  27,
+  3,
+  2.45,
+  [
+   "P02: Dr. Henrique: sem nenhuma montagem Xeon confirmada, guia com botão de afiliado parece isca.",
+   "P03: Melhor esperar o B19: com buscas de afiliado no fim e nenhum Xeon confirmado, a página parece isca.",
+   "P04: Página sobre um kit que o site não recomenda atrai clique sem compra e parece isca (André).",
+   "P05: Rosa e Eduardo: parece isca e termina com busca de afiliado de kit que ninguém avaliou.",
+   "P06: Beatriz e Tiago: um guia de kit X99 enquanto o motor não confirma nenhum parece isca para kit chinês de risco.",
+   "P07: Caio, Marcelo e Bruno: risco de parecer que o site recomenda kit e prioridade baixa.",
+   "P09: Paulo: a página terá de ser reescrita quando o B19 for resolvido; prioridade baixa.",
+   "P10: Para quem é leigo, um guia de kit X99 lê como recomendação de kit de risco (Rosângela)."
+  ]
+ ],
+ [
+  "C59",
+  29,
+  19,
+  52,
+  3,
+  3.0,
+  [
+   "P01: Marina e Carlos: efeito provavelmente nulo; a noite rende mais em catálogo e preço.",
+   "P02: Diego e Thiago: efeito provavelmente nulo; a noite rende mais em links pagos.",
+   "P03: O Google não usa llms.txt e o efeito é provavelmente nulo; o tempo rende mais em outra proposta.",
+   "P04: Efeito provavelmente nulo; a noite rende mais na folha de compra.",
+   "P06: Rafael e Joana: efeito provável nulo; a noite rende mais em confiança e na base do site.",
+   "P07: Bruno, Luana e Marcelo: efeito provavelmente nulo; a noite rende mais em distribuição.",
+   "P08: Juliano: efeito provavelmente nulo, mais um arquivo para manter.",
+   "P09: Efeito provavelmente nulo e mais um artefato no build para manter.",
+   "P10: Efeito provavelmente nulo; as noites rendem mais deixando o site rápido no celular (Fernanda e Tainá)."
+  ]
+ ],
+ [
+  "C60",
+  79,
+  1,
+  20,
+  2,
+  1.66,
+  [
+   "P03: Vídeo com preço envelhece à vista e não pode ser corrigido depois de postado."
+  ]
+ ],
+ [
+  "C61",
+  70,
+  0,
+  30,
+  3,
+  2.61,
+  []
+ ],
+ [
+  "C62",
+  76,
+  0,
+  24,
+  1,
+  1.5,
+  []
+ ],
+ [
+  "C63",
+  66,
+  1,
+  33,
+  2,
+  2.08,
+  [
+   "P09: Paulo: mais um artefato capturado no build para manter, e ele envelhece se o build diário falhar."
+  ]
+ ],
+ [
+  "C64",
+  46,
+  1,
+  53,
+  3,
+  2.54,
+  [
+   "P09: Marina: preferia pré-calcular uma grade estática a guardar estado no processo da API."
+  ]
+ ],
+ [
+  "C65",
+  60,
+  0,
+  40,
+  2,
+  1.92,
+  []
+ ],
+ [
+  "C66",
+  45,
+  1,
+  54,
+  3,
+  2.31,
+  [
+   "P09: Paulo: SHA dificulta a leitura dos workflows; aceitaria só trocar @master por @v1."
+  ]
+ ],
+ [
+  "C67",
+  70,
+  5,
+  25,
+  1,
+  1.09,
+  [
+   "P01: Marina: com coleta automática de preço, uma página de queda de preço de GPU traz tráfego real sem curadoria manual.",
+   "P02: Patrícia e Marcos: com as APIs da Shopee e do AliExpress ligadas, uma página de ofertas do dia vira fonte barata de clique pago; rever cedo, não tirar do plano.",
+   "P03: Rever quando houver feed oficial de ofertas (API do AliExpress) em vez de descartar o canal.",
+   "P07: Sílvia: a página de Black Friday gerada pelo motor (como saber se o preço caiu) não pode cair junto com 'promoção'."
+  ]
+ ]
+]

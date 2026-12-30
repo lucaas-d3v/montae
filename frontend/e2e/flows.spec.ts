@@ -29,9 +29,10 @@ test.describe('Montagem por orçamento', () => {
 
     await showAll(page)
     const recommended = page.getByRole('region', { name: /Cabem no orçamento/ })
-    await expect(recommended.getByRole('heading', { name: /Cabem no orçamento/ })).toContainText(count(real.configs_pagination.total))
+    // Sem contagem gigante no título (consenso C47).
+    await expect(recommended.getByRole('heading', { name: /Cabem no orçamento/ })).not.toContainText(count(real.configs_pagination.total))
     const review = page.getByRole('region', { name: /Com ressalva/ })
-    await expect(review.getByRole('heading', { name: /Com ressalva/ })).toContainText(count(real.review_candidates_pagination.total))
+    await expect(review.getByRole('heading', { name: /Com ressalva/ })).toBeVisible()
 
     if (real.configs_pagination.total > 0) {
       const first = real.configs[0]
@@ -264,7 +265,7 @@ test.describe('Montagem por orçamento', () => {
     const kit = best?.kit
     if (!best?.total_price_cents || !kit) throw new Error('o catálogo de referência mudou: o teste precisa de um kit no melhor PC de R$ 3.000')
     await page.goto('/montar/orcamento?orcamento=300000&opcao=best')
-    const risk = sheet(page).locator('section').filter({ has: page.getByRole('heading', { name: 'Sai barato porque tem risco' }) })
+    const risk = sheet(page).locator('section').filter({ has: page.getByRole('heading', { name: /^Tem risco/ }) })
     for (const text of kit.risks) await expect(risk).toContainText(text)
     await expect(sheet(page).getByText('Vem no kit')).toHaveCount(kit.component_ids.length - 1)
     await expect(sheet(page).getByText(/confirmam que elas funcionam juntas/)).toHaveCount(0)
@@ -274,7 +275,7 @@ test.describe('Montagem por orçamento', () => {
     await risk.getByRole('link', { name: 'Ver esse PC' }).click()
     const safer = page.getByRole('article', { name: 'Lista de compras' })
     await expect(safer).toContainText('confirmam que elas funcionam juntas')
-    await expect(safer.getByText('Sai barato porque tem risco')).toHaveCount(0)
+    await expect(safer.getByRole('heading', { name: /^Tem risco/ })).toHaveCount(0)
     await page.goBack()
 
     await sheet(page).getByRole('button', { name: 'Editar na bancada' }).click()
@@ -282,14 +283,14 @@ test.describe('Montagem por orçamento', () => {
 
     await page.goto('/montar/orcamento?orcamento=300000&modo=seguro')
     await expect(sheet(page)).toBeVisible()
-    await expect(page.getByText('Sai barato porque tem risco')).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: /^Tem risco/ })).toHaveCount(0)
   })
 
   test('o exemplo da home não traz kit de risco, e o link abre o mesmo PC', async ({ page }) => {
     await page.goto('/')
-    const sample = page.getByRole('article', { name: 'O melhor PC até R$ 5.000' })
+    const sample = page.getByRole('article', { name: 'O melhor PC até R$ 3.000' })
     const total = await sample.locator('p > strong').innerText()
-    await expect(page.getByText('Sai barato porque tem risco')).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: /^Tem risco/ })).toHaveCount(0)
     await page.getByRole('link', { name: 'Abrir este PC com os links das lojas' }).click()
     await expect(page).toHaveURL(/modo=seguro/)
     await expect(sheet(page).getByRole('link', { name: /visto na / }).first()).toBeVisible()
@@ -297,13 +298,13 @@ test.describe('Montagem por orçamento', () => {
   })
 
   test('se um kit de risco chegar ao exemplo da home, o risco vem antes do total', async ({ page, request }) => {
-    const real = await realRecommend(request, 500_000)
+    const real = await realRecommend(request, 300_000)
     const risks = real.picks[real.picks.length - 1]?.config.kit?.risks ?? []
-    if (risks.length === 0) throw new Error('o catálogo de referência mudou: o teste precisa de um kit de risco no melhor PC de R$ 5.000')
+    if (risks.length === 0) throw new Error('o catálogo de referência mudou: o teste precisa de um kit de risco no melhor PC de R$ 3.000')
     await page.route('**/api/v1/mount/recommend**', (route) => route.fulfill({ json: real }))
     await page.setViewportSize({ width: 360, height: 780 })
     await page.goto('/')
-    const sample = page.getByRole('article', { name: 'O melhor PC até R$ 5.000' })
+    const sample = page.getByRole('article', { name: 'O melhor PC até R$ 3.000' })
     const totalBox = await sample.locator('p > strong').boundingBox()
     for (const text of risks) {
       const box = await sample.getByText(text).boundingBox()
@@ -328,6 +329,7 @@ test.describe('Montagem por orçamento', () => {
 
   test('a lista diz o que fica fora da conta e leva ao guia de montagem', async ({ page }) => {
     await page.goto('/montar/orcamento?orcamento=200000')
+    await sheet(page).getByRole('button', { name: /Antes de pagar/ }).click()
     const extras = sheet(page).locator('section').filter({ has: page.getByRole('heading', { name: 'O que não entra nesta conta' }) })
     for (const label of ['Frete:', 'Tela e acessórios:', 'Internet sem cabo:', 'Sistema:']) await expect(extras).toContainText(label)
     await sheet(page).getByRole('link', { name: 'Veja como montar o PC' }).click()
@@ -337,7 +339,7 @@ test.describe('Montagem por orçamento', () => {
   test('imprimir leva só a lista de compras, em uma página', async ({ page }) => {
     await page.goto('/montar/orcamento?orcamento=400000')
     await expect(sheet(page)).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Imprimir ou salvar PDF' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Imprimir ou PDF' })).toBeVisible()
     await page.emulateMedia({ media: 'print' })
     await expect(sheet(page).getByText('Total', { exact: true })).toBeVisible()
     await expect(sheet(page).getByText(/^Lista do Montaê/)).toBeVisible()
@@ -751,7 +753,7 @@ test.describe('Páginas de busca', () => {
       await page.getByRole('link', { name: 'Ver esta lista com os preços de agora' }).click()
       const list = page.getByRole('article', { name: 'Lista de compras' })
       await expect(list).toContainText(brl(guide.build.totalCents))
-      await expect(list.getByText('Sai barato porque tem risco')).toHaveCount(0)
+      await expect(list.getByRole('heading', { name: /^Tem risco/ })).toHaveCount(0)
     })
   }
 

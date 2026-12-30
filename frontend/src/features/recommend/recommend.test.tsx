@@ -148,7 +148,7 @@ describe('kit no resultado', () => {
 
   it('os botões procuram o kit inteiro, e o que vem nele não tem botão para não ser comprado duas vezes', () => {
     render(<MemoryRouter><PickSheet title="Lista" config={config} budgetCents={90_000} catalogById={byId} /></MemoryRouter>)
-    const searches = screen.getAllByRole('link', { name: /^Procurar na ?Amazon/ }).map((link) => new URL(link.getAttribute('href')!).searchParams.get('k')!)
+    const searches = screen.getAllByRole('link', { name: /^Buscar na ?Amazon/ }).map((link) => new URL(link.getAttribute('href')!).searchParams.get('k')!)
     expect(searches.filter((query) => query.startsWith('Kit '))).toEqual(['Kit Core i5-3470 Placa H61 DDR3 8 GB DDR3'])
     expect(searches).toHaveLength(sheetRows(config, byId).filter((row) => row.kit !== 'part').length)
   })
@@ -163,7 +163,8 @@ describe('kit no resultado', () => {
 
   it('a folha escreve todos os riscos e não diz que está tudo confirmado', () => {
     render(<MemoryRouter><PickSheet title="Lista" config={config} budgetCents={90_000} catalogById={byId} /></MemoryRouter>)
-    expect(screen.getByRole('heading', { name: 'Sai barato porque tem risco' })).toBeTruthy()
+    // Uma vez só: a frase curta é o título da caixa com os riscos inteiros.
+    expect(screen.getAllByText(/^Tem risco:/)).toHaveLength(1)
     expect(kit.risks.length).toBeGreaterThan(0)
     for (const risk of kit.risks) expect(screen.getByText(risk)).toBeTruthy()
     expect(screen.queryByText(/confirmam que elas funcionam juntas/)).toBeNull()
@@ -189,6 +190,62 @@ describe('risco sempre antes do total', () => {
     const lines = listText('Título', sheetRows(risky, byId), risky.total_price_cents, 'https://exemplo.test/x', ['Risco: BIOS beta']).split('\n')
     expect(lines.indexOf('Risco: BIOS beta')).toBeGreaterThan(0)
     expect(lines.indexOf('Risco: BIOS beta')).toBeLessThan(lines.findIndex((line) => line.startsWith('Total: ')))
+  })
+})
+
+describe('folha nova: risco antes do botão, WhatsApp e antes de pagar', () => {
+  const byId = new Map(parseCatalogResponse(catalogFixture).components.map((component) => [component.id, component]))
+  const risky = parseBuildConfig(kitFixture.picks[0]?.config)
+  const isBefore = (first: Element, second: Element) => Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+  it('a frase do risco e todos os riscos vêm antes do primeiro botão de compra', () => {
+    render(<MemoryRouter><PickSheet title="Lista" config={risky} budgetCents={90_000} catalogById={byId} /></MemoryRouter>)
+    const firstButton = screen.getAllByRole('link', { name: /^Buscar na / })[0]!
+    expect(firstButton.textContent).toMatch(/^Buscar na /)
+    const lead = screen.getByRole('heading', { name: /^Tem risco:/ })
+    expect(lead.textContent).toContain(risky.kit?.risk_summary ?? '')
+    expect(isBefore(lead, firstButton)).toBe(true)
+    for (const risk of risky.kit?.risks ?? []) expect(isBefore(screen.getByText(risk), firstButton), risk).toBe(true)
+  })
+
+  it('o preço de referência diz de onde veio, à vista', () => {
+    render(<MemoryRouter><PickSheet title="Lista" config={risky} budgetCents={90_000} catalogById={byId} /></MemoryRouter>)
+    const source = screen.getAllByRole('link', { name: /visto na / })[0]!
+    expect(source.textContent).toMatch(/^Preço visto na /)
+    expect(source.closest('[data-tela]')?.getAttribute('data-tela')).toBe('folha')
+  })
+
+  it('manda no WhatsApp o link fixo da lista, não o da página de orçamento', () => {
+    render(<MemoryRouter><PickSheet title="Lista" config={risky} budgetCents={90_000} catalogById={byId} /></MemoryRouter>)
+    const href = new URL(screen.getByRole('link', { name: /Mandar no WhatsApp/ }).getAttribute('href')!)
+    expect(href.hostname).toBe('wa.me')
+    const text = href.searchParams.get('text')!
+    expect(text).toContain('/montar/lista?')
+    expect(text).toContain('utm_source=whatsapp')
+    expect(text).toContain(formatBRL(risky.total_price_cents ?? 0))
+  })
+
+  it('"Antes de pagar" fica recolhido e, aberto, traz o checklist do kit e o Windows 11 explicado', async () => {
+    const user = (await import('@testing-library/user-event')).default
+    render(<MemoryRouter><PickSheet title="Lista" config={risky} budgetCents={90_000} catalogById={byId} /></MemoryRouter>)
+    const toggle = screen.getByRole('button', { name: /Antes de pagar/ })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByText(/Grave um vídeo abrindo a caixa/)).toBeNull()
+    await user.click(toggle)
+    expect(screen.getByText(/Grave um vídeo abrindo a caixa/)).toBeTruthy()
+    expect(screen.getByText(/7 dias depois de receber/)).toBeTruthy()
+    expect(screen.getByText(/12\/10\/2027/)).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'O que não entra nesta conta' })).toBeTruthy()
+  })
+
+  it('a lista copiada leva o que fica fora da conta e a data dos preços', () => {
+    const text = listText('Título', sheetRows(risky, byId), risky.total_price_cents, 'https://exemplo.test/x', [], false, ['Frete: à parte.'], '24/12/2026')
+    const lines = text.split('\n')
+    expect(lines).toContain('Fora da conta:')
+    expect(lines).toContain('Frete: à parte.')
+    expect(lines.indexOf('Fora da conta:')).toBeGreaterThan(lines.findIndex((line) => line.startsWith('Total: ')))
+    expect(text).toContain('Preços vistos em 24/12/2026')
+    expect(lines.at(-1)).toBe('https://exemplo.test/x')
   })
 })
 

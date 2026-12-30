@@ -1,4 +1,15 @@
 /* Tipografia e utilitários globais do Montaê. */
+
+/* O cabeçalho fixo não cobre o alvo de uma âncora nem o elemento focado pelo teclado (WCAG 2.4.11). */
+html {
+  scroll-padding-top: calc(var(--header-height) + var(--space-2));
+}
+
+@media (max-width: 767px) {
+  html {
+    scroll-padding-top: calc(var(--header-height-mobile) + var(--space-2));
+  }
+}
 h1,
 h2,
 h3,
@@ -33,6 +44,15 @@ code,
 
 .num {
   font-variant-numeric: tabular-nums;
+}
+
+/* Rótulo curto em caixa alta acima de um título ou valor. */
+.eyebrow {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
 }
 
 .container {
@@ -179,6 +199,11 @@ code,
 @media (max-width: 1023px) {
   body:has(aside[aria-label='Bancada de montagem']:not([data-idle='true'])) {
     padding-bottom: var(--bar-height);
+  }
+
+  /* E o foco do teclado não para escondido atrás dela. */
+  html:has(aside[aria-label='Bancada de montagem']:not([data-idle='true'])) {
+    scroll-padding-bottom: calc(var(--bar-height) + env(safe-area-inset-bottom) + var(--space-2));
   }
 }
 

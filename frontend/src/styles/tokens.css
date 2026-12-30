@@ -9,6 +9,8 @@
   --color-surface-3: #232833;
   --color-border: #2A2D34;
   --color-border-strong: #3A3E47;
+  /* Borda de campo, select e cartão de escolha: pelo menos 3:1 sobre bg, surface e surface-2 (WCAG 1.4.11). */
+  --color-border-input: #707785;
 
   /* Texto */
   --color-text: #F5F5F5;
@@ -30,6 +32,8 @@
   --ink: #17201A;
   --ink-soft: #46534A;
   --ink-warning: #8A3B00;
+  /* O único laranja que se lê no papel (4,83:1 na faixa). #FF6A1F como texto no papel fica proibido: 2,63:1. */
+  --ink-accent: #A9440A;
   --bar-1: #2C3930;
   --bar-2: #6E8073;
   --feed-width: 28px;
@@ -55,6 +59,10 @@
   --text-xl: 1.375rem;
   --text-2xl: 1.75rem;
   --text-3xl: 2.25rem;
+  /* Título da Home e total da folha: os dois tamanhos grandes que se repetiam soltos. */
+  --text-display: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
+  --text-total: clamp(1.375rem, 0.6rem + 5vw, 3rem);
+  --leading-display: 1.05;
   --leading-tight: 1.2;
   --leading-normal: 1.55;
   --width-display: 82%;
@@ -62,6 +70,8 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
+  --weight-black: 800;
+  --tracking-caps: 0.06em;
 
   /* Espaçamento (base 4px) */
   --space-1: 0.25rem;
@@ -95,6 +105,8 @@
   --container-max: 1280px;
   --gutter: var(--space-4);
   --header-height: 60px;
+  /* No celular o cabeçalho quebra em duas linhas (marca e menu). */
+  --header-height-mobile: 96px;
   --panel-width: 340px;
   --bar-height: 64px;
   --touch-target: 44px;

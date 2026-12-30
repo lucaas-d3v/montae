@@ -222,7 +222,7 @@ export function configNotices(config: BuildConfigOut, work = false): string[] {
 }
 
 /** Texto simples para colar em conversa. Como na folha, risco e avisos vêm antes do total. */
-export function listText(title: string, rows: readonly SheetRow[], totalCents: number | null, url: string, notices: readonly string[] = [], payWithPix = false): string {
+export function listText(title: string, rows: readonly SheetRow[], totalCents: number | null, url: string, notices: readonly string[] = [], payWithPix = false, outside: readonly string[] = [], seenAt: string | null = null): string {
   const lines = rows.map((row) =>
     row.boxed
       ? `${row.category}: ${row.name}, vem na caixa do processador`
@@ -233,5 +233,7 @@ export function listText(title: string, rows: readonly SheetRow[], totalCents: n
       : `${row.category}: ${row.name}${row.cents !== null ? `, ${formatBRL(row.cents)}${row.entry?.price_store ? ` na ${row.entry.price_store}` : ''}` : ''}${row.kit === 'lead' ? ' (kit)' : ''}`,
   )
   const totalLabel = `${rows.some((row) => row.owned) ? 'Falta comprar' : 'Total'}${payWithPix ? ' no PIX' : ''}`
-  return [title, ...lines, ...notices, totalCents !== null ? `${totalLabel}: ${formatBRL(totalCents)}` : null, url].filter(Boolean).join('\n')
+  // Quem recebe a lista (o pai, um amigo) precisa ver também o que o total não cobre e de quando é o preço.
+  const after = [outside.length > 0 ? 'Fora da conta:' : null, ...outside, seenAt ? `Preços vistos em ${seenAt}; podem ter mudado.` : null]
+  return [title, ...lines, ...notices, totalCents !== null ? `${totalLabel}: ${formatBRL(totalCents)}` : null, ...after, url].filter(Boolean).join('\n')
 }

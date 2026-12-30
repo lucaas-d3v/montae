@@ -1,0 +1,474 @@
+{
+ "painel": "07",
+ "itens": {
+  "C01": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C02": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C03": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C04": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C05": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C06": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C07": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C08": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C09": {
+   "sim": 7,
+   "nao": 1,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": "Caio: oferta aprovada sozinha com variação errada vira recomendação errada pública e queima o nome nas comunidades; quer revisão humana no começo."
+  },
+  "C10": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C11": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C12": {
+   "sim": 7,
+   "nao": 2,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": "Bruno e Luana: esperar o teste de compra (C08) mostrar se a busca já paga antes de gastar noites com links manuais."
+  },
+  "C13": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C14": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C15": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C16": {
+   "sim": 6,
+   "nao": 2,
+   "abst": 2,
+   "prio": 3,
+   "nao_motivo": "Bruno e Luana: até 2% com cookie de 1 dia não paga a noite investida."
+  },
+  "C17": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C18": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C19": {
+   "sim": 9,
+   "nao": 1,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": "Patrícia: queria R$ 2/dia de anúncio já, só para aprender quais palavras convertem."
+  },
+  "C20": {
+   "sim": 5,
+   "nao": 3,
+   "abst": 2,
+   "prio": 3,
+   "nao_motivo": "Marcelo, Caio e Bruno: distrai do botão de compra, soa pedinte na comunidade e a renda é imprevisível."
+  },
+  "C21": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C22": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C23": {
+   "sim": 4,
+   "nao": 1,
+   "abst": 5,
+   "prio": 2,
+   "nao_motivo": "Bruno: na crise da RAM, exigir 16 GB tira a placa de vídeo de algumas faixas; 8 GB com upgrade depois é aceitável."
+  },
+  "C24": {
+   "sim": 3,
+   "nao": 1,
+   "abst": 6,
+   "prio": 3,
+   "nao_motivo": "Luana: aviso técnico que o público não lê; a noite rende mais em distribuição."
+  },
+  "C25": {
+   "sim": 5,
+   "nao": 3,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": "Caio, Marcelo e Bruno: sem a lista de CPUs do B19 e com prazo de 15-40 dias, recomendar kit chinês queima a credibilidade e não é prioridade."
+  },
+  "C26": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C27": {
+   "sim": 3,
+   "nao": 4,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": "Diego, Renata, Bruno e Felipe: i5-3470 + RX 580 é o PC de jogo real de quem tem R$ 2 mil e o melhor roteiro de vídeo; tirar deixa o Econômico de R$ 2.000 sem jogo."
+  },
+  "C28": {
+   "sim": 6,
+   "nao": 1,
+   "abst": 3,
+   "prio": 3,
+   "nao_motivo": "Felipe: AM5 aparece em busca e é o caminho de upgrade; arquivar perde essa página."
+  },
+  "C29": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C30": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C31": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C32": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C33": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C34": {
+   "sim": 5,
+   "nao": 2,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": "Diego e Bruno: a busca de kit é uma das poucas fontes de comissão hoje e kit barato é o que o público procura; o rótulo honesto basta."
+  },
+  "C35": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C36": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C37": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C38": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C39": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C40": {
+   "sim": 4,
+   "nao": 2,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": "Bruno e Luana: mais conferência manual, contra a decisão do dono de não garimpar."
+  },
+  "C41": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C42": {
+   "sim": 5,
+   "nao": 1,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": "Bruno: muda o contrato da API e custa noites sem retorno medido."
+  },
+  "C43": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C44": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C45": {
+   "sim": 5,
+   "nao": 2,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": "Marcelo e Luana: dar o mesmo peso ao link da KaBuM!, que não paga, tira clique da busca afiliada antes de existir link de produto; medir antes."
+  },
+  "C46": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C47": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C48": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C49": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C50": {
+   "sim": 5,
+   "nao": 1,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": "Bruno: esforço M sem nenhum dado de que alguém volta à lista."
+  },
+  "C51": {
+   "sim": 6,
+   "nao": 1,
+   "abst": 3,
+   "prio": 3,
+   "nao_motivo": "Bruno: mais um número na folha e depende de o coletor gravar parcelas em todas as linhas."
+  },
+  "C52": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C53": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C54": {
+   "sim": 3,
+   "nao": 1,
+   "abst": 6,
+   "prio": 3,
+   "nao_motivo": "Luana: mais um aviso na folha para um público que não é o principal."
+  },
+  "C55": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C56": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C57": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C58": {
+   "sim": 6,
+   "nao": 3,
+   "abst": 1,
+   "prio": 3,
+   "nao_motivo": "Caio, Marcelo e Bruno: risco de parecer que o site recomenda kit e prioridade baixa."
+  },
+  "C59": {
+   "sim": 2,
+   "nao": 3,
+   "abst": 5,
+   "prio": 3,
+   "nao_motivo": "Bruno, Luana e Marcelo: efeito provavelmente nulo; a noite rende mais em distribuição."
+  },
+  "C60": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C61": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C62": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C63": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C64": {
+   "sim": 4,
+   "nao": 0,
+   "abst": 6,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C65": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C66": {
+   "sim": 4,
+   "nao": 0,
+   "abst": 6,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C67": {
+   "sim": 8,
+   "nao": 1,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": "Sílvia: a página de Black Friday gerada pelo motor (como saber se o preço caiu) não pode cair junto com 'promoção'."
+  }
+ }
+}

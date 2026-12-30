@@ -12,7 +12,7 @@ export function Component() {
       <div className="prose">
         <header className="page-header">
           <h1>Privacidade</h1>
-          <p>O Montaê funciona sem cadastro e não pede nome, e-mail nem dados de pagamento. Esta página explica o pouco que passa por aqui. Atualizada em 23 de dezembro de 2026.</p>
+          <p>O Montaê funciona sem cadastro e não pede nome, e-mail nem dados de pagamento. Esta página explica o pouco que passa por aqui. Atualizada em 30 de dezembro de 2026.</p>
         </header>
 
         <h2 id="navegador">O que fica no seu navegador</h2>
@@ -23,6 +23,7 @@ export function Component() {
           <>
             <h2 id="visitas">Como contamos as visitas</h2>
             <p>Para saber quantas pessoas usam o site, uma imagem invisível avisa o <a href="https://www.goatcounter.com/privacy" target="_blank" rel="noopener">GoatCounter<span className="sr-only"> (abre em nova aba)</span></a> quando você abre uma página, recebe uma montagem ou sai para uma loja. Vão junto o endereço da página, sem orçamento nem peças, o site de onde você veio e o nome da campanha, se o link tiver um.</p>
+            <p>Quando você sai para uma loja, a contagem diz qual loja, de que tela (a folha da montagem, a página da peça, o catálogo), o tipo da peça e a posição dela na lista, como &quot;Amazon, folha, placa de vídeo, 3ª linha&quot;. Nunca vão o valor do orçamento, o nome da peça nem qualquer dado seu.</p>
             <p>O GoatCounter recebe seu endereço IP e o tipo de navegador, como qualquer site que entrega uma imagem. Segundo a política dele, o IP não é guardado, e a visita é reconhecida por até 8 horas por um código que não identifica você. Se o seu navegador envia o sinal de "não rastrear", essa contagem só acontece nos guias, como o de PC até R$ 2.000.</p>
           </>
         ) : null}
@@ -33,7 +34,7 @@ export function Component() {
 
         <h2 id="lojas">Quando você vai para uma loja</h2>
         <p>Os links "visto na" e "Ver na loja", ao lado do preço, passam por um redirecionamento próprio (<code>/r/</code>) antes de abrir a loja registrada no catálogo. Nessa etapa fazemos apenas uma contagem anônima de cliques (identificador da oferta, componente, loja, se o destino é link direto ou de afiliado e data/hora em UTC), sem guardar IP, navegador, origem da visita, cookie nem qualquer dado pessoal.</p>
-        {searchStores().length > 0 ? <p>Os botões de busca abrem direto a {storeNames(searchStores(), 'disjunction')}, com o código de afiliado do Montaê e o nome da peça. Eles não passam pelo nosso servidor.</p> : null}
+        {searchStores().length > 0 ? <p>Os botões de busca abrem direto a {storeNames(searchStores(), 'disjunction')}, com o código de afiliado do Montaê e o nome da peça.{searchStores().some(({ name }) => name === 'Shopee') ? <> Na Shopee, o link também leva o nome da tela de onde você saiu (como <code>montae-folha</code>), para o relatório de afiliados separar as vendas por tela.</> : null} Eles não passam pelo nosso servidor.</p> : null}
         <p>Depois do redirecionamento você entra no site de terceiros, que tem a própria política e pode usar cookies. Em um link de afiliado, a loja ou a rede de afiliados identifica que a visita veio do Montaê. Podemos receber relatórios de cliques e vendas, sem o seu nome nem os dados do pagamento. Veja o <Link to="/afiliados">aviso de afiliados</Link>.</p>
 
         <h2 id="email">Se você escrever para nós</h2>

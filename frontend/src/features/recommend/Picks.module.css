@@ -49,6 +49,16 @@
   color: var(--ink-warning);
 }
 
+.diff {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.tab[aria-selected='true'] .diff {
+  color: var(--ink-soft);
+}
+
 /* Aba sem risco não tem a linha do aviso: os preços continuam na mesma altura. */
 .amount {
   margin-top: auto;

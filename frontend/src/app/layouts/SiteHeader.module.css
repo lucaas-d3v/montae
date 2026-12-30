@@ -113,12 +113,17 @@
   .nav {
     order: 3;
     flex: 1 1 100%;
+    flex-wrap: wrap;
     gap: 0;
     justify-content: space-between;
   }
 
+  /* Com a fonte em 200%, o link quebra em duas linhas em vez de cortar. */
   .link {
     padding: 0 var(--space-1);
+    white-space: normal;
+    text-align: center;
+    line-height: var(--leading-tight);
   }
 
   .active::after {

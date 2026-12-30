@@ -56,6 +56,7 @@ export function SiteFooter() {
           <a href="/comparar-rtx-4060-e-rx-7600">RTX 4060 ou RX 7600</a>
           <a href="/placa-mae-para-ryzen-5-5500">Placa-mãe para Ryzen 5 5500</a>
           <Link to="/contato">Contato</Link>
+          <Link to="/termos">Termos de uso</Link>
           <Link to="/privacidade">Privacidade</Link>
           <Link to="/afiliados">Aviso de afiliados</Link>
         </nav>

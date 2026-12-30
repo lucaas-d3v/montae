@@ -93,6 +93,15 @@ const STEPS: Step[] = [
   },
 ]
 
+const FIRST_WEEK = [
+  'Grave um vídeo abrindo cada caixa, com a etiqueta aparecendo.',
+  'Confira se o modelo escrito na peça é o do anúncio, e não só o da caixa.',
+  'Monte e ligue o PC logo, mesmo sem ter tudo. Peça parada na caixa perde o prazo.',
+  'Veja na BIOS se aparecem o processador certo e toda a memória.',
+  'Deixe o PC ligado algumas horas com um jogo ou um vídeo. Se travar ou desligar, anote o que estava aberto.',
+  'Algo errado? Peça a devolução pelo site da loja, dentro do prazo, e guarde as mensagens.',
+]
+
 const TROUBLE: [string, string][] = [
   ['Nada acende', 'Confira a chave atrás da fonte, o cabo de 24 pinos e os fios do botão de ligar.'],
   ['Acende, mas não dá imagem', 'Veja se o monitor está na placa de vídeo, se o cabo de CPU está ligado e se a memória fechou com clique. Teste com um pente só.'],
@@ -109,10 +118,17 @@ export const assemblyPage: SearchPage = {
   title: 'Como montar um PC, passo a passo',
   heading: 'Como montar um PC, passo a passo',
   description: DESCRIPTION,
-  updatedAt: '2026-12-22T00:00:00Z',
+  updatedAt: '2026-12-30T12:00:00Z',
   parts: [],
   body: () => `
-      <p>As peças chegaram? Siga a ordem abaixo. Reserve uma tarde se for a primeira vez, e confira se veio tudo certo antes de começar.</p>${STEPS.map((step, index) => `
+      <p>As peças chegaram? Siga a ordem abaixo. Reserve uma tarde se for a primeira vez, e confira se veio tudo certo antes de começar.</p>
+      <section aria-labelledby="sete-dias">
+      <h2 id="sete-dias">Nos primeiros 7 dias</h2>
+      <p>Comprou pela internet? Você tem 7 dias depois de receber para desistir e devolver, pelo Código de Defesa do Consumidor (art. 49). Use esse prazo para testar tudo:</p>
+      <ul>${FIRST_WEEK.map((item) => `
+        <li>${item}</li>`).join('')}
+      </ul>
+      </section>${STEPS.map((step, index) => `
       <h2>${index + 1}. ${step.title}</h2>
       <ul>${step.items.map((item) => `
         <li>${item}</li>`).join('')}

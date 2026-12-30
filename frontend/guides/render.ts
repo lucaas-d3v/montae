@@ -208,6 +208,8 @@ export interface SearchPage {
   updatedAt: string
   /** Ids das peças que a página mostra. */
   parts: string[]
+  /** A lista de compras da página, para o Google. */
+  list?: { id: string; name: string }[]
   body: (apiBase: string) => string
 }
 
@@ -225,6 +227,7 @@ const APP_PAGES: (AppPage & { modules: string[] })[] = [
   { path: '/catalogo', modules: ['app/layouts/BuildLayout', 'pages/Catalog'], title: 'Peças de PC e preços', description: 'Processadores, placas de vídeo, placas-mãe, memórias e mais, com o preço visto em lojas brasileiras e a data.' },
   { path: '/como-funciona', modules: ['pages/Method'], title: 'Como o Montaê escolhe os PCs', description: 'O que conferimos entre as peças, como comparamos os PCs, de onde vêm os preços e o que ainda não fazemos.' },
   { path: '/afiliados', modules: ['pages/Affiliates'], title: 'Aviso de afiliados', description: 'O Montaê pode ganhar comissão por compras feitas pelos links de loja. Isso não muda as recomendações.' },
+  { path: '/termos', modules: ['pages/Terms'], title: 'Termos de uso', description: 'O que o Montaê faz, o que ele confere, de quem é a venda e como avisar de um erro.' },
   { path: '/privacidade', modules: ['pages/Privacy'], title: 'Privacidade', description: 'Que dados o Montaê usa, por quanto tempo e com quem fala.' },
   { path: '/contato', modules: ['pages/Contact'], title: 'Contato', description: 'Como falar com o Montaê.' },
 ]
@@ -411,6 +414,7 @@ export function searchPages(data: GuidesData): SearchPage[] {
     description: page.description,
     updatedAt: newest(purchasesOf(page.build).map((part) => part.observedAt)),
     parts: componentsOf(page.build).map((part) => part.id),
+    list: componentsOf(page.build),
     body: (apiBase) => `
       <p>${escapeHtml(page.intro)}</p>${buildSection(page, apiBase)}`,
   }))
@@ -646,6 +650,7 @@ interface StaticPage {
   type: 'article' | 'website'
   trail: Crumb[]
   main: string
+  extraLd?: Record<string, unknown>[]
 }
 
 /** Só no site separado da API: acorda o servidor enquanto a pessoa lê, para o botão da loja não esperar um minuto. */
@@ -656,7 +661,7 @@ export function renderWakeScript(apiBase: string): string {
 }
 
 /** Página inteira sem o app: guias e o índice deles. */
-function staticPage({ path, title, description, type, trail, main }: StaticPage, { siteUrl, cssHref, apiBase, countUrl = null }: GuideOptions): string {
+function staticPage({ path, title, description, type, trail, main, extraLd = [] }: StaticPage, { siteUrl, cssHref, apiBase, countUrl = null }: GuideOptions): string {
   const url = `${siteUrl}${path}`
   return `<!doctype html>
 <html lang="pt-BR">
@@ -678,7 +683,8 @@ function staticPage({ path, title, description, type, trail, main }: StaticPage,
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="stylesheet" href="${cssHref}" />
-    ${breadcrumbLd(trail, siteUrl)}${apiBase ? `
+    ${breadcrumbLd(trail, siteUrl)}${extraLd.map((data) => `
+    ${jsonLd(data)}`).join('')}${apiBase ? `
     <script src="/${WAKE_SCRIPT}" async></script>` : ''}
   </head>
   <body>
@@ -690,7 +696,7 @@ function staticPage({ path, title, description, type, trail, main }: StaticPage,
     </main>
     <footer>
       <p>${escapeHtml(AFFILIATE_DISCLOSURE)}</p>
-      <p><a href="/guias">Todos os guias</a> &nbsp; <a href="/catalogo">Peças e preços</a> &nbsp; <a href="/como-funciona">Como funciona</a> &nbsp; <a href="/afiliados">Aviso de afiliados</a> &nbsp; <a href="/privacidade">Privacidade</a></p>${countUrl === null ? '' : `
+      <p><a href="/guias">Todos os guias</a> &nbsp; <a href="/catalogo">Peças e preços</a> &nbsp; <a href="/como-funciona">Como funciona</a> &nbsp; <a href="/afiliados">Aviso de afiliados</a> &nbsp; <a href="/termos">Termos de uso</a> &nbsp; <a href="/privacidade">Privacidade</a></p>${countUrl === null ? '' : `
       <img src="${escapeHtml(hitUrl(countUrl, { path }))}" alt="" width="1" height="1" referrerpolicy="no-referrer" />`}
     </footer>
   </body>
@@ -700,7 +706,14 @@ function staticPage({ path, title, description, type, trail, main }: StaticPage,
 
 export function renderGuide(page: SearchPage, all: SearchPage[], options: GuideOptions): string {
   const path = `/${page.slug}`
+  const { siteUrl } = options
+  const updated = page.updatedAt
   return staticPage({
+    // Sem `Product` nem `Offer`: o preço iria para a busca sem a data em que o vimos.
+    extraLd: [
+      { '@type': 'Article', headline: page.title, description: page.description, dateModified: updated, inLanguage: 'pt-BR', image: `${siteUrl}/og.png`, mainEntityOfPage: `${siteUrl}${path}`, author: { '@type': 'Organization', '@id': `${siteUrl}/#montae`, name: 'Montaê', url: `${siteUrl}/como-funciona` }, publisher: { '@id': `${siteUrl}/#montae` } },
+      ...(page.list ? [{ '@type': 'ItemList', name: page.title, numberOfItems: page.list.length, itemListElement: page.list.map(({ id, name }, index) => ({ '@type': 'ListItem', position: index + 1, name, url: `${siteUrl}/catalogo/${encodeURIComponent(id)}` })) }] : []),
+    ],
     path,
     title: page.title,
     description: page.description,
@@ -708,7 +721,8 @@ export function renderGuide(page: SearchPage, all: SearchPage[], options: GuideO
     trail: [['Início', '/'], ['Guias', GUIDE_INDEX.path], [page.label, path]],
     main: `
       <nav aria-label="Trilha"><a href="/">Início</a> <span aria-hidden="true">/</span> <a href="${GUIDE_INDEX.path}">Guias</a></nav>
-      <h1>${keepTogether(escapeHtml(page.heading))}</h1>${keepTogether(page.body(normalizeApiBase(options.apiBase)))}
+      <h1>${keepTogether(escapeHtml(page.heading))}</h1>
+      <p class="updated">Atualizado em <time datetime="${updated}">${dateBR(updated)}</time>. <a href="/como-funciona">Como a gente confere</a></p>${keepTogether(page.body(normalizeApiBase(options.apiBase)))}
       <h2>Outros guias</h2>
       <nav aria-label="Outros guias">
         ${guideLinks(all.filter((other) => other.slug !== page.slug))}

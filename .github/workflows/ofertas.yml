@@ -27,7 +27,7 @@ jobs:
       MERCADO_LIVRE_APP_ID: ${{ secrets.MERCADO_LIVRE_APP_ID }}
       MERCADO_LIVRE_SECRET: ${{ secrets.MERCADO_LIVRE_SECRET }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Ver se há chave cadastrada
         id: chaves
         run: |
@@ -48,7 +48,7 @@ jobs:
             head -c 60000 resumo.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.chaves.outputs.tem == 'sim'
         with:
           name: ofertas-candidatas

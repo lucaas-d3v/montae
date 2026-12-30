@@ -1,0 +1,11 @@
+# As actions ficam presas pelo SHA, porque algumas rodam com permissão de escrever no repositório. Uma vez por mês, um PR só
+# traz as versões novas. As dependências do código ficam com `.github/workflows/dependencias.yml`.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

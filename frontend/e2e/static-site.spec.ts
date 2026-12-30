@@ -94,7 +94,7 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
     await store.click()
     const paths = () => counted.map((url) => url.searchParams.get('p'))
     // A saída diz loja, tela, categoria e posição: só valores de listas fixas, nunca o orçamento ou a peça.
-    await expect.poll(paths).toEqual(['/montar/orcamento', 'montagem', expect.stringMatching(/^ir-para-loja\/[a-z]+\/folha\/[a-z]+\/\d{1,2}$/)])
+    await expect.poll(paths).toEqual(['/montar/orcamento', expect.stringMatching(/^montagem\/ate-\d+\/economico\/jogos$/), expect.stringMatching(/^ir-para-loja\/[a-z]+\/folha\/[a-z]+\/\d{1,2}$/)])
     expect(counted[0]?.searchParams.get('q')).toBe('utm_source=tiktok&utm_campaign=pc-barato')
     expect(counted.map(String).join()).not.toContain('300000')
 

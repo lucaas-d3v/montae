@@ -23,7 +23,7 @@ export function Component() {
           <>
             <h2 id="visitas">Como contamos as visitas</h2>
             <p>Para saber quantas pessoas usam o site, uma imagem invisível avisa o <a href="https://www.goatcounter.com/privacy" target="_blank" rel="noopener">GoatCounter<span className="sr-only"> (abre em nova aba)</span></a> quando você abre uma página, recebe uma montagem ou sai para uma loja. Vão junto o endereço da página, sem orçamento nem peças, o site de onde você veio e o nome da campanha, se o link tiver um.</p>
-            <p>Quando você sai para uma loja, a contagem diz qual loja, de que tela (a folha da montagem, a página da peça, o catálogo), o tipo da peça e a posição dela na lista, como &quot;Amazon, folha, placa de vídeo, 3ª linha&quot;. Nunca vão o valor do orçamento, o nome da peça nem qualquer dado seu.</p>
+            <p>Quando você sai para uma loja, a contagem diz qual loja, de que tela (a folha da montagem, a página da peça, o catálogo), o tipo da peça e a posição dela na lista, como &quot;Amazon, folha, placa de vídeo, 3ª linha&quot;. Quando você recebe uma montagem, vai a faixa de valor, como &quot;até R$ 2.000&quot;, o modo e o uso que marcou. Nunca vão o valor exato que você digitou, o nome da peça nem qualquer dado seu.</p>
             <p>O GoatCounter recebe seu endereço IP e o tipo de navegador, como qualquer site que entrega uma imagem. Segundo a política dele, o IP não é guardado, e a visita é reconhecida por até 8 horas por um código que não identifica você. Se o seu navegador envia o sinal de "não rastrear", essa contagem só acontece nos guias, como o de PC até R$ 2.000.</p>
           </>
         ) : null}

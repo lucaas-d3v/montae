@@ -50,8 +50,17 @@ export function countView(path: string, search: string): void {
 
 export type CountedEvent = 'montagem' | 'montagem-sem-resultado' | 'ir-para-loja' | 'procurar-na-loja'
 
-export function countEvent(path: CountedEvent): void {
-  send({ path, event: true })
+export function countEvent(path: CountedEvent, detail: readonly string[] = []): void {
+  send({ path: [path, ...detail].join('/'), event: true })
+}
+
+/** Faixas de valor em reais. O valor digitado nunca sai: só em qual faixa ele cai. */
+const BANDS = [1_000, 1_500, 2_000, 3_000, 4_000, 6_000, 8_000] as const
+
+/** `['ate-1500', 'economico', 'jogos']`: mostra em que faixa e modo falta PC bom, sem dizer quanto a pessoa tem. */
+export function mountDetail(budgetCents: number, { safe, work }: { safe: boolean; work: boolean }): string[] {
+  const band = BANDS.find((limit) => budgetCents <= limit * 100)
+  return [band ? `ate-${band}` : 'acima-de-8000', safe ? 'seguro' : 'economico', work ? 'trabalho' : 'jogos']
 }
 
 /** De onde saiu o clique para a loja. */

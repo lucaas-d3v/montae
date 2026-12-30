@@ -18,7 +18,7 @@ import { BudgetForm } from '../features/recommend/BudgetForm'
 import { configLabel, configToBuildSlots, configToOwnedSlots } from '../features/recommend/configHelpers'
 import { RecommendResults } from '../features/recommend/RecommendResults'
 import { useRecommend } from '../features/recommend/useRecommend'
-import { countEvent } from '../lib/analytics'
+import { countEvent, mountDetail } from '../lib/analytics'
 import { isPlausibleBudget, parseBRLInput } from '../lib/money'
 import { catalogFor } from '../features/catalog/price'
 import { type Buying, buyingParams, listPath, readBuying, readIds, readInt, readPage, withParams } from '../lib/url'
@@ -94,10 +94,10 @@ export function Component() {
   const outcome = result.status === 'success' && result.data ? (result.data.picks.length > 0 ? 'montagem' : 'montagem-sem-resultado') : null
   const counted = useRef<number | null>(null)
   useEffect(() => {
-    if (outcome === null || counted.current === budgetCents) return
+    if (outcome === null || budgetCents === null || counted.current === budgetCents) return
     counted.current = budgetCents
-    countEvent(outcome)
-  }, [outcome, budgetCents])
+    countEvent(outcome, mountDetail(budgetCents, buying))
+  }, [outcome, budgetCents, buying])
 
   // A consulta fica na bancada: o valor aparece nela, e os links de volta levam as mesmas escolhas.
   useEffect(() => {

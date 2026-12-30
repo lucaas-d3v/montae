@@ -9,7 +9,6 @@ use montador_backend::api::limits::SearchLimiter;
 use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::clock::Clock;
-use montador_backend::config::default_catalog_path;
 use montador_backend::domain::component::Component;
 use montador_backend::domain::enums::{CompatStatus, ComponentType, RecommendationStatus, Usage};
 use montador_backend::domain::mount::MountRequest;
@@ -21,7 +20,7 @@ use montador_backend::mounting::picks::{
 use serde_json::json;
 
 fn shipped() -> Catalog {
-    load_catalog_or_unavailable(&default_catalog_path()).unwrap()
+    load_catalog_or_unavailable(&common::frozen_catalog_path()).unwrap()
 }
 
 /// Total, processador e placa de vídeo de cada opção.

@@ -9,7 +9,6 @@ use common::{
 use montador_backend::api::build_app;
 use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
-use montador_backend::config::default_catalog_path;
 use montador_backend::domain::enums::{CompatStatus, ComponentType, PsuAdequacy};
 use montador_backend::domain::mount::{Buying, MountRequest};
 use montador_backend::mounting::bench::{BenchError, assess, exact_build, options};
@@ -34,7 +33,7 @@ fn codes(catalog: &Catalog, list: &[&str]) -> Vec<(&'static str, &'static str)> 
 /// A garantia central: montagem completa escolhida à mão recebe a mesma avaliação do motor.
 #[test]
 fn complete_builds_get_the_same_answer_as_the_engine() {
-    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let catalog = load_catalog_or_unavailable(&common::frozen_catalog_path()).unwrap();
     let now =
         montador_backend::domain::price::parse_utc_micros(catalog.updated_at.as_deref().unwrap())
             .unwrap();
@@ -197,7 +196,7 @@ fn invalid_lists_are_explained() {
 /// O mesmo limite que tira pontos da placa na recomendação (`docs/DESEMPENHO.md`) avisa quem monta à mão.
 #[test]
 fn a_gpu_too_strong_for_the_cpu_is_flagged() {
-    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let catalog = load_catalog_or_unavailable(&common::frozen_catalog_path()).unwrap();
     let flagged = |list: &[&str]| assess(&catalog, &ids(list)).unwrap().gpu_outpaces_cpu;
     let (weak, usual) = ("cpu-amd-ryzen-3-3200g", "cpu-amd-ryzen-5-5500");
     let (rtx_5060, rtx_3060) = (
@@ -321,7 +320,7 @@ fn the_boxed_cooler_fills_the_cooler_slot() {
 #[test]
 fn every_part_of_a_recommended_build_fits_its_own_place() {
     let catalog =
-        without_risky_kits(&load_catalog_or_unavailable(&default_catalog_path()).unwrap());
+        without_risky_kits(&load_catalog_or_unavailable(&common::frozen_catalog_path()).unwrap());
     let now =
         montador_backend::domain::price::parse_utc_micros(catalog.updated_at.as_deref().unwrap())
             .unwrap();

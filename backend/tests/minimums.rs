@@ -1,10 +1,11 @@
 //! Os destaques têm SSD e memória que dá para usar (`docs/DESEMPENHO.md`, "O mínimo de SSD e memória").
 
+mod common;
+
 use std::collections::HashSet;
 
 use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
-use montador_backend::config::default_catalog_path;
 use montador_backend::domain::component::Component;
 use montador_backend::domain::enums::{FinancialStatus, RecommendationStatus, Usage};
 use montador_backend::domain::mount::MountRequest;
@@ -17,7 +18,7 @@ const SMALL_RAM: &str = "ram-kingston-kvr32n22s8-8";
 const CARD: &str = "gpu-vinik-rx580-8gb";
 
 fn shipped() -> (Catalog, i64) {
-    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let catalog = load_catalog_or_unavailable(&common::frozen_catalog_path()).unwrap();
     let at = parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap();
     (catalog, at)
 }

@@ -9,7 +9,6 @@ use common::{Standard, make_price_in, standard, with_socket, with_specs};
 use montador_backend::api::recommend::review_reasons;
 use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
-use montador_backend::config::default_catalog_path;
 use montador_backend::domain::enums::{ComponentType, Currency, Platform, PsuAdequacy};
 use montador_backend::domain::mount::MountRequest;
 use montador_backend::mounting::build::BuildConfig;
@@ -108,7 +107,7 @@ fn requests() -> Vec<MountRequest> {
 
 #[test]
 fn real_catalog_paths_agree() {
-    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let catalog = load_catalog_or_unavailable(&common::frozen_catalog_path()).unwrap();
     let mut request = MountRequest::new(300_000);
     assert!(assert_equivalent(&catalog, &request, 5_000) > 3_000);
     request.budget_cents = 100_000;
@@ -117,7 +116,7 @@ fn real_catalog_paths_agree() {
 
 #[test]
 fn real_catalog_full_search_is_the_same_as_full_materialization_order() {
-    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let catalog = load_catalog_or_unavailable(&common::frozen_catalog_path()).unwrap();
     // O catálogo ativo gera todas as suas combinações abaixo do limite de 50.000.
     let count = assert_equivalent(&catalog, &MountRequest::new(500_000), 50_000);
     assert!(count > 25_000, "{count}");
@@ -237,7 +236,7 @@ fn search_limit_counts_the_same_combinations() {
 
 #[test]
 fn owned_parts_agree_between_search_and_materialization() {
-    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let catalog = load_catalog_or_unavailable(&common::frozen_catalog_path()).unwrap();
     let pick = |component_type: montador_backend::domain::enums::ComponentType| {
         catalog
             .components_of_type(component_type)

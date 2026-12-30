@@ -8,7 +8,6 @@ use common::{RECOMMEND, Standard, get, make_component, post_json};
 use montador_backend::api::build_app;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::catalog::{Catalog, CatalogParts};
-use montador_backend::config::default_catalog_path;
 use montador_backend::domain::component::Component;
 use montador_backend::domain::enums::{BuildStatus, ComponentType, Currency, RecommendationStatus};
 use montador_backend::domain::kit::Kit;
@@ -168,7 +167,7 @@ fn a_kit_with_something_unconfirmed_never_makes_another_part_ready() {
 }
 
 fn shipped() -> (Catalog, i64) {
-    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let catalog = load_catalog_or_unavailable(&common::frozen_catalog_path()).unwrap();
     let now = parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap();
     (catalog, now)
 }

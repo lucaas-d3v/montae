@@ -3,7 +3,8 @@
 
     python3 tools/diferenca.py antes.json depois.json
 
-Sai com 1 se algum orçamento ficou sem PC ou se o total de um PC mudou mais de 25%: aí uma pessoa precisa olhar antes de publicar.
+Sai com 1 se algum orçamento ficou sem PC: aí uma pessoa precisa olhar antes de publicar. Total que mudou mais de 25% só é
+marcado, porque uma peça esgotada troca o PC inteiro, e segurar os preços certos por isso deixaria o site velho.
 """
 
 import json
@@ -36,7 +37,6 @@ def main(argv):
         if old["totalCents"] == new["totalCents"] and not swap:
             continue
         big = abs(new["totalCents"] - old["totalCents"]) > old["totalCents"] * BIG_TOTAL_CHANGE
-        stop = stop or big
         lines.append(f"{label}: {brl(old['totalCents'])} -> {brl(new['totalCents'])}{' (**mudou muito**)' if big else ''}.{swap}")
     print("PCs recomendados nos guias:\n" + ("\n".join(lines) or "- nada mudou."))
     return int(stop)

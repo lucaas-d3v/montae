@@ -25,9 +25,11 @@ class Diferenca(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("R$ 1.900,00 -> R$ 1.950,00", text)
 
-    def test_a_budget_without_pc_or_a_jump_stops(self):
+    def test_only_a_budget_without_pc_stops(self):
         self.assertEqual(self.compare(guides(b200000=190000), guides(b200000=None))[0], 1)
-        self.assertEqual(self.compare(guides(b200000=100000), guides(b200000=130000))[0], 1)
+        code, text = self.compare(guides(b200000=100000), guides(b200000=130000))
+        self.assertEqual(code, 0)
+        self.assertIn("mudou muito", text)
         self.assertEqual(self.compare(guides(b200000=None), guides(b200000=None))[0], 0)
 
 

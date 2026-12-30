@@ -9,7 +9,6 @@ use common::{Standard, make_catalog, make_price, post_json, with_socket};
 use montador_backend::api::app::build_app;
 use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
-use montador_backend::config::default_catalog_path;
 use montador_backend::domain::component::Component;
 use montador_backend::domain::enums::{
     ComponentType, FinancialStatus, Platform, RecommendationStatus, Usage,
@@ -27,7 +26,7 @@ const WEAK_CPU: &str = "cpu-amd-ryzen-3-3200g";
 const STRONG_GPU: &str = "gpu-msi-rtx5060-ventus-2x-oc";
 
 fn shipped() -> (Catalog, i64) {
-    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let catalog = load_catalog_or_unavailable(&common::frozen_catalog_path()).unwrap();
     let at = parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap();
     (catalog, at)
 }

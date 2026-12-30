@@ -46,7 +46,7 @@ Siga para o passo 5 abaixo. O resto do passo a passo é para as outras lojas e p
 3. Se o vendedor mudou, ponha `"vendedor": "Nome"` no lote (vazio quer dizer a própria loja) ou corrija `note` e `sold_by` da oferta em `data/catalog.json`: a conferência página a página mantém os anteriores.
    `sold_by` é `store` quando a própria loja vende, `partner` quando é um parceiro dentro dela. Sem certeza, deixe sem.
 4. Abra os PCs prontos de `data/pc-pronto.json`, corrija os preços e a data `observed_at`, e tire os que esgotaram.
-5. Em `frontend/`, rode `bash scripts/capture-guides.sh` e `bash scripts/capture-fixtures.sh`.
+5. Em `frontend/`, rode `bash scripts/capture-guides.sh`. Os testes de tela e o E2E usam o catálogo congelado de `frontend/test-data/` e não mudam com o preço.
 6. Se `backend/tests/real_catalog.rs` reclamar da contagem de montagens, descubra por que ela mudou tanto antes de trocar o número.
 7. Rode `make check-prices`, `make test`, `make test-f` e `make test-e2e`.
 8. Publique, porque o catálogo faz parte da imagem. **Só atualizar o arquivo não muda a produção.**

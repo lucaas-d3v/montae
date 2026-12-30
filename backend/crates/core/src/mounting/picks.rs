@@ -45,8 +45,19 @@ const fn weights(usage: Usage) -> Weights {
 const UPGRADE_MIN_POINTS: u32 = 6;
 /// Rendimento mínimo: pontos ganhos a cada R$ 1.000 a mais. Abaixo disso não vale sugerir.
 const UPGRADE_MIN_POINTS_PER_1000_REAIS: u128 = 5;
-/// Acima disso a sugestão deixa de ser um passo e vira outro orçamento.
-const UPGRADE_MAX_OVER_PERCENT: u128 = 50;
+/// Até este orçamento, o próximo passo custa no máximo 20% ou R$ 400 a mais, o que for menor: para quem tem o dinheiro
+/// contado, mais do que isso é cartão. Acima dele, até 25%.
+const SMALL_BUDGET_CENTS: u128 = 300_000;
+const SMALL_BUDGET_MAX_OVER_CENTS: u128 = 40_000;
+
+fn upgrade_limit(budget_cents: u128) -> u128 {
+    let over = if budget_cents <= SMALL_BUDGET_CENTS {
+        (budget_cents / 5).min(SMALL_BUDGET_MAX_OVER_CENTS)
+    } else {
+        budget_cents / 4
+    };
+    budget_cents.saturating_add(over)
+}
 /// Quanto cada ponto a mais pode custar na `Best`. Sem esse teto, a R$ 10.000 ela trocava uma montagem por
 /// outra R$ 2.972 mais cara e com placa de vídeo pior, por 2 pontos.
 const MAX_CENTS_PER_POINT: i128 = 100_000;
@@ -64,9 +75,63 @@ const BALANCED_MIN_STORAGE_GB: u32 = 480;
 /// quando a pessoa já tem ou fixou as peças (`docs/DESEMPENHO.md`).
 const GPU_LEVELS_ABOVE_CPU: u32 = 4;
 
-/// Até que nível a placa de vídeo conta com menos de 16 GB de RAM. As placas atuais (7 ou mais) engasgam com 8 GB,
-/// e a nota trocava a memória por elas (`docs/DESEMPENHO.md`).
-const GPU_LEVEL_WITH_LITTLE_RAM: u32 = 6;
+/// Até que nível a placa de vídeo conta por inteiro com menos de 16 GB de RAM. Da 4 em diante, elas engasgam com
+/// 8 GB, e a nota trocava a memória por elas (`docs/DESEMPENHO.md`).
+const GPU_LEVEL_WITH_LITTLE_RAM: u32 = 3;
+
+/// Placa de vídeo até este nível quase não ganha do vídeo integrado: em Jogos, ela só serve para dar imagem.
+const GPU_LEVEL_NOT_WORTH_IT: u32 = 1;
+
+fn gpu_level(candidate: &Candidate<'_>) -> Option<u32> {
+    candidate.selection.gpu?.performance_tier.map(u32::from)
+}
+
+/// Uma RX 550 ao lado de um processador que já tem vídeo: R$ 700 por quase nada.
+fn wasted_card(candidate: &Candidate<'_>, usage: Usage) -> bool {
+    let has_video = |cpu: &Component| {
+        cpu.specs
+            .get("integrated_graphics")
+            .is_some_and(|value| value == "yes")
+    };
+    usage == Usage::Games
+        && gpu_level(candidate).is_some_and(|level| level <= GPU_LEVEL_NOT_WORTH_IT)
+        && has_video(candidate.selection.cpu)
+}
+
+/// Tira dos destaques, em Jogos, a placa fraca que a pessoa não precisa comprar: a que acompanha processador com vídeo e,
+/// quando o orçamento dá para uma placa de verdade, todas. Se nada sobra, a pessoa já a tem ou a fixou, e ela fica.
+fn worthwhile_card<'c, 'a>(
+    candidates: &[&'c Candidate<'a>],
+    usage: Usage,
+) -> Vec<&'c Candidate<'a>> {
+    let real_card = usage == Usage::Games
+        && candidates.iter().any(|candidate| {
+            // Com a memória que ela pede: senão, sumia a placa fraca e o destaque virava um PC sem placa.
+            let limit = if capacity_gb(candidate.selection.ram) >= 16 {
+                u32::MAX
+            } else {
+                GPU_LEVEL_WITH_LITTLE_RAM
+            };
+            gpu_level(candidate)
+                .is_some_and(|level| level > GPU_LEVEL_NOT_WORTH_IT && level <= limit)
+                && !outpaced(candidate)
+        });
+    let weak = |candidate: &Candidate<'_>| {
+        wasted_card(candidate, usage)
+            || (real_card
+                && gpu_level(candidate).is_some_and(|level| level <= GPU_LEVEL_NOT_WORTH_IT))
+    };
+    let kept: Vec<_> = candidates
+        .iter()
+        .copied()
+        .filter(|candidate| !weak(candidate))
+        .collect();
+    if kept.is_empty() {
+        candidates.to_vec()
+    } else {
+        kept
+    }
+}
 
 /// Abaixo disso, o Windows e um jogo grande já enchem o SSD (`docs/DESEMPENHO.md`).
 const MIN_STORAGE_GB: u32 = 240;
@@ -179,7 +244,9 @@ pub fn score(selection: &Selection<'_>, usage: Usage) -> Option<u32> {
     let (gpu, ram) = if capacity_gb(selection.ram) >= 16 {
         (gpu, weights.ram_16)
     } else {
-        (gpu.min(GPU_LEVEL_WITH_LITTLE_RAM), 0)
+        // O que passa do limite vale metade: a placa melhor ainda joga mais, só que não por inteiro.
+        let extra = gpu.saturating_sub(GPU_LEVEL_WITH_LITTLE_RAM);
+        (gpu - extra + extra / 2, 0)
     };
     let storage = match capacity_gb(selection.storage) {
         480.. => weights.storage_480,
@@ -221,7 +288,8 @@ fn risks(candidate: &Candidate<'_>) -> usize {
 /// fixou essas peças. Uma opção só aparece se a nota for maior que a da anterior: pagar mais sem ganhar nada
 /// não é opção.
 pub fn choose<'c, 'a>(recommended: &[&'c Candidate<'a>], usage: Usage) -> Vec<Pick<'c, 'a>> {
-    let recommended = enough_memory(enough_storage(recommended, usage), usage);
+    let recommended = worthwhile_card(recommended, usage);
+    let recommended = enough_memory(enough_storage(&recommended, usage), usage);
     let Some(floor) = cheapest(&recommended) else {
         return Vec::new();
     };
@@ -443,13 +511,14 @@ pub fn next_upgrade<'c, 'a>(
     let best_levels = levels(&best.selection, usage)?;
     let best_score = score(&best.selection, usage)?;
     let best_total = best.total_cents?;
-    let limit = budget_cents.saturating_add(budget_cents / 100 * UPGRADE_MAX_OVER_PERCENT);
+    let limit = upgrade_limit(budget_cents);
     let only_over_budget = |candidate: &Candidate<'_>| {
         candidate.financial_status == FinancialStatus::OverBudget && buyable(candidate)
     };
     let keeps_up = |candidate: &Candidate<'_>| {
         let (new, old) = (&candidate.selection, &best.selection);
-        !outpaced(candidate) || (new.cpu.id == old.cpu.id && new.gpu == old.gpu)
+        (!outpaced(candidate) && !wasted_card(candidate, usage))
+            || (new.cpu.id == old.cpu.id && new.gpu == old.gpu)
     };
     let eligible = |candidate: &Candidate<'_>| only_over_budget(candidate) && keeps_up(candidate);
     // O próximo passo segue o mesmo mínimo de SSD, a não ser que a pessoa tenha fixado um menor.

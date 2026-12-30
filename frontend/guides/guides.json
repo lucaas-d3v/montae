@@ -1,8 +1,199 @@
 {
   "budgets": [
     {
+      "budgetCents": 100000,
+      "build": {
+        "totalCents": 91407,
+        "requiredWatts": 166,
+        "gpuRecommendedPsuWatts": null,
+        "psuWatts": 400,
+        "boxedCooler": null,
+        "gpuLengthUnverified": null,
+        "minBios": null,
+        "biosUnlisted": false,
+        "driverSupport": null,
+        "ramGb": 8,
+        "storageGb": 240,
+        "kit": {
+          "name": "Core i5-3470, placa H61, 8 GB DDR3 e cooler",
+          "risks": [
+            "O anúncio não diz o tamanho da placa-mãe nem a altura do cooler. Pergunte ao vendedor se cabem no gabinete antes de comprar.",
+            "São peças de 2012, com 3 meses de garantia do vendedor, e o anúncio não diz se são novas ou usadas. O Windows 11 não aceita esse processador. O Windows 10 recebe atualização de segurança grátis só até 12/10/2027, com inscrição. Depois disso, o caminho é o Linux.",
+            "O vendedor tinha nota 2,7 de 5 na KaBuM! em 22/12/2026, com aviso de que não responde."
+          ],
+          "summary": "peças de 2012, Windows só até out/2027, medidas em falta e vendedor nota 2,7",
+          "parts": [
+            {
+              "id": "cpu-intel-core-i5-3470",
+              "type": "cpu",
+              "name": "Core i5-3470"
+            },
+            {
+              "id": "mb-h61-kit-ninja-place",
+              "type": "motherboard",
+              "name": "Placa H61 DDR3"
+            },
+            {
+              "id": "ram-ddr3-8gb-kit-ninja-place",
+              "type": "ram",
+              "name": "8 GB DDR3"
+            },
+            {
+              "id": "cooler-universal-kit-ninja-place",
+              "type": "cooler",
+              "name": "Cooler do kit"
+            }
+          ],
+          "priceId": "kit-i5-3470-h61-8gb-kabum",
+          "priceCents": 42910,
+          "pixPriceCents": 38619,
+          "store": "KaBuM!",
+          "sold_by": "partner",
+          "seller": "NINJA PLACE",
+          "observedAt": "2026-12-30T15:54:53Z"
+        },
+        "parts": [
+          {
+            "id": "ssd-spectrum-warp-240g",
+            "type": "storage",
+            "name": "SSD Spectrum Warp 240 GB",
+            "pair": false,
+            "priceId": "ssd-spectrum-warp-240g-kabum",
+            "priceCents": 23499,
+            "pixPriceCents": 23499,
+            "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "TERABYTE",
+            "observedAt": "2026-12-30T15:52:22Z"
+          },
+          {
+            "id": "case-squad-vault-sgno100",
+            "type": "case",
+            "name": "Squad Vault",
+            "pair": false,
+            "priceId": "case-squad-vault-sgno100-kabum",
+            "priceCents": 7221,
+            "pixPriceCents": 6499,
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
+            "observedAt": "2026-12-30T15:52:35Z"
+          },
+          {
+            "id": "psu-squad-anchor-sfn400",
+            "type": "psu",
+            "name": "Squad Anchor 400 W",
+            "pair": false,
+            "priceId": "psu-squad-anchor-sfn400-kabum",
+            "priceCents": 17777,
+            "pixPriceCents": 15999,
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
+            "observedAt": "2026-12-30T15:52:32Z"
+          }
+        ]
+      },
+      "tool": null
+    },
+    {
+      "budgetCents": 150000,
+      "build": {
+        "totalCents": 118495,
+        "requiredWatts": 166,
+        "gpuRecommendedPsuWatts": null,
+        "psuWatts": 400,
+        "boxedCooler": null,
+        "gpuLengthUnverified": null,
+        "minBios": null,
+        "biosUnlisted": false,
+        "driverSupport": null,
+        "ramGb": 8,
+        "storageGb": 480,
+        "kit": {
+          "name": "Core i5-3470, placa H61, 8 GB DDR3 e cooler",
+          "risks": [
+            "O anúncio não diz o tamanho da placa-mãe nem a altura do cooler. Pergunte ao vendedor se cabem no gabinete antes de comprar.",
+            "São peças de 2012, com 3 meses de garantia do vendedor, e o anúncio não diz se são novas ou usadas. O Windows 11 não aceita esse processador. O Windows 10 recebe atualização de segurança grátis só até 12/10/2027, com inscrição. Depois disso, o caminho é o Linux.",
+            "O vendedor tinha nota 2,7 de 5 na KaBuM! em 22/12/2026, com aviso de que não responde."
+          ],
+          "summary": "peças de 2012, Windows só até out/2027, medidas em falta e vendedor nota 2,7",
+          "parts": [
+            {
+              "id": "cpu-intel-core-i5-3470",
+              "type": "cpu",
+              "name": "Core i5-3470"
+            },
+            {
+              "id": "mb-h61-kit-ninja-place",
+              "type": "motherboard",
+              "name": "Placa H61 DDR3"
+            },
+            {
+              "id": "ram-ddr3-8gb-kit-ninja-place",
+              "type": "ram",
+              "name": "8 GB DDR3"
+            },
+            {
+              "id": "cooler-universal-kit-ninja-place",
+              "type": "cooler",
+              "name": "Cooler do kit"
+            }
+          ],
+          "priceId": "kit-i5-3470-h61-8gb-kabum",
+          "priceCents": 42910,
+          "pixPriceCents": 38619,
+          "store": "KaBuM!",
+          "sold_by": "partner",
+          "seller": "NINJA PLACE",
+          "observedAt": "2026-12-30T15:54:53Z"
+        },
+        "parts": [
+          {
+            "id": "ssd-hawking-hkpsa-480",
+            "type": "storage",
+            "name": "SSD Hawking 480 GB",
+            "pair": false,
+            "priceId": "ssd-hawking-hkpsa-480-terabyte",
+            "priceCents": 50587,
+            "pixPriceCents": 42999,
+            "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null,
+            "observedAt": "2026-12-22T19:20:00Z"
+          },
+          {
+            "id": "case-squad-vault-sgno100",
+            "type": "case",
+            "name": "Squad Vault",
+            "pair": false,
+            "priceId": "case-squad-vault-sgno100-kabum",
+            "priceCents": 7221,
+            "pixPriceCents": 6499,
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
+            "observedAt": "2026-12-30T15:52:35Z"
+          },
+          {
+            "id": "psu-squad-anchor-sfn400",
+            "type": "psu",
+            "name": "Squad Anchor 400 W",
+            "pair": false,
+            "priceId": "psu-squad-anchor-sfn400-kabum",
+            "priceCents": 17777,
+            "pixPriceCents": 15999,
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
+            "observedAt": "2026-12-30T15:52:32Z"
+          }
+        ]
+      },
+      "tool": null
+    },
+    {
       "budgetCents": 200000,
-      "recommended": 143,
       "build": {
         "totalCents": 180211,
         "requiredWatts": 150,
@@ -15,6 +206,7 @@
         "driverSupport": null,
         "ramGb": 8,
         "storageGb": 240,
+        "kit": null,
         "parts": [
           {
             "id": "cpu-amd-ryzen-3-3200g",
@@ -97,15 +289,14 @@
         ]
       },
       "tool": {
-        "totalCents": 191585,
+        "totalCents": 118495,
         "cpu": "Core i5-3470",
-        "gpu": "PCYES RX 550 4 GB",
+        "gpu": null,
         "riskyKit": true
       }
     },
     {
       "budgetCents": 250000,
-      "recommended": 1677,
       "build": {
         "totalCents": 243877,
         "requiredWatts": 150,
@@ -118,6 +309,7 @@
         "driverSupport": null,
         "ramGb": 16,
         "storageGb": 480,
+        "kit": null,
         "parts": [
           {
             "id": "cpu-amd-ryzen-3-3200g",
@@ -199,16 +391,10 @@
           }
         ]
       },
-      "tool": {
-        "totalCents": 228838,
-        "cpu": "Core i5-3470",
-        "gpu": "Vinik RX 580 8 GB",
-        "riskyKit": true
-      }
+      "tool": null
     },
     {
       "budgetCents": 300000,
-      "recommended": 5480,
       "build": {
         "totalCents": 278475,
         "requiredWatts": 143,
@@ -221,6 +407,7 @@
         "driverSupport": null,
         "ramGb": 16,
         "storageGb": 480,
+        "kit": null,
         "parts": [
           {
             "id": "cpu-intel-core-i3-12100",
@@ -305,13 +492,12 @@
       "tool": {
         "totalCents": 255926,
         "cpu": "Core i5-3470",
-        "gpu": "Vinik RX 580 8 GB",
+        "gpu": "Vinik RX 580 2048SP 8 GB",
         "riskyKit": true
       }
     },
     {
       "budgetCents": 400000,
-      "recommended": 24124,
       "build": {
         "totalCents": 381269,
         "requiredWatts": 390,
@@ -326,6 +512,7 @@
         "driverSupport": "legacy",
         "ramGb": 16,
         "storageGb": 240,
+        "kit": null,
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -382,7 +569,7 @@
           {
             "id": "gpu-vinik-rx580-8gb",
             "type": "gpu",
-            "name": "Vinik RX 580 8 GB",
+            "name": "Vinik RX 580 2048SP 8 GB",
             "pair": false,
             "priceId": "gpu-vinik-rx580-8gb-kabum",
             "priceCents": 132124,
@@ -436,13 +623,12 @@
       "tool": {
         "totalCents": 381437,
         "cpu": "Ryzen 5 5500F",
-        "gpu": "Vinik RX 580 8 GB",
+        "gpu": "Vinik RX 580 2048SP 8 GB",
         "riskyKit": true
       }
     },
     {
       "budgetCents": 600000,
-      "recommended": 42927,
       "build": {
         "totalCents": 578875,
         "requiredWatts": 364,
@@ -455,6 +641,7 @@
         "driverSupport": null,
         "ramGb": 16,
         "storageGb": 240,
+        "kit": null,
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -571,7 +758,6 @@
     },
     {
       "budgetCents": 800000,
-      "recommended": 95871,
       "build": {
         "totalCents": 704786,
         "requiredWatts": 338,
@@ -584,6 +770,7 @@
         "driverSupport": null,
         "ramGb": 16,
         "storageGb": 480,
+        "kit": null,
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -1255,7 +1442,7 @@
       {
         "id": "gpu-vinik-rx580-8gb",
         "type": "gpu",
-        "name": "Vinik RX 580 8 GB",
+        "name": "Vinik RX 580 2048SP 8 GB",
         "pair": false,
         "priceId": "gpu-vinik-rx580-8gb-kabum",
         "priceCents": 132124,
@@ -1272,12 +1459,78 @@
           "recommended_psu_watts": "500",
           "driver_support": "legacy"
         },
-        "tier": 4,
-        "basis": "Placa intermediária de 2017, com 185 W e 8 GB",
+        "tier": 3,
+        "basis": "Versão 2048SP da RX 580, de 2018, com 8 GB: menos unidades de processamento que a RX 580 completa (2.304), cerca de 18% menos poder de cálculo segundo a AnandTech: https://www.anandtech.com/show/13480",
         "pc": {
           "totalCents": 317642,
           "cpu": "Ryzen 3 3200G",
-          "gpu": "Vinik RX 580 8 GB",
+          "gpu": "Vinik RX 580 2048SP 8 GB",
+          "ram": "Kingston 8 GB DDR4 3200",
+          "ramGb": 8,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
+        }
+      }
+    ],
+    [
+      {
+        "id": "gpu-msi-rtx3050-ventus-2x-6gb-oc",
+        "type": "gpu",
+        "name": "RTX 3050 6 GB",
+        "pair": false,
+        "priceId": "gpu-msi-rtx3050-ventus-2x-6gb-oc-kabum",
+        "priceCents": 209999,
+        "pixPriceCents": 209999,
+        "store": "KaBuM!",
+        "sold_by": "store",
+        "seller": null,
+        "observedAt": "2026-12-30T16:07:54Z",
+        "specs": {
+          "interface": "PCIe 4.0 x8",
+          "memory_gb": "6",
+          "memory_type": "GDDR6",
+          "power_draw_watts": "70",
+          "recommended_psu_watts": "300",
+          "length_mm": "189"
+        },
+        "tier": 5,
+        "basis": "Geração RTX 30, com 70 W e 6 GB. Fica acima da RX 580 e abaixo da RTX 3050 de 8 GB nos testes da TechPowerUp: https://www.tomshardware.com/pc-components/gpus/nvidias-new-trimmed-down-entry-level-gaming-gpu-fails-to-outperform-rivals",
+        "pc": {
+          "totalCents": 426788,
+          "cpu": "Ryzen 3 3200G",
+          "gpu": "RTX 3050 6 GB",
+          "ram": "SGMAX 16 GB DDR4 2666",
+          "ramGb": 16,
+          "storage": "SSD Spectrum Warp 240 GB",
+          "storageGb": 240
+        }
+      },
+      {
+        "id": "gpu-vinik-rx580-8gb",
+        "type": "gpu",
+        "name": "Vinik RX 580 2048SP 8 GB",
+        "pair": false,
+        "priceId": "gpu-vinik-rx580-8gb-kabum",
+        "priceCents": 132124,
+        "pixPriceCents": 112305,
+        "store": "KaBuM!",
+        "sold_by": "partner",
+        "seller": "Net Alfa Computadores",
+        "observedAt": "2026-12-30T15:55:34Z",
+        "specs": {
+          "interface": "PCIe 3.0 x16",
+          "memory_gb": "8",
+          "memory_type": "GDDR5",
+          "power_draw_watts": "185",
+          "recommended_psu_watts": "500",
+          "driver_support": "legacy"
+        },
+        "tier": 3,
+        "basis": "Versão 2048SP da RX 580, de 2018, com 8 GB: menos unidades de processamento que a RX 580 completa (2.304), cerca de 18% menos poder de cálculo segundo a AnandTech: https://www.anandtech.com/show/13480",
+        "pc": {
+          "totalCents": 317642,
+          "cpu": "Ryzen 3 3200G",
+          "gpu": "Vinik RX 580 2048SP 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
           "ramGb": 8,
           "storage": "SSD Spectrum Warp 240 GB",
@@ -2016,7 +2269,7 @@
     {
       "id": "gpu-vinik-rx580-8gb",
       "type": "gpu",
-      "name": "Vinik RX 580 8 GB",
+      "name": "Vinik RX 580 2048SP 8 GB",
       "fullName": "Placa de Vídeo Vinik AMD Radeon RX 580, 8GB, GDDR5, 256 Bits, Dual Fan - GPUVK5808GB2F"
     },
     {
@@ -2030,6 +2283,12 @@
       "type": "gpu",
       "name": "RTX 5060 8 GB",
       "fullName": "Placa de Vídeo MSI NVIDIA GeForce RTX 5060 Ventus 2X OC, 8GB, GDDR7, DLSS, Ray Tracing - 912-V537-002"
+    },
+    {
+      "id": "gpu-msi-rtx3050-ventus-2x-6gb-oc",
+      "type": "gpu",
+      "name": "RTX 3050 6 GB",
+      "fullName": "Placa de Vídeo MSI GeForce RTX 3050 Ventus 2X OC, 6GB, GDDR6, 96-bit - 912-V812-060"
     },
     {
       "id": "cpu-intel-core-i3-12100",

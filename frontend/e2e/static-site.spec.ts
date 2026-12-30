@@ -5,7 +5,7 @@ import { GUIDE_INDEX, UNLISTED_PAGES, appPages, searchPages, type GuidesData } f
 import { collectPageErrors, realCatalog, realRecommend, sheet } from './helpers.ts'
 import { API_GATEWAY, SITE_ORIGIN, SLEEPY_SITE_ORIGIN, WAKE_MS } from './static-host.ts'
 
-const data = JSON.parse(readFileSync(join(import.meta.dirname, '../guides/guides.json'), 'utf8')) as GuidesData
+const data = JSON.parse(readFileSync(join(import.meta.dirname, '../test-data/guides.json'), 'utf8')) as GuidesData
 
 // O clique na loja é real até a porta da loja: nada além desta máquina resolve, então nenhum anúncio é visitado.
 test.use({ launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost'] } })

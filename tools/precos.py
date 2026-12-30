@@ -40,7 +40,7 @@ def queue(catalog, include_all):
     """Primeiro as ofertas dos PCs recomendados, porque sem elas o site fica sem resposta; depois, por vencimento."""
     guides = load(GUIDES)
     # Dois pentes usam a oferta de um: o id do guia termina em "-x2".
-    used = {part["priceId"].removesuffix("-x2") for budget in guides["budgets"] for part in budget["build"]["parts"]}
+    used = {part["priceId"].removesuffix("-x2") for budget in guides["budgets"] for part in [*budget["build"]["parts"], *filter(None, [budget["build"].get("kit")])]}
     names = {component["id"]: component["short_name"] for component in catalog["components"] if "pair_of" not in component}
     names.update({kit["id"]: f"Kit: {kit['name']}" for kit in catalog.get("kits", [])})
     rows = [(price, names[price["component_id"]], price["id"] in used) for price in catalog["prices"]]

@@ -245,7 +245,7 @@ fn both_parts_fixed_still_get_options_with_the_warning() {
         };
         let found = search_at(&catalog, &request, DEFAULT_MAX_COMBOS, at).unwrap();
         let picks = choose(&recommended(&found.candidates), Usage::Games);
-        assert!(picks.len() >= 2);
+        assert!(!picks.is_empty());
         for pick in picks {
             assert!(materialize(&catalog, pick.candidate, &request, at).gpu_outpaces_cpu);
         }

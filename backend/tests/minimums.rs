@@ -107,14 +107,29 @@ fn highlights_have_enough_storage_and_memory_in_every_budget() {
                         if usage == Usage::Games && gpu_level(pc) > 0 {
                             with_card += 1;
                             assert!(ssd(pc) >= 240, "{context}");
-                            // Placa atual engasga com 8 GB de RAM: só fica quem não alcança uma igual com 16 GB.
+                            // Placa que mal passa do vídeo integrado não acompanha processador que já tem vídeo.
+                            let has_video = pc
+                                .selection
+                                .cpu
+                                .specs
+                                .get("integrated_graphics")
+                                .is_some_and(|v| v == "yes");
+                            assert!(gpu_level(pc) > 1 || !has_video, "{context}");
+                            // E não toma o lugar de uma placa de verdade com a memória que ela pede.
+                            let real_card = options.iter().any(|c| {
+                                gpu_level(c) > 1
+                                    && !gpu_outpaces(c)
+                                    && (gpu_level(c) < 4 || gigabytes(c.selection.ram) >= 16)
+                            });
+                            assert!(gpu_level(pc) > 1 || !real_card, "{context}");
+                            // Da classe 4 em diante, a placa engasga com 8 GB de RAM: só fica quem não alcança uma igual com 16 GB.
                             let same_card_with_16 = options.iter().any(|c| {
                                 gpu_level(c) >= gpu_level(pc)
                                     && gigabytes(c.selection.ram) >= 16
                                     && !gpu_outpaces(c)
                             });
                             assert!(
-                                gpu_level(pc) < 7
+                                gpu_level(pc) < 4
                                     || gigabytes(pc.selection.ram) >= 16
                                     || !same_card_with_16,
                                 "{context}"
@@ -208,8 +223,8 @@ fn eight_gigabytes_of_ram_hold_back_a_current_card() {
         });
         score(&pc.unwrap().selection, Usage::Games).unwrap()
     };
-    // A RTX 4060 (9) vale 6 com 8 GB; a RX 580 (4) vale o mesmo com 8 ou 16.
+    // Com 8 GB, o que passa de 3 vale metade: a RTX 4060 (9) vale 6; a RX 580 2048SP (3) vale o mesmo com 8 ou 16.
     assert_eq!(points("gpu-pcyes-rtx4060-8gb", 8), 6 * 6 + 6 * 2 + 8);
     assert_eq!(points("gpu-pcyes-rtx4060-8gb", 16), 9 * 6 + 6 * 2 + 20);
-    assert_eq!(points(CARD, 8), 4 * 6 + 6 * 2 + 8);
+    assert_eq!(points(CARD, 8), 3 * 6 + 6 * 2 + 8);
 }

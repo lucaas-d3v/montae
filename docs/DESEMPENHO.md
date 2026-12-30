@@ -53,17 +53,21 @@ A nota da placa de vídeo compensava qualquer sacrifício: a R$ 6.000, o melhor 
   64 GB (https://www.microsoft.com/pt-br/windows/windows-11-specifications), e um jogo grande de hoje ocupa de 80 a 85 GB:
   Battlefield 6 recomenda 80 (https://ea.com/en/games/battlefield/battlefield-6/system-requirements) e Counter-Strike 2
   pede 85 (https://www.corsair.com/us/cf/explorer/gamer/gaming-pcs/counter-strike-2-system-requirements-and-recommended-specs/).
-- **16 GB de RAM para placa atual.** Com menos, a placa de vídeo conta só até o nível 6: as de nível 7 ou mais perdem a
-  vantagem, e o destaque vai para um PC com 16 GB. Battlefield 6 já pede 16 GB no mínimo, e um teste de janeiro de 2026
+- **16 GB de RAM para placa de nível 4 ou mais.** Com menos, a placa de vídeo conta por inteiro só até o nível 3, e o que
+  passa disso vale metade: a RTX 4060 (9) vale 6. O destaque vai para um PC com 16 GB. Battlefield 6 já pede 16 GB no mínimo, e um teste de janeiro de 2026
   concluiu que 8 GB, em geral, não bastam (https://www.techspot.com/review/3076-how-much-ram-2026/). Quando o orçamento dá
   para uma placa pelo menos tão boa com 16 GB, a de 8 GB nem entra nos destaques. Quando não dá, ela pode aparecer: ainda
   joga mais que uma placa de entrada com 16 GB.
+
+- **Sem RX 550 em Jogos** quando o processador já tem vídeo integrado, ou quando o orçamento dá para uma placa de nível 2 ou
+  mais com a memória que ela pede. Eram R$ 730 por uma placa de 2017 que quase não ganha do vídeo integrado. Ela continua
+  servindo para dar imagem a processador sem vídeo, como o Ryzen 5 5500.
 
 As páginas "X ou Y: qual comprar?" seguem as mesmas regras: o PC completo delas é o mais barato que cumpre os dois mínimos.
 
 O que ficou de fora, de propósito:
 
-- **RX 580 e RX 550 ainda saem com 8 GB.** Nas faixas de entrada, exigir 16 GB trocaria a placa por vídeo integrado, que é
+- **RX 580 2048SP (3) ainda sai com 8 GB.** Nas faixas de entrada, exigir 16 GB trocaria a placa por vídeo integrado, que é
   pior para jogar. O PC vem com aviso antes do total.
 - **480 GB não é obrigatório.** Com 240 GB cabem o sistema e um ou dois jogos grandes, e um segundo SSD é fácil de pôr
   depois. Exigir 480 GB custaria uma placa inteira em algumas faixas.
@@ -115,7 +119,8 @@ que mais muda o resultado.
 A resposta pode sugerir gastar um pouco mais (`next_upgrade`). A sugestão é a montagem que mais ganha pontos por real a
 mais que a melhor opção, desde que:
 
-- passe do orçamento em até 50%;
+- até R$ 3.000 de orçamento, custe no máximo 20% ou R$ 400 a mais, o que for menor; acima disso, até 25%. Eram 50%: a
+  R$ 1.500, o site pedia mais R$ 741, e isso para quem tem o dinheiro contado é cartão;
 - ganhe pelo menos 6 pontos, o de uma classe de placa de vídeo, e 5 pontos a cada R$ 1.000;
 - não piore processador, RAM, SSD nem placa de vídeo;
 - só falte caber no orçamento para ser recomendada.

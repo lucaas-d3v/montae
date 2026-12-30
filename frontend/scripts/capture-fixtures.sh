@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Recaptura as fixtures de src/test/fixtures/ a partir do backend Rust real, com o catálogo do repositório
-# e relógio fixo no `updated_at` do catálogo. `catalog.json` também é a fonte do HTML das páginas do app no build
-# (guides/plugin.ts): rode sempre que o catálogo mudar.
+# Recaptura as fixtures de src/test/fixtures/ a partir do backend Rust real, com o catálogo congelado de test-data/
+# e relógio fixo no `updated_at` dele. Rode quando o contrato da API mudar, ou depois de `capture-guides.sh --congelar`.
+# Preço novo no catálogo publicado não mexe aqui: os testes de tela não dependem dele.
 #
 #   bash scripts/capture-fixtures.sh
 set -euo pipefail
@@ -14,12 +14,12 @@ without_catalog=http://127.0.0.1:18091
 # As recomendações comuns, sem os kits de risco, que ganhariam em todos os orçamentos.
 without_risk=http://127.0.0.1:18093
 catalog="$(mktemp)"
-node scripts/catalog-without-risk.mjs "$catalog"
-reference_time="$(node -e "console.log(JSON.parse(require('fs').readFileSync('../data/catalog.json','utf8')).updated_at)")"
+node scripts/catalog-without-risk.mjs "$catalog" test-data/catalog.json
+reference_time="$(node -e "console.log(JSON.parse(require('fs').readFileSync('test-data/catalog.json','utf8')).updated_at)")"
 
 cargo build --release --features e2e-clock --quiet --manifest-path ../backend/Cargo.toml
 
-MONTADOR_PORT=18090 MONTADOR_REFERENCE_TIME="$reference_time" RUST_LOG=warn "$binary" &
+MONTADOR_PORT=18090 MONTADOR_CATALOG_PATH=test-data/catalog.json MONTADOR_REFERENCE_TIME="$reference_time" RUST_LOG=warn "$binary" &
 first=$!
 MONTADOR_PORT=18091 MONTADOR_CATALOG_PATH=/nonexistent/catalog.json MONTADOR_REFERENCE_TIME="$reference_time" RUST_LOG=warn "$binary" &
 second=$!

@@ -12,7 +12,7 @@ import { GUIDE_INDEX, HOME, UNLISTED_PAGES, appPages, searchPages, type GuidesDa
 const root = join(import.meta.dirname, '..')
 const read = <T>(path: string): T => JSON.parse(readFileSync(join(root, path), 'utf8')) as T
 const data = read<GuidesData>('guides/guides.json')
-const snapshot = read<CatalogResponse>('src/test/fixtures/catalog.json')
+const snapshot = read<CatalogResponse>('guides/catalog.json')
 const siteUrl = 'https://exemplo.test'
 
 const cache = join(root, 'node_modules/.cache')
@@ -111,7 +111,7 @@ describe('HTML do build', () => {
     }
   })
 
-  // Falhou? O catálogo mudou: rode `bash scripts/capture-fixtures.sh`.
+  // Falhou? O catálogo mudou: rode `bash scripts/capture-guides.sh`.
   it('os preços são os do catálogo deste repositório', () => {
     const { prices, components } = read<{ prices: { id: string; price_cents: number; observed_at: string }[]; components: { id: string }[] }>('../data/catalog.json')
     const shown = new Map([...snapshot.components, ...snapshot.kits].flatMap((owner) => owner.prices).map((price) => [price.id, price]))

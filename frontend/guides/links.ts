@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import { searchPages, type GuidesData } from './render.ts'
+import { GUIDES_FILE } from './source.ts'
 
 export function readGuides(): GuidesData {
-  return JSON.parse(readFileSync(join(import.meta.dirname, 'guides.json'), 'utf8')) as GuidesData
+  return JSON.parse(readFileSync(GUIDES_FILE, 'utf8')) as GuidesData
 }
 
 /** `virtual:montae-guias`: só o endereço, o nome e as peças de cada guia, para o app não carregar o guides.json inteiro. */

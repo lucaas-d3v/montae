@@ -151,7 +151,14 @@ fn the_next_upgrade_is_the_best_value_and_never_worse() {
             .partition(|c| c.recommendation_status == RecommendationStatus::Recommended);
         let best = choose(&recommended, Usage::Games).last().unwrap().candidate;
         // Com orçamento de sobra, as mesmas peças seriam recomendadas: é o universo da sugestão.
-        let roomy = MountRequest::new(budget + budget / 2);
+        // Até R$ 3.000, no máximo 20% ou R$ 400 a mais; acima, 25%.
+        let limit = budget
+            + if budget <= 300_000 {
+                (budget / 5).min(40_000)
+            } else {
+                budget / 4
+            };
+        let roomy = MountRequest::new(limit);
         let affordable = search_at(&catalog, &roomy, DEFAULT_MAX_COMBOS, at).unwrap();
         let rate = |candidate: &Candidate<'_>| {
             let gain = i64::from(score(&candidate.selection, Usage::Games)?)
@@ -171,6 +178,15 @@ fn the_next_upgrade_is_the_best_value_and_never_worse() {
             .iter()
             .filter(|c| c.recommendation_status == RecommendationStatus::Recommended)
             .filter(|c| c.total_cents.unwrap() > budget && keeps(c))
+            // Placa fraca com processador que já tem vídeo não é um passo à frente.
+            .filter(|c| {
+                gpu_level(c) != 2
+                    || c.selection
+                        .cpu
+                        .specs
+                        .get("integrated_graphics")
+                        .is_none_or(|value| value != "yes")
+            })
             .filter_map(rate)
             .filter(|rate| *rate >= 5.0 / 100_000.0)
             .fold(None, |top: Option<f64>, rate| {
@@ -182,6 +198,7 @@ fn the_next_upgrade_is_the_best_value_and_never_worse() {
         let Some(upgrade) = upgrade else { continue };
         suggested += 1;
         let chosen = upgrade.candidate;
+        assert!(chosen.total_cents.unwrap() <= limit, "{budget}");
         assert!(keeps(chosen), "{budget}: {}", chosen.id);
         assert!(
             (rate(chosen).unwrap() - expected.unwrap()).abs() < 1e-12,
@@ -415,8 +432,26 @@ fn every_option_is_useful_and_the_cheapest_pc_is_never_hidden() {
                     let starved = |c: &Candidate<'_>| {
                         usage == Usage::Games
                             && little_ram(c)
-                            && level(c) > Some(6)
+                            && level(c) > Some(3)
                             && level(c) <= with_16
+                    };
+                    // Nem a placa fraca que a pessoa não precisa comprar.
+                    let real_card = fits.iter().any(|c| {
+                        !outpaced(c)
+                            && level(c) > Some(1)
+                            && (level(c) <= Some(3) || !little_ram(c))
+                    });
+                    let has_video = |c: &Candidate<'_>| {
+                        c.selection
+                            .cpu
+                            .specs
+                            .get("integrated_graphics")
+                            .is_some_and(|value| value == "yes")
+                    };
+                    let weak = |c: &Candidate<'_>| {
+                        usage == Usage::Games
+                            && level(c).is_some_and(|level| level <= 1)
+                            && (real_card || has_video(c))
                     };
                     let first_roomy = fits.iter().position(|c| ssd(c) >= 240 && !outpaced(c));
                     let too_small = |index: usize, c: &Candidate<'_>| {
@@ -426,7 +461,7 @@ fn every_option_is_useful_and_the_cheapest_pc_is_never_hidden() {
                     let mut others = fits
                         .iter()
                         .enumerate()
-                        .filter(|(index, c)| !too_small(*index, c) && !starved(c))
+                        .filter(|(index, c)| !too_small(*index, c) && !starved(c) && !weak(c))
                         .map(|(_, c)| c)
                         .filter(|c| !outpaced(c) && saves(c) && points(c) < points(best))
                         .filter(|c| useful(c));

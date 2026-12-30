@@ -58,7 +58,7 @@ jobs:
       # Os dois programas só usam o que já vem no Node, então não precisa instalar dependência.
       - name: Recapturar o que depende do catálogo
         working-directory: frontend
-        run: bash scripts/capture-fixtures.sh && bash scripts/capture-guides.sh
+        run: bash scripts/capture-guides.sh
       - name: O que muda nos PCs recomendados
         id: guias
         run: |

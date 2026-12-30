@@ -30,6 +30,21 @@ export interface GuidePart {
   observedAt: string
 }
 
+/** Peças vendidas juntas num anúncio só: o preço e o link são do kit. */
+export interface GuideKit {
+  name: string
+  risks: string[]
+  summary: string | null
+  parts: { id: string; type: string; name: string }[]
+  priceId: string
+  priceCents: number
+  pixPriceCents: number | null
+  store: string
+  sold_by: 'store' | 'partner' | null
+  seller: string | null
+  observedAt: string
+}
+
 export interface GuideBuild {
   totalCents: number
   requiredWatts: number
@@ -47,8 +62,15 @@ export interface GuideBuild {
   driverSupport: string | null
   ramGb: number
   storageGb: number
+  kit: GuideKit | null
+  /** As peças compradas separadas, fora as do kit. */
   parts: GuidePart[]
 }
+
+/** Tudo o que se compra: o kit, se houver, e cada peça avulsa. */
+export const purchasesOf = ({ kit, parts }: GuideBuild) => [...(kit ? [kit] : []), ...parts]
+/** Todas as peças do PC, venham ou não de um kit. */
+export const componentsOf = ({ kit, parts }: GuideBuild) => [...(kit?.parts ?? []), ...parts]
 
 /** O melhor PC da ferramenta para o mesmo valor, no modo Econômico, quando não é o do guia. */
 export interface ToolBuild {
@@ -132,7 +154,7 @@ export interface GuidesData {
   parts: PartPage[]
   comparisons: [ComparedPart, ComparedPart][]
   cpus: CpuGuide[]
-  budgets: { budgetCents: number; recommended: number; build: GuideBuild; tool: ToolBuild | null }[]
+  budgets: { budgetCents: number; build: GuideBuild; tool: ToolBuild | null }[]
 }
 
 export interface GuideOptions {
@@ -253,7 +275,7 @@ export function dateBR(iso: string): string {
 
 /** Primeira e última visita às lojas entre os preços da montagem, em ISO. */
 function observations(build: GuideBuild): [first: string, last: string] {
-  const dates = build.parts.map((part) => part.observedAt).sort((left, right) => Date.parse(left) - Date.parse(right))
+  const dates = purchasesOf(build).map((part) => part.observedAt).sort((left, right) => Date.parse(left) - Date.parse(right))
   return [dates[0]!, dates[dates.length - 1]!]
 }
 
@@ -264,7 +286,7 @@ export function seenText(build: GuideBuild, show: (iso: string) => string = date
 }
 
 function hasCard(build: GuideBuild): boolean {
-  return build.parts.some((part) => part.type === 'gpu')
+  return componentsOf(build).some((part) => part.type === 'gpu')
 }
 
 /** "Ryzen 5 5500 e RTX 4060 8 GB" ou "Ryzen 3 3200G com vídeo integrado". */
@@ -273,7 +295,7 @@ function mainNames(cpu: string, gpu: string | null): string {
 }
 
 function mainParts(build: GuideBuild): string {
-  const named = (type: string) => build.parts.find((part) => part.type === type)?.name ?? null
+  const named = (type: string) => componentsOf(build).find((part) => part.type === type)?.name ?? null
   return mainNames(named('cpu') ?? '', named('gpu'))
 }
 
@@ -307,7 +329,11 @@ function priceCell({ name, store, priceId, priceCents }: { name: string; store: 
 
 /** Busca da peça nas lojas afiliadas: o destaque é delas, e o preço ao lado continua sendo o da loja citada. */
 export function shopButtons(type: ComponentType, name: string): string {
-  const buttons = searchStores().map((store) => `<a href="${escapeHtml(store.href(queryFor(type, name), 'guia'))}" target="_blank" rel="sponsored noopener">Buscar na ${store.name}<span class="sr-only">: ${escapeHtml(name)} (abre em nova aba)</span></a>`)
+  return searchButtons(queryFor(type, name), name)
+}
+
+function searchButtons(query: string, name: string): string {
+  const buttons = searchStores().map((store) => `<a href="${escapeHtml(store.href(query, 'guia'))}" target="_blank" rel="sponsored noopener">Buscar na ${store.name}<span class="sr-only">: ${escapeHtml(name)} (abre em nova aba)</span></a>`)
   return `<span class="shops">${buttons.join('')}</span>`
 }
 
@@ -383,8 +409,8 @@ export function searchPages(data: GuidesData): SearchPage[] {
     title: page.title,
     heading: page.title,
     description: page.description,
-    updatedAt: newest(page.build.parts.map((part) => part.observedAt)),
-    parts: page.build.parts.map((part) => part.id),
+    updatedAt: newest(purchasesOf(page.build).map((part) => part.observedAt)),
+    parts: componentsOf(page.build).map((part) => part.id),
     body: (apiBase) => `
       <p>${escapeHtml(page.intro)}</p>${buildSection(page, apiBase)}`,
   }))
@@ -392,16 +418,15 @@ export function searchPages(data: GuidesData): SearchPage[] {
 }
 
 export function guidePages(data: GuidesData): GuidePage[] {
-  return data.budgets.map(({ budgetCents, recommended, build, tool }) => {
+  return data.budgets.map(({ budgetCents, build, tool }) => {
     const budget = reais(budgetCents)
-    const found = `${recommended.toLocaleString('pt-BR')} ${recommended === 1 ? 'montagem que cabe' : 'montagens que cabem'}`
+    const risk = (build.kit?.risks.length ?? 0) > 0
     return {
       slug: `pc-ate-${budgetCents / 100}-reais`,
       label: `PC até ${budget}`,
       title: `PC até ${budget}: ${mainParts(build)}`,
-      description: `${mainParts(build)}, ${build.ramGb} GB de RAM e SSD de ${build.storageGb} GB por ${formatBRL(build.totalCents)}. ${seenSince(build.parts.map((part) => part.observedAt))} Com o link de cada loja.`,
-      // A página é estática: a data deixa claro a quando a contagem se refere.
-      intro: `Com preços ${seenText(build)}, encontramos ${found} até ${budget}. Esta é a melhor pela nossa nota, com todas as peças em estoque quando vimos.`,
+      description: `${mainParts(build)}, ${build.ramGb} GB de RAM e SSD de ${build.storageGb} GB por ${formatBRL(build.totalCents)}. ${seenSince(purchasesOf(build).map((part) => part.observedAt))} ${risk ? 'Tem risco: veja antes de comprar.' : 'Com o link de cada loja.'}`,
+      intro: `Com preços ${seenText(build)}, este é o melhor PC até ${budget} que encontramos, pela nossa nota. Todas as peças estavam em estoque quando vimos.${risk ? ' Nesse valor, só cabe um kit que sai barato porque tem risco. Leia antes de comprar.' : ''}`,
       build,
       tool,
       budgetCents,
@@ -420,6 +445,37 @@ function partItem(part: GuidePart, apiBase: string): string {
           </li>`
 }
 
+/** O kit ocupa uma linha com preço, e as outras peças dele dizem que vêm junto. */
+function kitItems(kit: GuideKit, apiBase: string): string {
+  const [lead, ...rest] = kit.parts
+  if (!lead) throw new Error('kit sem peças')
+  const link = ({ id, name }: { id: string; name: string }) => `<a href="/catalogo/${encodeURIComponent(id)}">${escapeHtml(name)}</a>`
+  const type = (part: { type: string }) => `<span class="type">${escapeHtml(TYPE_LABELS[part.type] ?? part.type)}</span>`
+  const query = `Kit ${kit.parts.filter((part) => part.type !== 'cooler').map((part) => part.name).join(' ')}`
+  return `
+          <li>
+            ${type(lead)}
+            <span class="name">${link(lead)}<span class="note">Kit num anúncio só: ${escapeHtml(kit.name)}</span></span>
+            ${priceCell(kit, apiBase)}
+            ${searchButtons(query, kit.name)}
+          </li>${rest.map((part) => `
+          <li>
+            ${type(part)}
+            <span class="name">${link(part)}</span>
+            <span class="price">Vem no kit</span>
+          </li>`).join('')}`
+}
+
+/** O risco vem antes da lista: quem chega do Google lê primeiro o que pode dar errado. */
+function riskBox(kit: GuideKit | null): string {
+  if (!kit || kit.risks.length === 0) return ''
+  return `
+        <div class="notice">
+          <h3>Tem risco${kit.summary ? `: ${escapeHtml(kit.summary)}` : ''}</h3>
+          <ul>${kit.risks.map((risk) => `<li>${escapeHtml(risk)}</li>`).join('')}</ul>
+        </div>`
+}
+
 function boxedCoolerItem(name: string): string {
   return `
           <li>
@@ -431,26 +487,26 @@ function boxedCoolerItem(name: string): string {
 
 function buildSection(page: GuidePage, apiBase: string): string {
   const { build, budgetCents } = page
-  const named = (type: string) => build.parts.find((part) => part.type === type)?.name ?? ''
+  const named = (type: string) => componentsOf(build).find((part) => part.type === type)?.name ?? ''
   const notices = [biosNotice({ min_bios: build.minBios, bios_unlisted: build.biosUnlisted }), pairNotice(build.parts.some((part) => part.pair)), lengthNotice(build.gpuLengthUnverified, named('gpu'), named('case')), driverNotice(build.driverSupport ?? undefined, named('gpu')), storageNotice(build.storageGb), ramNotice(build.ramGb, hasCard(build))].filter((notice) => notice !== null)
-  const pix = build.parts.reduce((sum, part) => sum + (part.pixPriceCents ?? part.priceCents), 0)
+  const pix = purchasesOf(build).reduce((sum, part) => sum + (part.pixPriceCents ?? part.priceCents), 0)
   return `
       <section class="sheet" aria-label="A montagem">
-        <h2>${escapeHtml(mainParts(build))}</h2>
+        <h2>${escapeHtml(mainParts(build))}</h2>${riskBox(build.kit)}
         <p class="buttons-note">${escapeHtml(buttonsNote(searchStores()))}</p>
-        <ul class="parts">${build.parts.map((part) => partItem(part, apiBase)).join('')}${build.boxedCooler ? boxedCoolerItem(build.boxedCooler) : ''}
+        <ul class="parts">${build.kit ? kitItems(build.kit, apiBase) : ''}${build.parts.map((part) => partItem(part, apiBase)).join('')}${build.boxedCooler ? boxedCoolerItem(build.boxedCooler) : ''}
         </ul>${notices.map((notice) => `
         <p class="notice">${escapeHtml(notice)}</p>`).join('')}
         <p class="total"><span>Total</span> <strong>${formatBRL(build.totalCents)}</strong></p>${pix < build.totalCents ? `
         <p class="pix"><span>Pagando no PIX</span> <span>${formatBRL(pix)}</span></p>` : ''}
         <p class="date">Preços ${seenText(build, (iso) => `<time datetime="${iso}">${dateBR(iso)}</time>`)}. Podem ter mudado, sujeitos à disponibilidade de estoque.</p>
-        <p><a class="cta" href="${escapeHtml(listPath(build.parts.map((part) => part.id), [], budgetCents))}">Ver esta lista com os preços de agora</a></p>
+        <p><a class="cta" href="${escapeHtml(listPath(componentsOf(build).map((part) => part.id), [], budgetCents))}">Ver esta lista com os preços de agora</a></p>
         <p>${toolText(page)}</p>
       </section>
       <h2>Por que esta</h2>
-      <p>Conferimos o soquete (o encaixe do processador na placa), a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga${build.gpuRecommendedPsuWatts !== null ? `, e o fabricante da placa de vídeo pede ${build.gpuRecommendedPsuWatts} W` : ''}. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral, sem pagar caro por pouco ganho. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da fonte a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>
+      <p>${(build.kit?.risks.length ?? 0) > 0 ? 'As fichas não confirmam o que está no aviso de risco. O resto a gente conferiu. ' : ''}Conferimos o soquete (o encaixe do processador na placa), a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga${build.gpuRecommendedPsuWatts !== null ? `, e o fabricante da placa de vídeo pede ${build.gpuRecommendedPsuWatts} W` : ''}. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral, sem pagar caro por pouco ganho. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da fonte a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>
       <h2>O que não entra nesta conta</h2>
-      <ul>${notIncluded({ storageGb: build.storageGb, purchases: build.parts }).map((extra) => `
+      <ul>${notIncluded({ storageGb: build.storageGb, purchases: purchasesOf(build) }).map((extra) => `
         <li><strong>${escapeHtml(extra.label)}:</strong> ${escapeHtml(extra.text)}</li>`).join('')}
       </ul>
       <p><a href="${ACCESSORIES_PAGE}">Veja o que olhar no monitor, no teclado e no Wi-Fi</a></p>`

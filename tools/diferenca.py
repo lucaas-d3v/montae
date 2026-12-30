@@ -31,7 +31,7 @@ def main(argv):
         if not old:
             lines.append(f"{label}: agora tem PC, por {brl(new['totalCents'])}.")
             continue
-        old_ids, new_ids = ({part["name"] for part in build["parts"]} for build in (old, new))
+        old_ids, new_ids = ({part["name"] for part in [*build["parts"], *filter(None, [build.get("kit")])]} for build in (old, new))
         swap = f" Saiu: {', '.join(sorted(old_ids - new_ids))}. Entrou: {', '.join(sorted(new_ids - old_ids))}." if old_ids != new_ids else ""
         if old["totalCents"] == new["totalCents"] and not swap:
             continue

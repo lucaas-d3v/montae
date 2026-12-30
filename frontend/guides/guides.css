@@ -37,6 +37,9 @@ main > ul li { margin-block: var(--space-2); }
 .shops a:hover { background: var(--ink); color: var(--paper); }
 .sheet .buttons-note { margin: var(--space-2) 0 0; color: var(--ink-soft); font-size: var(--text-xs); }
 .store:hover, .name a:hover { color: var(--ink); }
+.sheet .notice h3 { margin: 0; font-size: var(--text-base); }
+.sheet .notice ul { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-2) 0 0; padding-left: var(--space-4); }
+.sheet h2 + .notice { margin-top: var(--space-4); }
 .sheet .notice { max-width: 70ch; margin: 0 0 var(--space-5); padding: var(--space-3) var(--space-4); border: 1px solid var(--ink-warning); font-size: var(--text-sm); }
 .total, .sheet .pix { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); max-width: none; margin: 0; color: var(--ink); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
 .total strong { font-size: var(--text-total); font-stretch: var(--width-display); font-weight: var(--weight-black); line-height: var(--leading-display); overflow-wrap: anywhere; }

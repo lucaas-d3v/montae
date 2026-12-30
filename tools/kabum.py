@@ -10,7 +10,8 @@
 O robots.txt da KaBuM! libera as páginas de produto. O programa se identifica, lê uma página por vez e para na primeira recusa:
 se a loja bloquear, não insista nem contorne. A Terabyte bloqueia robôs, e o preço da Amazon é proibido: os dois ficam de fora.
 
-Produto trocado, preço que mudou mais de 30% e página sem os dados não entram no lote: aparecem no fim, para uma pessoa olhar.
+Preço que subiu mais de 30% é lido de novo no fim: se a página repetir o valor, entra no lote, porque anunciar o preço velho e
+mais baixo seria pior. Queda de mais de 30%, produto trocado e página sem os dados não entram: aparecem no fim, para uma pessoa olhar.
 """
 
 import argparse
@@ -31,6 +32,8 @@ AGENT = "MontaeConferePreco/1.0 (+https://montae-site.onrender.com/contato)"
 READY = Path(__file__).resolve().parent.parent / "data" / "pc-pronto.json"
 HOST = "https://www.kabum.com.br/produto/"
 PAUSE_SECONDS = 3
+# Acima disso, a alta parece vírgula fora do lugar ou outro produto: vai para uma pessoa.
+MAX_RISE = 2.5
 
 
 class Refused(Exception):
@@ -70,6 +73,14 @@ def read_product(html):
         raise ValueError("a página não trouxe os dados do produto") from error
 
 
+class BigChange(ValueError):
+    """Mudou mais que BIG_CHANGE; `rise` diz que nenhum dos dois preços caiu tanto e que a alta não parece vírgula fora do lugar."""
+
+    def __init__(self, message, rise):
+        super().__init__(message)
+        self.rise = rise
+
+
 def address(url):
     match = re.fullmatch(re.escape(HOST) + r"(\d+)/([^/?#]+)", url)
     if not match:
@@ -91,9 +102,11 @@ def entry(price, product, seen, accepted=False):
     if new <= 0 or not 0 < pix <= new:
         raise ValueError(f"valores estranhos: normal {brl(new)}, PIX {brl(pix)}")
     old, old_pix = price["price_cents"], price.get("pix_price_cents")
-    if any(abs(after - before) > before * BIG_CHANGE for before, after in [(old, new)] + ([(old_pix, pix)] if old_pix else [])):
+    pairs = [(old, new)] + ([(old_pix, pix)] if old_pix else [])
+    if any(abs(after - before) > before * BIG_CHANGE for before, after in pairs):
         if not accepted:
-            raise ValueError(f"mudou mais de {BIG_CHANGE:.0%}: era {brl(old)}, agora {brl(new)} e PIX {brl(pix)}")
+            raise BigChange(f"mudou mais de {BIG_CHANGE:.0%}: era {brl(old)}, agora {brl(new)} e PIX {brl(pix)}",
+                            rise=all(before * (1 - BIG_CHANGE) <= after <= before * MAX_RISE for before, after in pairs))
         record["mudou_muito"] = True
     record.update(preco=f"{new / 100:.2f}".replace(".", ","), pix=f"{pix / 100:.2f}".replace(".", ","))
     # Quando a própria loja vende, a página põe o nome dela como vendedor.
@@ -139,7 +152,7 @@ def main(argv=None):
     parser.add_argument("--prontos", action="store_true", help="atualiza também data/pc-pronto.json")
     args = parser.parse_args(argv)
     rows = [(price, name) for price, name, _ in queue(load(ofertas.CATALOG), args.todas) if price["url"].startswith(HOST)]
-    batch, review, refused = [], [], False
+    batch, review, again, refused = [], [], [], False
     for index, (price, name) in enumerate(rows):
         try:
             address(price["url"])
@@ -151,9 +164,24 @@ def main(argv=None):
             refused = True
             review.append(f"A loja recusou a leitura ({error}). Parei em {name}, com {len(rows) - index} por ler.")
             break
+        except BigChange as error:
+            if error.rise:
+                again.append((price, name, product, error))
+            else:
+                review.append(f"{name} ({price['id']}): {error}\n    {price['url']}")
         except (ValueError, OSError) as error:
             review.append(f"{name} ({price['id']}): {error}\n    {price['url']}")
     else:
+        for price, name, first, reason in again:
+            time.sleep(PAUSE_SECONDS)
+            try:
+                second = read_product(fetch(price["url"]))
+                if second != first:
+                    raise ValueError(f"{reason}; a segunda leitura não repetiu o valor")
+                batch.append(entry(price, second, now(), accepted=True))
+                print(f"Alta grande lida duas vezes: {name}, {reason}.")
+            except (Refused, ValueError, OSError) as error:
+                review.append(f"{name} ({price['id']}): {error}\n    {price['url']}")
         if args.prontos:
             review += update_ready(READY)
     args.lote.write_text(json.dumps(batch, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

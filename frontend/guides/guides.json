@@ -2,7 +2,7 @@
   "budgets": [
     {
       "budgetCents": 200000,
-      "recommended": 99,
+      "recommended": 143,
       "build": {
         "totalCents": 180211,
         "requiredWatts": 150,
@@ -27,7 +27,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:27Z"
+            "observedAt": "2026-12-30T15:52:29Z"
           },
           {
             "id": "mb-pcyes-b450-pcyb450-rz564",
@@ -53,7 +53,7 @@
             "store": "KaBuM!",
             "sold_by": "partner",
             "seller": "Cavuca",
-            "observedAt": "2026-12-24T05:26:40Z"
+            "observedAt": "2026-12-30T15:52:42Z"
           },
           {
             "id": "ssd-spectrum-warp-240g",
@@ -66,7 +66,7 @@
             "store": "KaBuM!",
             "sold_by": "partner",
             "seller": "TERABYTE",
-            "observedAt": "2026-12-24T05:26:20Z"
+            "observedAt": "2026-12-30T15:52:22Z"
           },
           {
             "id": "case-squad-vault-sgno100",
@@ -79,7 +79,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:33Z"
+            "observedAt": "2026-12-30T15:52:35Z"
           },
           {
             "id": "psu-squad-anchor-sfn400",
@@ -92,20 +92,20 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:30Z"
+            "observedAt": "2026-12-30T15:52:32Z"
           }
         ]
       },
       "tool": {
-        "totalCents": 197032,
+        "totalCents": 191585,
         "cpu": "Core i5-3470",
-        "gpu": "Vinik RX 580 8 GB",
+        "gpu": "PCYES RX 550 4 GB",
         "riskyKit": true
       }
     },
     {
       "budgetCents": 250000,
-      "recommended": 971,
+      "recommended": 1677,
       "build": {
         "totalCents": 243877,
         "requiredWatts": 150,
@@ -130,7 +130,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:27Z"
+            "observedAt": "2026-12-30T15:52:29Z"
           },
           {
             "id": "mb-pcyes-b450-pcyb450-rz564",
@@ -156,7 +156,7 @@
             "store": "KaBuM!",
             "sold_by": "partner",
             "seller": "SGMAX TECNOLOGIA E COMERCIO",
-            "observedAt": "2026-12-24T05:26:46Z"
+            "observedAt": "2026-12-30T15:52:49Z"
           },
           {
             "id": "ssd-hawking-hkpsa-480",
@@ -182,7 +182,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:33Z"
+            "observedAt": "2026-12-30T15:52:35Z"
           },
           {
             "id": "psu-squad-anchor-sfn400",
@@ -195,12 +195,12 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:30Z"
+            "observedAt": "2026-12-30T15:52:32Z"
           }
         ]
       },
       "tool": {
-        "totalCents": 224120,
+        "totalCents": 228838,
         "cpu": "Core i5-3470",
         "gpu": "Vinik RX 580 8 GB",
         "riskyKit": true
@@ -208,86 +208,71 @@
     },
     {
       "budgetCents": 300000,
-      "recommended": 3334,
+      "recommended": 5480,
       "build": {
-        "totalCents": 285836,
-        "requiredWatts": 390,
-        "gpuRecommendedPsuWatts": 500,
-        "psuWatts": 600,
-        "boxedCooler": "AMD Wraith Stealth",
-        "gpuLengthUnverified": {
-          "max_length_mm": 250
-        },
+        "totalCents": 278475,
+        "requiredWatts": 143,
+        "gpuRecommendedPsuWatts": null,
+        "psuWatts": 400,
+        "boxedCooler": "Intel Laminar RM1",
+        "gpuLengthUnverified": null,
         "minBios": null,
-        "biosUnlisted": true,
-        "driverSupport": "legacy",
-        "ramGb": 8,
-        "storageGb": 240,
+        "biosUnlisted": false,
+        "driverSupport": null,
+        "ramGb": 16,
+        "storageGb": 480,
         "parts": [
           {
-            "id": "cpu-amd-ryzen-3-3200g",
+            "id": "cpu-intel-core-i3-12100",
             "type": "cpu",
-            "name": "Ryzen 3 3200G",
+            "name": "Core i3-12100",
             "pair": false,
-            "priceId": "cpu-amd-ryzen-3-3200g-kabum",
-            "priceCents": 46315,
-            "pixPriceCents": 43999,
+            "priceId": "cpu-intel-core-i3-12100-kabum",
+            "priceCents": 76469,
+            "pixPriceCents": 64999,
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:27Z"
+            "observedAt": "2026-12-30T15:54:30Z"
           },
           {
-            "id": "mb-pcyes-b450-pcyb450-rz564",
+            "id": "mb-husky-nexus-h610",
             "type": "motherboard",
-            "name": "PCYes B450",
+            "name": "Husky Nexus H610",
             "pair": false,
-            "priceId": "mb-pcyes-b450-pcyb450-rz564-terabyte",
-            "priceCents": 39999,
-            "pixPriceCents": 33999,
+            "priceId": "mb-husky-nexus-h610-kabum",
+            "priceCents": 44443,
+            "pixPriceCents": 39999,
+            "store": "KaBuM!",
+            "sold_by": "store",
+            "seller": null,
+            "observedAt": "2026-12-30T15:54:20Z"
+          },
+          {
+            "id": "ram-sgmax-sgm16gl2666cl21d",
+            "type": "ram",
+            "name": "SGMAX 16 GB DDR4 2666",
+            "pair": false,
+            "priceId": "ram-sgmax-sgm16gl2666cl21d-kabum",
+            "priceCents": 81978,
+            "pixPriceCents": 69681,
+            "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "SGMAX TECNOLOGIA E COMERCIO",
+            "observedAt": "2026-12-30T15:52:49Z"
+          },
+          {
+            "id": "ssd-hawking-hkpsa-480",
+            "type": "storage",
+            "name": "SSD Hawking 480 GB",
+            "pair": false,
+            "priceId": "ssd-hawking-hkpsa-480-terabyte",
+            "priceCents": 50587,
+            "pixPriceCents": 42999,
             "store": "Terabyte",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-22T21:04:00Z"
-          },
-          {
-            "id": "ram-kingston-kvr32n22s8-8",
-            "type": "ram",
-            "name": "Kingston 8 GB DDR4 3200",
-            "pair": false,
-            "priceId": "ram-kingston-kvr32n22s8-8-kabum-cavuca",
-            "priceCents": 45400,
-            "pixPriceCents": 45400,
-            "store": "KaBuM!",
-            "sold_by": "partner",
-            "seller": "Cavuca",
-            "observedAt": "2026-12-24T05:26:40Z"
-          },
-          {
-            "id": "ssd-spectrum-warp-240g",
-            "type": "storage",
-            "name": "SSD Spectrum Warp 240 GB",
-            "pair": false,
-            "priceId": "ssd-spectrum-warp-240g-kabum",
-            "priceCents": 23499,
-            "pixPriceCents": 23499,
-            "store": "KaBuM!",
-            "sold_by": "partner",
-            "seller": "TERABYTE",
-            "observedAt": "2026-12-24T05:26:20Z"
-          },
-          {
-            "id": "gpu-vinik-rx580-8gb",
-            "type": "gpu",
-            "name": "Vinik RX 580 8 GB",
-            "pair": false,
-            "priceId": "gpu-vinik-rx580-8gb-kabum",
-            "priceCents": 99999,
-            "pixPriceCents": 99999,
-            "store": "KaBuM!",
-            "sold_by": "partner",
-            "seller": "UP DISTRIBUIDORA",
-            "observedAt": "2026-12-24T05:26:23Z"
+            "observedAt": "2026-12-22T19:20:00Z"
           },
           {
             "id": "case-squad-vault-sgno100",
@@ -300,38 +285,38 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:33Z"
+            "observedAt": "2026-12-30T15:52:35Z"
           },
           {
-            "id": "psu-gamemax-gs600",
+            "id": "psu-squad-anchor-sfn400",
             "type": "psu",
-            "name": "Gamemax GS600 600 W",
+            "name": "Squad Anchor 400 W",
             "pair": false,
-            "priceId": "psu-gamemax-gs600-kabum",
-            "priceCents": 23403,
-            "pixPriceCents": 21999,
+            "priceId": "psu-squad-anchor-sfn400-kabum",
+            "priceCents": 17777,
+            "pixPriceCents": 15999,
             "store": "KaBuM!",
-            "sold_by": "partner",
-            "seller": "NegociuN",
-            "observedAt": "2026-12-24T05:26:43Z"
+            "sold_by": "store",
+            "seller": null,
+            "observedAt": "2026-12-30T15:52:32Z"
           }
         ]
       },
       "tool": {
-        "totalCents": 285965,
-        "cpu": "Ryzen 5 5500F",
+        "totalCents": 255926,
+        "cpu": "Core i5-3470",
         "gpu": "Vinik RX 580 8 GB",
         "riskyKit": true
       }
     },
     {
       "budgetCents": 400000,
-      "recommended": 15063,
+      "recommended": 24124,
       "build": {
-        "totalCents": 376551,
+        "totalCents": 381269,
         "requiredWatts": 390,
         "gpuRecommendedPsuWatts": 500,
-        "psuWatts": 600,
+        "psuWatts": 500,
         "boxedCooler": null,
         "gpuLengthUnverified": {
           "max_length_mm": 250
@@ -340,7 +325,7 @@
         "biosUnlisted": true,
         "driverSupport": "legacy",
         "ramGb": 16,
-        "storageGb": 480,
+        "storageGb": 240,
         "parts": [
           {
             "id": "cpu-amd-ryzen-5-5500",
@@ -353,7 +338,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:36Z"
+            "observedAt": "2026-12-30T15:52:39Z"
           },
           {
             "id": "mb-pcyes-b450-pcyb450-rz564",
@@ -379,20 +364,20 @@
             "store": "KaBuM!",
             "sold_by": "partner",
             "seller": "SGMAX TECNOLOGIA E COMERCIO",
-            "observedAt": "2026-12-24T05:26:46Z"
+            "observedAt": "2026-12-30T15:52:49Z"
           },
           {
-            "id": "ssd-hawking-hkpsa-480",
+            "id": "ssd-spectrum-warp-240g",
             "type": "storage",
-            "name": "SSD Hawking 480 GB",
+            "name": "SSD Spectrum Warp 240 GB",
             "pair": false,
-            "priceId": "ssd-hawking-hkpsa-480-terabyte",
-            "priceCents": 50587,
-            "pixPriceCents": 42999,
-            "store": "Terabyte",
-            "sold_by": "store",
-            "seller": null,
-            "observedAt": "2026-12-22T19:20:00Z"
+            "priceId": "ssd-spectrum-warp-240g-kabum",
+            "priceCents": 23499,
+            "pixPriceCents": 23499,
+            "store": "KaBuM!",
+            "sold_by": "partner",
+            "seller": "TERABYTE",
+            "observedAt": "2026-12-30T15:52:22Z"
           },
           {
             "id": "gpu-vinik-rx580-8gb",
@@ -400,12 +385,12 @@
             "name": "Vinik RX 580 8 GB",
             "pair": false,
             "priceId": "gpu-vinik-rx580-8gb-kabum",
-            "priceCents": 99999,
-            "pixPriceCents": 99999,
+            "priceCents": 132124,
+            "pixPriceCents": 112305,
             "store": "KaBuM!",
             "sold_by": "partner",
-            "seller": "UP DISTRIBUIDORA",
-            "observedAt": "2026-12-24T05:26:23Z"
+            "seller": "Net Alfa Computadores",
+            "observedAt": "2026-12-30T15:55:34Z"
           },
           {
             "id": "cooler-brazilpc-cl-823",
@@ -418,7 +403,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:17Z"
+            "observedAt": "2026-12-30T15:52:18Z"
           },
           {
             "id": "case-squad-vault-sgno100",
@@ -431,25 +416,25 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:33Z"
+            "observedAt": "2026-12-30T15:52:35Z"
           },
           {
-            "id": "psu-gamemax-gs600",
+            "id": "psu-duex-dx-500fse-plus",
             "type": "psu",
-            "name": "Gamemax GS600 600 W",
+            "name": "Duex 500 W 80 Plus Bronze",
             "pair": false,
-            "priceId": "psu-gamemax-gs600-kabum",
-            "priceCents": 23403,
-            "pixPriceCents": 21999,
+            "priceId": "psu-duex-dx-500fse-plus-kabum",
+            "priceCents": 23084,
+            "pixPriceCents": 23084,
             "store": "KaBuM!",
             "sold_by": "partner",
-            "seller": "NegociuN",
-            "observedAt": "2026-12-24T05:26:43Z"
+            "seller": "BFTECH",
+            "observedAt": "2026-12-30T15:53:19Z"
           }
         ]
       },
       "tool": {
-        "totalCents": 349631,
+        "totalCents": 381437,
         "cpu": "Ryzen 5 5500F",
         "gpu": "Vinik RX 580 8 GB",
         "riskyKit": true
@@ -457,7 +442,7 @@
     },
     {
       "budgetCents": 600000,
-      "recommended": 21201,
+      "recommended": 42927,
       "build": {
         "totalCents": 578875,
         "requiredWatts": 364,
@@ -482,7 +467,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:36Z"
+            "observedAt": "2026-12-30T15:52:39Z"
           },
           {
             "id": "mb-pcyes-b450-pcyb450-rz564",
@@ -508,7 +493,7 @@
             "store": "KaBuM!",
             "sold_by": "partner",
             "seller": "SGMAX TECNOLOGIA E COMERCIO",
-            "observedAt": "2026-12-24T05:26:46Z"
+            "observedAt": "2026-12-30T15:52:49Z"
           },
           {
             "id": "ssd-spectrum-warp-240g",
@@ -521,7 +506,7 @@
             "store": "KaBuM!",
             "sold_by": "partner",
             "seller": "TERABYTE",
-            "observedAt": "2026-12-24T05:26:20Z"
+            "observedAt": "2026-12-30T15:52:22Z"
           },
           {
             "id": "gpu-pcyes-rx7600-8gb-edge",
@@ -547,7 +532,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:17Z"
+            "observedAt": "2026-12-30T15:52:18Z"
           },
           {
             "id": "case-squad-vault-sgno100",
@@ -560,7 +545,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:33Z"
+            "observedAt": "2026-12-30T15:52:35Z"
           },
           {
             "id": "psu-gamemax-gs600",
@@ -573,7 +558,7 @@
             "store": "KaBuM!",
             "sold_by": "partner",
             "seller": "NegociuN",
-            "observedAt": "2026-12-24T05:26:43Z"
+            "observedAt": "2026-12-30T15:52:45Z"
           }
         ]
       },
@@ -586,7 +571,7 @@
     },
     {
       "budgetCents": 800000,
-      "recommended": 41370,
+      "recommended": 95871,
       "build": {
         "totalCents": 704786,
         "requiredWatts": 338,
@@ -611,7 +596,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:36Z"
+            "observedAt": "2026-12-30T15:52:39Z"
           },
           {
             "id": "mb-pcyes-b450-pcyb450-rz564",
@@ -637,7 +622,7 @@
             "store": "KaBuM!",
             "sold_by": "partner",
             "seller": "SGMAX TECNOLOGIA E COMERCIO",
-            "observedAt": "2026-12-24T05:26:46Z"
+            "observedAt": "2026-12-30T15:52:49Z"
           },
           {
             "id": "ssd-hawking-hkpsa-480",
@@ -676,7 +661,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:17Z"
+            "observedAt": "2026-12-30T15:52:18Z"
           },
           {
             "id": "case-squad-vault-sgno100",
@@ -689,7 +674,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-24T05:26:33Z"
+            "observedAt": "2026-12-30T15:52:35Z"
           },
           {
             "id": "psu-gamemax-gs600",
@@ -702,7 +687,7 @@
             "store": "KaBuM!",
             "sold_by": "partner",
             "seller": "NegociuN",
-            "observedAt": "2026-12-24T05:26:43Z"
+            "observedAt": "2026-12-30T15:52:45Z"
           }
         ]
       },
@@ -752,7 +737,7 @@
           "store": "KaBuM!",
           "sold_by": "store",
           "seller": null,
-          "observedAt": "2026-12-24T05:28:43Z",
+          "observedAt": "2026-12-30T15:54:50Z",
           "memory": "DDR4",
           "minBios": "7C96v19",
           "biosUnlisted": false,
@@ -778,6 +763,25 @@
           "source": "manufacturer",
           "sourceUrl": "https://www.aorus.com/ph/motherboards/a520m-k-v2-rev-10/support/cpu-support",
           "checkedAt": "2026-12-22"
+        },
+        {
+          "id": "mb-asus-prime-b550m-a",
+          "type": "motherboard",
+          "name": "ASUS Prime B550M-A",
+          "pair": false,
+          "priceId": "mb-asus-prime-b550m-a-kabum",
+          "priceCents": 70209,
+          "pixPriceCents": 66699,
+          "store": "KaBuM!",
+          "sold_by": "store",
+          "seller": null,
+          "observedAt": "2026-12-30T15:55:27Z",
+          "memory": "DDR4",
+          "minBios": "2423",
+          "biosUnlisted": false,
+          "source": "manufacturer",
+          "sourceUrl": "https://www.asus.com/Motherboards-Components/Motherboards/All-series/PRIME-B550M-A/HelpDesk_CPU/",
+          "checkedAt": "2026-12-22"
         }
       ],
       "rejected": []
@@ -800,7 +804,7 @@
           "store": "KaBuM!",
           "sold_by": "store",
           "seller": null,
-          "observedAt": "2026-12-24T05:29:06Z",
+          "observedAt": "2026-12-30T15:55:14Z",
           "memory": "DDR5",
           "minBios": "7E28vA0",
           "biosUnlisted": false,
@@ -829,7 +833,7 @@
           "store": "KaBuM!",
           "sold_by": "store",
           "seller": null,
-          "observedAt": "2026-12-24T05:29:06Z",
+          "observedAt": "2026-12-30T15:55:14Z",
           "memory": "DDR5",
           "minBios": "7E28vA6",
           "biosUnlisted": false,
@@ -919,7 +923,7 @@
           "store": "KaBuM!",
           "sold_by": "store",
           "seller": null,
-          "observedAt": "2026-12-24T05:28:14Z",
+          "observedAt": "2026-12-30T15:54:20Z",
           "memory": "DDR4",
           "minBios": null,
           "biosUnlisted": false,
@@ -938,7 +942,7 @@
           "store": "KaBuM!",
           "sold_by": "store",
           "seller": null,
-          "observedAt": "2026-12-24T05:28:17Z",
+          "observedAt": "2026-12-30T15:54:23Z",
           "memory": "DDR4",
           "minBios": null,
           "biosUnlisted": false,
@@ -963,7 +967,7 @@
         "store": "KaBuM!",
         "sold_by": "partner",
         "seller": "AAZ DISTRIBUIDORA DE INFORMATICA",
-        "observedAt": "2026-12-24T05:27:57Z",
+        "observedAt": "2026-12-30T15:54:03Z",
         "specs": {
           "interface": "PCIe 4.0 x8",
           "memory_gb": "8",
@@ -1061,7 +1065,7 @@
         "store": "KaBuM!",
         "sold_by": "partner",
         "seller": "AAZ DISTRIBUIDORA DE INFORMATICA",
-        "observedAt": "2026-12-24T05:27:57Z",
+        "observedAt": "2026-12-30T15:54:03Z",
         "specs": {
           "interface": "PCIe 4.0 x8",
           "memory_gb": "8",
@@ -1193,7 +1197,7 @@
         "store": "KaBuM!",
         "sold_by": "partner",
         "seller": "AAZ DISTRIBUIDORA DE INFORMATICA",
-        "observedAt": "2026-12-24T05:27:57Z",
+        "observedAt": "2026-12-30T15:54:03Z",
         "specs": {
           "interface": "PCIe 4.0 x8",
           "memory_gb": "8",
@@ -1254,12 +1258,12 @@
         "name": "Vinik RX 580 8 GB",
         "pair": false,
         "priceId": "gpu-vinik-rx580-8gb-kabum",
-        "priceCents": 99999,
-        "pixPriceCents": 99999,
+        "priceCents": 132124,
+        "pixPriceCents": 112305,
         "store": "KaBuM!",
         "sold_by": "partner",
-        "seller": "UP DISTRIBUIDORA",
-        "observedAt": "2026-12-24T05:26:23Z",
+        "seller": "Net Alfa Computadores",
+        "observedAt": "2026-12-30T15:55:34Z",
         "specs": {
           "interface": "PCIe 3.0 x16",
           "memory_gb": "8",
@@ -1271,7 +1275,7 @@
         "tier": 4,
         "basis": "Placa intermediária de 2017, com 185 W e 8 GB",
         "pc": {
-          "totalCents": 285836,
+          "totalCents": 317642,
           "cpu": "Ryzen 3 3200G",
           "gpu": "Vinik RX 580 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1293,7 +1297,7 @@
         "store": "KaBuM!",
         "sold_by": "store",
         "seller": null,
-        "observedAt": "2026-12-24T05:26:27Z",
+        "observedAt": "2026-12-30T15:52:29Z",
         "specs": {
           "cores": "4",
           "threads": "4",
@@ -1327,7 +1331,7 @@
         "store": "KaBuM!",
         "sold_by": "store",
         "seller": null,
-        "observedAt": "2026-12-24T05:28:23Z",
+        "observedAt": "2026-12-30T15:54:30Z",
         "specs": {
           "cores": "4",
           "threads": "8",
@@ -1363,7 +1367,7 @@
         "store": "KaBuM!",
         "sold_by": "store",
         "seller": null,
-        "observedAt": "2026-12-24T05:26:36Z",
+        "observedAt": "2026-12-30T15:52:39Z",
         "specs": {
           "cores": "6",
           "threads": "12",
@@ -1397,7 +1401,7 @@
         "store": "KaBuM!",
         "sold_by": "store",
         "seller": null,
-        "observedAt": "2026-12-24T05:26:27Z",
+        "observedAt": "2026-12-30T15:52:29Z",
         "specs": {
           "cores": "4",
           "threads": "4",
@@ -1433,7 +1437,7 @@
         "store": "KaBuM!",
         "sold_by": "store",
         "seller": null,
-        "observedAt": "2026-12-24T05:26:36Z",
+        "observedAt": "2026-12-30T15:52:39Z",
         "specs": {
           "cores": "6",
           "threads": "12",
@@ -1467,7 +1471,7 @@
         "store": "KaBuM!",
         "sold_by": "store",
         "seller": null,
-        "observedAt": "2026-12-24T05:28:23Z",
+        "observedAt": "2026-12-30T15:54:30Z",
         "specs": {
           "cores": "4",
           "threads": "8",
@@ -1503,7 +1507,7 @@
         "store": "KaBuM!",
         "sold_by": "store",
         "seller": null,
-        "observedAt": "2026-12-24T05:28:33Z",
+        "observedAt": "2026-12-30T15:54:40Z",
         "specs": {
           "cores": "6",
           "threads": "12",
@@ -1532,12 +1536,12 @@
         "name": "Ryzen 5 8500G",
         "pair": false,
         "priceId": "cpu-amd-ryzen-5-8500g-kabum",
-        "priceCents": 166062,
-        "pixPriceCents": 141153,
+        "priceCents": 117646,
+        "pixPriceCents": 99999,
         "store": "KaBuM!",
         "sold_by": "store",
         "seller": null,
-        "observedAt": "2026-12-24T05:27:51Z",
+        "observedAt": "2026-12-30T15:53:56Z",
         "specs": {
           "cores": "6",
           "threads": "12",
@@ -1551,7 +1555,7 @@
         "tier": 7,
         "basis": "6 núcleos Zen 4 até 5,0 GHz, com 16 MB de cache L3",
         "pc": {
-          "totalCents": 573556,
+          "totalCents": 525140,
           "cpu": "Ryzen 5 8500G",
           "gpu": null,
           "ram": "Kingston Fury 16 GB DDR5 5600",
@@ -1575,7 +1579,7 @@
       "storage": "SSD Rise Mode 240 GB",
       "psu": "Husky Flow 550 W",
       "store": "KaBuM!",
-      "observed_at": "2026-12-24T05:38:38Z",
+      "observed_at": "2026-12-30T15:55:34Z",
       "parts": {
         "safe": true,
         "ids": [
@@ -1641,7 +1645,7 @@
       "storage": "SSD Husky 512 GB",
       "psu": "Husky Flow 550 W",
       "store": "KaBuM!",
-      "observed_at": "2026-12-24T05:38:38Z",
+      "observed_at": "2026-12-30T15:55:34Z",
       "parts": {
         "safe": true,
         "ids": [

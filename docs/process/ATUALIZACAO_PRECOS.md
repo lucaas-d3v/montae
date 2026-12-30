@@ -1,8 +1,9 @@
 # Atualização de preços
 
-O workflow **Atualizar preços** lê a KaBuM! às segundas e quintas de manhã e abre o PR "Preços da KaBuM! atualizados", ou uma
-issue com o link para abri-lo, se o repositório não deixar o Actions abrir PR (Settings, Actions, General). Ele
-**não publica**: confira a lista de mudanças e junte o PR quando os testes passarem. Sem isso, o site para de recomendar.
+O workflow **Atualizar preços** lê a KaBuM! às segundas e quintas de manhã, testa tudo no branch `precos/automatico` e, se
+os testes passarem e nenhum PC dos guias sumir ou mudar mais de 25%, **publica sozinho** o mesmo commit na `main`. Se algo
+falhar, nada é publicado: fica um PR, ou uma issue com o link para abri-lo. Para voltar a decidir à mão, crie a variável
+`PRECOS_AUTOMATICO` com o valor `nao` (Settings, Secrets and variables, Actions, Variables).
 Se o job falhar na leitura, a loja recusou ou mudou a página: siga o passo a passo à mão.
 
 | Item | Situação em 24/12/2026 |
@@ -27,7 +28,7 @@ python3 tools/precos.py aplicar lote.json            # grava
 
 O `robots.txt` da KaBuM! libera as páginas de produto. O programa se identifica e para na primeira recusa: se a loja
 bloquear, não insista. O que ele não entende sai em "Para uma pessoa olhar": produto trocado, mudança acima de 30% e link de
-um vendedor específico. Depois de conferir na loja uma mudança grande, rode de novo com `--aceitar ID`.
+um vendedor específico. Alta acima de 30% entra sozinha se a página repetir o valor na segunda leitura. Depois de conferir na loja uma mudança grande, rode de novo com `--aceitar ID`.
 Siga para o passo 5 abaixo. O resto do passo a passo é para as outras lojas e para o que sobrou.
 
 ## Passo a passo

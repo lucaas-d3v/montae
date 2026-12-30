@@ -1,5 +1,6 @@
-# Lê os preços da KaBuM! duas vezes por semana e deixa um PR com o que mudou, ou uma issue com o link para abri-lo.
-# Não publica sozinho: quem junta o PR decide.
+# Lê os preços da KaBuM! duas vezes por semana e publica o que mudou, se TODOS os testes passarem e nenhum PC dos guias sumir.
+# Se algo falhar, nada vai para a main: fica um PR, ou uma issue com o link para abri-lo, à espera de uma pessoa.
+# Para voltar a decidir à mão, crie a variável PRECOS_AUTOMATICO com o valor "nao" (Settings, Secrets and variables, Actions, Variables).
 # Se a loja recusar a leitura, o programa para e o job falha. Não contorne: confira à mão (`docs/process/ATUALIZACAO_PRECOS.md`).
 name: Atualizar preços
 
@@ -20,9 +21,9 @@ concurrency:
 
 jobs:
   precos:
-    name: Ler a KaBuM! e abrir o PR
+    name: Ler a KaBuM! e publicar os preços
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       CARGO_PROFILE_RELEASE_LTO: "false"
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
@@ -44,7 +45,6 @@ jobs:
             cat leitura.txt
             echo '```'
           } > resumo.md
-          cat resumo.md >> "$GITHUB_STEP_SUMMARY"
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: 1.97.1
@@ -59,7 +59,17 @@ jobs:
       - name: Recapturar o que depende do catálogo
         working-directory: frontend
         run: bash scripts/capture-fixtures.sh && bash scripts/capture-guides.sh
-      - name: Abrir ou atualizar o PR
+      - name: O que muda nos PCs recomendados
+        id: guias
+        run: |
+          git show HEAD:frontend/guides/guides.json > antes.json
+          code=0
+          python3 tools/diferenca.py antes.json frontend/guides/guides.json > diferenca.txt || code=$?
+          { cat diferenca.txt; echo; cat resumo.md; } > corpo-pr.md && mv corpo-pr.md resumo.md
+          cat resumo.md >> "$GITHUB_STEP_SUMMARY"
+          echo "seguro=$([ "$code" = 0 ] && echo sim || echo nao)" >> "$GITHUB_OUTPUT"
+      - name: Enviar para o branch e testar
+        id: branch
         env:
           BRANCH: precos/automatico
           GH_TOKEN: ${{ github.token }}
@@ -70,7 +80,40 @@ jobs:
           git add data frontend
           git commit -m "Atualiza os preços da KaBuM!"
           git push --force origin "$BRANCH"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           gh workflow run ci.yml --ref "$BRANCH"
+      # O mesmo commit testado vai para a main (só avança; nunca força). Se a main andou no meio, espera uma pessoa.
+      - name: Publicar se tudo passar
+        id: publicar
+        if: steps.guias.outputs.seguro == 'sim' && vars.PRECOS_AUTOMATICO != 'nao'
+        continue-on-error: true
+        env:
+          SHA: ${{ steps.branch.outputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 1 80); do
+            sleep 30
+            run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&per_page=1" --jq '.workflow_runs[0] | "\(.status) \(.conclusion)"')"
+            case "$run" in
+              "completed success") git push origin "$SHA:refs/heads/main" && exit 0; exit 1 ;;
+              completed*) echo "O CI não passou: $run"; exit 1 ;;
+            esac
+          done
+          echo "O CI não terminou a tempo."
+          exit 1
+      - name: Fechar o aviso antigo
+        if: steps.publicar.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue list --state open --json number,title --jq '.[] | select(.title == "Preços da KaBuM! atualizados") | .number' \
+            | xargs -r -I{} gh issue close {} --comment "Preços publicados sozinhos: todos os testes passaram."
+      - name: Abrir ou atualizar o PR
+        if: steps.publicar.outcome != 'success'
+        env:
+          BRANCH: precos/automatico
+          GH_TOKEN: ${{ github.token }}
+        run: |
           titulo="Preços da KaBuM! atualizados"
           pr="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
           if [ -n "$pr" ]; then

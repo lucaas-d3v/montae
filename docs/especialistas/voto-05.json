@@ -1,0 +1,474 @@
+{
+ "painel": "05",
+ "itens": {
+  "C01": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C02": {
+   "sim": 7,
+   "nao": 1,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": "Eduardo: dado errado vai ao ar sem nenhum olho humano; quer algumas semanas de PR manual antes do auto-merge."
+  },
+  "C03": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C04": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C05": {
+   "sim": 6,
+   "nao": 1,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": "Eduardo: ping só para impedir o sono do plano grátis pode ferir os termos do Render; conferir antes ou pagar."
+  },
+  "C06": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C07": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C08": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C09": {
+   "sim": 5,
+   "nao": 3,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": "Marcos, Jorge e Rosa: aprovar anúncio de marketplace sozinho publica variação errada e vendedor não avaliado; as primeiras semanas precisam de revisão humana."
+  },
+  "C10": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C11": {
+   "sim": 5,
+   "nao": 2,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": "Marcos e Jorge: religar a busca genérica do AliExpress manda o iniciante para vendedores que ninguém avaliou; só link de produto fixado."
+  },
+  "C12": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C13": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C14": {
+   "sim": 7,
+   "nao": 2,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": "Rosa e Camila: o painel pediu o MENOR entre 2% e R$ 10; com max(2%, R$ 10) uma peça de R$ 50 pode custar 20% a mais só pela comissão."
+  },
+  "C15": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C16": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C17": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C18": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C19": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C20": {
+   "sim": 4,
+   "nao": 3,
+   "abst": 3,
+   "prio": 3,
+   "nao_motivo": "Camila: pedir dinheiro em site desconhecido derruba confiança; Patrícia: doação recebida por pessoa física exige controle (ITCMD) e não compensa agora."
+  },
+  "C21": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C22": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C23": {
+   "sim": 6,
+   "nao": 1,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": "Bruno: com a DRAM cara, a exigência tira a placa de vídeo de faixas inteiras."
+  },
+  "C24": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C25": {
+   "sim": 2,
+   "nao": 5,
+   "abst": 3,
+   "prio": 3,
+   "nao_motivo": "Marcos, Jorge, Helena, Rosa e Camila: kit X99 chinês troca CPU/BIOS/VRM sem aviso e o B19 não está resolvido; recomendar agora empurra o maior risco de RMA para o iniciante."
+  },
+  "C26": {
+   "sim": 7,
+   "nao": 1,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": "Rosa: Loja Oficial ainda é marketplace; 'Seguro' tem de significar a própria loja vendendo e entregando."
+  },
+  "C27": {
+   "sim": 6,
+   "nao": 1,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": "Bruno: i5-3470 com RX 580 é o único PC de jogo real que cabe em R$ 2 mil."
+  },
+  "C28": {
+   "sim": 4,
+   "nao": 0,
+   "abst": 6,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C29": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C30": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C31": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C32": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C33": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C34": {
+   "sim": 8,
+   "nao": 1,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": "Bruno: o kit é o único item barato com clique de afiliado; prefere rótulo honesto mais checklist a tirar a busca."
+  },
+  "C35": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C36": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C37": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C38": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C39": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C40": {
+   "sim": 8,
+   "nao": 1,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": "Bruno: mais uma conferência manual, contra a decisão do dono de não garimpar."
+  },
+  "C41": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C42": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C43": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C44": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C45": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C46": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C47": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C48": {
+   "sim": 7,
+   "nao": 1,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": "Eduardo: imagem com preço circula semanas fora de controle; só com data e aviso de risco gravados nela."
+  },
+  "C49": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C50": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C51": {
+   "sim": 4,
+   "nao": 3,
+   "abst": 3,
+   "prio": 3,
+   "nao_motivo": "Helena, Patrícia e Eduardo: parcela varia por cartão e loja e envelhece; '10x sem juros' errado é oferta enganosa (CDC art. 30/37); basta a linha honesta sobre juros."
+  },
+  "C52": {
+   "sim": 6,
+   "nao": 1,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": "Jorge: FPS medido com CPU forte engana quem compra plataforma de 2012."
+  },
+  "C53": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C54": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C55": {
+   "sim": 7,
+   "nao": 1,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": "Rosa: guia indexado no Google com kit de vendedor nota 2,7 multiplica quem compra sem ler o risco."
+  },
+  "C56": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C57": {
+   "sim": 4,
+   "nao": 0,
+   "abst": 6,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C58": {
+   "sim": 6,
+   "nao": 2,
+   "abst": 2,
+   "prio": 3,
+   "nao_motivo": "Rosa e Eduardo: parece isca e termina com busca de afiliado de kit que ninguém avaliou."
+  },
+  "C59": {
+   "sim": 2,
+   "nao": 0,
+   "abst": 8,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C60": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C61": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C62": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C63": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C64": {
+   "sim": 4,
+   "nao": 0,
+   "abst": 6,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C65": {
+   "sim": 4,
+   "nao": 0,
+   "abst": 6,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C66": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C67": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 1,
+   "nao_motivo": ""
+  }
+ }
+}

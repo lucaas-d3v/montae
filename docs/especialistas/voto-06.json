@@ -1,0 +1,474 @@
+{
+ "painel": "06",
+ "itens": {
+  "C01": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C02": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C03": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C04": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C05": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C06": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C07": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C08": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C09": {
+   "sim": 6,
+   "nao": 1,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": "Beatriz: aprovar oferta importada sozinha, sem revisão humana no começo, expõe o público jovem a prazo longo e imposto surpresa, que é a maior causa de arrependimento."
+  },
+  "C10": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C11": {
+   "sim": 5,
+   "nao": 1,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": "Beatriz: AliExpress traz prazo de 15 a 40 dias e imposto; sem o aviso de imposto por pedido (C36) pronto, vira arrependimento e devolução difícil."
+  },
+  "C12": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C13": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C14": {
+   "sim": 8,
+   "nao": 2,
+   "abst": 0,
+   "prio": 2,
+   "nao_motivo": "Joana e Clara: até R$ 10 a mais por peça somam dezenas de reais numa montagem de 8 peças para quem já está no limite; mostrar a mais barata primeiro."
+  },
+  "C15": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C16": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C17": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C18": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C19": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C20": {
+   "sim": 5,
+   "nao": 3,
+   "abst": 2,
+   "prio": 3,
+   "nao_motivo": "Joana, Clara e Tiago: pedir PIX no fim da lista a um público de baixa renda que acabou de esticar o orçamento soa como cobrança e disputa atenção com a decisão de compra."
+  },
+  "C21": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C22": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C23": {
+   "sim": 5,
+   "nao": 2,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": "Joana e Diego: na crise da memória, exigir 16 GB encarece o PC de jogo de quem está no limite; 8 GB com aviso e upgrade depois é a progressão saudável."
+  },
+  "C24": {
+   "sim": 3,
+   "nao": 1,
+   "abst": 6,
+   "prio": 3,
+   "nao_motivo": "Paulo: mais um aviso técnico na folha do celular, que o público não lê e que aumenta a carga sem mudar a decisão."
+  },
+  "C25": {
+   "sim": 4,
+   "nao": 3,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": "Beatriz, Tiago e Clara: kit chinês importado com prazo de 15 a 40 dias e variação de CPU é o maior risco de arrependimento para adolescente; só depois do B19 e do checklist de compra."
+  },
+  "C26": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C27": {
+   "sim": 3,
+   "nao": 5,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": "Helena, Rafael, Marina, Diego e Severino: tirar o kit dos jogos deixa R$ 1.000 a 2.000 sem resposta e manda a pessoa a um anúncio pior sem aviso; melhor manter o kit com proteção prática."
+  },
+  "C28": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C29": {
+   "sim": 6,
+   "nao": 0,
+   "abst": 4,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C30": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C31": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C32": {
+   "sim": 7,
+   "nao": 2,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": "Joana e Clara: pôr no topo, com o mesmo peso, um PC que custa o dobro do orçamento repete o empurrão que o painel cortou no próximo passo; mostrar abaixo, dizendo quanto passa."
+  },
+  "C33": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C34": {
+   "sim": 8,
+   "nao": 1,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": "Diego: a busca do kit é o clique pago mais provável na faixa de R$ 1.000; um rótulo honesto bastaria sem zerar a renda."
+  },
+  "C35": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C36": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C37": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C38": {
+   "sim": 4,
+   "nao": 0,
+   "abst": 6,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C39": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C40": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C41": {
+   "sim": 9,
+   "nao": 1,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": "Joana: 20% ou R$ 400 ainda é muito para quem tem R$ 1.000 a 1.500 contados; o teto deveria ser 10%."
+  },
+  "C42": {
+   "sim": 8,
+   "nao": 1,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": "Paulo: mais um card na tela do celular, que já está carregada."
+  },
+  "C43": {
+   "sim": 9,
+   "nao": 1,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": "Helena: queria manter um valor alto (R$ 4.000) como referência de teto entre os atalhos."
+  },
+  "C44": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C45": {
+   "sim": 9,
+   "nao": 1,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": "Diego: a régua de preço de referência manda parte dos cliques para a KaBuM!, que não paga, e conflita com a renda."
+  },
+  "C46": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C47": {
+   "sim": 9,
+   "nao": 1,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": "Marina: o número de montagens passa autoridade e mostra que o site varreu tudo; traduzir o jargão sim, tirar a contagem não."
+  },
+  "C48": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C49": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C50": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C51": {
+   "sim": 3,
+   "nao": 6,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": "Joana, Clara, Tiago, Beatriz, Paulo e Rafael: parcela encolhe o preço na cabeça e é o mecanismo de endividamento desse público; só a linha honesta sobre juros, sem mostrar \"10x\"."
+  },
+  "C52": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C53": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C54": {
+   "sim": 5,
+   "nao": 1,
+   "abst": 4,
+   "prio": 3,
+   "nao_motivo": "Paulo: menos avisos na folha; o público de trabalho é minoria e o texto pesa para todos."
+  },
+  "C55": {
+   "sim": 8,
+   "nao": 1,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": "Tiago: indexar no Google um kit de vendedor nota 2,7 amplia o alcance de um eventual golpe com usuário do site."
+  },
+  "C56": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C57": {
+   "sim": 4,
+   "nao": 0,
+   "abst": 6,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C58": {
+   "sim": 5,
+   "nao": 2,
+   "abst": 3,
+   "prio": 3,
+   "nao_motivo": "Beatriz e Tiago: um guia de kit X99 enquanto o motor não confirma nenhum parece isca para kit chinês de risco."
+  },
+  "C59": {
+   "sim": 2,
+   "nao": 2,
+   "abst": 6,
+   "prio": 3,
+   "nao_motivo": "Rafael e Joana: efeito provável nulo; a noite rende mais em confiança e na base do site."
+  },
+  "C60": {
+   "sim": 7,
+   "nao": 0,
+   "abst": 3,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C61": {
+   "sim": 9,
+   "nao": 0,
+   "abst": 1,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C62": {
+   "sim": 10,
+   "nao": 0,
+   "abst": 0,
+   "prio": 1,
+   "nao_motivo": ""
+  },
+  "C63": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C64": {
+   "sim": 3,
+   "nao": 0,
+   "abst": 7,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C65": {
+   "sim": 5,
+   "nao": 0,
+   "abst": 5,
+   "prio": 2,
+   "nao_motivo": ""
+  },
+  "C66": {
+   "sim": 2,
+   "nao": 0,
+   "abst": 8,
+   "prio": 3,
+   "nao_motivo": ""
+  },
+  "C67": {
+   "sim": 8,
+   "nao": 0,
+   "abst": 2,
+   "prio": 1,
+   "nao_motivo": ""
+  }
+ }
+}

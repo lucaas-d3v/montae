@@ -313,6 +313,14 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
             </span>
           </div>
 
+          {/* Curtas e de confiança: quem vende e o que as fichas confirmam ficam à vista. */}
+          <p className={styles.checks}>
+            {config.compatibility === 'confirmed' ? 'As fichas das peças confirmam que elas funcionam juntas. ' : null}
+            {config.compatibility === 'unknown' && risks.length > 0 && config.recommendation_status === 'recommended' ? 'As fichas confirmam o resto, mas não o que está no aviso de risco. ' : null}
+            {power.psu_watts !== null && power.required_watts > 0 && ENOUGH.includes(power.adequacy) ? psuText(power) : null}
+          </p>
+          {sellers ? <p className={`${styles.checks} ${styles.sellers}`}>{sellers}</p> : null}
+
           <Disclosure summary="Antes de pagar: o que conferir e o que fica fora da conta" className={styles.before}>
             <div className={styles.beforeBody}>
               {checklist.length > 0 ? (
@@ -351,17 +359,11 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
                   <p className={styles.fine}>{searchNote(stores)}</p>
                 </section>
               ) : null}
-              <p className={styles.checks}>
-                {config.compatibility === 'confirmed' ? 'As fichas das peças confirmam que elas funcionam juntas. ' : null}
-                {config.compatibility === 'unknown' && risks.length > 0 && config.recommendation_status === 'recommended' ? 'As fichas confirmam o resto, mas não o que está no aviso de risco. ' : null}
-                {power.psu_watts !== null && power.required_watts > 0 && ENOUGH.includes(power.adequacy) ? psuText(power) : null}
-              </p>
               {fps ? (
                 <p className={`${styles.checks} ${styles.fps}`}>
                   {fpsText(fps, config.gpu?.id)} <a href={FPS_PAGE}>Ver os testes e o que muda no seu PC</a>
                 </p>
               ) : null}
-              {sellers ? <p className={`${styles.checks} ${styles.sellers}`}>{sellers}</p> : null}
             </div>
           </Disclosure>
 

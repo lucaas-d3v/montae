@@ -21,6 +21,7 @@
     {"component_id": "ssd-wd-green-wds240g3g0a", "query": "ssd wd green 240gb", "require": ["green", "240\\s*gb"], "reject": ["kit", "m\\.?2", "nvme"]},
     {"component_id": "ssd-adata-su650-240g", "query": "ssd adata su650 240gb", "require": ["adata", "su650", "240\\s*gb"], "reject": ["kit", "m\\.?2"]},
     {"component_id": "ssd-wd-green-sn3000-500", "query": "wd green sn3000 500gb", "require": ["sn3000", "500\\s*gb"], "reject": ["kit"]},
+    {"component_id": "gpu-msi-rtx3050-ventus-2x-6gb-oc", "query": "msi rtx 3050 ventus 2x 6gb", "require": ["rtx\\s*3050", "ventus", "6\\s*gb?"], "reject": ["kit", "notebook", "8\\s*gb"]},
     {"component_id": "gpu-vinik-rx580-8gb", "query": "vinik rx 580 8gb", "require": ["vinik", "rx\\s*-?580", "8\\s*gb"], "reject": ["kit", "combo"]},
     {"component_id": "gpu-husky-alpha-rx580-8gb", "query": "husky rx 580 8gb", "require": ["husky", "rx\\s*-?580", "8\\s*gb"], "reject": ["kit", "combo"]},
     {"component_id": "gpu-pcyes-rtx4060-8gb", "query": "pcyes rtx 4060 8gb", "require": ["pcyes", "rtx\\s*-?4060(?!\\s*ti)", "8\\s*gb"], "reject": ["kit", "combo"]},

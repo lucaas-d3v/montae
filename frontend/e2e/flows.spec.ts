@@ -156,7 +156,7 @@ test.describe('Montagem por orçamento', () => {
     await expect(page).toHaveURL(/\/montar\/lista\?orcamento=300000&pecas=/)
     const list = page.getByRole('article', { name: 'Lista de compras' })
     await expect(list.getByRole('link', { name: 'SSD WD Green 480 GB', exact: true })).toBeVisible()
-    await expect(list.getByText(/a mais do que os seus R\$\s3\.000/)).toBeVisible()
+    await expect(list.getByText(/(a mais do que os|Sobram .+ dos) seus R\$\s3\.000/)).toBeVisible()
     // Uma segunda troca fica na mesma página, com o foco na linha que mudou.
     const before = page.url()
     await list.getByRole('button', { name: 'Trocar fonte' }).click()

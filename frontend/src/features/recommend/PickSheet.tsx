@@ -103,7 +103,14 @@ function Row({ row, sample, cpuOwned, kitNote, kitSearch, componentIds, catalogB
   const query = kitSearch ?? (component && row.kit === null ? searchQuery(component) : null)
   return (
     <li className={styles.row} {...(sample ? {} : exitAttributes({ tela: 'folha', categoria: row.entry?.component_type ?? catalogById.get(row.id)?.component_type, posicao: position }))}>
-      <span className={styles.category}>{row.category}</span>
+      <span className={styles.category}>
+        <span>{row.category}</span>
+        {canSwap ? (
+          <button ref={swapButton} type="button" className={styles.swapToggle} aria-expanded={swapping} aria-controls={optionsId} aria-label={`Trocar ${inSentence(row.category)}`} onClick={() => setSwapping(!swapping)}>
+            Trocar
+          </button>
+        ) : null}
+      </span>
       <span className={styles.name}>
         {sample || row.boxed ? row.name : <Link to={`/catalogo/${encodeURIComponent(row.id)}`}>{row.name}</Link>}
         {row.boxed && cpuOwned && !sample ? <span className={styles.rowNote}>Se o seu processador veio sem cooler, some um à parte</span> : null}
@@ -127,15 +134,10 @@ function Row({ row, sample, cpuOwned, kitNote, kitSearch, componentIds, catalogB
       </span>
       {sample ? null : (
         <span className={styles.store}>
-          {canSwap ? (
-            <button ref={swapButton} type="button" className={styles.swapToggle} aria-expanded={swapping} aria-controls={optionsId} aria-label={`Trocar ${inSentence(row.category)}`} onClick={() => setSwapping(!swapping)}>
-              Trocar
-            </button>
-          ) : null}
           {query
             ? searchStores().map((store) => (
                 <a key={store.name} href={store.href(query, 'folha')} target="_blank" rel="sponsored noopener">
-                  Procurar na {store.name}
+                  Buscar na {store.name}
                   <span className="sr-only">
                     : {kitSearch ?? row.name} (abre em nova aba)
                   </span>
@@ -205,7 +207,8 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
   const fullList = () => listText(title, rows, total, stableUrl, listNotices, buying.pix, extras.map((extra) => `${extra.label}: ${extra.text}`), seenAt ? formatDateBR(seenAt) : null)
   const checklist = beforePaying(rows, risks.length > 0)
   const windows = windowsNote(config)
-  const riskSummary = config.kit?.risk_summary ?? (risks.length > 0 ? risks[0] : null)
+  // O resumo é o título da caixa: a pessoa lê o risco antes de qualquer preço ou botão, e uma vez só.
+  const riskSummary = config.kit?.risk_summary ?? null
 
   const share = async () => {
     if (typeof navigator.share !== 'function') return copy(stableUrl, 'Link copiado.')
@@ -221,18 +224,13 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
       <header className={styles.head}>
         <Heading className={styles.title}>{title}</Heading>
         <p className={styles.summary}>{configSummary(config)}</p>
-        {riskSummary ? (
-          <p className={styles.riskLead}>
-            <Icon name="alert" size={16} /> <span><strong>Tem risco:</strong> {riskSummary}</span>
-          </p>
-        ) : null}
       </header>
 
       {risks.length > 0 ? (
         <section className={`${styles.notice} ${styles.risks}`}>
           <Icon name="alert" size={18} />
           <div>
-            <Subheading>Sai barato porque tem risco</Subheading>
+            <Subheading>{riskSummary ? `Tem risco: ${riskSummary}` : 'Tem risco'}</Subheading>
             <ul>
               {risks.map((risk) => (
                 <li key={risk}>{risk}</li>

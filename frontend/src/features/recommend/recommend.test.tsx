@@ -148,7 +148,7 @@ describe('kit no resultado', () => {
 
   it('os botões procuram o kit inteiro, e o que vem nele não tem botão para não ser comprado duas vezes', () => {
     render(<MemoryRouter><PickSheet title="Lista" config={config} budgetCents={90_000} catalogById={byId} /></MemoryRouter>)
-    const searches = screen.getAllByRole('link', { name: /^Procurar na ?Amazon/ }).map((link) => new URL(link.getAttribute('href')!).searchParams.get('k')!)
+    const searches = screen.getAllByRole('link', { name: /^Buscar na ?Amazon/ }).map((link) => new URL(link.getAttribute('href')!).searchParams.get('k')!)
     expect(searches.filter((query) => query.startsWith('Kit '))).toEqual(['Kit Core i5-3470 Placa H61 DDR3 8 GB DDR3'])
     expect(searches).toHaveLength(sheetRows(config, byId).filter((row) => row.kit !== 'part').length)
   })
@@ -163,7 +163,8 @@ describe('kit no resultado', () => {
 
   it('a folha escreve todos os riscos e não diz que está tudo confirmado', () => {
     render(<MemoryRouter><PickSheet title="Lista" config={config} budgetCents={90_000} catalogById={byId} /></MemoryRouter>)
-    expect(screen.getByRole('heading', { name: 'Sai barato porque tem risco' })).toBeTruthy()
+    // Uma vez só: a frase curta é o título da caixa com os riscos inteiros.
+    expect(screen.getAllByText(/^Tem risco:/)).toHaveLength(1)
     expect(kit.risks.length).toBeGreaterThan(0)
     for (const risk of kit.risks) expect(screen.getByText(risk)).toBeTruthy()
     expect(screen.queryByText(/confirmam que elas funcionam juntas/)).toBeNull()
@@ -199,9 +200,9 @@ describe('folha nova: risco antes do botão, WhatsApp e antes de pagar', () => {
 
   it('a frase do risco e todos os riscos vêm antes do primeiro botão de compra', () => {
     render(<MemoryRouter><PickSheet title="Lista" config={risky} budgetCents={90_000} catalogById={byId} /></MemoryRouter>)
-    const firstButton = screen.getAllByRole('link', { name: /^Procurar na / })[0]!
-    expect(firstButton.textContent).toMatch(/^Procurar na /)
-    const lead = screen.getByText(/^Tem risco:/).closest('p')!
+    const firstButton = screen.getAllByRole('link', { name: /^Buscar na / })[0]!
+    expect(firstButton.textContent).toMatch(/^Buscar na /)
+    const lead = screen.getByRole('heading', { name: /^Tem risco:/ })
     expect(lead.textContent).toContain(risky.kit?.risk_summary ?? '')
     expect(isBefore(lead, firstButton)).toBe(true)
     for (const risk of risky.kit?.risks ?? []) expect(isBefore(screen.getByText(risk), firstButton), risk).toBe(true)

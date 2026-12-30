@@ -99,7 +99,7 @@ describe('páginas de busca', () => {
     expect(buttons.length).toBeGreaterThan(0)
     for (const button of buttons) {
       const visible = [...button.childNodes].filter((node) => node.nodeType === node.TEXT_NODE).map((node) => node.textContent).join('')
-      expect(visible).toMatch(/^Procurar na (Amazon|Shopee|AliExpress)$/)
+      expect(visible).toMatch(/^Buscar na (Amazon|Shopee|AliExpress)$/)
       const url = new URL(button.getAttribute('href') ?? '')
       if (url.hostname === 's.shopee.com.br') expect(url.searchParams.get('sub_id')).toBe('montae-guia')
     }

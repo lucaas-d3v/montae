@@ -94,7 +94,7 @@ describe('saída medida por tela', () => {
     expect(row).toEqual({ 'data-tela': 'folha', 'data-categoria': 'gpu', 'data-posicao': '3' })
     expect(exitAttributes({ tela: 'peca' })).toEqual({ 'data-tela': 'peca' })
     const attrs = (record: object) => Object.entries(record).map(([name, value]) => `${name}="${String(value)}"`).join(' ')
-    document.body.innerHTML = `<ul><li ${attrs(row)}><a href="https://www.amazon.com.br/s?k=x">Procurar na Amazon</a><a href="https://api.test/r/1" ${attrs(exitAttributes({ tela: 'folha', loja: 'KaBuM!' }))}>visto na KaBuM!</a></li></ul>`
+    document.body.innerHTML = `<ul><li ${attrs(row)}><a href="https://www.amazon.com.br/s?k=x">Buscar na Amazon</a><a href="https://api.test/r/1" ${attrs(exitAttributes({ tela: 'folha', loja: 'KaBuM!' }))}>visto na KaBuM!</a></li></ul>`
     const stop = listenStoreExits()
     for (const link of document.querySelectorAll('a')) link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
     stop()
@@ -104,7 +104,7 @@ describe('saída medida por tela', () => {
 
   it('conta o clique do meio (nova aba), mas não o botão direito', async () => {
     const { sent, listenStoreExits } = await load('montae')
-    document.body.innerHTML = '<a href="https://www.amazon.com.br/s?k=x" data-tela="peca">Procurar na Amazon</a>'
+    document.body.innerHTML = '<a href="https://www.amazon.com.br/s?k=x" data-tela="peca">Buscar na Amazon</a>'
     const stop = listenStoreExits()
     const link = document.querySelector('a')!
     link.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 }))

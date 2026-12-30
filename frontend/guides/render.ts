@@ -307,7 +307,7 @@ function priceCell({ name, store, priceId, priceCents }: { name: string; store: 
 
 /** Busca da peça nas lojas afiliadas: o destaque é delas, e o preço ao lado continua sendo o da loja citada. */
 export function shopButtons(type: ComponentType, name: string): string {
-  const buttons = searchStores().map((store) => `<a href="${escapeHtml(store.href(queryFor(type, name), 'guia'))}" target="_blank" rel="sponsored noopener">Procurar na ${store.name}<span class="sr-only">: ${escapeHtml(name)} (abre em nova aba)</span></a>`)
+  const buttons = searchStores().map((store) => `<a href="${escapeHtml(store.href(queryFor(type, name), 'guia'))}" target="_blank" rel="sponsored noopener">Buscar na ${store.name}<span class="sr-only">: ${escapeHtml(name)} (abre em nova aba)</span></a>`)
   return `<span class="shops">${buttons.join('')}</span>`
 }
 

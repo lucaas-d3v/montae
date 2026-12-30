@@ -5,7 +5,7 @@
  *
  *   import { exitAttributes } from '../../lib/analytics'
  *   <li {...exitAttributes({ tela: 'folha', categoria: pick.component_type, posicao: index + 1 })}>
- *     <a href={store.href(query, 'folha')}>Procurar na Amazon</a>
+ *     <a href={store.href(query, 'folha')}>Buscar na Amazon</a>
  *     <a href={offerUrl} {...exitAttributes({ tela: 'folha', loja: offer.store })}>visto na KaBuM!</a>
  *   </li>
  *

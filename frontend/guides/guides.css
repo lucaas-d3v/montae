@@ -50,6 +50,7 @@ main > ul li { margin-block: var(--space-2); }
   .type { grid-area: type; } .name { grid-area: name; } .price { grid-area: price; align-self: start; } .shops { grid-area: shops; }
   /* Dois botões lado a lado em 360 px; com a fonte em 200%, um por linha. */
   .shops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); margin-top: var(--space-2); }
+  .shops a { padding-inline: var(--space-1); }
 }
 .cta { display: inline-flex; align-items: center; min-height: var(--touch-target); padding: 0 var(--space-5); border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-text-on-primary); font-weight: var(--weight-semibold); text-decoration: none; }
 .cta:hover { background: var(--color-primary-hover); color: var(--color-text-on-primary); }

@@ -20,6 +20,7 @@
 }
 
 .chevron {
+  flex: none;
   transition: transform var(--duration-fast) var(--ease);
   color: var(--color-text-muted);
 }

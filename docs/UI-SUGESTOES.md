@@ -11,7 +11,7 @@ antes do botão.
 
 ## Regras para quem implementa
 1. O risco nunca vem depois de um botão de compra (C31).
-2. Todo botão diz o que faz: "Procurar na Amazon", não "Amazon" (C45).
+2. Todo botão diz o que faz: "Buscar na Amazon", não "Amazon" (C45).
 3. Depois do total, só ações e um bloco recolhido "Antes de pagar" (C33, C47). Nada de contagem gigante.
 4. Valores de exemplo do tamanho do público: R$ 1.000 a 3.000 (C43).
 5. Sem dependência nova, sem campo novo na API; tokens só em `tokens.css`; WCAG 2.2 AA a 360 px e com fonte em 200%.
@@ -25,7 +25,7 @@ antes do botão.
 | Frase curta do risco (`kit.risk_summary`) logo abaixo do título da folha, antes das linhas | UI-01, 02, 03, 05 | C31 |
 | Abas das opções com a diferença em reais e o risco escrito | UI-01, 02, 03, 05 | C31, C46 |
 | Quando todas as opções têm kit de risco, uma linha "PC sem risco" acima das abas | UI-01, 02, 05 | C32 |
-| Botões com verbo visível ("Procurar na Amazon") e link do preço de referência legível, com alvo de 44 px | todos | C45 |
+| Botões com verbo visível ("Buscar na Amazon") e link do preço de referência legível, com alvo de 44 px | todos | C45 |
 | Depois do total: ações primeiro; "Antes de pagar" recolhido, com checklist de kit, vendedor parceiro e importado | UI-01, 02, 03, 05 | C33, C47 |
 | "Sem Windows 11" explicado: Windows 10 com atualização grátis até 12/10/2027 com inscrição, Linux, Valorant | UI-02, 03, 05 | C35 |
 | "Mandar no WhatsApp" com o link fixo da lista; "Copiar lista" leva o que fica fora da conta e a data dos preços | UI-02, 03, 04, 05 | C48, C49 |

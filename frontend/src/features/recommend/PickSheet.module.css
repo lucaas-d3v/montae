@@ -342,6 +342,10 @@
   margin-top: var(--space-2);
 }
 
+.extras a {
+  color: var(--ink);
+}
+
 .search p {
   margin-top: var(--space-2);
 }

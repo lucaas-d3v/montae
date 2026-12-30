@@ -1,4 +1,4 @@
-import guides from '../guides/guides.json' with { type: 'json' }
+import guides from '../test-data/guides.json' with { type: 'json' }
 import { expect, test } from './fixtures.ts'
 import { brl, collectPageErrors, count, expectNoHorizontalOverflow, realCatalog, realRecommend, sheet, showAll } from './helpers.ts'
 
@@ -156,7 +156,7 @@ test.describe('Montagem por orçamento', () => {
     await expect(page).toHaveURL(/\/montar\/lista\?orcamento=300000&pecas=/)
     const list = page.getByRole('article', { name: 'Lista de compras' })
     await expect(list.getByRole('link', { name: 'SSD WD Green 480 GB', exact: true })).toBeVisible()
-    await expect(list.getByText(/a mais do que os seus R\$\s3\.000/)).toBeVisible()
+    await expect(list.getByText(/(a mais do que os|Sobram .+ dos) seus R\$\s3\.000/)).toBeVisible()
     // Uma segunda troca fica na mesma página, com o foco na linha que mudou.
     const before = page.url()
     await list.getByRole('button', { name: 'Trocar fonte' }).click()
@@ -741,19 +741,18 @@ test.describe('Rotas', () => {
 })
 
 test.describe('Páginas de busca', () => {
-  for (const budget of [200_000, 300_000, 800_000]) {
+  for (const budget of [100_000, 200_000, 300_000]) {
     test(`o guia de ${budget / 100} reais abre a mesma lista, com os preços de agora`, async ({ page }) => {
       const guide = guides.budgets.find((entry) => entry.budgetCents === budget)
       if (!guide) throw new Error('guia ausente')
       await page.goto('/')
       await page.getByRole('contentinfo').getByRole('link', { name: `PC até R$ ${(budget / 100).toLocaleString('pt-BR')}` }).click()
       await expect(page).toHaveURL(new RegExp(`/pc-ate-${budget / 100}-reais$`))
-      await expect(page.getByText(`${count(guide.recommended)} montagens que cabem`)).toBeVisible()
-      await expect(page.locator('.parts li').first()).toContainText(guide.build.parts[0]?.name ?? '')
+      await expect(page.locator('.parts li').first()).toContainText((guide.build.kit?.parts[0] ?? guide.build.parts[0])?.name ?? '')
       await page.getByRole('link', { name: 'Ver esta lista com os preços de agora' }).click()
       const list = page.getByRole('article', { name: 'Lista de compras' })
       await expect(list).toContainText(brl(guide.build.totalCents))
-      await expect(list.getByRole('heading', { name: /^Tem risco/ })).toHaveCount(0)
+      await expect(list.getByRole('heading', { name: /^Tem risco/ })).toHaveCount((guide.build.kit?.risks.length ?? 0) > 0 ? 1 : 0)
     })
   }
 

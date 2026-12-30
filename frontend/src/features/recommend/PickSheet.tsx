@@ -5,6 +5,7 @@ import { offerHref } from '../../api/client'
 import { Disclosure } from '../../components/ui/Disclosure'
 import { Icon } from '../../components/ui/Icon'
 import { exitAttributes } from '../../lib/analytics'
+import { CONTACT_EMAIL } from '../../lib/contact'
 import { formatDateBR } from '../../lib/dates'
 import { ACCESSORIES_PAGE, notIncluded } from '../../lib/extras'
 import { FPS_PAGE, fpsFor, fpsText } from '../../lib/fps'
@@ -12,7 +13,7 @@ import { inSentence } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
 import { ACCESSORIES, buttonsNote, searchNote, searchQuery, searchStores } from '../../lib/storeSearch'
 import { DEFAULT_BUYING, listPath, type Buying } from '../../lib/url'
-import { beforePaying, whatsappHref, windowsNote } from './sheetHelpers'
+import { beforePaying, errorReportHref, whatsappHref, windowsNote, workNote } from './sheetHelpers'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
 import { importText, priceNotice } from '../catalog/price'
 import { StoreSearch } from '../catalog/StoreSearch'
@@ -331,6 +332,12 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
                   </ul>
                 </section>
               ) : null}
+              {buying.work ? (
+                <section className={styles.extras}>
+                  <Subheading>Para estudo e trabalho</Subheading>
+                  <p>{workNote(config)}</p>
+                </section>
+              ) : null}
               {windows ? (
                 <section className={styles.extras}>
                   <Subheading>Sobre o Windows 11</Subheading>
@@ -367,7 +374,7 @@ export function PickSheet({ title, config, budgetCents, catalogById, headingLeve
 
           <p className={styles.next}>
             {/* Páginas estáticas, fora do React Router. */}
-            Em dúvida? <a href="/pc-pronto-ou-montar">Compare com PC pronto</a>. As peças chegaram? <a href="/como-montar-pc">Veja como montar o PC</a>.
+            Em dúvida? <a href="/pc-pronto-ou-montar">Compare com PC pronto</a>. As peças chegaram? <a href="/como-montar-pc">Veja como montar o PC</a>. Achou um erro neste PC? <a href={errorReportHref(CONTACT_EMAIL, title, stableUrl)}>Avise a gente</a>.
           </p>
           <p className={styles.fine}>
             {seenAt ? `Preços vistos nas lojas em ${formatDateBR(seenAt)}. Podem ter mudado, sujeitos à disponibilidade de estoque. ` : ''}

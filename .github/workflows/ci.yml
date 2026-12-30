@@ -1,9 +1,7 @@
 # Integração contínua do Montaê: formatação, lint, testes, build e E2E contra o backend real.
 #
-# Custo: repositório privado no plano GitHub Free usa a cota inclusa de US$ 12/mês (cerca de 2.000 minutos
-# Linux 2-core). Sem forma de pagamento cadastrada, o uso para ao esgotar a cota, sem cobrança. Para gastar
-# pouco: execuções antigas do mesmo branch são canceladas, as dependências ficam em cache e o E2E só roda
-# depois que backend e frontend passam.
+# Custo: o repositório é público, então os minutos nas máquinas comuns do GitHub são grátis. Mesmo assim, execuções antigas
+# do mesmo branch são canceladas, as dependências ficam em cache e o E2E só roda depois que backend e frontend passam.
 name: CI
 
 on:
@@ -30,12 +28,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
           components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: backend
       - name: Formatação
@@ -45,7 +43,7 @@ jobs:
       - name: Testes
         run: cargo test --manifest-path backend/Cargo.toml --workspace --locked
       - name: Ferramentas de ofertas, preços e dependências
-        run: python3 tools/test_ofertas.py && python3 tools/test_precos.py && python3 tools/test_kabum.py && python3 tools/test_afiliados.py && python3 tools/test_dependencias.py
+        run: python3 tools/test_ofertas.py && python3 tools/test_precos.py && python3 tools/test_kabum.py && python3 tools/test_afiliados.py && python3 tools/test_dependencias.py && python3 tools/test_diferenca.py
       - name: Relógio fixo só com a feature de E2E
         run: cargo test --manifest-path backend/Cargo.toml --features e2e-clock --test config --locked
 
@@ -57,8 +55,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -85,15 +83,15 @@ jobs:
       CARGO_PROFILE_RELEASE_LTO: "false"
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: backend
           key: e2e
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -102,7 +100,7 @@ jobs:
         working-directory: frontend
         run: npm ci --no-audit --no-fund
       - name: Cache do navegador do Playwright
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
@@ -118,7 +116,7 @@ jobs:
         run: npm run test:e2e
       - name: Relatório em caso de falha
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: playwright-results
           path: frontend/test-results

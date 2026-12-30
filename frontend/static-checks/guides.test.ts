@@ -2,13 +2,13 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { CatalogResponse } from '../src/api/dto.ts'
-import { DEFAULT_SITE_URL, GUIDE_GROUPS, UNLISTED_PAGES, appPages, guidePages, renderAppPage, renderGuide, renderGuideIndex, renderNotFound, renderRobots, renderSitemap, resolveSiteUrl, searchPages, type GuidesData } from '../guides/render.ts'
+import { DEFAULT_SITE_URL, GUIDE_GROUPS, UNLISTED_PAGES, appPages, componentsOf, guidePages, purchasesOf, renderAppPage, renderGuide, renderGuideIndex, renderNotFound, renderRobots, renderSitemap, resolveSiteUrl, searchPages, type GuidesData } from '../guides/render.ts'
 
 const root = join(import.meta.dirname, '..')
 const read = <T>(path: string): T => JSON.parse(readFileSync(join(root, path), 'utf8')) as T
 const data = read<GuidesData>('guides/guides.json')
 const catalog = read<{ prices: { id: string; component_id: string; price_cents: number; pix_price_cents?: number | null; store: string; observed_at: string }[] }>('../data/catalog.json')
-const snapshot = read<CatalogResponse>('src/test/fixtures/catalog.json')
+const snapshot = read<CatalogResponse>('guides/catalog.json')
 const siteUrl = 'https://exemplo.test'
 const guides = guidePages(data)
 const pages = searchPages(data)
@@ -16,10 +16,15 @@ const boards = pages.filter((page) => page.slug.startsWith('placa-mae-para-'))
 const priced = pages.filter((page) => !['como-montar-pc', 'fps-por-placa-de-video', 'acessorios-para-pc'].includes(page.slug))
 
 describe('páginas de busca', () => {
-  it('existem só para valores com montagem própria', () => {
-    expect(guides.map((page) => page.slug)).toEqual(['pc-ate-2000-reais', 'pc-ate-2500-reais', 'pc-ate-3000-reais', 'pc-ate-4000-reais', 'pc-ate-6000-reais', 'pc-ate-8000-reais'])
-    const builds = data.budgets.map(({ build }) => build.parts.map((part) => part.id).join('|'))
-    expect(new Set(builds).size).toBe(builds.length)
+  it('existem de R$ 1.000 a R$ 8.000, e o risco vem antes da lista', () => {
+    expect(guides.map((page) => page.slug)).toEqual(['pc-ate-1000-reais', 'pc-ate-1500-reais', 'pc-ate-2000-reais', 'pc-ate-2500-reais', 'pc-ate-3000-reais', 'pc-ate-4000-reais', 'pc-ate-6000-reais', 'pc-ate-8000-reais'])
+    guides.forEach((guide, index) => {
+      const sheet = new DOMParser().parseFromString(renderGuide(pages[index]!, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html').querySelector('.sheet')
+      const risks = guide.build.kit?.risks ?? []
+      expect(sheet?.textContent?.includes('Tem risco'), guide.slug).toBe(risks.length > 0)
+      for (const risk of risks) expect(sheet?.querySelector('.parts')?.previousElementSibling?.previousElementSibling?.textContent, guide.slug).toContain(risk)
+      expect(sheet?.querySelectorAll('.parts li').length).toBe(componentsOf(guide.build).length + (guide.build.boxedCooler ? 1 : 0))
+    })
   })
 
   // Falhou? O catálogo mudou: rode `bash scripts/capture-guides.sh`.
@@ -34,7 +39,7 @@ describe('páginas de busca', () => {
         expect(price?.pix_price_cents ?? null).toBe(part.pixPriceCents === null ? null : part.pixPriceCents / units)
         expect(Date.parse(price?.observed_at ?? '')).toBe(Date.parse(part.observedAt))
       }
-      expect(build.parts.reduce((sum, part) => sum + part.priceCents, 0)).toBe(build.totalCents)
+      expect(purchasesOf(build).reduce((sum, part) => sum + part.priceCents, 0)).toBe(build.totalCents)
       expect(build.totalCents).toBeLessThanOrEqual(budgetCents)
     }
   })
@@ -43,19 +48,20 @@ describe('páginas de busca', () => {
     const tiers = new Map(read<{ components: { id: string; performance_tier?: number }[] }>('../data/catalog.json').components.map((part) => [part.id, part.performance_tier ?? 0]))
     for (const { build, budgetCents } of data.budgets) {
       const gpu = build.parts.find((part) => part.type === 'gpu')
-      expect(build.storageGb, String(budgetCents)).toBeGreaterThanOrEqual(240)
-      if (gpu && (tiers.get(gpu.id) ?? 0) >= 7) expect(build.ramGb, String(budgetCents)).toBeGreaterThanOrEqual(16)
+      if (budgetCents >= 200_000) expect(build.storageGb, String(budgetCents)).toBeGreaterThanOrEqual(240)
+      // Com 8 GB, a placa da classe 4 em diante só fica se nenhuma igual couber com 16 GB (backend/tests/minimums.rs).
+      if (gpu && (tiers.get(gpu.id) ?? 0) >= 4) expect(build.ramGb, String(budgetCents)).toBeGreaterThanOrEqual(16)
     }
   })
 
   it('cada guia de orçamento diz as datas dos preços, avisa da pouca memória antes do total e explica a ferramenta', () => {
     guides.forEach((guide, index) => {
       const page = new DOMParser().parseFromString(renderGuide(pages[index]!, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
-      const dates = guide.build.parts.map((part) => Date.parse(part.observedAt))
+      const dates = purchasesOf(guide.build).map((part) => Date.parse(part.observedAt))
       const shown = [...page.querySelectorAll('.date time')].map((time) => Date.parse(time.getAttribute('datetime') ?? ''))
       expect(shown[0]).toBe(Math.min(...dates))
       if (shown.length > 1) expect(shown[1]).toBe(Math.max(...dates))
-      expect(pages[index]!.updatedAt).toBe(guide.build.parts.find((part) => Date.parse(part.observedAt) === Math.max(...dates))?.observedAt)
+      expect(pages[index]!.updatedAt).toBe(purchasesOf(guide.build).find((part) => Date.parse(part.observedAt) === Math.max(...dates))?.observedAt)
 
       const sheet = page.querySelector('.sheet')?.textContent ?? ''
       const little = guide.build.ramGb < 16 && guide.build.parts.some((part) => part.type === 'gpu')
@@ -114,7 +120,7 @@ describe('páginas de busca', () => {
   it('cada guia de orçamento tem um link de loja por peça', () => {
     guides.forEach((guide, index) => {
       const page = new DOMParser().parseFromString(renderGuide(pages[index]!, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
-      expect(page.querySelectorAll('.parts a.store')).toHaveLength(guide.build.parts.length)
+      expect(page.querySelectorAll('.parts a.store')).toHaveLength(purchasesOf(guide.build).length)
     })
   })
 
@@ -141,7 +147,7 @@ describe('páginas de busca', () => {
     if (!guide) throw new Error('sem guias')
     for (const apiBase of ['https://api.exemplo.test', 'https://api.exemplo.test/']) {
       const page = new DOMParser().parseFromString(renderGuide(pages[0]!, pages, { siteUrl, cssHref: '/assets/g.css', apiBase }), 'text/html')
-      expect([...page.querySelectorAll('.parts a.store')].map((offer) => offer.getAttribute('href'))).toEqual(guide.build.parts.map((part) => `https://api.exemplo.test/r/${part.priceId}`))
+      expect([...page.querySelectorAll('.parts a.store')].map((offer) => offer.getAttribute('href'))).toEqual(purchasesOf(guide.build).map((part) => `https://api.exemplo.test/r/${part.priceId}`))
       expect(page.querySelector('a.cta')?.getAttribute('href')).toMatch(/^\/montar\/lista/)
     }
   })
@@ -149,7 +155,7 @@ describe('páginas de busca', () => {
   it('só conta visitas quando há um endereço de contagem', () => {
     const image = (countUrl: string | null) => new DOMParser().parseFromString(renderGuide(pages[0]!, pages, { siteUrl, cssHref: '/assets/g.css', countUrl }), 'text/html').querySelector('img')
     expect(image(null)).toBeNull()
-    expect(image('https://montae.goatcounter.com/count')?.getAttribute('src')).toBe('https://montae.goatcounter.com/count?p=%2Fpc-ate-2000-reais')
+    expect(image('https://montae.goatcounter.com/count')?.getAttribute('src')).toBe('https://montae.goatcounter.com/count?p=%2Fpc-ate-1000-reais')
   })
 
   it('preço na descrição, que aparece na busca, vem com a data', () => {
@@ -173,7 +179,7 @@ describe('páginas de busca', () => {
     for (const id of ['cpu-amd-ryzen-5-5500', 'gpu-pcyes-rtx4060-8gb']) expect(Date.parse(at(`/catalogo/${id}`) ?? '')).toBe(latest(seen(id)))
     expect(Date.parse(at('/catalogo') ?? '')).toBe(latest(catalog.prices.map((price) => price.observed_at)))
     expect(Date.parse(at('/guias') ?? '')).toBe(latest(pages.map((page) => page.updatedAt)))
-    guides.forEach(({ slug, build }) => expect(Date.parse(at(`/${slug}`) ?? '')).toBe(latest(build.parts.map((part) => part.observedAt))))
+    guides.forEach(({ slug, build }) => expect(Date.parse(at(`/${slug}`) ?? '')).toBe(latest(purchasesOf(build).map((part) => part.observedAt))))
     for (const path of ['/', '/como-funciona', '/privacidade']) {
       expect(lastmod.has(`${siteUrl}${path}`)).toBe(true)
       expect(at(path), path).toBeUndefined()

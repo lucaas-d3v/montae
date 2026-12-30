@@ -16,6 +16,7 @@ export const routes: RouteObject[] = [
           { index: true, lazy: () => import('../pages/Home') },
           { path: 'como-funciona', lazy: () => import('../pages/Method') },
           { path: 'contato', lazy: () => import('../pages/Contact') },
+          { path: 'termos', lazy: () => import('../pages/Terms') },
           { path: 'privacidade', lazy: () => import('../pages/Privacy') },
           { path: 'afiliados', lazy: () => import('../pages/Affiliates') },
           { path: 'montar/lista', lazy: () => import('../pages/PartsList') },

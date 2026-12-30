@@ -72,6 +72,9 @@ else
 fi
 
 fetch / >/dev/null
+for header in content-security-policy x-content-type-options referrer-policy strict-transport-security permissions-policy; do
+  if grep -iq "^$header:" "$WORK/headers"; then pass "o início manda $header"; else fail "o início está sem $header"; fi
+done
 if grep -Eq '<link rel="canonical" href="https?://[^/"]+/" />' "$WORK/body"; then
   pass "o início tem canonical"
 else

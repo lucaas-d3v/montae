@@ -92,6 +92,21 @@ class Run(unittest.TestCase):
         self.run_tool(lambda url: "<html>nova página</html>")
         self.assertEqual(self.code, 1)
 
+    def rise(self, *prices):
+        values = iter(prices)
+        return self.run_tool(lambda url: page(id=11, friendlyName="ssd-2") if url != URL else page(prices={"price": (value := next(values)), "priceWithDiscount": value}))[1]
+
+    def test_a_big_rise_read_twice_enters_the_batch(self):
+        self.rise(140.0, 140.0)
+        batch = {entry["id"]: entry for entry in json.loads(self.batch.read_text())}
+        self.assertEqual((batch[PRICE["id"]]["preco"], batch[PRICE["id"]]["mudou_muito"]), ("140,00", True))
+
+    def test_a_drop_an_absurd_rise_or_a_value_that_changes_goes_to_a_person(self):
+        for prices in ((60.0,), (1000.0,), (140.0, 150.0)):
+            with self.subTest(prices):
+                self.assertIn("Para uma pessoa olhar", self.rise(*prices))
+                self.assertNotIn(PRICE["id"], [entry["id"] for entry in json.loads(self.batch.read_text())])
+
     def ready(self, fetch):
         path = self.batch.parent / "pc-pronto.json"
         build = {"name": "PC A", "url": URL, "pix_cents": 8000, "card_cents": 9000, "gpu": None}

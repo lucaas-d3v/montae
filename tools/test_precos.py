@@ -25,6 +25,10 @@ class Precos(unittest.TestCase):
         # Uma oferta só da peça: qual delas é perguntada primeiro depende dos guias, e não é o que se testa aqui.
         catalog = ofertas.load(ofertas.CATALOG)
         first = next(p for p in catalog["prices"] if p["component_id"] == RX)
+        # Preço, estoque e vendedor fixos: o robô de preços muda os do catálogo, e em 28/12/2026 a peça esgotada travou o CI.
+        first.update(price_cents=349875, pix_price_cents=297394, in_stock=True, observed_at="2026-12-20T12:00:00Z", origin="manual",
+                     sold_by="partner", seller="Net Alfa Computadores",
+                     note="Preço regular registrado; valor à vista/PIX exibido: R$ 2.973,94; vendedor no marketplace: Net Alfa Computadores.")
         catalog["prices"] = [p for p in catalog["prices"] if p is first or p["component_id"] != RX]
         self.catalog.write_text(json.dumps(catalog))
         for patch in (mock.patch.object(ofertas, "CATALOG", self.catalog),

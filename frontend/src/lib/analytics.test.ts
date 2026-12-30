@@ -52,6 +52,14 @@ describe('contagem no site', () => {
     expect(sent).toEqual([])
   })
 
+  it('a montagem conta a faixa, o modo e o uso, nunca o valor digitado', async () => {
+    const { sent, countEvent, mountDetail } = await load('montae')
+    countEvent('montagem', mountDetail(123_456, { safe: false, work: false }))
+    countEvent('montagem', mountDetail(150_000, { safe: true, work: true }))
+    countEvent('montagem-sem-resultado', mountDetail(900_000, { safe: false, work: false }))
+    expect(sent.map((url) => url.searchParams.get('p'))).toEqual(['montagem/ate-1500/economico/jogos', 'montagem/ate-1500/seguro/trabalho', 'montagem-sem-resultado/acima-de-8000/economico/jogos'])
+  })
+
   it('a campanha vale só para a primeira página', async () => {
     const { sent, countView } = await load('montae')
     countView('/', '?utm_source=tiktok')

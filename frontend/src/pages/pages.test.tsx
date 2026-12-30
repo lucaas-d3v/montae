@@ -166,12 +166,12 @@ describe('Montagem por orçamento', () => {
 
   it('o cooler que vem na caixa aparece na folha sem preço nem link', async () => {
     stubApi({ recommend: () => jsonResponse(recommendFixture) })
-    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=balanced' })
-    const sheet = await screen.findByRole('article', { name: 'O PC equilibrado' })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000&opcao=cheapest' })
+    const sheet = await screen.findByRole('article', { name: 'O PC mais em conta' })
     const row = within(sheet).getByText('AMD Wraith Stealth').closest('li') as HTMLElement
     expect(within(row).getByText('Vem na caixa')).toBeTruthy()
     expect(within(row).queryByRole('link')).toBeNull()
-    expect(await within(sheet).findByText(formatBRL(recommendFixture.picks.find((pick) => pick.kind === 'balanced')!.config.total_price_cents))).toBeTruthy()
+    expect(await within(sheet).findByText(formatBRL(recommendFixture.picks.find((pick) => pick.kind === 'cheapest')!.config.total_price_cents))).toBeTruthy()
   })
 
   it('o PC mais barato que não serve de opção fica em uma linha, com o risco antes do preço e o link', async () => {
@@ -314,7 +314,7 @@ describe('Montagem por orçamento', () => {
 
   it('quando sobra dinheiro e nada compensa, diz para guardar', async () => {
     stubApi({ recommend: () => jsonResponse({ ...recommendFixture, pix_upgrade: null, next_upgrade: null }) })
-    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=500000' })
+    renderRoute(<BudgetPage />, { path: '/montar/orcamento', route: '/montar/orcamento?orcamento=600000' })
     expect(await screen.findByText(/^Sobram/, { selector: 'p:not([class*="left"])' })).toBeTruthy()
     expect(screen.getByText(/dá para guardar a diferença/)).toBeTruthy()
   })

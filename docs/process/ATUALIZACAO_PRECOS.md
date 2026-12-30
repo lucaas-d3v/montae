@@ -1,8 +1,9 @@
 # Atualização de preços
 
-O workflow **Atualizar preços** lê a KaBuM! às segundas e quintas de manhã e abre o PR "Preços da KaBuM! atualizados", ou uma
-issue com o link para abri-lo, se o repositório não deixar o Actions abrir PR (Settings, Actions, General). Ele
-**não publica**: confira a lista de mudanças e junte o PR quando os testes passarem. Sem isso, o site para de recomendar.
+O workflow **Atualizar preços** lê a KaBuM! às segundas e quintas de manhã, testa tudo no branch `precos/automatico` e, se
+os testes passarem e nenhum valor dos guias ficar sem PC, **publica sozinho** o mesmo commit na `main`. Se algo
+falhar, nada é publicado: fica um PR, ou uma issue com o link para abri-lo. Para voltar a decidir à mão, crie a variável
+`PRECOS_AUTOMATICO` com o valor `nao` (Settings, Secrets and variables, Actions, Variables).
 Se o job falhar na leitura, a loja recusou ou mudou a página: siga o passo a passo à mão.
 
 | Item | Situação em 24/12/2026 |
@@ -27,7 +28,7 @@ python3 tools/precos.py aplicar lote.json            # grava
 
 O `robots.txt` da KaBuM! libera as páginas de produto. O programa se identifica e para na primeira recusa: se a loja
 bloquear, não insista. O que ele não entende sai em "Para uma pessoa olhar": produto trocado, mudança acima de 30% e link de
-um vendedor específico. Depois de conferir na loja uma mudança grande, rode de novo com `--aceitar ID`.
+um vendedor específico. Alta acima de 30% entra sozinha se a página repetir o valor na segunda leitura. Depois de conferir na loja uma mudança grande, rode de novo com `--aceitar ID`.
 Siga para o passo 5 abaixo. O resto do passo a passo é para as outras lojas e para o que sobrou.
 
 ## Passo a passo
@@ -45,8 +46,8 @@ Siga para o passo 5 abaixo. O resto do passo a passo é para as outras lojas e p
 3. Se o vendedor mudou, ponha `"vendedor": "Nome"` no lote (vazio quer dizer a própria loja) ou corrija `note` e `sold_by` da oferta em `data/catalog.json`: a conferência página a página mantém os anteriores.
    `sold_by` é `store` quando a própria loja vende, `partner` quando é um parceiro dentro dela. Sem certeza, deixe sem.
 4. Abra os PCs prontos de `data/pc-pronto.json`, corrija os preços e a data `observed_at`, e tire os que esgotaram.
-5. Em `frontend/`, rode `bash scripts/capture-guides.sh` e `bash scripts/capture-fixtures.sh`.
-6. Se `backend/tests/real_catalog.rs` reclamar da contagem de montagens, descubra por que ela mudou tanto antes de trocar o número.
+5. Em `frontend/`, rode `bash scripts/capture-guides.sh`. Os testes de tela e o E2E usam o catálogo congelado de `frontend/test-data/` e não mudam com o preço.
+6. Se `backend/tests/real_catalog.rs` disser que um valor ficou sem PC, falta oferta em estoque de alguma categoria.
 7. Rode `make check-prices`, `make test`, `make test-f` e `make test-e2e`.
 8. Publique, porque o catálogo faz parte da imagem. **Só atualizar o arquivo não muda a produção.**
 9. Confira `GET /health` no endereço público.

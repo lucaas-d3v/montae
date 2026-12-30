@@ -78,7 +78,8 @@ export function storeNames(stores: readonly SearchStore[], type: 'conjunction' |
 
 /** Compra de fora paga imposto e demora: dizer antes do clique, não depois. */
 function importNote(stores: readonly SearchStore[]): string {
-  return stores.some(({ name }) => name === 'AliExpress') ? ' No AliExpress, muita peça vem de fora do país: some o imposto e o prazo.' : ''
+  if (stores.some(({ name }) => name === 'AliExpress')) return ' No AliExpress, muita peça vem de fora do país: some o imposto e o prazo.'
+  return stores.some(({ name }) => name === 'Shopee') ? ' Na Shopee, olhe se o envio é do exterior: aí entram imposto e prazo maior.' : ''
 }
 
 /** Fica junto dos botões: o preço ao lado deles é de outra loja. */

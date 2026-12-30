@@ -13,7 +13,6 @@ use montador_backend::compatibility::rules::{
     GpuCaseFit, check_case, check_cooler, check_cooler_case, check_cpu_motherboard, check_gpu,
     check_included_cooler_case, check_ram, cpu_has_integrated_graphics, gpu_case_fit,
 };
-use montador_backend::config::default_catalog_path;
 use montador_backend::domain::component::Component;
 use montador_backend::domain::enums::{
     CompatStatus, ComponentType, CpuSupportStatus, Currency, Platform, PsuAdequacy,
@@ -125,7 +124,7 @@ fn the_limit_is_shared_by_both_passes() {
 
 #[test]
 fn real_catalog_finds_every_possible_recommendation_within_the_limit() {
-    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let catalog = load_catalog_or_unavailable(&common::frozen_catalog_path()).unwrap();
     let at = parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap();
 
     // Só peças recomendáveis podem compor uma recomendação: buscar só nelas, sem limite, dá todas.

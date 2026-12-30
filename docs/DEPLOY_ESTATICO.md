@@ -68,6 +68,8 @@ No site estático, em Headers. O caminho `/*` vale para todas as páginas, inclu
 | `/*` | `Content-Security-Policy` | `default-src 'self'; connect-src https://montae.onrender.com; img-src 'self' data: https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` |
 | `/*` | `X-Content-Type-Options` | `nosniff` |
 | `/*` | `Referrer-Policy` | `strict-origin-when-cross-origin` |
+| `/*` | `Strict-Transport-Security` | `max-age=31536000` |
+| `/*` | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
 
 O endereço em `connect-src` é o de `VITE_API_BASE`. Se um mudar, mude o outro.
 

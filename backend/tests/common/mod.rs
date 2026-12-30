@@ -356,3 +356,12 @@ pub fn without_risky_kits(catalog: &Catalog) -> Catalog {
     })
     .unwrap()
 }
+
+/// Catálogo congelado, que o robô de preços não muda (`frontend/scripts/capture-guides.sh --congelar`). O publicado é
+/// conferido em `tests/real_catalog.rs`: um preço novo não pode derrubar um teste de regra.
+pub fn frozen_catalog_path() -> std::path::PathBuf {
+    std::path::PathBuf::from(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../frontend/test-data/catalog.json"
+    ))
+}

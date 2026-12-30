@@ -4,13 +4,12 @@ import type { Plugin } from 'vite'
 import type { CatalogResponse } from '../src/api/dto.ts'
 import { goatcounterUrl } from '../src/lib/goatcounter.ts'
 import { readGuides } from './links.ts'
+import { CATALOG_FILE } from './source.ts'
 import { loadPrerender, pageAssets } from './prerender.ts'
 import { GUIDE_INDEX, HOME, UNLISTED_PAGES, appPages, renderAppPage, renderGuide, renderGuideIndex, renderNotFound, renderRobots, renderSitemap, renderWakeScript, resolveSiteUrl, WAKE_SCRIPT, searchPages, withContent, type AppPage } from './render.ts'
 
 const here = import.meta.dirname
 const FONT = join(here, '../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')
-/** A resposta do motor para o catálogo do repositório, capturada por `scripts/capture-fixtures.sh`. */
-const CATALOG = join(here, '../src/test/fixtures/catalog.json')
 
 /** Preenche a URL pública do index.html e, no build, emite as páginas de busca, uma por rota do app, a 404, o sitemap e o robots.txt. */
 export function guidesPlugin(env: Record<string, string>): Plugin {
@@ -27,7 +26,7 @@ export function guidesPlugin(env: Record<string, string>): Plugin {
     transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('__SITE_URL__', siteUrl) },
     async generateBundle(_, bundle) {
       const data = readGuides()
-      const catalog = JSON.parse(readFileSync(CATALOG, 'utf8')) as CatalogResponse
+      const catalog = JSON.parse(readFileSync(CATALOG_FILE, 'utf8')) as CatalogResponse
       const font = this.getFileName(this.emitFile({ type: 'asset', name: 'archivo.woff2', source: readFileSync(FONT) }))
       const face = `@font-face{font-family:'Archivo Variable';font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(/${font}) format('woff2')}\n`
       const css = face + ['../src/styles/tokens.css', 'guides.css'].map((file) => readFileSync(join(here, file), 'utf8')).join('\n')

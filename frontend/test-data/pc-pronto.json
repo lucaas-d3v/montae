@@ -1,0 +1,46 @@
+{
+  "observed_at": "2026-12-30T15:55:34Z",
+  "store": "KaBuM!",
+  "builds": [
+    {
+      "name": "PC Gamer KaBuM! Ryzen 3 3200G, 8 GB, SSD 240 GB",
+      "url": "https://www.kabum.com.br/produto/1077068/pc-gamer-kabum-amd-ryzen-3-3200g-8gb-ddr4-ssd-240gb",
+      "pix_cents": 199999,
+      "card_cents": 222221,
+      "cpu": "Ryzen 3 3200G",
+      "gpu": null,
+      "motherboard": "MSI A520M-A PRO",
+      "ram": "Husky Impulse 8 GB DDR4 3200",
+      "storage": "SSD Rise Mode 240 GB",
+      "psu": "Husky Flow 550 W",
+      "match": {
+        "cpu": [
+          "cpu-amd-ryzen-3-3200g"
+        ],
+        "gpu": null,
+        "ram_gb": 8,
+        "min_storage_gb": 240
+      }
+    },
+    {
+      "name": "PC Gamer KaBuM! Core i3-12100, 8 GB, SSD 512 GB",
+      "url": "https://www.kabum.com.br/produto/1077293/pc-gamer-kabum-intel-core-i3-12100-8gb-ddr4-ssd-512gb",
+      "pix_cents": 285599,
+      "card_cents": 317332,
+      "cpu": "Core i3-12100",
+      "gpu": null,
+      "motherboard": "Husky Nexus H610",
+      "ram": "Husky Impulse 8 GB DDR4 3200",
+      "storage": "SSD Husky 512 GB",
+      "psu": "Husky Flow 550 W",
+      "match": {
+        "cpu": [
+          "cpu-intel-core-i3-12100"
+        ],
+        "gpu": null,
+        "ram_gb": 8,
+        "min_storage_gb": 480
+      }
+    }
+  ]
+}

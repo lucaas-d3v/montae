@@ -17,6 +17,9 @@ export function Component() {
         <h2 id="erro">Achou um erro?</h2>
         <p>Preço errado, link que leva a outro produto ou peças que não funcionam juntas: conte o que aconteceu e inclua o endereço da página. Isso ajuda a corrigir mais rápido.</p>
 
+        <h2 id="quem">Quem faz</h2>
+        <p>O Montaê é feito por uma pessoa só, no Brasil. O código e o catálogo são públicos: <a href="https://github.com/lucaas-d3v/montae" target="_blank" rel="noopener">github.com/lucaas-d3v/montae</a>.</p>
+
         <h2 id="pedido">É sobre uma compra?</h2>
         <p>O Montaê não vende peças e não tem acesso ao seu pedido. Entrega, pagamento, troca e garantia são com a loja onde você comprou.</p>
 

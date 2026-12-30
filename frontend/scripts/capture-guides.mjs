@@ -4,7 +4,10 @@ import { readFileSync, writeFileSync } from 'node:fs'
 const api = process.argv[2]
 // O catálogo inteiro, com os kits de risco: é o que a ferramenta usa no modo Econômico.
 const toolApi = process.argv[3]
-const BUDGETS_CENTS = [200_000, 250_000, 300_000, 400_000, 600_000, 800_000]
+// A pasta com catalog.json e pc-pronto.json, e onde gravar.
+const source = process.argv[4]
+const output = process.argv[5]
+const BUDGETS_CENTS = [100_000, 150_000, 200_000, 250_000, 300_000, 400_000, 600_000, 800_000]
 
 async function json(path, init, base = api) {
   const response = await fetch(`${base}${path}`, init)
@@ -15,16 +18,34 @@ async function json(path, init, base = api) {
 const { components } = await json('/api/v1/catalog/components')
 const byId = new Map(components.map((component) => [component.id, component]))
 // A API não expõe a classificação: ela vem do mesmo catálogo que o motor carregou.
-const ranking = new Map(JSON.parse(readFileSync('../data/catalog.json', 'utf8')).components.map((component) => [component.id, component]))
+const ranking = new Map(JSON.parse(readFileSync(`${source}/catalog.json`, 'utf8')).components.map((component) => [component.id, component]))
 
-function part(id) {
-  const component = byId.get(id)
+function part(id, component = byId.get(id)) {
   const offer = component.prices.find((price) => price.id === component.price_id)
   return {
     id,
     type: component.component_type,
     name: component.short_name,
     pair: component.pair_of !== null,
+    priceId: offer.id,
+    priceCents: offer.price_cents,
+    pixPriceCents: offer.pix_price_cents,
+    store: offer.store,
+    sold_by: offer.sold_by,
+    seller: offer.seller,
+    observedAt: offer.last_updated_iso8601,
+  }
+}
+
+const toolCatalog = new Map((await json('/api/v1/catalog/components', undefined, toolApi)).components.map((component) => [component.id, component]))
+
+/** O kit do PC, vendido num anúncio só: o preço é dele, e as peças vêm juntas. */
+function kitPart({ component_ids: ids, offer, risks, risk_summary: summary, name }) {
+  return {
+    name,
+    risks,
+    summary,
+    parts: ids.map((id) => ({ id, type: toolCatalog.get(id).component_type, name: toolCatalog.get(id).short_name })),
     priceId: offer.id,
     priceCents: offer.price_cents,
     pixPriceCents: offer.pix_price_cents,
@@ -44,13 +65,14 @@ for (const budgetCents of BUDGETS_CENTS) {
   }, base)
   const body = await recommend(api)
   // A última opção é a melhor dentro do valor (docs/DESEMPENHO.md).
-  const config = body.picks[body.picks.length - 1]?.config
   const tool = (await recommend(toolApi)).picks.at(-1)?.config
+  // Sem PC sem risco nesse valor, o guia mostra o do modo Econômico, com o risco antes da lista.
+  const config = body.picks[body.picks.length - 1]?.config ?? tool
   if (!config) throw new Error(`o motor não recomenda nada até ${budgetCents} centavos: o guia desse valor não pode ser gerado`)
+  const fromKit = new Set(config.kit?.component_ids ?? [])
   const parts = [config.cpu, config.motherboard, ...config.ram, ...config.storage, config.gpu, config.cooler, config.case, config.psu]
   budgets.push({
     budgetCents,
-    recommended: body.configs_pagination.total,
     build: {
       totalCents: config.total_price_cents,
       requiredWatts: config.psu_assessment.required_watts,
@@ -63,7 +85,8 @@ for (const budgetCents of BUDGETS_CENTS) {
       driverSupport: config.gpu?.specs.driver_support ?? null,
       ramGb: Number(config.ram[0].specs.capacity_gb),
       storageGb: Number(config.storage[0].specs.capacity_gb),
-      parts: parts.filter(Boolean).map(({ id }) => part(id)),
+      kit: config.kit ? kitPart(config.kit) : null,
+      parts: parts.filter((entry) => entry && !fromKit.has(entry.id)).map(({ id }) => part(id, toolCatalog.get(id))),
     },
     // `null`: a ferramenta mostra o mesmo PC.
     tool: tool.id === config.id ? null : { totalCents: tool.total_price_cents, cpu: tool.cpu.short_name, gpu: tool.gpu?.short_name ?? null, riskyKit: (tool.kit?.risks ?? []).length > 0 },
@@ -95,7 +118,7 @@ for (const cpu of components.filter((component) => component.component_type === 
 
 /**
  * O mais barato que o motor recomenda com a peça e que segue o mínimo dos destaques (docs/DESEMPENHO.md): SSD de 240 GB,
- * 16 GB de RAM para placa de nível 7 ou mais, e placa até quatro níveis acima do processador. Sem isso, a comparação
+ * 16 GB de RAM para placa de nível 4 ou mais, e placa até quatro níveis acima do processador. Sem isso, a comparação
  * mostrava uma RTX 4060 com 8 GB e SSD de 120 GB. A lista vem em ordem de preço.
  */
 async function cheapestWithMinimum(id) {
@@ -103,7 +126,7 @@ async function cheapestWithMinimum(id) {
   const gigabytes = (component) => Number(component.specs.capacity_gb)
   for (let page = 1; page !== null; ) {
     const { configs, configs_pagination: pagination } = await post(`/api/v1/mount/recommend?config_page_size=100&config_page=${page}&review_page_size=1`, { budget_cents: NO_LIMIT_CENTS, must_use_existing: [id] })
-    const found = configs.find(({ cpu, gpu, ram, storage }) => gigabytes(storage[0]) >= 240 && (!gpu || (level(gpu) <= level(cpu) + 4 && (level(gpu) < 7 || gigabytes(ram[0]) >= 16))))
+    const found = configs.find(({ cpu, gpu, ram, storage }) => gigabytes(storage[0]) >= 240 && (!gpu || (level(gpu) <= level(cpu) + 4 && (level(gpu) < 4 || gigabytes(ram[0]) >= 16))))
     if (found) return found
     page = pagination.next_page
   }
@@ -117,6 +140,7 @@ const PAIRS = [
   ['gpu-msi-rtx5060-ventus-2x-oc', 'gpu-pcyes-rx7600-8gb-edge'],
   ['gpu-inno3d-rtx3060-twin-x2-12gb', 'gpu-pcyes-rtx4060-8gb'],
   ['gpu-pcyes-rx7600-8gb-edge', 'gpu-vinik-rx580-8gb'],
+  ['gpu-msi-rtx3050-ventus-2x-6gb-oc', 'gpu-vinik-rx580-8gb'],
   ['cpu-amd-ryzen-3-3200g', 'cpu-intel-core-i3-12100'],
   ['cpu-amd-ryzen-5-5500', 'cpu-amd-ryzen-3-3200g'],
   ['cpu-amd-ryzen-5-5500', 'cpu-intel-core-i3-12100'],
@@ -147,7 +171,7 @@ for (const pair of PAIRS) {
 
 // PC pronto de loja contra as mesmas peças compradas separadas. Só entra montagem de vendedor da própria loja; sem ela, a do
 // modo Econômico, com o risco. As páginas dos PCs prontos são conferidas à mão, com a data, em data/pc-pronto.json.
-const ready = JSON.parse(readFileSync('../data/pc-pronto.json', 'utf8'))
+const ready = JSON.parse(readFileSync(`${source}/pc-pronto.json`, 'utf8'))
 const capacity = (part) => Number(part.specs.capacity_gb)
 const matches = (config, match) =>
   match.cpu.includes(config.cpu.id) &&
@@ -175,7 +199,6 @@ async function sameParts(match, safe) {
   return found.sort((left, right) => left.total_price_cents - right.total_price_cents)[0] ?? null
 }
 
-const toolCatalog = new Map((await json('/api/v1/catalog/components', undefined, toolApi)).components.map((component) => [component.id, component]))
 const readyMade = []
 for (const { match, ...build } of ready.builds) {
   const safe = await sameParts(match, true)
@@ -196,5 +219,5 @@ for (const { match, ...build } of ready.builds) {
 }
 
 const parts = components.map(({ id, component_type, name, short_name }) => ({ id, type: component_type, name: short_name, fullName: name }))
-writeFileSync('guides/guides.json', `${JSON.stringify({ budgets, cpus, comparisons, readyMade, parts }, null, 2)}\n`)
-console.log(budgets.map((guide) => `${guide.budgetCents}: ${guide.recommended} (${guide.build.totalCents})`).join(', '), cpus.map((cpu) => `${cpu.name}: ${cpu.boards.length} placas`).join(', '))
+writeFileSync(output, `${JSON.stringify({ budgets, cpus, comparisons, readyMade, parts }, null, 2)}\n`)
+console.log(budgets.map((guide) => `${guide.budgetCents}: ${guide.build.totalCents}${guide.build.kit ? ' com kit' : ''}`).join(', '), cpus.map((cpu) => `${cpu.name}: ${cpu.boards.length} placas`).join(', '))

@@ -5,7 +5,6 @@ mod common;
 use common::{Standard, make_catalog, with_specs};
 use montador_backend::catalog::loader::{load_catalog, load_catalog_or_unavailable};
 use montador_backend::compatibility::rules::check_ram;
-use montador_backend::config::default_catalog_path;
 use montador_backend::domain::component::Component;
 use montador_backend::domain::enums::{CompatStatus, ComponentType};
 
@@ -54,7 +53,7 @@ fn a_pair_needs_two_known_slots() {
 
 #[test]
 fn the_shipped_pairs_cost_twice_the_same_listing() {
-    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let catalog = load_catalog_or_unavailable(&common::frozen_catalog_path()).unwrap();
     let pairs: Vec<_> = catalog
         .components
         .iter()

@@ -234,7 +234,7 @@ describe('folha nova: risco antes do botão, WhatsApp e antes de pagar', () => {
     await user.click(toggle)
     expect(screen.getByText(/Grave um vídeo abrindo a caixa/)).toBeTruthy()
     expect(screen.getByText(/7 dias depois de receber/)).toBeTruthy()
-    expect(screen.getByText(/12\/10\/2027/)).toBeTruthy()
+    expect(screen.getByText(/O Windows 10 recebe atualização de segurança grátis até 12\/10\/2027/)).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'O que não entra nesta conta' })).toBeTruthy()
   })
 

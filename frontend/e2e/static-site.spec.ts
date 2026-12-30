@@ -5,7 +5,7 @@ import { GUIDE_INDEX, UNLISTED_PAGES, appPages, searchPages, type GuidesData } f
 import { collectPageErrors, realCatalog, realRecommend, sheet } from './helpers.ts'
 import { API_GATEWAY, SITE_ORIGIN, SLEEPY_SITE_ORIGIN, WAKE_MS } from './static-host.ts'
 
-const data = JSON.parse(readFileSync(join(import.meta.dirname, '../guides/guides.json'), 'utf8')) as GuidesData
+const data = JSON.parse(readFileSync(join(import.meta.dirname, '../test-data/guides.json'), 'utf8')) as GuidesData
 
 // O clique na loja é real até a porta da loja: nada além desta máquina resolve, então nenhum anúncio é visitado.
 test.use({ launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost'] } })
@@ -94,7 +94,7 @@ test.describe('Site estático em outra origem, com a CSP do guia', () => {
     await store.click()
     const paths = () => counted.map((url) => url.searchParams.get('p'))
     // A saída diz loja, tela, categoria e posição: só valores de listas fixas, nunca o orçamento ou a peça.
-    await expect.poll(paths).toEqual(['/montar/orcamento', 'montagem', expect.stringMatching(/^ir-para-loja\/[a-z]+\/folha\/[a-z]+\/\d{1,2}$/)])
+    await expect.poll(paths).toEqual(['/montar/orcamento', expect.stringMatching(/^montagem\/ate-\d+\/economico\/jogos$/), expect.stringMatching(/^ir-para-loja\/[a-z]+\/folha\/[a-z]+\/\d{1,2}$/)])
     expect(counted[0]?.searchParams.get('q')).toBe('utm_source=tiktok&utm_campaign=pc-barato')
     expect(counted.map(String).join()).not.toContain('300000')
 

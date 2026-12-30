@@ -5,7 +5,6 @@ mod common;
 use common::Standard;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
 use montador_backend::catalog::{Catalog, CatalogParts};
-use montador_backend::config::default_catalog_path;
 use montador_backend::domain::enums::{CompatStatus, Currency, RecommendationStatus, SoldBy};
 use montador_backend::domain::kit::Kit;
 use montador_backend::domain::mount::MountRequest;
@@ -257,7 +256,7 @@ fn a_risk_always_comes_with_a_short_version() {
 /// Os kits do catálogo só entram com o risco escrito, e o modo seguro continua sem nada por confirmar.
 #[test]
 fn the_shipped_kits_only_appear_with_their_risks() {
-    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let catalog = load_catalog_or_unavailable(&common::frozen_catalog_path()).unwrap();
     let now = parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap();
     for store_sold_only in [false, true] {
         let request = MountRequest {

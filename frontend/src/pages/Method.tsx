@@ -33,7 +33,7 @@ export function Component() {
         <h2 id="desempenho">A nota de desempenho</h2>
         <p>A nota soma placa de vídeo (60%), processador (20%), memória RAM (12%) e SSD (8%). Ela serve para comparar os PCs entre si, pensando em jogos e uso geral.</p>
         <p>Uma placa muito acima do processador não rende tudo o que pode, porque espera por ele. Por isso, a parte dela que passa desse limite não soma pontos, e um PC assim só vira opção se você já tem essas peças ou pediu por elas. Aí ele vem com um aviso.</p>
-        <p>Também não vale economizar demais no resto. Um SSD com menos de 240 GB só aparece nas opções no PC mais barato de todos, porque o Windows e um jogo grande já enchem o disco. Em PC para jogos com placa de vídeo, ele só entra se nada maior couber no seu valor ou se você já tiver um. E uma placa atual não soma todos os pontos com menos de 16 GB de RAM, que é o que muitos jogos novos pedem.</p>
+        <p>Também não vale economizar demais no resto. Um SSD com menos de 240 GB só aparece nas opções no PC mais barato de todos, porque o Windows e um jogo grande já enchem o disco. Em PC para jogos com placa de vídeo, ele só entra se nada maior couber no seu valor ou se você já tiver um. E uma placa de vídeo intermediária ou melhor não soma todos os pontos com menos de 16 GB de RAM, que é o que muitos jogos novos pedem.</p>
         <p>Se você escolher <strong>Estudo e trabalho</strong>, a placa de vídeo não conta: a nota soma processador (60%), memória RAM (24%) e SSD (16%). Uma placa só entra quando o processador precisa dela para ter imagem. Quem edita vídeo ou trabalha com 3D deve usar Jogos, porque esses programas usam a placa.</p>
         <p>A classificação de cada processador e placa de vídeo é uma avaliação nossa, feita a partir das fichas e de análises publicadas. Não é um teste nosso nem uma previsão de quadros por segundo. Para edição de vídeo ou servidor, a melhor escolha pode ser outra.</p>
 
@@ -61,7 +61,15 @@ export function Component() {
 
         <h2 id="lojas">Lojas e comissão</h2>
         <p>O Montaê não vende peças, não tem estoque e não recebe pagamentos. O link ao lado de cada preço passa por <code>/r/</code>, que conta o clique sem guardar IP nem dado pessoal e abre o anúncio.</p>
-        <p>Podemos receber comissão por compras feitas pelos links. Ela não entra na nota nem muda a ordem. Veja o <Link to="/afiliados">aviso de afiliados</Link>.</p>
+        <p>Podemos receber comissão por compras feitas pelos links de lojas parceiras. Ela não entra na nota nem muda a ordem. Veja o <Link to="/afiliados">aviso de afiliados</Link>.</p>
+
+        <h2 id="correcoes">Correções</h2>
+        <p>O que estava errado no site e podia afetar uma compra, do mais novo para o mais antigo:</p>
+        <ul>
+          <li><strong>30/12/2026:</strong> a Vinik RX 580 aparecia como uma RX 580 comum. Ela é a versão 2048SP, mais fraca. Corrigimos o nome e a nota dela.</li>
+          <li><strong>24/12/2026:</strong> alguns PCs de jogos vinham com placa de vídeo atual e 8 GB de RAM, que seguram a placa. Agora eles pedem 16 GB quando cabe no valor.</li>
+        </ul>
+        <p>Achou outro erro? <Link to="/contato#erro">Conte para a gente</Link>.</p>
 
         <h2 id="limitacoes">O que ainda não fazemos</h2>
         <ul>

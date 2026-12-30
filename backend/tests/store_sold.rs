@@ -5,7 +5,6 @@ mod common;
 use common::{DEFAULT_PRICES, Standard, make_catalog, make_price};
 use montador_backend::catalog::Catalog;
 use montador_backend::catalog::loader::load_catalog_or_unavailable;
-use montador_backend::config::default_catalog_path;
 use montador_backend::domain::enums::{Currency, SoldBy};
 use montador_backend::domain::mount::{Buying, MountRequest};
 use montador_backend::domain::price::{PriceRecord, parse_utc_micros};
@@ -107,7 +106,7 @@ fn a_part_the_store_does_not_sell_leaves_the_search() {
 
 #[test]
 fn the_shipped_catalog_has_a_safe_build_and_it_never_costs_less() {
-    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let catalog = load_catalog_or_unavailable(&common::frozen_catalog_path()).unwrap();
     let at = parse_utc_micros(catalog.updated_at.as_deref().unwrap()).unwrap();
     let cheapest = |request: &MountRequest| {
         search_at(&catalog, request, 0, at).unwrap().candidates[0]
@@ -126,7 +125,7 @@ fn the_shipped_catalog_has_a_safe_build_and_it_never_costs_less() {
 /// Sem o nome, o site não sabe em quantos vendedores a compra se divide.
 #[test]
 fn every_kabum_partner_offer_names_the_seller() {
-    let catalog = load_catalog_or_unavailable(&default_catalog_path()).unwrap();
+    let catalog = load_catalog_or_unavailable(&common::frozen_catalog_path()).unwrap();
     for price in &catalog.prices {
         if price.store == "KaBuM!" && price.sold_by == Some(SoldBy::Partner) {
             assert!(price.seller.is_some(), "{}", price.id);

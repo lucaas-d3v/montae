@@ -12,6 +12,20 @@ desta máquina: tudo saiu do repositório e da API local. O material bruto está
 NÃO (muita abstenção é de quem estava fora da área). Rejeitado = menos de 50 SIM com 20 ou mais NÃO. Dividido = o resto.
 Prioridade 1 = agora (2 semanas), 2 = depois disso, 3 = quando sobrar tempo.
 
+## O que já foi feito (30/12/2026, PRs 77 e 78)
+
+**Correção:** o texto abaixo trata `montae.site` como o endereço do site. Esse domínio não está registrado. O site estático
+está no ar em `https://montae-site.onrender.com`, com canonical, sitemap e robots certos (C03 feito). O `robots.txt` que
+bloqueia tudo é o da API, `montae.onrender.com`, e é de propósito. C04 só existe se o dono comprar um domínio.
+
+| Estado | Itens |
+| --- | --- |
+| Feito | C01, C02 (publica pelo próprio Actions, sem token extra), C03, C06, C18, C22, C31 a C33, C35, C36 (aviso na Shopee), C38, C39, C41, C43 a C47, C49, C55, C56, C61, C66 |
+| Feito em parte | C05 (a Home acorda a API; falta o monitor externo), C07 (Shopee sim, Amazon depende de criar IDs no painel), C21 (entrou a RTX 3050 6 GB; a RX 6600 não está à venda na KaBuM!), C23 (16 GB pedidos, sem exigir dois pentes), C37 (falta e-mail no domínio), C48 (WhatsApp sim, imagem não), C54 (só em Estudo e trabalho) |
+| Espera chave ou painel do dono | C08 a C16, C26, C60, C62 |
+| Não vale agora | C64: a recomendação responde em cerca de 1 s em produção. C28: as peças caras sustentam as páginas de comparação. C30: o histórico do `data/catalog.json` no Git já guarda os preços |
+| Aberto | C17, C24, C25, C29, C34, C40, C42, C50, C52, C53, C57, C58, C63, C65 |
+
 ## A conclusão em cinco linhas
 1. **Hoje o site não ganha nada por clique em preço.** Os 72 preços do catálogo são da KaBuM! (59) e da Terabyte (13),
    que não pagam comissão ao Montaê, e nenhum tem `affiliate_url`. A renda possível vem só dos botões de busca na Amazon e

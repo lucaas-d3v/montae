@@ -44,7 +44,7 @@ describe('resumo do catálogo', () => {
   // A validade de cada preço do catálogo real muda toda semana: aqui todos começam em dia.
   const current = {
     ...catalog,
-    components: catalog.components.map((component) => (component.price_cents === null ? component : { ...component, price_freshness: 'current' as const })),
+    components: catalog.components.map((component) => (component.price_cents === null ? component : { ...component, price_freshness: 'fresh' as const })),
   }
 
   it('conta com os dados da API e nunca recalcula a janela no cliente', () => {

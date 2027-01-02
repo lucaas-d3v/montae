@@ -131,8 +131,8 @@ validade; sem nenhuma assim, a mais barata das restantes. `price_id` identifica 
 `import_tax_cents` é `null` em oferta nacional; em oferta importada, é o imposto **estimado já somado** em
 `price_cents` (ver `docs/process/OFERTAS.md`). `origin` é `manual` (página da loja) ou `api` (API oficial de afiliados).
 Oferta da Amazon só vale com `origin: "api"`: o catálogo com preço dela digitado à mão é recusado (`docs/AFFILIATES.md`).
-`sold_by` diz quem vende: `store` (a própria loja), `partner` (vendedor parceiro dentro dela) ou `null` (a página não deixa
-claro). `seller` é o nome do vendedor parceiro, como a loja mostra; `null` nos outros casos. `store_price_id` e `store_pix_price_id` são as ofertas escolhidas com `store_sold_only`, no cartão e no PIX, ou `null`.
+`sold_by` diz quem vende: `store` (a própria loja), `official` (loja com selo de oficial dentro de um marketplace, como a Terabyte na Shopee), `partner` (outro vendedor dentro dela) ou `null` (a página não deixa
+claro). `seller` é o nome do vendedor oficial ou parceiro, como a loja mostra; `null` nos outros casos. `store_price_id` e `store_pix_price_id` são as ofertas escolhidas com `store_sold_only`, no cartão e no PIX, ou `null`.
 
 `build_status` diz o que dá para fazer hoje com a peça, pelas mesmas regras de `/api/v1/mount/recommend`, sem limite de
 orçamento, no cartão e com qualquer vendedor. É `null` nos componentes dentro de uma montagem.
@@ -183,7 +183,7 @@ Campos:
 - `owned_component_ids` (opcional): lista de IDs do catálogo (no máximo um por categoria de montagem) das peças que a pessoa já tem. Elas também ficam fixas em toda configuração gerada, mas **custam zero**: `total_price_cents`, `financial_status`, a ordenação, `picks`, `cheapest_available` e a paginação consideram só o que falta comprar, e o orçamento vale só para esse restante. Falta de preço, preço vencido, preço em outra moeda ou falta de estoque **da peça já tenho** não impedem a recomendação nem entram nas listas de preço; compatibilidade, adequação da fonte e conflito de especificação continuam valendo para ela. As mesmas validações de `must_use_existing` valem (ID existente, um por categoria — contando as duas listas juntas — e peça que participa da montagem), e um ID presente nas duas listas retorna `422 VALIDATION_ERROR`. A peça nunca aparece com preço zero de loja: cada configuração traz `owned_component_ids` com os IDs dela (omitido quando a lista do pedido é vazia ou ausente, caso em que a resposta é idêntica à anterior a este campo).
 - `pay_with_pix` (opcional): booleano, padrão `false`. Orçamento, totais e escolha de oferta pelo preço no PIX.
 - `store_sold_only` (opcional): booleano, padrão `false`. É o modo seguro do site: só valem ofertas nacionais com
-  `sold_by: "store"`. Peça sem oferta assim sai da busca; se foi fixada em `must_use_existing`, entra sem preço.
+  `sold_by` `store` ou `official`. Peça sem oferta assim sai da busca; se foi fixada em `must_use_existing`, entra sem preço.
 - `usage` (opcional): `games` (padrão) ou `work`. Muda só a nota que escolhe `picks`, `without_risk` e `next_upgrade`: em
   `work`, a placa de vídeo não vale pontos (`docs/DESEMPENHO.md`). Elegibilidade e `configs` não mudam. Outro valor retorna
   `422 VALIDATION_ERROR`.

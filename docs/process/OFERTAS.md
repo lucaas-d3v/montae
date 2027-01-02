@@ -27,6 +27,9 @@ Testado com credencial real em 02/01/2027:
 `buscar --confiaveis` mostra só anúncio com um preço só (sem variação), nota 4,7 ou mais, 3 vendas ou mais (ou loja
 oficial) e valor acima de 60% do que já temos. Uma pessoa ainda confere o modelo no título antes de `aprovar`.
 
+Anúncio de loja com o selo de oficial (`shopType` 1) entra com `sold_by: "official"` e vale também no modo Seguro; os demais
+são `partner` e só aparecem no Econômico. O robô relê o selo: quem o perde volta a ser parceiro sozinho.
+
 Depois de aprovado, o anúncio é relido pelo número dele, duas vezes por semana, no workflow **Atualizar preços**
 (`atualizar`). Título que deixou de bater, preço que passou a variar ou mudança acima de 30% não entram: a oferta fica
 com a data antiga até alguém olhar. Importado usa o dólar PTAX do Banco Central com 2% de folga.

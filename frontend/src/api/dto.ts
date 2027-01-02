@@ -50,8 +50,8 @@ export type OfferOrigin = (typeof OFFER_ORIGINS)[number]
 export const PRICE_FRESHNESS = ['fresh', 'aging', 'stale'] as const
 export type PriceFreshness = (typeof PRICE_FRESHNESS)[number]
 
-export const SELLERS = ['store', 'partner'] as const
-/** `store`: a própria loja. `partner`: um vendedor parceiro dentro dela. */
+export const SELLERS = ['store', 'official', 'partner'] as const
+/** `store`: a própria loja. `official`: loja com selo de oficial dentro de um marketplace. `partner`: outro vendedor dentro dela. */
 export type SoldBy = (typeof SELLERS)[number]
 
 export interface PriceOut {
@@ -75,7 +75,7 @@ export interface PriceOut {
   origin: OfferOrigin | null
   /** `null` quando a página não deixa claro quem vende. */
   sold_by: SoldBy | null
-  /** Nome do vendedor parceiro; `null` quando é a própria loja ou não se sabe. */
+  /** Nome do vendedor oficial ou parceiro; `null` quando é a própria loja ou não se sabe. */
   seller: string | null
 }
 
@@ -115,7 +115,7 @@ export interface ComponentOut {
   price_id: string | null
   /** A oferta usada quando a pessoa paga no PIX; pode ser de outra loja. */
   pix_price_id: string | null
-  /** As mesmas duas, só entre as ofertas vendidas pela própria loja. */
+  /** As mesmas duas, só entre as ofertas da própria loja ou de loja oficial. */
   store_price_id: string | null
   store_pix_price_id: string | null
   price_cents: number | null

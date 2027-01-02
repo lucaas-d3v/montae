@@ -128,6 +128,7 @@ export function summarizePrices(response: CatalogResponse, now: Date = new Date(
 /** Quem vende a oferta, para a pessoa saber com quem está comprando. */
 export function sellerText(soldBy: SoldBy | null, store: string, seller: string | null = null): string {
   if (soldBy === 'store') return `Vendido pela própria ${store}`
+  if (soldBy === 'official') return `Vendido pela loja oficial ${seller ? `${seller} ` : ''}dentro da ${store}`
   return soldBy === 'partner' ? `Vendido por ${seller ?? 'um parceiro'} dentro da ${store}` : 'Não deu para saber quem vende'
 }
 
@@ -174,7 +175,8 @@ export function withOffer(component: ComponentOut, offer: PriceOut, pix: boolean
 
 /**
  * O catálogo como a pessoa vai comprar: em destaque fica a oferta que o motor escolhe para isso, pelo preço no
- * PIX quando ela paga assim e a loja o informa. No modo seguro, peça que a própria loja não vende fica sem preço.
+ * PIX quando ela paga assim e a loja o informa. No modo seguro, peça sem oferta da própria loja
+ * nem de loja oficial fica sem preço.
  */
 export function catalogFor(byId: ReadonlyMap<string, ComponentOut>, buying: Buying): ReadonlyMap<string, ComponentOut> {
   if (!buying.pix && !buying.safe) return byId

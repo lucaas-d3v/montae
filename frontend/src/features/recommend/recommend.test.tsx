@@ -1,3 +1,4 @@
+import type { PriceOut } from '../../api/dto'
 import { render, renderHook, screen, waitFor } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
@@ -90,18 +91,20 @@ describe('peças já tenho no resultado', () => {
     expect(listText('Título', rows, sum, 'https://exemplo.test/x', [], true)).toContain('Total no PIX: ')
   })
 
-  it('no modo seguro, só valem ofertas da própria loja, e a folha diz quem vende', () => {
+  it('no modo seguro, só valem ofertas da própria loja ou de loja oficial, e a folha diz quem vende', () => {
     const catalog = parseCatalogResponse(catalogFixture)
     const byId = new Map(catalog.components.map((component) => [component.id, component]))
     const safe = catalogFor(byId, { pix: false, safe: true, work: false })
     for (const component of safe.values()) {
       const offer = component.prices.find((price) => price.id === component.price_id)
-      expect(component.price_cents === null || offer?.sold_by === 'store', component.id).toBe(true)
+      expect(component.price_cents === null || ['store', 'official'].includes(offer?.sold_by ?? ''), component.id).toBe(true)
     }
     const rows = sheetRows(firstConfig, byId)
-    const sold = (...sellers: ('store' | 'partner' | null)[]) =>
+    const sold = (...sellers: PriceOut['sold_by'][]) =>
       rows.filter((row) => row.entry).slice(0, sellers.length).map((row, index) => ({ ...row, entry: { ...row.entry!, prices: row.entry!.prices.map((price) => ({ ...price, sold_by: sellers[index] ?? null })) } }))
     expect(sellersText(sold('store', 'store'))).toBe('Todas as peças são vendidas pela própria loja.')
+    expect(sellersText(sold('store', 'official'))).toMatch(/^Todas as peças são vendidas pela própria loja ou por lojas oficiais dentro da .+\.$/)
+    expect(sellersText(sold('official', 'official'))).toMatch(/^Todas as peças são vendidas por lojas oficiais dentro da /)
     expect(sellersText(sold('store', 'partner', null))).toBe('1 de 3 peças é vendida por um parceiro dentro da loja: olhe a avaliação do vendedor antes de pagar. Em 1 de 3, não deu para saber quem vende.')
     expect(sellersText(sold('store', 'partner', 'partner'))).toContain('2 de 3 peças são vendidas por parceiros dentro da loja')
     expect(sellersText([])).toBeNull()

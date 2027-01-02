@@ -27,7 +27,7 @@ export function readIds(params: URLSearchParams, key: string): string[] {
 export interface Buying {
   /** `?pagar=pix` */
   pix: boolean
-  /** `?modo=seguro`: só peças vendidas pela própria loja. */
+  /** `?modo=seguro`: só peças vendidas pela própria loja ou por loja oficial. */
   safe: boolean
   /** `?uso=trabalho`: escolhe as opções sem dar valor à placa de vídeo. */
   work: boolean

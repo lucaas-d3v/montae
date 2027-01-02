@@ -2,8 +2,9 @@
 import type { CatalogResponse, ComponentType } from '../src/api/dto.ts'
 import { accessoriesPage } from './accessories.ts'
 import { assemblyPage } from './assembly.ts'
-import { comparisonPages } from './comparison.ts'
+import { comparisonPages, searchName } from './comparison.ts'
 import { fpsPage } from './fps.ts'
+import { marketPages } from './market.ts'
 import { readyMadePages } from './ready-made.ts'
 import { normalizeApiBase, offerUrl } from '../src/api/offerUrl.ts'
 import { hitUrl } from '../src/lib/goatcounter.ts'
@@ -113,7 +114,7 @@ export interface ComparedPart extends GuidePart {
   specs: Record<string, string>
   tier: number
   basis: string
-  pc: { totalCents: number; cpu: string; gpu: string | null; ram: string; ramGb: number; storage: string; storageGb: number }
+  pc: { totalCents: number; cpu: string; gpu: string | null; ram: string; ramGb: number; storage: string; storageGb: number; ids: string[] }
 }
 
 /** PC pronto de uma loja e as mesmas peças principais compradas separadas, no PIX. */
@@ -153,6 +154,12 @@ export interface GuidesData {
   readyMade: ReadyMade[]
   parts: PartPage[]
   comparisons: [ComparedPart, ComparedPart][]
+  /** Placas de vídeo que dá para comprar, da mais barata à mais cara. */
+  cards: ComparedPart[]
+  /** Processadores com vídeo integrado, com o PC mais barato sem placa. */
+  integrated: ComparedPart[]
+  /** PCs do modo Estudo e trabalho, sem kit de risco. */
+  work: { budgetCents: number; build: GuideBuild }[]
   cpus: CpuGuide[]
   budgets: { budgetCents: number; build: GuideBuild; tool: ToolBuild | null }[]
 }
@@ -224,7 +231,7 @@ export const DEFAULT_SITE_URL = 'https://montae.onrender.com'
 const APP_PAGES: (AppPage & { modules: string[] })[] = [
   { path: '/montar/orcamento', modules: ['app/layouts/BuildLayout', 'pages/Budget'], title: 'Montar PC por orçamento', description: 'Diga quanto dá para gastar e veja até três PCs completos, com preço e link de cada peça em lojas brasileiras.' },
   { path: '/montar/pecas', modules: ['app/layouts/BuildLayout', 'pages/Parts'], title: 'Montar PC por peças', description: 'Escolha as peças do seu PC, some os preços e veja se elas funcionam juntas.' },
-  { path: '/catalogo', modules: ['app/layouts/BuildLayout', 'pages/Catalog'], title: 'Peças de PC e preços', description: 'Processadores, placas de vídeo, placas-mãe, memórias e mais, com o preço visto em lojas brasileiras e a data.' },
+  { path: '/catalogo', modules: ['app/layouts/BuildLayout', 'pages/Catalog'], title: 'Preço de peças de PC: processador, placa de vídeo e mais', description: 'Processadores, placas de vídeo, placas-mãe, memórias e mais, com o preço visto em lojas brasileiras e a data.' },
   { path: '/como-funciona', modules: ['pages/Method'], title: 'Como o Montaê escolhe os PCs', description: 'O que conferimos entre as peças, como comparamos os PCs, de onde vêm os preços e o que ainda não fazemos.' },
   { path: '/afiliados', modules: ['pages/Affiliates'], title: 'Aviso de afiliados', description: 'O Montaê pode ganhar comissão por compras feitas pelos links de loja. Isso não muda as recomendações.' },
   { path: '/termos', modules: ['pages/Terms'], title: 'Termos de uso', description: 'O que o Montaê faz, o que ele confere, de quem é a venda e como avisar de um erro.' },
@@ -295,6 +302,12 @@ function hasCard(build: GuideBuild): boolean {
 /** "Ryzen 5 5500 e RTX 4060 8 GB" ou "Ryzen 3 3200G com vídeo integrado". */
 function mainNames(cpu: string, gpu: string | null): string {
   return gpu === null ? `${cpu} com vídeo integrado` : `${cpu} e ${gpu}`
+}
+
+/** Como a pessoa pesquisa: "Ryzen 5 5500 e RX 580 2048SP", sem a marca da placa. */
+function searchedParts(build: GuideBuild): string {
+  const gpu = componentsOf(build).find((part) => part.type === 'gpu')
+  return gpu ? mainParts(build).replace(gpu.name, searchName(gpu.name)) : mainParts(build)
 }
 
 function mainParts(build: GuideBuild): string {
@@ -420,7 +433,7 @@ export function searchPages(data: GuidesData): SearchPage[] {
     group: 'PC por valor',
     label: page.label,
     title: page.title,
-    heading: page.title,
+    heading: page.title.replace(/^PC gamer/, 'PC'),
     description: page.description,
     updatedAt: newest(purchasesOf(page.build).map((part) => part.observedAt)),
     parts: componentsOf(page.build).map((part) => part.id),
@@ -428,7 +441,8 @@ export function searchPages(data: GuidesData): SearchPage[] {
     body: (apiBase) => `
       <p>${escapeHtml(page.intro)}</p>${buildSection(page, apiBase)}`,
   }))
-  return [...budgets, assemblyPage, ...readyMadePages(data), accessoriesPage, fpsPage(data.parts), ...comparisonPages(data), ...boardPages(data)]
+  const market = marketPages(data)
+  return [...budgets, ...market, assemblyPage, ...readyMadePages(data), accessoriesPage, fpsPage(data.parts), ...comparisonPages(data), ...boardPages(data)]
 }
 
 export function guidePages(data: GuidesData): GuidePage[] {
@@ -438,7 +452,8 @@ export function guidePages(data: GuidesData): GuidePage[] {
     return {
       slug: `pc-ate-${budgetCents / 100}-reais`,
       label: `PC até ${budget}`,
-      title: `PC até ${budget}: ${mainParts(build)}`,
+      // Quem procura diz "PC gamer", e só chamamos assim o que leva placa de vídeo.
+      title: `PC ${hasCard(build) ? 'gamer ' : ''}até ${budget}: ${searchedParts(build)}`,
       description: `${mainParts(build)}, ${build.ramGb} GB de RAM e SSD de ${build.storageGb} GB por ${formatBRL(build.totalCents)}. ${seenSince(purchasesOf(build).map((part) => part.observedAt))} ${risk ? 'Tem risco: veja antes de comprar.' : 'Com o link de cada loja.'}`,
       intro: `Com preços ${seenText(build)}, este é o melhor PC até ${budget} que encontramos, pela nossa nota. Todas as peças estavam em estoque quando vimos.${risk ? ' Nesse valor, só cabe um kit que sai barato porque tem risco. Leia antes de comprar.' : ''}`,
       build,
@@ -448,7 +463,7 @@ export function guidePages(data: GuidesData): GuidePage[] {
   })
 }
 
-function partItem(part: GuidePart, apiBase: string): string {
+export function partItem(part: GuidePart, apiBase: string): string {
   const name = escapeHtml(part.name)
   return `
           <li>

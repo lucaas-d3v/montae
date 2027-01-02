@@ -56,6 +56,27 @@ function kitPart({ component_ids: ids, offer, risks, risk_summary: summary, name
   }
 }
 
+/** O PC como o guia mostra: o total, o que foi conferido e as peças com a oferta de cada uma. */
+function buildOf(config) {
+  const fromKit = new Set(config.kit?.component_ids ?? [])
+  const parts = [config.cpu, config.motherboard, ...config.ram, ...config.storage, config.gpu, config.cooler, config.case, config.psu]
+  return {
+    totalCents: config.total_price_cents,
+    requiredWatts: config.psu_assessment.required_watts,
+    gpuRecommendedPsuWatts: config.psu_assessment.gpu_recommended_psu_watts,
+    psuWatts: config.psu_assessment.psu_watts,
+    boxedCooler: config.cooler === null ? (config.cpu.included_cooler?.name ?? null) : null,
+    gpuLengthUnverified: config.gpu_length_unverified,
+    minBios: config.cpu_support?.min_bios ?? null,
+    biosUnlisted: config.cpu_support?.bios_unlisted ?? false,
+    driverSupport: config.gpu?.specs.driver_support ?? null,
+    ramGb: Number(config.ram[0].specs.capacity_gb),
+    storageGb: Number(config.storage[0].specs.capacity_gb),
+    kit: config.kit ? kitPart(config.kit) : null,
+    parts: parts.filter((entry) => entry && !fromKit.has(entry.id)).map(({ id }) => part(id, toolCatalog.get(id))),
+  }
+}
+
 const budgets = []
 for (const budgetCents of BUDGETS_CENTS) {
   const recommend = (base) => json('/api/v1/mount/recommend?config_page_size=1&review_page_size=1', {
@@ -69,25 +90,9 @@ for (const budgetCents of BUDGETS_CENTS) {
   // Sem PC sem risco nesse valor, o guia mostra o do modo Econômico, com o risco antes da lista.
   const config = body.picks[body.picks.length - 1]?.config ?? tool
   if (!config) throw new Error(`o motor não recomenda nada até ${budgetCents} centavos: o guia desse valor não pode ser gerado`)
-  const fromKit = new Set(config.kit?.component_ids ?? [])
-  const parts = [config.cpu, config.motherboard, ...config.ram, ...config.storage, config.gpu, config.cooler, config.case, config.psu]
   budgets.push({
     budgetCents,
-    build: {
-      totalCents: config.total_price_cents,
-      requiredWatts: config.psu_assessment.required_watts,
-      gpuRecommendedPsuWatts: config.psu_assessment.gpu_recommended_psu_watts,
-      psuWatts: config.psu_assessment.psu_watts,
-      boxedCooler: config.cooler === null ? (config.cpu.included_cooler?.name ?? null) : null,
-      gpuLengthUnverified: config.gpu_length_unverified,
-      minBios: config.cpu_support?.min_bios ?? null,
-      biosUnlisted: config.cpu_support?.bios_unlisted ?? false,
-      driverSupport: config.gpu?.specs.driver_support ?? null,
-      ramGb: Number(config.ram[0].specs.capacity_gb),
-      storageGb: Number(config.storage[0].specs.capacity_gb),
-      kit: config.kit ? kitPart(config.kit) : null,
-      parts: parts.filter((entry) => entry && !fromKit.has(entry.id)).map(({ id }) => part(id, toolCatalog.get(id))),
-    },
+    build: buildOf(config),
     // `null`: a ferramenta mostra o mesmo PC.
     tool: tool.id === config.id ? null : { totalCents: tool.total_price_cents, cpu: tool.cpu.short_name, gpu: tool.gpu?.short_name ?? null, riskyKit: (tool.kit?.risks ?? []).length > 0 },
   })
@@ -148,25 +153,59 @@ const PAIRS = [
 ]
 const NO_LIMIT_CENTS = 1_500_000
 
+/** Uma peça com ficha, nota e o PC mais barato que a usa; `null` sem oferta em estoque ou sem PC recomendado. */
+const sides = new Map()
+async function side(id) {
+  if (!sides.has(id)) sides.set(id, await loadSide(id))
+  return sides.get(id)
+}
+async function loadSide(id) {
+  const component = byId.get(id)
+  if (component?.price_in_stock !== true || component.price_currency !== 'BRL') return null
+  const config = await cheapestWithMinimum(id)
+  if (!config) return null
+  if (typeof ranking.get(id).performance_tier !== 'number') throw new Error(`${id} sem classificação`)
+  return {
+    ...part(id),
+    specs: component.specs,
+    tier: ranking.get(id).performance_tier,
+    basis: ranking.get(id).performance_basis,
+    pc: {
+      totalCents: config.total_price_cents, cpu: config.cpu.short_name, gpu: config.gpu?.short_name ?? null, ram: config.ram[0].short_name, ramGb: Number(config.ram[0].specs.capacity_gb), storage: config.storage[0].short_name, storageGb: Number(config.storage[0].specs.capacity_gb),
+      ids: [config.cpu, config.motherboard, ...config.ram, ...config.storage, config.gpu, config.cooler, config.case, config.psu].filter(Boolean).map((entry) => entry.id),
+    },
+  }
+}
+
+/** Da mesma placa de vídeo, vendida por marcas diferentes, a comparação usa a mais barata em estoque. */
+const SAME_CHIP = [
+  ['gpu-vinik-rx580-8gb', 'gpu-kinology-rx580-2048sp-8gb'],
+  ['gpu-msi-rtx5060-ventus-2x-oc', 'gpu-inno3d-rtx5060-twin-x2'],
+]
+function cheapestTwin(id) {
+  const twins = (SAME_CHIP.find((ids) => ids.includes(id)) ?? [id]).map((twin) => byId.get(twin)).filter((twin) => twin?.price_in_stock === true && twin.price_currency === 'BRL')
+  return twins.sort((left, right) => left.price_cents - right.price_cents)[0]?.id ?? id
+}
+
 const comparisons = []
 for (const pair of PAIRS) {
-  const sides = []
-  for (const id of pair) {
-    const component = byId.get(id)
-    if (component?.price_in_stock !== true || component.price_currency !== 'BRL') break
-    const config = await cheapestWithMinimum(id)
-    if (!config) break
-    if (typeof ranking.get(id).performance_tier !== 'number') throw new Error(`${id} sem classificação`)
-    sides.push({
-      ...part(id),
-      specs: component.specs,
-      tier: ranking.get(id).performance_tier,
-      basis: ranking.get(id).performance_basis,
-      pc: { totalCents: config.total_price_cents, cpu: config.cpu.short_name, gpu: config.gpu?.short_name ?? null, ram: config.ram[0].short_name, ramGb: Number(config.ram[0].specs.capacity_gb), storage: config.storage[0].short_name, storageGb: Number(config.storage[0].specs.capacity_gb) },
-    })
-  }
-  if (sides.length === 2) comparisons.push(sides)
+  const found = [await side(cheapestTwin(pair[0])), await side(cheapestTwin(pair[1]))]
+  if (found.every(Boolean)) comparisons.push(found)
   else console.log(`sem comparação: ${pair.join(' e ')}, porque uma delas está sem oferta ou sem PC recomendado`)
+}
+
+// Todas as placas de vídeo e todos os processadores com vídeo integrado que dá para comprar, do mais barato ao mais caro.
+const byPrice = (left, right) => left.priceCents - right.priceCents
+const sellable = async (test) => (await Promise.all(components.filter(test).map(({ id }) => side(id)))).filter(Boolean).sort(byPrice)
+const cards = await sellable(({ component_type }) => component_type === 'gpu')
+const integrated = (await sellable(({ component_type, specs }) => component_type === 'cpu' && specs.integrated_graphics === 'yes')).filter(({ pc }) => pc.gpu === null)
+
+// Estudo e trabalho, sem kit de risco: o motor pesa processador e memória, e a placa de vídeo não conta.
+const work = []
+for (const budgetCents of [200_000, 250_000]) {
+  const { picks } = await post('/api/v1/mount/recommend?config_page_size=1&review_page_size=1', { budget_cents: budgetCents, usage: 'work' })
+  const config = picks.at(-1)?.config
+  if (config && !work.some(({ build }) => build.totalCents === config.total_price_cents)) work.push({ budgetCents, build: buildOf(config) })
 }
 
 // PC pronto de loja contra as mesmas peças compradas separadas. Só entra montagem de vendedor da própria loja; sem ela, a do
@@ -219,5 +258,5 @@ for (const { match, ...build } of ready.builds) {
 }
 
 const parts = components.map(({ id, component_type, name, short_name }) => ({ id, type: component_type, name: short_name, fullName: name }))
-writeFileSync(output, `${JSON.stringify({ budgets, cpus, comparisons, readyMade, parts }, null, 2)}\n`)
+writeFileSync(output, `${JSON.stringify({ budgets, cpus, comparisons, cards, integrated, work, readyMade, parts }, null, 2)}\n`)
 console.log(budgets.map((guide) => `${guide.budgetCents}: ${guide.build.totalCents}${guide.build.kit ? ' com kit' : ''}`).join(', '), cpus.map((cpu) => `${cpu.name}: ${cpu.boards.length} placas`).join(', '))

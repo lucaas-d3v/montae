@@ -61,10 +61,10 @@ const modern = (arcRaiders: number, battlefield6: number, blackOps7: number, sha
 export const FPS_TESTS: readonly FpsTest[] = [
   {
     card: 'RX 580',
-    ids: ['gpu-husky-alpha-rx580-8gb', 'gpu-vinik-rx580-8gb'],
+    ids: ['gpu-husky-alpha-rx580-8gb', 'gpu-vinik-rx580-8gb', 'gpu-kinology-rx580-2048sp-8gb'],
     source: RX_580,
-    weaker: ['gpu-vinik-rx580-8gb'],
-    note: 'A Vinik RX 580 do catálogo tem 2048 unidades de processamento, menos que a RX 580 original. Espere um pouco menos nela.',
+    weaker: ['gpu-vinik-rx580-8gb', 'gpu-kinology-rx580-2048sp-8gb'],
+    note: 'As RX 580 da Vinik e da Kinology têm 2048 unidades de processamento, menos que a RX 580 original. Espere um pouco menos nelas.',
     results: [
       { game: 'Counter-Strike 2', settings: 'mínima', fps: 191, url: RX_580.url },
       { game: 'Fortnite', settings: 'baixa', fps: 131, url: RX_580.url },
@@ -76,7 +76,7 @@ export const FPS_TESTS: readonly FpsTest[] = [
   { card: 'RTX 3060 12 GB', ids: ['gpu-husky-alpha-rtx3060-12gb', 'gpu-inno3d-rtx3060-twin-x2-12gb'], source: MODERN, results: modern(87, 55, 77, 43) },
   { card: 'RX 7600', ids: ['gpu-pcyes-rx7600-8gb-edge'], source: MODERN, note: 'O ComputerBase avisa que a imagem fica pior nela, porque usa o FSR 3.1.', results: modern(98, 65, 120, 56) },
   { card: 'RTX 4060', ids: ['gpu-pcyes-rtx4060-8gb'], source: MODERN, results: modern(111, 68, 107, 56) },
-  { card: 'RTX 5060', ids: ['gpu-msi-rtx5060-ventus-2x-oc'], source: MODERN, results: modern(134, 87, 126, 66) },
+  { card: 'RTX 5060', ids: ['gpu-msi-rtx5060-ventus-2x-oc', 'gpu-inno3d-rtx5060-twin-x2'], source: MODERN, results: modern(134, 87, 126, 66) },
 ]
 
 export const FPS_PAGE = '/fps-por-placa-de-video'

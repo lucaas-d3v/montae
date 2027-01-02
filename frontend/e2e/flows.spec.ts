@@ -762,7 +762,7 @@ test.describe('Páginas de busca', () => {
     expect(sitemap).toContain('/pc-ate-2000-reais</loc>')
     expect(sitemap).toContain('/pc-ate-3000-reais</loc>')
     expect(sitemap).toContain('/pc-ate-4000-reais</loc>')
-    expect(await (await request.get('/catalogo/cpu-amd-ryzen-5-5500')).text()).toContain('<title>Ryzen 5 5500: preço e ficha')
+    expect(await (await request.get('/catalogo/cpu-amd-ryzen-5-5500')).text()).toContain('<title>Processador Ryzen 5 5500: preço e ficha')
     expect((await request.get('/og.png')).headers()['content-type']).toBe('image/png')
     expect(await (await request.get('/')).text()).toMatch(/property="og:image" content="https:\/\/[^"]+\/og\.png"/)
   })

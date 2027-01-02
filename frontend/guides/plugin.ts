@@ -43,7 +43,7 @@ export function guidesPlugin(env: Record<string, string>): Plugin {
       const appFiles: [string, string][] = []
       for (const page of apps) appFiles.push([`${page.path.slice(1)}.html`, await filled(renderAppPage(html, page, siteUrl), page)])
 
-      const options = { siteUrl, cssHref, apiBase: env['VITE_API_BASE'], countUrl }
+      const options = { siteUrl, cssHref, fontHref: `/${font}`, apiBase: env['VITE_API_BASE'], countUrl }
       const files: [string, string][] = [
         ...pages.map((page): [string, string] => [`${page.slug}.html`, renderGuide(page, pages, options)]),
         [`${GUIDE_INDEX.path.slice(1)}.html`, renderGuideIndex(pages, options)],

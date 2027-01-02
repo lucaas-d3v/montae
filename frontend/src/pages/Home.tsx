@@ -1,3 +1,4 @@
+import guides from 'virtual:montae-guias'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { ComponentType } from '../api/dto'
@@ -16,6 +17,7 @@ import { CATEGORY_PLURAL } from '../lib/labels'
 import { formatDateBR } from '../lib/dates'
 import { DEFAULT_BUYING, recommendPath, type Buying } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
+import { LinkList } from '../components/LinkList'
 import styles from './Home.module.css'
 
 /** Um valor do público (R$ 1.000 a R$ 3.000), no modo que não traz kit de risco. */
@@ -60,6 +62,9 @@ function Sample() {
     </div>
   )
 }
+
+/** Os guias mais procurados, na ordem em que aparecem. */
+const POPULAR = ['/pc-gamer-barato', '/pc-ate-2000-reais', '/pc-ate-3000-reais', '/pc-ate-4000-reais', '/melhor-placa-de-video-custo-beneficio', '/processador-com-video-integrado', '/pc-para-trabalho-e-estudo', '/pc-pronto-ou-montar']
 
 function PartLinks() {
   const catalog = useCatalog()
@@ -127,7 +132,7 @@ export function Component() {
           </div>
           <div>
             <dt>O preço tem data</dt>
-            <dd>Cada valor foi visto na página da loja. Depois de 30 dias sem conferir, a peça sai das recomendações.</dd>
+            <dd>Cada valor foi visto na página da loja ou informado por ela. Depois de 30 dias sem conferir, a peça sai das recomendações.</dd>
           </div>
           <div>
             <dt>Você compra direto na loja</dt>
@@ -137,6 +142,12 @@ export function Component() {
           </div>
         </dl>
       </section>
+
+      <div className={`container ${styles.browse}`}>
+        <LinkList title="Já tem uma ideia do que quer?" items={POPULAR.flatMap((path) => guides.filter((guide) => guide.path === path))} outsideApp>
+          <p className="text-secondary">Listas e comparações prontas, com os preços que vimos nas lojas.</p>
+        </LinkList>
+      </div>
 
       <section className={`container ${styles.browse}`} aria-labelledby="titulo-pecas">
         <h2 id="titulo-pecas">Procurar peça por peça</h2>

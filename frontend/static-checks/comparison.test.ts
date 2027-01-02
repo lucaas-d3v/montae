@@ -9,7 +9,7 @@ const data = read<GuidesData>('guides/guides.json')
 const catalog = read<{ components: { id: string; short_name: string; performance_tier?: number }[]; prices: { id: string; price_cents: number }[] }>('../data/catalog.json')
 
 function part(overrides: Partial<ComparedPart>): ComparedPart {
-  return { id: 'a', type: 'gpu', name: 'RTX A 8 GB', pair: false, priceId: 'p', priceCents: 100_000, pixPriceCents: null, store: 'Loja', sold_by: 'store', seller: null, observedAt: '2026-12-22T00:00:00Z', specs: {}, tier: 5, basis: 'Base', pc: { totalCents: 300_000, cpu: 'CPU', gpu: 'RTX A 8 GB', ram: 'RAM', ramGb: 8, storage: 'SSD', storageGb: 240 }, ...overrides }
+  return { id: 'a', type: 'gpu', name: 'RTX A 8 GB', pair: false, priceId: 'p', priceCents: 100_000, pixPriceCents: null, store: 'Loja', sold_by: 'store', seller: null, observedAt: '2026-12-22T00:00:00Z', specs: {}, tier: 5, basis: 'Base', pc: { totalCents: 300_000, cpu: 'CPU', gpu: 'RTX A 8 GB', ram: 'RAM', ramGb: 8, storage: 'SSD', storageGb: 240, ids: ['a'] }, ...overrides }
 }
 
 describe('comparações', () => {
@@ -49,7 +49,7 @@ describe('comparações', () => {
 
   it('processador sem vídeo integrado depende de ter placa, mesmo custando menos', () => {
     const needsCard = part({ type: 'cpu', name: 'CPU X', priceCents: 60_000, tier: 6 })
-    const integrated = part({ type: 'cpu', name: 'CPU Y', pc: { totalCents: 200_000, cpu: 'CPU Y', gpu: null, ram: 'RAM', ramGb: 8, storage: 'SSD', storageGb: 240 } })
+    const integrated = part({ type: 'cpu', name: 'CPU Y', pc: { totalCents: 200_000, cpu: 'CPU Y', gpu: null, ram: 'RAM', ramGb: 8, storage: 'SSD', storageGb: 240, ids: ['a'] } })
     expect(verdict([needsCard, integrated])).toMatch(/^Vai ter placa de vídeo\? O CPU X é mais rápido .* Sem placa, escolha o CPU Y/)
     expect(wholePc([needsCard, integrated])).toContain('O CPU X não tem vídeo integrado, então a conta dele já inclui uma RTX A 8 GB.')
   })

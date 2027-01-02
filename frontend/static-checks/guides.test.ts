@@ -90,7 +90,7 @@ describe('páginas de busca', () => {
   it.each(priced.filter((page) => page.slug !== 'pc-pronto-ou-montar'))('$slug tem data e links patrocinados', (guide) => {
     const page = new DOMParser().parseFromString(renderGuide(guide, pages, { siteUrl, cssHref: '/assets/g.css' }), 'text/html')
     expect(page.querySelector('time')?.textContent).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
-    expect(page.querySelector('a.cta')?.getAttribute('href')).toMatch(/^\/montar\/(orcamento\?pecas=[a-z0-9-]+|lista\?orcamento=\d+&pecas=[a-z0-9,%-]+)$/i)
+    expect(page.querySelector('a.cta')?.getAttribute('href')).toMatch(/^\/montar\/(orcamento\?pecas=[a-z0-9-]+|lista\?(orcamento=\d+&)?pecas=[a-z0-9,%-]+(&uso=trabalho)?)$/i)
     const offers = [...page.querySelectorAll('a.store')]
     expect(offers.length).toBeGreaterThan(0)
     for (const offer of offers) {

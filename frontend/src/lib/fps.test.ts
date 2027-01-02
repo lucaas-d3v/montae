@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import catalog from '../test/fixtures/catalog.json'
+import catalog from '../../guides/catalog.json'
 import { FPS_TESTS, fpsFor, fpsText } from './fps'
 
 describe('FPS publicado', () => {

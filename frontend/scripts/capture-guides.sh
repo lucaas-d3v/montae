@@ -14,6 +14,9 @@ source=../data guides=guides/guides.json snapshot=guides/catalog.json
 if [[ "${1:-}" == --congelar ]]; then
   cp ../data/catalog.json ../data/pc-pronto.json test-data/
   source=test-data guides=test-data/guides.json snapshot=test-data/snapshot.json
+elif [[ "${1:-}" == --recapturar-congelado ]]; then
+  # O formato dos guias mudou, mas as peças e os preços dos testes ficam como estão.
+  source=test-data guides=test-data/guides.json snapshot=test-data/snapshot.json
 fi
 binary="${CARGO_TARGET_DIR:-../backend/target}/release/montador-backend"
 reference_time="$(node -p "JSON.parse(require('fs').readFileSync('$source/catalog.json','utf8')).updated_at")"

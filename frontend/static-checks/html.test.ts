@@ -132,7 +132,8 @@ describe('dados estruturados', () => {
       const page = open(path)
       const [crumbs, ...others] = linkedData(page)
       const types = others.map((data) => (data as { '@type'?: string })['@type'])
-      expect(types, path).toEqual(parts.includes(path) || path === '/guias' ? [] : /^\/pc-ate-/.test(path) ? ['Article', 'ItemList'] : ['Article'])
+      const listed = searchPages(data).some((guide) => `/${guide.slug}` === path && guide.list !== undefined)
+      expect(types, path).toEqual(parts.includes(path) || path === '/guias' ? [] : listed ? ['Article', 'ItemList'] : ['Article'])
       expect(crumbs).toMatchObject({ '@context': 'https://schema.org', '@type': 'BreadcrumbList' })
       const items = crumbs?.itemListElement ?? []
       expect(items.length, path).toBeGreaterThanOrEqual(2)

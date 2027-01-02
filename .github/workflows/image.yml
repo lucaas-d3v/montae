@@ -1,27 +1,11 @@
 # Imagem de produção do Render (Dockerfile.render): build, nginx -t, status das rotas, /health e limite 429 por cliente.
-# Roda só quando muda algo que o CI principal não exercita (Dockerfiles, nginx, script de início, manifestos),
-# em todo push para main e quando acionada à mão, para não gastar a cota de minutos à toa.
+# Roda em todo PR: se falhar só na main, o Render para de publicar a API e o site segue sozinho com outros preços.
 name: Imagem do Render
 
 on:
   push:
     branches: [main]
   pull_request:
-    paths:
-      - Dockerfile
-      - Dockerfile.render
-      - .dockerignore
-      - render.yaml
-      - deploy/**
-      - frontend/nginx.conf
-      - frontend/package.json
-      - frontend/package-lock.json
-      - backend/Cargo.toml
-      - backend/Cargo.lock
-      - backend/crates/*/Cargo.toml
-      - tools/smoke-render-image.sh
-      - tools/smoke-rotas.sh
-      - .github/workflows/image.yml
   workflow_dispatch:
 
 concurrency:

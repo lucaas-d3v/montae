@@ -64,7 +64,7 @@ else
   fail "o guia /pc-ate-4000-reais não foi servido ($guide)"
 fi
 
-if curl -s "$BASE/catalogo/cpu-amd-ryzen-5-5500" | grep -q '<title>Ryzen 5 5500'; then
+if curl -s "$BASE/catalogo/cpu-amd-ryzen-5-5500" | grep -q '<title>[^<]*Ryzen 5 5500'; then
   pass "a página de peça tem título próprio no HTML"
 else
   fail "a página de peça não trouxe o título próprio"

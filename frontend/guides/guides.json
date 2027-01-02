@@ -50,7 +50,7 @@
           "store": "KaBuM!",
           "sold_by": "partner",
           "seller": "NINJA PLACE",
-          "observedAt": "2026-12-31T16:46:21Z"
+          "observedAt": "2027-01-02T08:19:06Z"
         },
         "parts": [
           {
@@ -64,7 +64,7 @@
             "store": "KaBuM!",
             "sold_by": "partner",
             "seller": "TERABYTE",
-            "observedAt": "2026-12-31T16:45:44Z",
+            "observedAt": "2027-01-02T08:18:50Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ssd-spectrum-warp-240g-shopee",
@@ -82,7 +82,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:45:54Z",
+            "observedAt": "2027-01-02T08:18:53Z",
             "paid": null
           },
           {
@@ -96,7 +96,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "Kabum",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:19Z",
             "paid": {
               "store": "Shopee",
               "priceId": "psu-squad-anchor-sfn400-shopee",
@@ -157,7 +157,7 @@
           "store": "KaBuM!",
           "sold_by": "partner",
           "seller": "NINJA PLACE",
-          "observedAt": "2026-12-31T16:46:21Z"
+          "observedAt": "2027-01-02T08:19:06Z"
         },
         "parts": [
           {
@@ -171,7 +171,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "TNTinfoLoja",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:23Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ssd-hawking-hkpsa-480-shopee",
@@ -189,7 +189,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:45:54Z",
+            "observedAt": "2027-01-02T08:18:53Z",
             "paid": null
           },
           {
@@ -203,7 +203,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "Kabum",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:19Z",
             "paid": {
               "store": "Shopee",
               "priceId": "psu-squad-anchor-sfn400-shopee",
@@ -241,7 +241,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "AtacadoByte_Filial",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:12Z",
             "paid": {
               "store": "Shopee",
               "priceId": "cpu-amd-ryzen-3-3200g-shopee",
@@ -273,7 +273,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "GSOMEMORIAS",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:08Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ram-kingston-kvr32n22s8-8-shopee",
@@ -291,7 +291,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "TNTinfoLoja",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:23Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ssd-hawking-hkpsa-480-shopee",
@@ -309,7 +309,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:45:54Z",
+            "observedAt": "2027-01-02T08:18:53Z",
             "paid": null
           },
           {
@@ -323,7 +323,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "Kabum",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:19Z",
             "paid": {
               "store": "Shopee",
               "priceId": "psu-squad-anchor-sfn400-shopee",
@@ -361,7 +361,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "AtacadoByte_Filial",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:12Z",
             "paid": {
               "store": "Shopee",
               "priceId": "cpu-amd-ryzen-3-3200g-shopee",
@@ -393,7 +393,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "Ribeiro_comercial",
-            "observedAt": "2027-01-02T06:42:32Z",
+            "observedAt": "2027-01-02T08:22:45Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ram-kingston-kvr26n19s8-16-shopee",
@@ -411,7 +411,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "TNTinfoLoja",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:23Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ssd-hawking-hkpsa-480-shopee",
@@ -429,7 +429,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:45:54Z",
+            "observedAt": "2027-01-02T08:18:53Z",
             "paid": null
           },
           {
@@ -443,7 +443,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "Kabum",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:19Z",
             "paid": {
               "store": "Shopee",
               "priceId": "psu-squad-anchor-sfn400-shopee",
@@ -486,7 +486,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:46:17Z",
+            "observedAt": "2027-01-02T08:19:03Z",
             "paid": {
               "store": "Shopee",
               "priceId": "cpu-intel-core-i3-12100-shopee",
@@ -504,7 +504,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:46:14Z",
+            "observedAt": "2027-01-02T08:18:59Z",
             "paid": null
           },
           {
@@ -518,7 +518,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "Ribeiro_comercial",
-            "observedAt": "2027-01-02T06:42:32Z",
+            "observedAt": "2027-01-02T08:22:45Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ram-kingston-kvr26n19s8-16-shopee",
@@ -536,7 +536,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "TNTinfoLoja",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:23Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ssd-hawking-hkpsa-480-shopee",
@@ -554,7 +554,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:45:54Z",
+            "observedAt": "2027-01-02T08:18:53Z",
             "paid": null
           },
           {
@@ -568,7 +568,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "Kabum",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:19Z",
             "paid": {
               "store": "Shopee",
               "priceId": "psu-squad-anchor-sfn400-shopee",
@@ -613,7 +613,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "NegociuN",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:05Z",
             "paid": {
               "store": "Shopee",
               "priceId": "cpu-amd-ryzen-5-5500-shopee",
@@ -645,7 +645,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "Ribeiro_comercial",
-            "observedAt": "2027-01-02T06:42:32Z",
+            "observedAt": "2027-01-02T08:22:45Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ram-kingston-kvr26n19s8-16-shopee",
@@ -663,7 +663,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "TNTinfoLoja",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:23Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ssd-hawking-hkpsa-480-shopee",
@@ -681,7 +681,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "SETUP NINJA",
-            "observedAt": "2027-01-02T06:42:32Z",
+            "observedAt": "2027-01-02T08:22:42Z",
             "paid": {
               "store": "Shopee",
               "priceId": "gpu-kinology-rx580-2048sp-8gb-shopee",
@@ -699,7 +699,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:45:41Z",
+            "observedAt": "2027-01-02T08:18:46Z",
             "paid": null
           },
           {
@@ -713,7 +713,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:45:54Z",
+            "observedAt": "2027-01-02T08:18:53Z",
             "paid": null
           },
           {
@@ -727,7 +727,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "SETUP NINJA",
-            "observedAt": "2027-01-02T06:42:32Z",
+            "observedAt": "2027-01-02T08:22:46Z",
             "paid": {
               "store": "Shopee",
               "priceId": "psu-tronos-trs500-80plus-shopee",
@@ -741,7 +741,7 @@
     {
       "budgetCents": 600000,
       "build": {
-        "totalCents": 589500,
+        "totalCents": 590802,
         "requiredWatts": 364,
         "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
@@ -765,7 +765,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "NegociuN",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:05Z",
             "paid": {
               "store": "Shopee",
               "priceId": "cpu-amd-ryzen-5-5500-shopee",
@@ -797,7 +797,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "Ribeiro_comercial",
-            "observedAt": "2027-01-02T06:42:32Z",
+            "observedAt": "2027-01-02T08:22:45Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ram-kingston-kvr26n19s8-16-shopee",
@@ -815,7 +815,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "TNTinfoLoja",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:23Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ssd-hawking-hkpsa-480-shopee",
@@ -851,7 +851,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:45:41Z",
+            "observedAt": "2027-01-02T08:18:46Z",
             "paid": null
           },
           {
@@ -865,7 +865,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:45:54Z",
+            "observedAt": "2027-01-02T08:18:53Z",
             "paid": null
           },
           {
@@ -873,13 +873,13 @@
             "type": "psu",
             "name": "Gamemax GS600 600 W",
             "pair": false,
-            "priceId": "psu-gamemax-gs600-kabum",
-            "priceCents": 23403,
-            "pixPriceCents": 21999,
-            "store": "KaBuM!",
-            "sold_by": "partner",
-            "seller": "NegociuN",
-            "observedAt": "2026-12-31T16:46:04Z",
+            "priceId": "psu-gamemax-gs600-terabyte",
+            "priceCents": 24705,
+            "pixPriceCents": 20999,
+            "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null,
+            "observedAt": "2026-12-22T22:01:23Z",
             "paid": {
               "store": "Shopee",
               "priceId": "psu-gamemax-gs600-shopee",
@@ -893,7 +893,7 @@
     {
       "budgetCents": 800000,
       "build": {
-        "totalCents": 659989,
+        "totalCents": 661291,
         "requiredWatts": 338,
         "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
@@ -917,7 +917,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "NegociuN",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:05Z",
             "paid": {
               "store": "Shopee",
               "priceId": "cpu-amd-ryzen-5-5500-shopee",
@@ -949,7 +949,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "Ribeiro_comercial",
-            "observedAt": "2027-01-02T06:42:32Z",
+            "observedAt": "2027-01-02T08:22:45Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ram-kingston-kvr26n19s8-16-shopee",
@@ -967,7 +967,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "TNTinfoLoja",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:23Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ssd-hawking-hkpsa-480-shopee",
@@ -985,7 +985,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "SETUP NINJA",
-            "observedAt": "2027-01-02T06:42:32Z",
+            "observedAt": "2027-01-02T08:22:44Z",
             "paid": {
               "store": "Shopee",
               "priceId": "gpu-inno3d-rtx5060-twin-x2-shopee",
@@ -1003,7 +1003,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:45:41Z",
+            "observedAt": "2027-01-02T08:18:46Z",
             "paid": null
           },
           {
@@ -1017,7 +1017,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:45:54Z",
+            "observedAt": "2027-01-02T08:18:53Z",
             "paid": null
           },
           {
@@ -1025,13 +1025,13 @@
             "type": "psu",
             "name": "Gamemax GS600 600 W",
             "pair": false,
-            "priceId": "psu-gamemax-gs600-kabum",
-            "priceCents": 23403,
-            "pixPriceCents": 21999,
-            "store": "KaBuM!",
-            "sold_by": "partner",
-            "seller": "NegociuN",
-            "observedAt": "2026-12-31T16:46:04Z",
+            "priceId": "psu-gamemax-gs600-terabyte",
+            "priceCents": 24705,
+            "pixPriceCents": 20999,
+            "store": "Terabyte",
+            "sold_by": "store",
+            "seller": null,
+            "observedAt": "2026-12-22T22:01:23Z",
             "paid": {
               "store": "Shopee",
               "priceId": "psu-gamemax-gs600-shopee",
@@ -1082,7 +1082,7 @@
           "store": "Shopee",
           "sold_by": "partner",
           "seller": "Kabum",
-          "observedAt": "2027-01-02T05:39:04Z",
+          "observedAt": "2027-01-02T08:22:14Z",
           "paid": {
             "store": "Shopee",
             "priceId": "mb-msi-a520m-a-pro-shopee",
@@ -1106,7 +1106,7 @@
           "store": "Shopee",
           "sold_by": "partner",
           "seller": "Kabum",
-          "observedAt": "2027-01-02T05:39:04Z",
+          "observedAt": "2027-01-02T08:22:13Z",
           "paid": {
             "store": "Shopee",
             "priceId": "mb-gigabyte-a520m-k-v2-shopee",
@@ -1130,7 +1130,7 @@
           "store": "KaBuM!",
           "sold_by": "store",
           "seller": null,
-          "observedAt": "2026-12-31T16:48:47Z",
+          "observedAt": "2027-01-02T08:21:51Z",
           "paid": {
             "store": "Shopee",
             "priceId": "mb-asus-prime-b550m-a-shopee",
@@ -1164,7 +1164,7 @@
           "store": "KaBuM!",
           "sold_by": "store",
           "seller": null,
-          "observedAt": "2026-12-31T16:48:33Z",
+          "observedAt": "2027-01-02T08:21:38Z",
           "paid": null,
           "memory": "DDR5",
           "minBios": "7E28vA0",
@@ -1194,7 +1194,7 @@
           "store": "KaBuM!",
           "sold_by": "store",
           "seller": null,
-          "observedAt": "2026-12-31T16:48:33Z",
+          "observedAt": "2027-01-02T08:21:38Z",
           "paid": null,
           "memory": "DDR5",
           "minBios": "7E28vA6",
@@ -1244,7 +1244,7 @@
           "store": "Shopee",
           "sold_by": "partner",
           "seller": "Kabum",
-          "observedAt": "2027-01-02T05:39:04Z",
+          "observedAt": "2027-01-02T08:22:13Z",
           "paid": {
             "store": "Shopee",
             "priceId": "mb-gigabyte-a520m-k-v2-shopee",
@@ -1291,7 +1291,7 @@
           "store": "KaBuM!",
           "sold_by": "store",
           "seller": null,
-          "observedAt": "2026-12-31T16:46:14Z",
+          "observedAt": "2027-01-02T08:18:59Z",
           "paid": null,
           "memory": "DDR4",
           "minBios": null,
@@ -1311,7 +1311,7 @@
           "store": "Shopee",
           "sold_by": "partner",
           "seller": "NegociuN",
-          "observedAt": "2027-01-02T05:39:04Z",
+          "observedAt": "2027-01-02T08:22:15Z",
           "paid": {
             "store": "Shopee",
             "priceId": "mb-gigabyte-h610m-k-ddr4-shopee",
@@ -1341,7 +1341,7 @@
         "store": "KaBuM!",
         "sold_by": "partner",
         "seller": "AAZ DISTRIBUIDORA DE INFORMATICA",
-        "observedAt": "2026-12-31T16:47:34Z",
+        "observedAt": "2027-01-02T08:20:38Z",
         "paid": null,
         "specs": {
           "interface": "PCIe 4.0 x8",
@@ -1354,7 +1354,7 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 606797,
+          "totalCents": 608099,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 16 GB DDR4 2666",
@@ -1401,7 +1401,7 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 571209,
+          "totalCents": 572511,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 16 GB DDR4 2666",
@@ -1433,7 +1433,7 @@
         "store": "Shopee",
         "sold_by": "partner",
         "seller": "SETUP NINJA",
-        "observedAt": "2027-01-02T06:42:32Z",
+        "observedAt": "2027-01-02T08:22:44Z",
         "paid": {
           "store": "Shopee",
           "priceId": "gpu-inno3d-rtx5060-twin-x2-shopee",
@@ -1450,7 +1450,7 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 641698,
+          "totalCents": 643000,
           "cpu": "Ryzen 5 5500",
           "gpu": "INNO3D RTX 5060 8 GB",
           "ram": "Kingston 16 GB DDR4 2666",
@@ -1480,7 +1480,7 @@
         "store": "KaBuM!",
         "sold_by": "partner",
         "seller": "AAZ DISTRIBUIDORA DE INFORMATICA",
-        "observedAt": "2026-12-31T16:47:34Z",
+        "observedAt": "2027-01-02T08:20:38Z",
         "paid": null,
         "specs": {
           "interface": "PCIe 4.0 x8",
@@ -1493,7 +1493,7 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 606797,
+          "totalCents": 608099,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 16 GB DDR4 2666",
@@ -1525,7 +1525,7 @@
         "store": "Shopee",
         "sold_by": "partner",
         "seller": "SETUP NINJA",
-        "observedAt": "2027-01-02T06:42:32Z",
+        "observedAt": "2027-01-02T08:22:44Z",
         "paid": {
           "store": "Shopee",
           "priceId": "gpu-inno3d-rtx5060-twin-x2-shopee",
@@ -1542,7 +1542,7 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 641698,
+          "totalCents": 643000,
           "cpu": "Ryzen 5 5500",
           "gpu": "INNO3D RTX 5060 8 GB",
           "ram": "Kingston 16 GB DDR4 2666",
@@ -1589,7 +1589,7 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 571209,
+          "totalCents": 572511,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 16 GB DDR4 2666",
@@ -1634,7 +1634,7 @@
         "tier": 7,
         "basis": "Geração RTX 30, com 170 W e 12 GB. Fica abaixo da RTX 4060 nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 576825,
+          "totalCents": 578127,
           "cpu": "Ryzen 3 3200G",
           "gpu": "INNO3D RTX 3060 12 GB",
           "ram": "Kingston 16 GB DDR4 2666",
@@ -1663,7 +1663,7 @@
         "store": "KaBuM!",
         "sold_by": "partner",
         "seller": "AAZ DISTRIBUIDORA DE INFORMATICA",
-        "observedAt": "2026-12-31T16:47:34Z",
+        "observedAt": "2027-01-02T08:20:38Z",
         "paid": null,
         "specs": {
           "interface": "PCIe 4.0 x8",
@@ -1676,7 +1676,7 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 606797,
+          "totalCents": 608099,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
           "ram": "Kingston 16 GB DDR4 2666",
@@ -1725,7 +1725,7 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 571209,
+          "totalCents": 572511,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
           "ram": "Kingston 16 GB DDR4 2666",
@@ -1755,7 +1755,7 @@
         "store": "Shopee",
         "sold_by": "partner",
         "seller": "SETUP NINJA",
-        "observedAt": "2027-01-02T06:42:32Z",
+        "observedAt": "2027-01-02T08:22:42Z",
         "paid": {
           "store": "Shopee",
           "priceId": "gpu-kinology-rx580-2048sp-8gb-shopee",
@@ -1803,7 +1803,7 @@
         "store": "Shopee",
         "sold_by": "partner",
         "seller": "AtacadoByte_Filial",
-        "observedAt": "2027-01-02T05:39:04Z",
+        "observedAt": "2027-01-02T08:22:17Z",
         "paid": {
           "store": "Shopee",
           "priceId": "gpu-msi-rtx3050-ventus-2x-6gb-oc-shopee",
@@ -1849,7 +1849,7 @@
         "store": "Shopee",
         "sold_by": "partner",
         "seller": "SETUP NINJA",
-        "observedAt": "2027-01-02T06:42:32Z",
+        "observedAt": "2027-01-02T08:22:42Z",
         "paid": {
           "store": "Shopee",
           "priceId": "gpu-kinology-rx580-2048sp-8gb-shopee",
@@ -1897,7 +1897,7 @@
         "store": "Shopee",
         "sold_by": "partner",
         "seller": "AtacadoByte_Filial",
-        "observedAt": "2027-01-02T05:39:04Z",
+        "observedAt": "2027-01-02T08:22:12Z",
         "paid": {
           "store": "Shopee",
           "priceId": "cpu-amd-ryzen-3-3200g-shopee",
@@ -1944,7 +1944,7 @@
         "store": "KaBuM!",
         "sold_by": "store",
         "seller": null,
-        "observedAt": "2026-12-31T16:46:17Z",
+        "observedAt": "2027-01-02T08:19:03Z",
         "paid": {
           "store": "Shopee",
           "priceId": "cpu-intel-core-i3-12100-shopee",
@@ -1993,7 +1993,7 @@
         "store": "Shopee",
         "sold_by": "partner",
         "seller": "NegociuN",
-        "observedAt": "2027-01-02T05:39:04Z",
+        "observedAt": "2027-01-02T08:22:05Z",
         "paid": {
           "store": "Shopee",
           "priceId": "cpu-amd-ryzen-5-5500-shopee",
@@ -2042,7 +2042,7 @@
         "store": "Shopee",
         "sold_by": "partner",
         "seller": "AtacadoByte_Filial",
-        "observedAt": "2027-01-02T05:39:04Z",
+        "observedAt": "2027-01-02T08:22:12Z",
         "paid": {
           "store": "Shopee",
           "priceId": "cpu-amd-ryzen-3-3200g-shopee",
@@ -2091,7 +2091,7 @@
         "store": "Shopee",
         "sold_by": "partner",
         "seller": "NegociuN",
-        "observedAt": "2027-01-02T05:39:04Z",
+        "observedAt": "2027-01-02T08:22:05Z",
         "paid": {
           "store": "Shopee",
           "priceId": "cpu-amd-ryzen-5-5500-shopee",
@@ -2140,7 +2140,7 @@
         "store": "KaBuM!",
         "sold_by": "store",
         "seller": null,
-        "observedAt": "2026-12-31T16:46:17Z",
+        "observedAt": "2027-01-02T08:19:03Z",
         "paid": {
           "store": "Shopee",
           "priceId": "cpu-intel-core-i3-12100-shopee",
@@ -2189,7 +2189,7 @@
         "store": "KaBuM!",
         "sold_by": "store",
         "seller": null,
-        "observedAt": "2026-12-31T16:48:03Z",
+        "observedAt": "2027-01-02T08:21:08Z",
         "paid": null,
         "specs": {
           "cores": "6",
@@ -2232,7 +2232,7 @@
         "store": "KaBuM!",
         "sold_by": "store",
         "seller": null,
-        "observedAt": "2026-12-31T16:47:27Z",
+        "observedAt": "2027-01-02T08:20:31Z",
         "paid": null,
         "specs": {
           "cores": "6",
@@ -2325,7 +2325,7 @@
       "store": "Shopee",
       "sold_by": "partner",
       "seller": "SETUP NINJA",
-      "observedAt": "2027-01-02T06:42:32Z",
+      "observedAt": "2027-01-02T08:22:42Z",
       "paid": {
         "store": "Shopee",
         "priceId": "gpu-kinology-rx580-2048sp-8gb-shopee",
@@ -2371,7 +2371,7 @@
       "store": "KaBuM!",
       "sold_by": "partner",
       "seller": "Net Alfa Computadores",
-      "observedAt": "2026-12-31T16:46:24Z",
+      "observedAt": "2027-01-02T08:19:29Z",
       "paid": null,
       "specs": {
         "interface": "PCIe 3.0 x16",
@@ -2413,7 +2413,7 @@
       "store": "Shopee",
       "sold_by": "partner",
       "seller": "AtacadoByte_Filial",
-      "observedAt": "2027-01-02T05:39:04Z",
+      "observedAt": "2027-01-02T08:22:17Z",
       "paid": {
         "store": "Shopee",
         "priceId": "gpu-msi-rtx3050-ventus-2x-6gb-oc-shopee",
@@ -2476,7 +2476,7 @@
       "tier": 8,
       "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
       "pc": {
-        "totalCents": 571209,
+        "totalCents": 572511,
         "cpu": "Ryzen 5 5500",
         "gpu": "RX 7600 8 GB",
         "ram": "Kingston 16 GB DDR4 2666",
@@ -2519,7 +2519,7 @@
       "tier": 7,
       "basis": "Geração RTX 30, com 170 W e 12 GB. Fica abaixo da RTX 4060 nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
       "pc": {
-        "totalCents": 576825,
+        "totalCents": 578127,
         "cpu": "Ryzen 3 3200G",
         "gpu": "INNO3D RTX 3060 12 GB",
         "ram": "Kingston 16 GB DDR4 2666",
@@ -2548,7 +2548,7 @@
       "store": "KaBuM!",
       "sold_by": "partner",
       "seller": "AAZ DISTRIBUIDORA DE INFORMATICA",
-      "observedAt": "2026-12-31T16:47:34Z",
+      "observedAt": "2027-01-02T08:20:38Z",
       "paid": null,
       "specs": {
         "interface": "PCIe 4.0 x8",
@@ -2561,7 +2561,7 @@
       "tier": 9,
       "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
       "pc": {
-        "totalCents": 606797,
+        "totalCents": 608099,
         "cpu": "Ryzen 5 5500",
         "gpu": "RTX 4060 8 GB",
         "ram": "Kingston 16 GB DDR4 2666",
@@ -2591,7 +2591,7 @@
       "store": "Shopee",
       "sold_by": "partner",
       "seller": "SETUP NINJA",
-      "observedAt": "2027-01-02T06:42:32Z",
+      "observedAt": "2027-01-02T08:22:44Z",
       "paid": {
         "store": "Shopee",
         "priceId": "gpu-inno3d-rtx5060-twin-x2-shopee",
@@ -2608,7 +2608,7 @@
       "tier": 10,
       "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
       "pc": {
-        "totalCents": 641698,
+        "totalCents": 643000,
         "cpu": "Ryzen 5 5500",
         "gpu": "INNO3D RTX 5060 8 GB",
         "ram": "Kingston 16 GB DDR4 2666",
@@ -2638,7 +2638,7 @@
       "store": "Shopee",
       "sold_by": "partner",
       "seller": "Kabum",
-      "observedAt": "2027-01-02T05:39:04Z",
+      "observedAt": "2027-01-02T08:22:20Z",
       "paid": {
         "store": "Shopee",
         "priceId": "gpu-husky-alpha-rtx3060-12gb-shopee",
@@ -2655,7 +2655,7 @@
       "tier": 7,
       "basis": "Geração RTX 30, com 170 W e 12 GB. Fica abaixo da RTX 4060 nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
       "pc": {
-        "totalCents": 635648,
+        "totalCents": 636950,
         "cpu": "Ryzen 3 3200G",
         "gpu": "RTX 3060 12 GB",
         "ram": "Kingston 16 GB DDR4 2666",
@@ -2697,7 +2697,7 @@
       "tier": 10,
       "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
       "pc": {
-        "totalCents": 670032,
+        "totalCents": 671334,
         "cpu": "Ryzen 5 5500",
         "gpu": "RTX 5060 8 GB",
         "ram": "Kingston 16 GB DDR4 2666",
@@ -2729,7 +2729,7 @@
       "store": "Shopee",
       "sold_by": "partner",
       "seller": "AtacadoByte_Filial",
-      "observedAt": "2027-01-02T05:39:04Z",
+      "observedAt": "2027-01-02T08:22:12Z",
       "paid": {
         "store": "Shopee",
         "priceId": "cpu-amd-ryzen-3-3200g-shopee",
@@ -2776,7 +2776,7 @@
       "store": "KaBuM!",
       "sold_by": "store",
       "seller": null,
-      "observedAt": "2026-12-31T16:46:17Z",
+      "observedAt": "2027-01-02T08:19:03Z",
       "paid": {
         "store": "Shopee",
         "priceId": "cpu-intel-core-i3-12100-shopee",
@@ -2823,7 +2823,7 @@
       "store": "KaBuM!",
       "sold_by": "store",
       "seller": null,
-      "observedAt": "2026-12-31T16:47:27Z",
+      "observedAt": "2027-01-02T08:20:31Z",
       "paid": null,
       "specs": {
         "cores": "6",
@@ -2867,7 +2867,7 @@
       "store": "KaBuM!",
       "sold_by": "store",
       "seller": null,
-      "observedAt": "2026-12-31T16:48:03Z",
+      "observedAt": "2027-01-02T08:21:08Z",
       "paid": null,
       "specs": {
         "cores": "6",
@@ -2912,7 +2912,7 @@
       "store": "Shopee",
       "sold_by": "partner",
       "seller": "Kabum",
-      "observedAt": "2027-01-02T05:39:04Z",
+      "observedAt": "2027-01-02T08:22:19Z",
       "paid": {
         "store": "Shopee",
         "priceId": "psu-squad-anchor-sfn400-shopee",
@@ -2932,7 +2932,7 @@
       "store": "Shopee",
       "sold_by": "partner",
       "seller": "SETUP NINJA",
-      "observedAt": "2027-01-02T06:42:32Z",
+      "observedAt": "2027-01-02T08:22:46Z",
       "paid": {
         "store": "Shopee",
         "priceId": "psu-tronos-trs500-80plus-shopee",
@@ -2952,7 +2952,7 @@
       "store": "KaBuM!",
       "sold_by": "partner",
       "seller": "BFTECH",
-      "observedAt": "2026-12-31T16:46:10Z",
+      "observedAt": "2027-01-02T08:19:25Z",
       "paid": null,
       "watts": 500,
       "efficiency": "80 Plus Bronze"
@@ -2962,13 +2962,13 @@
       "type": "psu",
       "name": "Gamemax GS600 600 W",
       "pair": false,
-      "priceId": "psu-gamemax-gs600-kabum",
-      "priceCents": 23403,
-      "pixPriceCents": 21999,
-      "store": "KaBuM!",
-      "sold_by": "partner",
-      "seller": "NegociuN",
-      "observedAt": "2026-12-31T16:46:04Z",
+      "priceId": "psu-gamemax-gs600-terabyte",
+      "priceCents": 24705,
+      "pixPriceCents": 20999,
+      "store": "Terabyte",
+      "sold_by": "store",
+      "seller": null,
+      "observedAt": "2026-12-22T22:01:23Z",
       "paid": {
         "store": "Shopee",
         "priceId": "psu-gamemax-gs600-shopee",
@@ -2988,7 +2988,7 @@
       "store": "KaBuM!",
       "sold_by": "store",
       "seller": null,
-      "observedAt": "2026-12-31T16:48:30Z",
+      "observedAt": "2027-01-02T08:21:34Z",
       "paid": {
         "store": "Shopee",
         "priceId": "psu-corsair-cx650-shopee",
@@ -3008,7 +3008,7 @@
       "store": "Shopee",
       "sold_by": "partner",
       "seller": "Terabyte Oficial",
-      "observedAt": "2027-01-02T05:39:04Z",
+      "observedAt": "2027-01-02T08:22:18Z",
       "paid": {
         "store": "Shopee",
         "priceId": "psu-gigabyte-p650g-pg5-shopee",
@@ -3031,7 +3031,7 @@
         "store": "Shopee",
         "sold_by": "partner",
         "seller": "Guyoung Computer accessories",
-        "observedAt": "2027-01-02T05:32:44Z",
+        "observedAt": "2027-01-02T08:22:40Z",
         "paid": {
           "store": "Shopee",
           "priceId": "cpu-intel-xeon-e5-2650-v4-shopee",
@@ -3049,7 +3049,7 @@
         "store": "Shopee",
         "sold_by": "partner",
         "seller": "gustavoherik",
-        "observedAt": "2027-01-02T06:42:32Z",
+        "observedAt": "2027-01-02T08:22:41Z",
         "paid": {
           "store": "Shopee",
           "priceId": "mb-machinist-pr9-x99-shopee",
@@ -3069,7 +3069,7 @@
         "store": "Shopee",
         "sold_by": "partner",
         "seller": "NegociuN",
-        "observedAt": "2027-01-02T05:39:04Z",
+        "observedAt": "2027-01-02T08:22:05Z",
         "paid": {
           "store": "Shopee",
           "priceId": "cpu-amd-ryzen-5-5500-shopee",
@@ -3102,7 +3102,7 @@
       "store": "Shopee",
       "sold_by": "partner",
       "seller": "Ribeiro_comercial",
-      "observedAt": "2027-01-02T06:42:32Z",
+      "observedAt": "2027-01-02T08:22:45Z",
       "paid": {
         "store": "Shopee",
         "priceId": "ram-kingston-kvr26n19s8-16-shopee",
@@ -3138,7 +3138,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "AtacadoByte_Filial",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:12Z",
             "paid": {
               "store": "Shopee",
               "priceId": "cpu-amd-ryzen-3-3200g-shopee",
@@ -3170,7 +3170,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "GSOMEMORIAS",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:08Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ram-kingston-kvr32n22s8-8-shopee",
@@ -3188,7 +3188,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "TNTinfoLoja",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:23Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ssd-hawking-hkpsa-480-shopee",
@@ -3206,7 +3206,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:45:54Z",
+            "observedAt": "2027-01-02T08:18:53Z",
             "paid": null
           },
           {
@@ -3220,7 +3220,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "Kabum",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:19Z",
             "paid": {
               "store": "Shopee",
               "priceId": "psu-squad-anchor-sfn400-shopee",
@@ -3257,7 +3257,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:46:17Z",
+            "observedAt": "2027-01-02T08:19:03Z",
             "paid": {
               "store": "Shopee",
               "priceId": "cpu-intel-core-i3-12100-shopee",
@@ -3275,7 +3275,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:46:14Z",
+            "observedAt": "2027-01-02T08:18:59Z",
             "paid": null
           },
           {
@@ -3289,7 +3289,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "Ribeiro_comercial",
-            "observedAt": "2027-01-02T06:42:32Z",
+            "observedAt": "2027-01-02T08:22:45Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ram-kingston-kvr26n19s8-16-shopee",
@@ -3307,7 +3307,7 @@
             "store": "KaBuM!",
             "sold_by": "partner",
             "seller": "TERABYTE",
-            "observedAt": "2026-12-31T16:45:44Z",
+            "observedAt": "2027-01-02T08:18:50Z",
             "paid": {
               "store": "Shopee",
               "priceId": "ssd-spectrum-warp-240g-shopee",
@@ -3325,7 +3325,7 @@
             "store": "KaBuM!",
             "sold_by": "store",
             "seller": null,
-            "observedAt": "2026-12-31T16:45:54Z",
+            "observedAt": "2027-01-02T08:18:53Z",
             "paid": null
           },
           {
@@ -3339,7 +3339,7 @@
             "store": "Shopee",
             "sold_by": "partner",
             "seller": "Kabum",
-            "observedAt": "2027-01-02T05:39:04Z",
+            "observedAt": "2027-01-02T08:22:19Z",
             "paid": {
               "store": "Shopee",
               "priceId": "psu-squad-anchor-sfn400-shopee",
@@ -3363,7 +3363,7 @@
       "storage": "SSD Rise Mode 240 GB",
       "psu": "Husky Flow 550 W",
       "store": "KaBuM!",
-      "observed_at": "2026-12-31T16:48:53Z",
+      "observed_at": "2027-01-02T08:21:57Z",
       "parts": {
         "safe": true,
         "ids": [
@@ -3429,7 +3429,7 @@
       "storage": "SSD Husky 512 GB",
       "psu": "Husky Flow 550 W",
       "store": "KaBuM!",
-      "observed_at": "2026-12-31T16:48:53Z",
+      "observed_at": "2027-01-02T08:21:57Z",
       "parts": {
         "safe": true,
         "ids": [

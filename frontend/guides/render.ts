@@ -1,5 +1,5 @@
 /** Páginas estáticas de busca, geradas no build a partir de guides.json (capturado do motor). */
-import type { CatalogResponse, ComponentType } from '../src/api/dto.ts'
+import type { CatalogResponse, ComponentOut, ComponentType } from '../src/api/dto.ts'
 import { accessoriesPage } from './accessories.ts'
 import { assemblyPage } from './assembly.ts'
 import { comparisonPages, searchName } from './comparison.ts'
@@ -167,6 +167,8 @@ export interface GuidesData {
 export interface GuideOptions {
   siteUrl: string
   cssHref: string
+  /** A fonte do texto. Pedida junto com o CSS, chega antes do primeiro desenho, e a página não pula ao trocar de letra. */
+  fontHref?: string
   /** `VITE_API_BASE`. Vazia: os botões de loja usam `/r/` na própria origem. */
   apiBase?: string
   /** Endereço de contagem, de `goatcounterUrl`. `null`: a página não conta visitas. */
@@ -534,6 +536,7 @@ function buildSection(page: GuidePage, apiBase: string): string {
       </section>
       <h2>Por que esta</h2>
       <p>${(build.kit?.risks.length ?? 0) > 0 ? 'As fichas não confirmam o que está no aviso de risco. O resto a gente conferiu. ' : ''}Conferimos o soquete (o encaixe do processador na placa), a lista de processadores da placa-mãe, tipo de memória, encaixe e altura do cooler, formato da placa-mãe no gabinete${hasCard(build) ? ' e interface da placa de vídeo' : ''} pelas fichas. A fonte tem ${build.psuWatts} W, e estimamos que o PC precise de ${build.requiredWatts} W, já com 30% de folga${build.gpuRecommendedPsuWatts !== null ? `, e o fabricante da placa de vídeo pede ${build.gpuRecommendedPsuWatts} W` : ''}. Entre os PCs que passam em tudo, este tem a melhor nota para jogos e uso geral, sem pagar caro por pouco ganho. A nota é uma avaliação nossa, não um teste.${hasCard(build) ? ' O tamanho da fonte a gente não confere: olhe na página da loja.' : ' Sem placa de vídeo, ele serve para estudo, trabalho e jogos leves, e dá para pôr uma depois.'}</p>
+      <p>${hasCard(build) ? 'Quer comparar as placas antes? <a href="/melhor-placa-de-video-custo-beneficio">Veja o preço e a nota de cada uma</a>, ou <a href="/pc-gamer-barato">quanto sai o PC com cada placa</a>.' : 'Quer jogar? <a href="/pc-gamer-barato">Veja quanto custa o PC com placa de vídeo</a>. É para estudar ou trabalhar? <a href="/pc-para-trabalho-e-estudo">Há duas listas só para isso</a>.'}</p>
       <h2>O que não entra nesta conta</h2>
       <ul>${notIncluded({ storageGb: build.storageGb, purchases: purchasesOf(build) }).map((extra) => `
         <li><strong>${escapeHtml(extra.label)}:</strong> ${escapeHtml(extra.text)}</li>`).join('')}
@@ -555,9 +558,17 @@ export function priceDates(catalog: CatalogResponse): Map<string, string> {
   }))
 }
 
+/** Com oferta à venda, o preço vem primeiro, sempre com a loja e a data. */
+function partDescription(part: PartPage, component: ComponentOut | undefined): string {
+  const model = `Modelo: ${part.fullName}.`
+  if (!component || component.price_in_stock !== true || component.price_cents === null || component.price_store === null || component.price_updated_at === null) return `Preço e ficha ${TYPE_ARTICLES[part.type] ?? 'da peça'} ${part.name} em lojas brasileiras. ${model}`
+  return `${part.name} por ${formatBRL(component.price_cents)} na ${component.price_store}, visto em ${dateBR(component.price_updated_at)}. Ficha, outras lojas e quais peças combinam. ${model}`
+}
+
 /** Páginas do app que ganham um HTML próprio no build, com as de cada peça. Com o catálogo, vão também as datas dos preços. */
 export function appPages(data: GuidesData, catalog?: CatalogResponse): AppPage[] {
   const dates = catalog ? priceDates(catalog) : new Map<string, string>()
+  const offers = new Map(catalog?.components.map((component) => [component.id, component]))
   const lists = dates.size > 0 ? { updatedAt: newest([...dates.values()]) } : {}
   return [
     ...APP_PAGES.map((page) => (page.path === '/catalogo' || page.path === '/montar/pecas' ? { ...page, ...lists } : page)),
@@ -566,8 +577,8 @@ export function appPages(data: GuidesData, catalog?: CatalogResponse): AppPage[]
       modules: ['app/layouts/BuildLayout', 'pages/ComponentDetail'],
       trail: [['Catálogo', '/catalogo'], [CATEGORY_PLURAL[part.type as ComponentType], `/catalogo?tipo=${part.type}`], [part.name, `/catalogo/${part.id}`]] satisfies Crumb[],
       ...(dates.has(part.id) ? { updatedAt: dates.get(part.id) } : {}),
-      title: `${part.name}: preço e ficha`,
-      description: `Preço e ficha ${TYPE_ARTICLES[part.type] ?? 'da peça'} ${part.name} em lojas brasileiras. Modelo: ${part.fullName}.`,
+      title: `${queryFor(part.type as ComponentType, part.name)}: preço e ficha`,
+      description: partDescription(part, offers.get(part.id)),
     })),
   ]
 }
@@ -686,7 +697,7 @@ export function renderWakeScript(apiBase: string): string {
 }
 
 /** Página inteira sem o app: guias e o índice deles. */
-function staticPage({ path, title, description, type, trail, main, extraLd = [] }: StaticPage, { siteUrl, cssHref, apiBase, countUrl = null }: GuideOptions): string {
+function staticPage({ path, title, description, type, trail, main, extraLd = [] }: StaticPage, { siteUrl, cssHref, fontHref, apiBase, countUrl = null }: GuideOptions): string {
   const url = `${siteUrl}${path}`
   return `<!doctype html>
 <html lang="pt-BR">
@@ -707,7 +718,8 @@ function staticPage({ path, title, description, type, trail, main, extraLd = [] 
     <meta property="og:image" content="${siteUrl}/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="stylesheet" href="${cssHref}" />
+${fontHref ? `    <link rel="preload" href="${fontHref}" as="font" type="font/woff2" crossorigin />
+` : ''}    <link rel="stylesheet" href="${cssHref}" />
     ${breadcrumbLd(trail, siteUrl)}${extraLd.map((data) => `
     ${jsonLd(data)}`).join('')}${apiBase ? `
     <script src="/${WAKE_SCRIPT}" async></script>` : ''}

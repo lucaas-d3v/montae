@@ -214,7 +214,7 @@ describe('páginas do app com título próprio', () => {
     const part = apps.find((page) => page.path.endsWith('cpu-amd-ryzen-5-5500'))
     if (!part) throw new Error('peça ausente')
     const page = new DOMParser().parseFromString(renderAppPage(index, part, siteUrl), 'text/html')
-    expect(page.title).toBe('Ryzen 5 5500: preço e ficha · Montaê')
+    expect(page.title).toBe('Processador Ryzen 5 5500: preço e ficha · Montaê')
     expect(page.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${siteUrl}/catalogo/cpu-amd-ryzen-5-5500`)
     expect(page.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('Ryzen 5 5500')
     expect(page.querySelector('#root')).toBeTruthy()

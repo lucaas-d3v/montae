@@ -194,6 +194,59 @@ function integratedPage(cpus: readonly ComparedPart[]): SearchPage {
   }
 }
 
+/** "Que fonte serve na RTX 4060?": a potência que o fabricante pede e a fonte mais barata daqui que a alcança. */
+function psuPage(cards: readonly ComparedPart[], psus: GuidesData['psus']): SearchPage {
+  const rows = byChip(cards).flatMap((card) => {
+    const watts = Number(card.specs['recommended_psu_watts'])
+    const psu = psus.find((option) => option.watts >= watts)
+    return watts > 0 && psu ? [{ card, watts, psu }] : []
+  })
+  // Quem procura por fonte quase sempre cita uma placa atual: a resposta curta é dela.
+  const main = rows.filter(({ card }) => card.tier >= MODERN)
+  const needs = Math.max(...main.map(({ watts }) => watts))
+  const pick = psus.find((option) => option.watts >= needs)!
+  const names = new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(main.map(({ card }) => name(card)))
+  const shown = psus.filter((option) => rows.some(({ psu }) => psu.id === option.id))
+  const dates = shown.map((psu) => psu.observedAt)
+  const answer = `Para ${names}, os fabricantes pedem ${needs} W. A fonte mais barata que achamos com essa potência é a ${pick.name}, por ${formatBRL(pick.priceCents)}.`
+  const title = 'Qual fonte comprar para a sua placa de vídeo'
+  return {
+    slug: 'fonte-para-placa-de-video',
+    group: 'Qual comprar',
+    label: 'Fonte para cada placa de vídeo',
+    title,
+    heading: title,
+    description: `${names}: fonte de ${needs} W. A mais barata que achamos custa ${formatBRL(pick.priceCents)}. ${seenSince(dates)}`,
+    updatedAt: newest(dates),
+    parts: [...new Set([...rows.map(({ card }) => card.id), ...shown.map((psu) => psu.id)])],
+    list: shown,
+    body: (apiBase) => `
+      <p>${escapeHtml(answer)}</p>
+      <section class="sheet" aria-label="Fonte para cada placa">
+        <h2>A potência que cada placa pede</h2>${table('Placa de vídeo, potência pedida e fonte mais barata que serve', ['Placa', 'Fonte pedida', 'A mais barata daqui'], rows.map(({ card, watts, psu }) => [
+          `${catalogLink(card)}<small>consome ${card.specs['power_draw_watts'] ?? '?'} W</small>`,
+          `${watts} W`,
+          `<a href="/catalogo/${encodeURIComponent(psu.id)}">${escapeHtml(psu.name)}</a><small>${formatBRL(psu.priceCents)}</small>`,
+        ]))}
+        <p class="buttons-note">${escapeHtml(buttonsNote(searchStores()))}</p>
+        <ul class="parts">${shown.map((psu) => partItem(psu, apiBase)).join('')}
+        </ul>
+        ${dateLine(dates)}
+        <p class="actions"><a class="cta" href="/montar/orcamento?pecas=${encodeURIComponent(pick.id)}">Montar com a ${escapeHtml(pick.name)}</a></p>
+      </section>
+      <h2>Por que pedem tanto se a placa consome pouco</h2>
+      <p>O número do fabricante conta o PC inteiro, com um processador mais forte que o seu e folga para picos. Por isso uma placa de ${escapeHtml(main[0]!.card.specs['power_draw_watts'] ?? '150')} W pede fonte de ${needs} W. Seguir esse número é o caminho seguro: nas listas do Montaê, a fonte precisa atender a ele e ao consumo estimado com 30% de folga.</p>
+      <h2>O que conferir antes de comprar</h2>
+      <ul>
+        <li><strong>O conector da placa.</strong> Veja na ficha da placa se ela pede um cabo de 6 ou 8 pinos e se a fonte traz esse cabo. Não use adaptador de Molex ou SATA para alimentar a placa.</li>
+        <li><strong>Potência real.</strong> Fonte sem marca costuma anunciar mais do que entrega. O selo 80 Plus mede eficiência, não qualidade, mas é um primeiro filtro.</li>
+        <li><strong>O tamanho.</strong> Gabinete pequeno pode não aceitar fonte ATX comum. Meça o espaço.</li>
+        <li><strong>Já tem uma fonte?</strong> A etiqueta dela diz a potência. Se for de um PC pronto antigo, confira também quantos watts ela entrega em 12 V.</li>
+      </ul>
+      <p>Não sabe qual placa escolher? <a href="/melhor-placa-de-video-custo-beneficio">Compare o preço e a nota de cada uma</a>.</p>`,
+  }
+}
+
 /** Números publicados, com a página. Conferidos em 02/01/2027. */
 const XEON_BENCH = {
   url: 'https://technical.city/en/cpu/Xeon-E5-2650-v4-vs-Ryzen-5-5500',
@@ -315,6 +368,7 @@ export function marketPages(data: GuidesData): SearchPage[] {
     ...(data.work.length > 0 ? [workPage(data.work)] : []),
     ...(data.cards.some((card) => card.tier >= PLAYS) ? [cardsPage(data.cards)] : []),
     ...(data.integrated.length > 0 ? [integratedPage(data.integrated)] : []),
+    ...(data.psus.length > 0 && data.cards.some((card) => card.tier >= MODERN) ? [psuPage(data.cards, data.psus)] : []),
     ...(data.xeon ? [xeonPage(data.xeon)] : []),
   ]
 }

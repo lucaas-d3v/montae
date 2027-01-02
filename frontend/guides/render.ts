@@ -29,6 +29,8 @@ export interface GuidePart {
   sold_by: 'store' | 'partner' | null
   seller: string | null
   observedAt: string
+  /** O anúncio conferido na loja que paga comissão, mais barato ou não que o da lista. */
+  paid?: { store: string; priceId: string; priceCents: number } | null
 }
 
 /** Peças vendidas juntas num anúncio só: o preço e o link são do kit. */
@@ -158,6 +160,8 @@ export interface GuidesData {
   cards: ComparedPart[]
   /** Processadores com vídeo integrado, com o PC mais barato sem placa. */
   integrated: ComparedPart[]
+  /** Fontes à venda, da mais barata à mais cara. */
+  psus: (GuidePart & { watts: number; efficiency: string | null })[]
   /** Processador e placa-mãe de cada lado, e a memória que os dois usam. `null` com alguma peça em falta. */
   xeon: { kit: GuidePart[]; rival: GuidePart[]; memory: GuidePart } | null
   /** PCs do modo Estudo e trabalho, sem kit de risco. */
@@ -352,17 +356,14 @@ export function shopButtons(type: ComponentType, name: string, offer?: PaidOffer
   return searchButtons(queryFor(type, name), name, offer)
 }
 
-/** O preço da lista, quando ele já é de uma loja que paga comissão: o botão dela vai direto ao anúncio. */
-interface PaidOffer {
-  store: string
-  priceId: string
-  apiBase: string
-}
+/** O preço da lista e, se houver, o anúncio na loja que paga comissão: o botão dela vai direto nele e diz o valor, se for outro. */
+type PaidOffer = Pick<GuidePart, 'priceCents' | 'paid'> & { apiBase: string }
 
 function searchButtons(query: string, name: string, offer?: PaidOffer): string {
   const buttons = searchStores().map((store) => {
-    const paid = offer?.store === store.name
-    return `<a href="${escapeHtml(paid ? offerUrl(offer.apiBase, offer.priceId) : store.href(query, 'guia'))}" target="_blank" rel="sponsored noopener">${paid ? 'Comprar' : 'Buscar'} na ${store.name}<span class="sr-only">: ${escapeHtml(name)} (abre em nova aba)</span></a>`
+    const paid = offer?.paid?.store === store.name ? offer.paid : null
+    const label = !paid ? `Buscar na ${store.name}` : paid.priceCents === offer?.priceCents ? `Comprar na ${store.name}` : `${store.name}: ${formatBRL(paid.priceCents)}`
+    return `<a href="${escapeHtml(paid && offer ? offerUrl(offer.apiBase, paid.priceId) : store.href(query, 'guia'))}" target="_blank" rel="sponsored noopener">${label}<span class="sr-only">: ${escapeHtml(name)} (abre em nova aba)</span></a>`
   })
   return `<span class="shops">${buttons.join('')}</span>`
 }

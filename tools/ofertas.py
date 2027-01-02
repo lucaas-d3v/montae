@@ -146,7 +146,7 @@ def search_shopee(query, creds):
     app_id, secret = creds
     graphql = (
         "{productOfferV2(keyword:%s,sortType:1,page:1,limit:50)"
-        "{nodes{productName priceMin productLink offerLink shopName}}}" % json.dumps(query)
+        "{nodes{productName priceMin priceMax productLink offerLink shopName shopType ratingStar sales commissionRate}}}" % json.dumps(query)
     )
     payload = json.dumps({"query": graphql}, separators=(",", ":"))
     headers = shopee_headers(app_id, secret, payload, int(time.time()))
@@ -160,6 +160,13 @@ def search_shopee(query, creds):
             "url": item["productLink"],
             "affiliate_url": item.get("offerLink"),
             "imported": None,
+            # Anúncio com variações: o preço mínimo pode ser de outra peça.
+            "single_price": item.get("priceMax") is None or to_cents(item["priceMax"]) == to_cents(item["priceMin"]),
+            "shop": item.get("shopName"),
+            "shop_type": item.get("shopType") or [],
+            "rating": float(item.get("ratingStar") or 0),
+            "sales": int(item.get("sales") or 0),
+            "commission": float(item.get("commissionRate") or 0),
         }
         for item in data["data"]["productOfferV2"]["nodes"]
     ]
@@ -184,12 +191,15 @@ def search_mercado_livre(query, creds):
     """Busca no catálogo de produtos: `/sites/MLB/search` responde 403 mesmo com token."""
     headers = {"authorization": f"Bearer {mercado_livre_token(creds)}"}
     args = urllib.parse.urlencode({"site_id": "MLB", "status": "active", "q": query, "limit": 10})
-    found = []
+    found, denied = [], None
     for product in fetch(f"{MERCADO_LIVRE_URL}/products/search?{args}", headers=headers).get("results", []):
         try:
             items = fetch(f"{MERCADO_LIVRE_URL}/products/{product['id']}/items", headers=headers).get("results", [])
         except SourceError as error:
             if str(error) == "HTTP 404":  # produto do catálogo sem anúncio ativo
+                continue
+            if str(error) == "HTTP 403":  # a loja nega os anúncios de alguns produtos
+                denied = error
                 continue
             raise
         items = [item for item in items if item.get("currency_id") == "BRL" and item.get("price")]
@@ -205,6 +215,8 @@ def search_mercado_livre(query, creds):
                 "imported": None,
             }
         )
+    if denied and not found:
+        raise denied
     return found
 
 
@@ -292,6 +304,24 @@ def current_prices():
     return best
 
 
+def shop_line(offer):
+    if not offer.get("shop"):
+        return ""
+    price = "preço único" if offer["single_price"] else "PREÇO VARIA"
+    return f"     {offer['shop']} · nota {offer['rating']:.1f} · {offer['sales']} vendas · tipo {offer['shop_type']} · {price}\n"
+
+
+def with_retry(search_store, query, creds, pause):
+    """A Shopee responde "System Error" de vez em quando: vale uma segunda e uma terceira tentativa."""
+    for wait in (3, 8, None):
+        try:
+            return search_store(query, creds)
+        except SourceError as error:
+            if wait is None or str(error).startswith("HTTP 4"):
+                raise
+            time.sleep(wait * pause)
+
+
 def command_search(args):
     searches = [s for s in load(SEARCHES)["searches"] if not args.peca or s["component_id"] in args.peca]
     found, ran = [], 0
@@ -301,13 +331,19 @@ def command_search(args):
             print(f"{store}: pulado, falta " + ", ".join(n for n, v in zip(CREDENTIALS[store], creds) if not v))
             continue
         ran += 1
+        failures = 0
         for search in searches:
             try:
-                offers = search_store(search["query"], creds)
+                offers = with_retry(search_store, search["query"], creds, args.pausa)
+                failures = 0
             except (SourceError, KeyError, TypeError, ValueError) as error:
                 detail = error.detail if isinstance(error, SourceError) else "resposta em formato inesperado"
                 print(f"{store}: falhou em {search['component_id']} ({detail})")
-                break
+                failures += 1
+                if failures == 3:
+                    print(f"{store}: três falhas seguidas, parei nela")
+                    break
+                continue
             good = sorted((o for o in offers if matches(o["title"], search)), key=lambda o: o["price_cents"])
             found += [{"component_id": search["component_id"], "store": store, **o} for o in good[: args.limite]]
             time.sleep(args.pausa)
@@ -321,7 +357,7 @@ def command_search(args):
         offer.update(number=number, observed_at=observed_at)
         print(f"{number:>3}. {brl(offer['price_cents']):>12}  {offer['store']:<14} {offer['component_id']}"
               f" (hoje: {brl(best[offer['component_id']]) if offer['component_id'] in best else 'sem oferta'})\n"
-              f"     {offer['title'][:110]}\n     {offer['url']}")
+              f"     {offer['title'][:110]}\n{shop_line(offer)}     {offer['url']}")
     args.arquivo.write_text(json.dumps(found, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(found)} candidatas. Confira cada link e rode: aprovar NÚMEROS [--importado NÚMEROS]")
 

@@ -200,6 +200,14 @@ const sellable = async (test) => (await Promise.all(components.filter(test).map(
 const cards = await sellable(({ component_type }) => component_type === 'gpu')
 const integrated = (await sellable(({ component_type, specs }) => component_type === 'cpu' && specs.integrated_graphics === 'yes')).filter(({ pc }) => pc.gpu === null)
 
+// O kit Xeon que todo mundo vê em anúncio, contra um processador atual com a mesma memória. A placa X99 é fixa: a descrição
+// dela cita os Xeon v4. Sem uma das peças em estoque, a página não sai.
+const inStock = (id) => byId.get(id)?.price_in_stock === true && byId.get(id).price_currency === 'BRL'
+const rivalBoard = cpus.find(({ id }) => id === 'cpu-amd-ryzen-5-5500')?.boards[0]
+const memory = components.filter(({ id, component_type: type, pair_of: pair, specs }) => type === 'ram' && pair === null && specs.ram_type === 'DDR4' && specs.capacity_gb === '16' && specs.ecc_type === 'non_ecc' && inStock(id)).sort((left, right) => left.price_cents - right.price_cents)[0]
+const XEON = ['cpu-intel-xeon-e5-2650-v4', 'mb-machinist-pr9-x99']
+const xeon = [...XEON, 'cpu-amd-ryzen-5-5500'].every(inStock) && rivalBoard && memory ? { kit: XEON.map((id) => part(id)), rival: [part('cpu-amd-ryzen-5-5500'), part(rivalBoard.id)], memory: part(memory.id) } : null
+
 // Estudo e trabalho, sem kit de risco: o motor pesa processador e memória, e a placa de vídeo não conta.
 const work = []
 for (const budgetCents of [200_000, 250_000]) {
@@ -258,5 +266,5 @@ for (const { match, ...build } of ready.builds) {
 }
 
 const parts = components.map(({ id, component_type, name, short_name }) => ({ id, type: component_type, name: short_name, fullName: name }))
-writeFileSync(output, `${JSON.stringify({ budgets, cpus, comparisons, cards, integrated, work, readyMade, parts }, null, 2)}\n`)
+writeFileSync(output, `${JSON.stringify({ budgets, cpus, comparisons, cards, integrated, xeon, work, readyMade, parts }, null, 2)}\n`)
 console.log(budgets.map((guide) => `${guide.budgetCents}: ${guide.build.totalCents}${guide.build.kit ? ' com kit' : ''}`).join(', '), cpus.map((cpu) => `${cpu.name}: ${cpu.boards.length} placas`).join(', '))

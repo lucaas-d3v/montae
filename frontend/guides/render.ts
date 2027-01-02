@@ -158,6 +158,8 @@ export interface GuidesData {
   cards: ComparedPart[]
   /** Processadores com vídeo integrado, com o PC mais barato sem placa. */
   integrated: ComparedPart[]
+  /** Processador e placa-mãe de cada lado, e a memória que os dois usam. `null` com alguma peça em falta. */
+  xeon: { kit: GuidePart[]; rival: GuidePart[]; memory: GuidePart } | null
   /** PCs do modo Estudo e trabalho, sem kit de risco. */
   work: { budgetCents: number; build: GuideBuild }[]
   cpus: CpuGuide[]

@@ -10,7 +10,7 @@ const pages = marketPages(data)
 describe('páginas de mercado', () => {
   // Falhou? O catálogo mudou: rode `bash scripts/capture-guides.sh`.
   it('existem, cabem no resultado da busca e o mês do título é o do preço mais novo', () => {
-    expect(pages.map(({ slug }) => slug)).toEqual(['pc-gamer-barato', 'pc-para-trabalho-e-estudo', 'melhor-placa-de-video-custo-beneficio', 'processador-com-video-integrado'])
+    expect(pages.map(({ slug }) => slug)).toEqual(['pc-gamer-barato', 'pc-para-trabalho-e-estudo', 'melhor-placa-de-video-custo-beneficio', 'processador-com-video-integrado', ...(data.xeon ? ['kit-xeon-vale-a-pena'] : [])])
     for (const page of pages) {
       expect(page.title.length, page.slug).toBeLessThanOrEqual(60)
       expect(page.description.length, page.slug).toBeLessThanOrEqual(165)

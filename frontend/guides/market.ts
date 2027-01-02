@@ -4,7 +4,7 @@ import { formatBRL } from '../src/lib/money.ts'
 import { buttonsNote, searchStores } from '../src/lib/storeSearch.ts'
 import { listPath } from '../src/lib/url.ts'
 import { searchName } from './comparison.ts'
-import { dateBR, escapeHtml, newest, partItem, seenSince, type ComparedPart, type GuideBuild, type GuidesData, type SearchPage } from './render.ts'
+import { dateBR, escapeHtml, newest, partItem, seenSince, type ComparedPart, type GuideBuild, type GuidePart, type GuidesData, type SearchPage } from './render.ts'
 
 /** "janeiro de 2027", do preço mais novo da página: o título nunca promete um mês que os preços não têm. */
 export function monthOf(iso: string): string {
@@ -36,7 +36,7 @@ function table(caption: string, heads: [string, string, string], rows: [string, 
   return `
         <table class="compare">
           <caption class="sr-only">${escapeHtml(caption)}</caption>
-          <thead><tr>${heads.map((head) => `<th scope="col">${head}</th>`).join('')}</tr></thead>
+          <thead><tr>${heads.map((head) => (head === '' ? "<td></td>" : `<th scope="col">${head}</th>`)).join('')}</tr></thead>
           <tbody>${rows.map(([first, second, third]) => `
             <tr><th scope="row">${first}</th><td>${second}</td><td>${third}</td></tr>`).join('')}
           </tbody>
@@ -194,6 +194,76 @@ function integratedPage(cpus: readonly ComparedPart[]): SearchPage {
   }
 }
 
+/** Números publicados, com a página. Conferidos em 02/01/2027. */
+const XEON_BENCH = {
+  url: 'https://technical.city/en/cpu/Xeon-E5-2650-v4-vs-Ryzen-5-5500',
+  source: 'Technical City',
+  rows: [
+    ['Um núcleo (Geekbench 5)', 661, 1871],
+    ['Todos os núcleos (Geekbench 5)', 3070, 7632],
+    ['Todos os núcleos (PassMark)', 13180, 19251],
+  ] as const,
+}
+const thousands = (value: number) => new Intl.NumberFormat('pt-BR').format(value)
+
+function xeonPage({ kit, rival, memory }: NonNullable<GuidesData['xeon']>): SearchPage {
+  const all = [...kit, ...rival, memory]
+  const sum = (parts: readonly GuidePart[]) => parts.reduce((total, part) => total + part.priceCents, memory.priceCents)
+  const [cheap, modern] = [sum(kit), sum(rival)]
+  const dates = all.map((part) => part.observedAt)
+  const gap = modern - cheap
+  const [xeonCpu, xeonBoard] = [kit[0]!, kit[1]!]
+  const [rivalCpu, rivalBoard] = [rival[0]!, rival[1]!]
+  const title = `Kit Xeon X99 vale a pena em ${yearOf(newest(dates))}?`
+  const answer = gap > 0
+    ? `Para a maioria, não. Por ${formatBRL(gap)} a mais na base, o ${rivalCpu.name} é quase três vezes mais rápido por núcleo e ganha também na soma de todos. O Xeon só compensa para quem quer gastar o mínimo e aceita os riscos.`
+    : `Não: o ${rivalCpu.name} é quase três vezes mais rápido por núcleo e a base com ele custa ${gap === 0 ? 'o mesmo' : `${formatBRL(-gap)} a menos`}.`
+  const cell = (part: GuidePart) => `${escapeHtml(part.name)}<small>${formatBRL(part.priceCents)}</small>`
+  const line = (label: string, left: string, right: string): [string, string, string] => [label, left, right]
+  return {
+    slug: 'kit-xeon-vale-a-pena',
+    group: 'Qual comprar',
+    label: 'Kit Xeon X99 vale a pena?',
+    title,
+    heading: title,
+    description: `Processador, placa-mãe e 16 GB: com Xeon, ${formatBRL(cheap)}; com ${rivalCpu.name}, ${formatBRL(modern)}. ${seenSince(dates)} Veja testes e riscos.`,
+    updatedAt: newest(dates),
+    parts: all.map((part) => part.id),
+    list: all,
+    body: (apiBase) => `
+      <p>${escapeHtml(answer)}</p>
+      <section class="sheet" aria-label="Xeon e Ryzen lado a lado">
+        <h2>A conta com a mesma memória</h2>${table(`${xeonCpu.name} e ${rivalCpu.name}: preço e testes`, ['', escapeHtml(xeonCpu.name.replace('E5-2650', 'E5 2650')), escapeHtml(rivalCpu.name)], [
+          line('Processador', cell(xeonCpu), cell(rivalCpu)),
+          line('Placa-mãe', cell(xeonBoard), cell(rivalBoard)),
+          line('Memória', cell(memory), cell(memory)),
+          line('Base do PC', `<strong>${formatBRL(cheap)}</strong>`, `<strong>${formatBRL(modern)}</strong>`),
+          line('Cooler', 'Compre à parte, para soquete LGA 2011-3', 'Vem na caixa'),
+          ...XEON_BENCH.rows.map(([label, left, right]) => line(`${label}<small>maior é melhor</small>`, thousands(left), thousands(right))),
+          line('Consumo do processador', '105 W', '65 W'),
+          line('Vídeo integrado', 'Não, precisa de placa', 'Não, precisa de placa'),
+        ])}
+        <p class="date">Testes publicados pelo <a href="${XEON_BENCH.url}" target="_blank" rel="noopener">${XEON_BENCH.source}<span class="sr-only"> (abre em nova aba)</span></a>, vistos em 02/01/2027. Nós não testamos as peças.</p>
+        <p class="buttons-note">${escapeHtml(buttonsNote(searchStores()))}</p>
+        <ul class="parts">${all.map((part) => partItem(part, apiBase)).join('')}
+        </ul>
+        ${dateLine(dates)}
+        <p class="actions"><a class="cta" href="/montar/orcamento?pecas=${encodeURIComponent(rivalCpu.id)}">Montar com o ${escapeHtml(rivalCpu.name)}</a></p>
+      </section>
+      <h2>Por que o número de núcleos engana</h2>
+      <p>O Xeon E5-2650 v4 é um processador de servidor de 2016, com 12 núcleos. Jogo e programa comum usam poucos núcleos por vez, e cada núcleo dele é lento. Os 12 só aparecem em tarefa que se divide bem, como converter vídeo ou rodar várias máquinas virtuais, e mesmo somando todos ele fica atrás nos testes acima.</p>
+      <h2>Os riscos do kit</h2>
+      <ul>
+        <li><strong>Peça usada.</strong> O processador saiu de linha. O que se vende quase sempre veio de servidor, e muito anúncio não diz isso.</li>
+        <li><strong>Placa-mãe de marca pequena.</strong> Não achamos lista de processadores nem de BIOS do fabricante, então o Montaê não confirma que ela funciona com este Xeon. Peça ao vendedor uma foto do modelo ligado.</li>
+        <li><strong>Importação.</strong> Se o envio é do exterior, somam imposto e prazo. O preço do Xeon aqui já inclui o imposto estimado, quando o anúncio é de fora.</li>
+        <li><strong>Sem próximo passo.</strong> O soquete não recebe processador novo. No AM4 do Ryzen, dá para trocar só o processador depois.</li>
+      </ul>
+      <h2>Quando ainda faz sentido</h2>
+      <p>Se você quer um servidor em casa, máquinas virtuais ou muita memória barata, e aceita os riscos, a diferença de preço pode pagar. Se é para jogar ou estudar, <a href="/pc-gamer-barato">veja quanto custa um PC gamer com peça nova</a> ou <a href="/pc-para-trabalho-e-estudo">um PC para trabalho e estudo</a>.</p>`,
+  }
+}
+
 function workSection(build: GuideBuild, apiBase: string): string {
   const named = (type: string) => build.parts.find((part) => part.type === type)?.name ?? ''
   return `
@@ -245,5 +315,6 @@ export function marketPages(data: GuidesData): SearchPage[] {
     ...(data.work.length > 0 ? [workPage(data.work)] : []),
     ...(data.cards.some((card) => card.tier >= PLAYS) ? [cardsPage(data.cards)] : []),
     ...(data.integrated.length > 0 ? [integratedPage(data.integrated)] : []),
+    ...(data.xeon ? [xeonPage(data.xeon)] : []),
   ]
 }

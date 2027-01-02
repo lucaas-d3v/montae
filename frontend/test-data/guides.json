@@ -2508,6 +2508,77 @@
       }
     }
   ],
+  "xeon": {
+    "kit": [
+      {
+        "id": "cpu-intel-xeon-e5-2650-v4",
+        "type": "cpu",
+        "name": "Xeon E5-2650 v4",
+        "pair": false,
+        "priceId": "cpu-intel-xeon-e5-2650-v4-kabum",
+        "priceCents": 69999,
+        "pixPriceCents": 59499,
+        "store": "KaBuM!",
+        "sold_by": "partner",
+        "seller": "AM2L INFORMATICA",
+        "observedAt": "2026-12-30T15:52:52Z"
+      },
+      {
+        "id": "mb-machinist-pr9-x99",
+        "type": "motherboard",
+        "name": "Machinist PR9 X99",
+        "pair": false,
+        "priceId": "mb-machinist-pr9-x99-kabum",
+        "priceCents": 52900,
+        "pixPriceCents": 52900,
+        "store": "KaBuM!",
+        "sold_by": "partner",
+        "seller": "CAFOE SHOP",
+        "observedAt": "2026-12-30T15:52:56Z"
+      }
+    ],
+    "rival": [
+      {
+        "id": "cpu-amd-ryzen-5-5500",
+        "type": "cpu",
+        "name": "Ryzen 5 5500",
+        "pair": false,
+        "priceId": "cpu-amd-ryzen-5-5500-kabum",
+        "priceCents": 70587,
+        "pixPriceCents": 59999,
+        "store": "KaBuM!",
+        "sold_by": "store",
+        "seller": null,
+        "observedAt": "2026-12-30T15:52:39Z"
+      },
+      {
+        "id": "mb-pcyes-b450-pcyb450-rz564",
+        "type": "motherboard",
+        "name": "PCYes B450",
+        "pair": false,
+        "priceId": "mb-pcyes-b450-pcyb450-rz564-terabyte",
+        "priceCents": 39999,
+        "pixPriceCents": 33999,
+        "store": "Terabyte",
+        "sold_by": "store",
+        "seller": null,
+        "observedAt": "2026-12-22T21:04:00Z"
+      }
+    ],
+    "memory": {
+      "id": "ram-sgmax-sgm16gl2666cl21d",
+      "type": "ram",
+      "name": "SGMAX 16 GB DDR4 2666",
+      "pair": false,
+      "priceId": "ram-sgmax-sgm16gl2666cl21d-kabum",
+      "priceCents": 81978,
+      "pixPriceCents": 69681,
+      "store": "KaBuM!",
+      "sold_by": "partner",
+      "seller": "SGMAX TECNOLOGIA E COMERCIO",
+      "observedAt": "2026-12-30T15:52:49Z"
+    }
+  },
   "work": [
     {
       "budgetCents": 200000,

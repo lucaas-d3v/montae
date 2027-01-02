@@ -39,7 +39,7 @@ jobs:
       - name: Buscar
         if: steps.chaves.outputs.tem == 'sim'
         run: |
-          python3 tools/ofertas.py buscar --confiaveis > resumo.txt
+          python3 tools/ofertas.py buscar --confiaveis --mais-baratas --peca mb-machinist-pr9-x99 --peca gpu-kinology-rx580-2048sp-8gb --peca gpu-inno3d-rtx5060-twin-x2 --peca ram-kingston-kvr26n19s8-16 --peca psu-tronos-trs500-80plus > resumo.txt
           cat resumo.txt
           {
             echo "Confira modelo, variação, estoque e origem antes de aprovar. O preço não inclui o imposto de importação."

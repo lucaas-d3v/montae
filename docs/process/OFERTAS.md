@@ -13,8 +13,26 @@ Ficam em variáveis de ambiente, nunca no repositório. Loja sem credencial é p
 | Shopee | `SHOPEE_APP_ID`, `SHOPEE_APP_SECRET` | Painel de afiliados, seção Open API, depois da aprovação |
 | Mercado Livre | `MERCADO_LIVRE_APP_ID`, `MERCADO_LIVRE_SECRET` | Aplicação no portal de desenvolvedores, com o fluxo Client Credentials ligado. A ferramenta pede o token sozinha |
 
-A busca do Mercado Livre usa `/products/search`, porque há relatos de 403 em `/sites/MLB/search`. **Nenhuma das três
-integrações foi testada com credencial real ainda.** O link de afiliado do Mercado Livre é gerado no painel deles.
+Testado com credencial real em 02/01/2027:
+
+- **Shopee: funciona.** KaBuM!, Terabyte e Pichau têm loja oficial lá dentro, muitas vezes pelo mesmo preço, e ali pagam
+  comissão. Às vezes a API responde "System Error"; a ferramenta tenta de novo.
+- **Mercado Livre: não dá preço.** A chave é aceita e `/products/search` responde, mas `/products/{id}/items` e
+  `/sites/MLB/search` dão 403 (`PA_UNAUTHORIZED_RESULT_FROM_POLICIES`) em todos os produtos testados. É permissão da
+  aplicação do lado deles. O link de afiliado também só sai no painel.
+- **AliExpress: sem chave ainda.**
+
+## Quem entra
+
+`buscar --confiaveis` mostra só anúncio com um preço só (sem variação), nota 4,7 ou mais, 3 vendas ou mais (ou loja
+oficial) e valor acima de 60% do que já temos. Uma pessoa ainda confere o modelo no título antes de `aprovar`.
+
+Depois de aprovado, o anúncio é relido pelo número dele, duas vezes por semana, no workflow **Atualizar preços**
+(`atualizar`). Título que deixou de bater, preço que passou a variar ou mudança acima de 30% não entram: a oferta fica
+com a data antiga até alguém olhar. Importado usa o dólar PTAX do Banco Central com 2% de folga.
+
+**Empate:** quando a mesma peça custa o mesmo em duas lojas, o motor usa a que tem `affiliate_url`. Um centavo a mais já
+perde. A regra está na página de afiliados.
 
 ## Busca automática
 

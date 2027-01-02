@@ -17,6 +17,7 @@ import { SpecList } from '../features/catalog/SpecList'
 import { keptHtml } from '../lib/entry'
 import { UnconfirmedNote } from '../features/catalog/UnconfirmedNote'
 import { CATEGORY_LABELS, CATEGORY_PLURAL, PLATFORM_LABELS } from '../lib/labels'
+import { shopLinks } from '../lib/shopLinks'
 import { searchNote, searchQuery, searchStores } from '../lib/storeSearch'
 import { recommendPath } from '../lib/url'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
@@ -73,9 +74,9 @@ function Detail({ component, catalogById, kits }: { component: ComponentOut; cat
           {query && stores.length > 0 ? (
             <div className={styles.search}>
               <div className="row">
-                {stores.map((store) => (
-                  <ExternalLink key={store.name} href={store.href(query)} sponsored variant="button" aria-label={`Buscar na ${store.name}: ${component.short_name}`}>
-                    Buscar na {store.name}
+                {shopLinks(query, component.prices, component.price_cents).map((shop) => (
+                  <ExternalLink key={shop.store} href={shop.href} sponsored variant="button" aria-label={`${shop.label}: ${component.short_name}`}>
+                    {shop.label}
                   </ExternalLink>
                 ))}
               </div>

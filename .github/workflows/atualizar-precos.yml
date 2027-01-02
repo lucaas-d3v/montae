@@ -1,4 +1,4 @@
-# Lê os preços da KaBuM! duas vezes por semana e publica o que mudou, se TODOS os testes passarem e nenhum PC dos guias sumir.
+# Lê os preços da KaBuM! e os anúncios aprovados da Shopee duas vezes por semana e publica o que mudou, se TODOS os testes passarem e nenhum PC dos guias sumir.
 # Se algo falhar, nada vai para a main: fica um PR, ou uma issue com o link para abri-lo, à espera de uma pessoa.
 # Para voltar a decidir à mão, crie a variável PRECOS_AUTOMATICO com o valor "nao" (Settings, Secrets and variables, Actions, Variables).
 # Se a loja recusar a leitura, o programa para e o job falha. Não contorne: confira à mão (`docs/process/ATUALIZACAO_PRECOS.md`).
@@ -45,6 +45,22 @@ jobs:
             cat leitura.txt
             echo '```'
           } > resumo.md
+      # Só relê os anúncios que uma pessoa já aprovou; anúncio novo nunca entra sozinho.
+      - name: Reler os anúncios da Shopee
+        env:
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}
+        run: |
+          set -o pipefail
+          python3 tools/ofertas.py atualizar | tee shopee.txt
+          {
+            echo
+            echo "Anúncios da Shopee, lidos pela API de afiliados:"
+            echo
+            echo '```text'
+            grep -v ': igual$' shopee.txt || true
+            echo '```'
+          } >> resumo.md
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: 1.97.1
@@ -78,7 +94,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
           git add data frontend
-          git commit -m "Atualiza os preços da KaBuM!"
+          git commit -m "Atualiza os preços das lojas"
           git push --force origin "$BRANCH"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           gh workflow run ci.yml --ref "$BRANCH"

@@ -91,6 +91,44 @@ class Ofertas(unittest.TestCase):
         self.assertEqual(national["price_cents"], 19990)
         self.assertNotIn("import_tax_cents", national)
 
+    def test_refresh_keeps_only_the_approved_listing(self):
+        search = {"require": [r"2650\s*-?v4"], "reject": ["kit"]}
+        good = {"title": "Xeon E5 2650 V4", "price_cents": 10500, "single_price": True, "affiliate_url": "https://s.shopee.com.br/novo"}
+
+        def price(**given):
+            return {"price_cents": 10000, "in_stock": True, "observed_at": "antes", **given}
+
+        now = price()
+        ofertas.refresh(now, good, search, None, "agora")
+        self.assertEqual((now["price_cents"], now["observed_at"], now["affiliate_url"]), (10500, "agora", "https://s.shopee.com.br/novo"))
+        gone = price()
+        ofertas.refresh(gone, None, search, None, "agora")
+        self.assertFalse(gone["in_stock"])
+        for bad in ({"title": "Kit Xeon E5 2650 V4"}, {"single_price": False}, {"price_cents": 20000}):
+            held = price()
+            with self.assertRaises(ValueError):
+                ofertas.refresh(held, {**good, **bad}, search, None, "agora")
+            self.assertEqual(held, price())
+        with self.assertRaises(ValueError):  # importada sem cotação do dólar
+            ofertas.refresh(price(import_tax_cents=2000), good, search, None, "agora")
+
+    def test_accessories_and_unknown_shops_stay_out(self):
+        search = {"require": ["a520m"], "reject": []}
+        self.assertFalse(ofertas.matches("Espelho da Placa Mãe A520M", search))
+        self.assertFalse(ofertas.matches("Placa Mãe A520M - REEMBALADO", search))
+        self.assertTrue(ofertas.matches("Placa Mãe A520M", search))
+        offer = {"single_price": True, "rating": 4.9, "sales": 5, "shop_type": [], "price_cents": 9000}
+        self.assertTrue(ofertas.trusted(offer, 10000))
+        for bad in ({"single_price": False}, {"rating": 4.2}, {"sales": 0}, {"price_cents": 3000}):
+            self.assertFalse(ofertas.trusted({**offer, **bad}, 10000))
+        self.assertTrue(ofertas.trusted({**offer, "sales": 0, "shop_type": [1]}, 10000))
+
+    def test_every_shopee_offer_in_the_catalog_pays(self):
+        for price in ofertas.load(ofertas.CATALOG)["prices"]:
+            if price["store"] == "Shopee":
+                self.assertTrue(price["affiliate_url"].startswith("https://s.shopee.com.br/"), price["id"])
+                self.assertEqual(price["sold_by"], "partner")
+
     def test_add_replaces_and_rejects_bad_input(self):
         base = ["adicionar", "--peca", XEON, "--loja", "Shopee", "--link", "https://shopee.com.br/x-i.1.2"]
         self.run_cli(*base, "--preco", "60,00")

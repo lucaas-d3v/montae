@@ -143,10 +143,21 @@ def shopee_headers(app_id, secret, payload, timestamp):
 
 
 def search_shopee(query, creds):
+    return shopee_offers(f"keyword:{json.dumps(query)},sortType:1,page:1,limit:50", creds)
+
+
+def shopee_item(url, creds):
+    """O anúncio já aprovado, pelo número dele. `None` quando saiu do ar ou do programa de afiliados."""
+    shop_id, item_id = re.fullmatch(r"https://shopee\.com\.br/product/(\d+)/(\d+)", url).groups()
+    offers = shopee_offers(f"shopId:{shop_id},itemId:{item_id},page:1,limit:1", creds)
+    return next((offer for offer in offers if offer["url"] == url), None)
+
+
+def shopee_offers(arguments, creds):
     app_id, secret = creds
     graphql = (
-        "{productOfferV2(keyword:%s,sortType:1,page:1,limit:50)"
-        "{nodes{productName priceMin priceMax productLink offerLink shopName shopType ratingStar sales commissionRate}}}" % json.dumps(query)
+        "{productOfferV2(%s){nodes{productName priceMin priceMax productLink offerLink shopName shopType ratingStar sales"
+        " commissionRate}}}" % arguments
     )
     payload = json.dumps({"query": graphql}, separators=(",", ":"))
     headers = shopee_headers(app_id, secret, payload, int(time.time()))
@@ -226,7 +237,7 @@ SOURCES = {"AliExpress": search_aliexpress, "Shopee": search_shopee, "Mercado Li
 # Acessório ou peça usada que leva o nome da peça certa no título.
 NOT_THE_PART = (
     r"\b(espelho|backplate|capa|cover|tampa|defletor|adesivo|suporte|cabo|ventoinha|usad[oa]|recondicionad[oa]|defeito|sucata"
-    r"|somente a? ?caixa|caixa vazia|dissipador|parafusos?)\b"
+    r"|somente a? ?caixa|caixa vazia|dissipador|parafusos?|reembalad[oa]|pc gamer|pc completo)\b"
 )
 
 
@@ -266,7 +277,7 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def save_offer(component_id, store, price_cents, url, affiliate_url, imported, usd_brl, origin, title, observed_at):
+def save_offer(component_id, store, price_cents, url, affiliate_url, imported, usd_brl, origin, title, observed_at, seller=None):
     catalog = load(CATALOG)
     if component_id not in {component["id"] for component in catalog["components"]}:
         sys.exit(f"A peça {component_id} não está em data/catalog.json. Cadastre a ficha dela antes.")
@@ -303,6 +314,8 @@ def save_offer(component_id, store, price_cents, url, affiliate_url, imported, u
         record["affiliate_url"] = affiliate_url
     if note:
         record["note"] = note.strip()
+    if seller:
+        record["seller"] = seller
     prices = catalog["prices"]
     position = next((i for i, price in enumerate(prices) if price["id"] == price_id), None)
     if position is None:
@@ -391,7 +404,72 @@ def command_approve(args):
     for number in args.numeros:
         offer = offers[number]
         save_offer(offer["component_id"], offer["store"], offer["price_cents"], offer["url"], offer["affiliate_url"],
-                   number in args.importado, args.dolar, "api", offer["title"], offer["observed_at"])
+                   number in args.importado, args.dolar, "api", offer["title"], offer["observed_at"], offer.get("shop"))
+
+
+# Mudança maior que esta não entra sozinha: o anúncio pode ter trocado de produto.
+BIG_CHANGE = 0.30
+
+
+def refresh(price, offer, search, usd_brl, observed_at):
+    """Confere de novo um anúncio aprovado. Devolve o que mudou; levanta ValueError se uma pessoa precisa olhar."""
+    if offer is None:
+        price.update(in_stock=False, observed_at=observed_at)
+        return "saiu do ar"
+    if not matches(offer["title"], search):
+        raise ValueError(f"o título mudou: {offer['title'][:80]}")
+    if not offer["single_price"]:
+        raise ValueError("o anúncio passou a ter preços diferentes por variação")
+    imported = price.get("import_tax_cents") is not None
+    if imported and not usd_brl:
+        raise ValueError("oferta importada precisa da cotação do dólar")
+    total = import_total(offer["price_cents"], usd_brl) if imported else offer["price_cents"]
+    old = price["price_cents"]
+    if abs(total - old) > old * BIG_CHANGE:
+        raise ValueError(f"mudou mais de {BIG_CHANGE:.0%}: {brl(old)} -> {brl(total)}")
+    price.update(price_cents=total, in_stock=True, observed_at=observed_at)
+    if imported:
+        price["import_tax_cents"] = total - offer["price_cents"]
+    if offer.get("affiliate_url"):
+        price["affiliate_url"] = offer["affiliate_url"]
+    return f"{brl(old)} -> {brl(total)}" if total != old else "igual"
+
+
+def dollar():
+    """Cotação de venda do Banco Central no último dia útil, com 2% de folga. `None` se não der para ler."""
+    today = dt.date.today()
+    query = urllib.parse.urlencode({
+        "@i": f"'{today - dt.timedelta(days=10):%m-%d-%Y}'", "@f": f"'{today:%m-%d-%Y}'", "$format": "json",
+    }, safe="@'$")
+    try:
+        rows = fetch("https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/"
+                     f"CotacaoDolarPeriodo(dataInicial=@i,dataFinalCotacao=@f)?{query}")["value"]
+        return round(max(rows, key=lambda row: row["dataHoraCotacao"])["cotacaoVenda"] * 1.02, 4)
+    except (SourceError, KeyError, ValueError):
+        return None
+
+
+def command_refresh(args):
+    creds = [os.environ.get(name, "") for name in CREDENTIALS["Shopee"]]
+    if not all(creds):
+        print("Shopee: pulada, falta a chave.")
+        return
+    catalog = load(CATALOG)
+    searches = {search["component_id"]: search for search in load(SEARCHES)["searches"]}
+    usd_brl = args.dolar or dollar()
+    for price in catalog["prices"]:
+        if price["store"] != "Shopee" or price["origin"] != "api":
+            continue
+        try:
+            offer = with_retry(shopee_item, price["url"], creds, args.pausa)
+            result = refresh(price, offer, searches[price["component_id"]], usd_brl, now_iso())
+            catalog["updated_at"] = max(catalog["updated_at"], price["observed_at"])
+            print(f"{price['id']}: {result}")
+        except (SourceError, KeyError, TypeError, ValueError, AttributeError) as error:
+            # Fica com a data antiga: se ninguém olhar, a oferta vence em 30 dias e sai das recomendações.
+            print(f"{price['id']}: NÃO ATUALIZADO, {error}")
+        time.sleep(args.pausa)
+    CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def command_add(args):
@@ -415,6 +493,9 @@ def main(argv=None):
     approve.set_defaults(run=command_approve)
     for command in (search, approve):
         command.add_argument("--arquivo", type=Path, default=CANDIDATES)
+    update = commands.add_parser("atualizar", help="lê de novo, pela API, os anúncios da Shopee já aprovados")
+    update.add_argument("--pausa", type=float, default=1.0, help="segundos entre consultas")
+    update.set_defaults(run=command_refresh)
     add = commands.add_parser("adicionar", help="cadastra uma oferta vista na página da loja")
     add.add_argument("--peca", required=True)
     add.add_argument("--loja", required=True, choices=list(HOSTS))
@@ -424,7 +505,7 @@ def main(argv=None):
     add.add_argument("--titulo", default="")
     add.add_argument("--importado", action="store_true")
     add.set_defaults(run=command_add)
-    for command in (approve, add):
+    for command in (approve, add, update):
         command.add_argument("--dolar", type=float, help="cotação do dólar em reais, para o imposto")
     args = parser.parse_args(argv)
     args.run(args)

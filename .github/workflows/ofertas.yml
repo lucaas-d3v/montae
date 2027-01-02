@@ -39,7 +39,6 @@ jobs:
       - name: Buscar
         if: steps.chaves.outputs.tem == 'sim'
         run: |
-          python3 tools/sonda_ml.py || true
           python3 tools/ofertas.py buscar --confiaveis > resumo.txt
           cat resumo.txt
           {

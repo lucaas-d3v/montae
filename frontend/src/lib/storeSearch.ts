@@ -84,7 +84,7 @@ function importNote(stores: readonly SearchStore[]): string {
 
 /** Fica junto dos botões: o preço ao lado deles é de outra loja. */
 export function buttonsNote(stores: readonly SearchStore[]): string {
-  return `Os botões abrem a busca da peça na ${storeNames(stores, 'disjunction')}, com link de afiliado. O preço da lista é o da loja escrita embaixo dele.${importNote(stores)}`
+  return `“Comprar” abre o anúncio que conferimos, e “Buscar” abre a busca da peça na ${storeNames(stores, 'disjunction')}. São links de afiliado. O preço da lista é o da loja escrita embaixo dele.${importNote(stores)}`
 }
 
 /** O que falta para usar o PC e a lista não soma. */
@@ -102,7 +102,7 @@ export interface SearchItem {
 
 export function searchNote(stores: readonly SearchStore[]): string {
   const amazon = stores.some(({ name }) => name === 'Amazon') ? ' Como associado da Amazon, o Montaê recebe por compras qualificadas.' : ''
-  return `São links de afiliado que abrem a busca da loja. Confira se é o mesmo modelo, o vendedor e o preço com frete.${importNote(stores)}${amazon}`
+  return `São links de afiliado: uns abrem o anúncio que conferimos, outros a busca da loja. Confira se é o mesmo modelo, o vendedor e o preço com frete.${importNote(stores)}${amazon}`
 }
 
 /** Host do link de busca e a loja que ele abre, como vai na contagem. */

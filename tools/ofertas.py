@@ -47,7 +47,21 @@ DISCOUNT_USD = 30
 
 
 class SourceError(Exception):
-    pass
+    """`str()` traz só o resumo; `detail` traz a etapa e o motivo que a loja informou."""
+
+    def __init__(self, summary, reason="", step=""):
+        super().__init__(summary)
+        self.detail = " ".join(part for part in (summary, step and f"em {step}", reason and f"({reason})") if part)
+
+
+def error_reason(error):
+    try:
+        body = json.load(error)
+    except (ValueError, OSError):
+        return ""
+    if not isinstance(body, dict):
+        return ""
+    return " / ".join(str(body[key])[:120] for key in ("code", "error", "message", "blocked_by") if body.get(key))
 
 
 def import_total(base_cents, usd_brl):
@@ -76,7 +90,8 @@ def fetch(url, data=None, headers=None):
         with urllib.request.urlopen(request, timeout=20) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
-        raise SourceError(f"HTTP {error.code}") from None  # sem URL: ela pode levar assinatura
+        # Sem URL nem corpo inteiro: podem levar assinatura. Etapa e código bastam para achar a causa.
+        raise SourceError(f"HTTP {error.code}", error_reason(error), urllib.parse.urlsplit(url).path) from None
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
         raise SourceError(type(error).__name__) from None
 
@@ -290,7 +305,7 @@ def command_search(args):
             try:
                 offers = search_store(search["query"], creds)
             except (SourceError, KeyError, TypeError, ValueError) as error:
-                detail = str(error) if isinstance(error, SourceError) else "resposta em formato inesperado"
+                detail = error.detail if isinstance(error, SourceError) else "resposta em formato inesperado"
                 print(f"{store}: falhou em {search['component_id']} ({detail})")
                 break
             good = sorted((o for o in offers if matches(o["title"], search)), key=lambda o: o["price_cents"])

@@ -23,7 +23,7 @@ jobs:
   precos:
     name: Ler a KaBuM! e publicar os preços
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       CARGO_PROFILE_RELEASE_LTO: "false"
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
@@ -117,6 +117,14 @@ jobs:
           done
           echo "O CI não terminou a tempo."
           exit 1
+      # O push feito pelo próprio Actions não dispara os testes da main, e o Render espera por eles para publicar a API.
+      - name: Publicar a API e conferir
+        if: steps.publicar.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run image.yml --ref main
+          python3 tools/conferir_api.py
       - name: Fechar o aviso antigo
         if: steps.publicar.outcome == 'success'
         env:

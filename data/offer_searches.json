@@ -35,8 +35,9 @@
       "reject": [
         "kit",
         "combo",
-        "xeon",
-        "\\bram\\b"
+        "e5\\s*-?\\s*\\d{4}",
+        "\\bram\\b",
+        "\\+"
       ]
     },
     {

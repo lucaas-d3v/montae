@@ -331,12 +331,22 @@ function priceCell({ name, store, priceId, priceCents }: { name: string; store: 
 }
 
 /** Busca da peça nas lojas afiliadas: o destaque é delas, e o preço ao lado continua sendo o da loja citada. */
-export function shopButtons(type: ComponentType, name: string): string {
-  return searchButtons(queryFor(type, name), name)
+export function shopButtons(type: ComponentType, name: string, offer?: PaidOffer): string {
+  return searchButtons(queryFor(type, name), name, offer)
 }
 
-function searchButtons(query: string, name: string): string {
-  const buttons = searchStores().map((store) => `<a href="${escapeHtml(store.href(query, 'guia'))}" target="_blank" rel="sponsored noopener">Buscar na ${store.name}<span class="sr-only">: ${escapeHtml(name)} (abre em nova aba)</span></a>`)
+/** O preço da lista, quando ele já é de uma loja que paga comissão: o botão dela vai direto ao anúncio. */
+interface PaidOffer {
+  store: string
+  priceId: string
+  apiBase: string
+}
+
+function searchButtons(query: string, name: string, offer?: PaidOffer): string {
+  const buttons = searchStores().map((store) => {
+    const paid = offer?.store === store.name
+    return `<a href="${escapeHtml(paid ? offerUrl(offer.apiBase, offer.priceId) : store.href(query, 'guia'))}" target="_blank" rel="sponsored noopener">${paid ? 'Comprar' : 'Buscar'} na ${store.name}<span class="sr-only">: ${escapeHtml(name)} (abre em nova aba)</span></a>`
+  })
   return `<span class="shops">${buttons.join('')}</span>`
 }
 
@@ -349,7 +359,7 @@ function boardItem(board: GuideBoard, apiBase: string): string {
             <span class="type">${escapeHtml(board.memory)}</span>
             <span class="name"><a href="/catalogo/${encodeURIComponent(board.id)}">${name}</a><span class="note">${bios}<a href="${escapeHtml(board.sourceUrl)}" target="_blank" rel="noopener">${source}<span class="sr-only"> da ${name} (abre em nova aba)</span></a></span></span>
             ${priceCell(board, apiBase)}
-            ${shopButtons('motherboard', board.name)}
+            ${shopButtons('motherboard', board.name, { ...board, apiBase })}
           </li>`
 }
 
@@ -445,7 +455,7 @@ function partItem(part: GuidePart, apiBase: string): string {
             <span class="type">${escapeHtml(TYPE_LABELS[part.type] ?? part.type)}</span>
             <span class="name"><a href="/catalogo/${encodeURIComponent(part.id)}">${name}</a></span>
             ${priceCell(part, apiBase)}
-            ${shopButtons(part.type as ComponentType, part.name)}
+            ${shopButtons(part.type as ComponentType, part.name, { ...part, apiBase })}
           </li>`
 }
 

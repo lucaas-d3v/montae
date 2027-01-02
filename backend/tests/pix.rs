@@ -86,3 +86,30 @@ fn the_total_and_the_budget_follow_the_payment() {
     assert_eq!(total(275_000, false), (280_000, "review"));
     assert_eq!(total(275_000, true), (270_000, "recommended"));
 }
+
+/// Mesma peça pelo mesmo preço: fica a oferta com link de afiliado, venha ela antes ou depois. Um centavo a mais já perde.
+#[test]
+fn a_tie_goes_to_the_offer_that_pays_and_a_higher_price_never_does() {
+    for (cents, expected) in [(100_000, "pays"), (100_001, "a")] {
+        let (components, mut prices) = Standard {
+            prices: Some(
+                DEFAULT_PRICES
+                    .into_iter()
+                    .filter(|(id, _)| *id != "cpu1")
+                    .collect(),
+            ),
+            ..Standard::default()
+        }
+        .parts();
+        let mut pays = offer("pays", cents, None);
+        pays.url = Some("https://shopee.com.br/product/1/2".to_owned());
+        pays.affiliate_url = Some("https://s.shopee.com.br/abc".to_owned());
+        prices.push(offer("a", 100_000, None));
+        prices.push(pays);
+        let catalog = make_catalog(components, prices);
+        let chosen = catalog
+            .offer_for("cpu1", Currency::Brl, Buying::default(), now(&catalog))
+            .unwrap();
+        assert_eq!(chosen.store, expected);
+    }
+}

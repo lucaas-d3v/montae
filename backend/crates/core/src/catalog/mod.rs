@@ -255,7 +255,8 @@ impl Catalog {
     }
 
     /// Oferta usada no total: a mais barata entre as que podem ser recomendadas (em estoque e dentro
-    /// da validade). Sem nenhuma assim, a mais barata das restantes. Empate fica com a primeira.
+    /// da validade). Sem nenhuma assim, a mais barata das restantes. No empate, a que tem link de
+    /// afiliado; depois, a primeira.
     pub fn price_for(
         &self,
         component_id: &str,
@@ -282,6 +283,8 @@ impl Catalog {
                 (
                     !self.is_usable(price, now_utc_micros),
                     price.cents_when(buying.pay_with_pix),
+                    // Mesma peça pelo mesmo preço: fica o link que paga comissão. Nunca encarece nem muda a ordem dos PCs.
+                    !price.affiliate(),
                 )
             })
     }

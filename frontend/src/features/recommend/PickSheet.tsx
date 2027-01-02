@@ -12,6 +12,7 @@ import { FPS_PAGE, fpsFor, fpsText } from '../../lib/fps'
 import { inSentence } from '../../lib/labels'
 import { formatBRL } from '../../lib/money'
 import { ACCESSORIES, buttonsNote, searchNote, searchQuery, searchStores } from '../../lib/storeSearch'
+import { shopLinks } from '../../lib/shopLinks'
 import { DEFAULT_BUYING, listPath, type Buying } from '../../lib/url'
 import { beforePaying, errorReportHref, whatsappHref, windowsNote, workNote } from './sheetHelpers'
 import { AFFILIATE_DISCLOSURE } from '../catalog/affiliate'
@@ -136,9 +137,9 @@ function Row({ row, sample, cpuOwned, kitNote, kitSearch, componentIds, catalogB
       {sample ? null : (
         <span className={styles.store}>
           {query
-            ? searchStores().map((store) => (
-                <a key={store.name} href={store.href(query, 'folha')} target="_blank" rel="sponsored noopener">
-                  Buscar na {store.name}
+            ? shopLinks(query, kitSearch ? [] : (component?.prices ?? []), row.cents, 'folha').map((shop) => (
+                <a key={shop.store} href={shop.href} target="_blank" rel="sponsored noopener" {...exitAttributes({ tela: 'folha', loja: shop.store })}>
+                  {shop.label}
                   <span className="sr-only">
                     : {kitSearch ?? row.name} (abre em nova aba)
                   </span>

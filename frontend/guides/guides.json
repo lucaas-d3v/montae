@@ -84,13 +84,13 @@
             "type": "psu",
             "name": "Squad Anchor 400 W",
             "pair": false,
-            "priceId": "psu-squad-anchor-sfn400-kabum",
+            "priceId": "psu-squad-anchor-sfn400-shopee",
             "priceCents": 17777,
-            "pixPriceCents": 15999,
-            "store": "KaBuM!",
-            "sold_by": "store",
-            "seller": null,
-            "observedAt": "2026-12-31T16:45:51Z"
+            "pixPriceCents": null,
+            "store": "Shopee",
+            "sold_by": "partner",
+            "seller": "Kabum",
+            "observedAt": "2027-01-02T05:39:04Z"
           }
         ]
       },
@@ -99,7 +99,7 @@
     {
       "budgetCents": 150000,
       "build": {
-        "totalCents": 118495,
+        "totalCents": 109698,
         "requiredWatts": 166,
         "gpuRecommendedPsuWatts": null,
         "psuWatts": 400,
@@ -154,13 +154,13 @@
             "type": "storage",
             "name": "SSD Hawking 480 GB",
             "pair": false,
-            "priceId": "ssd-hawking-hkpsa-480-terabyte",
-            "priceCents": 50587,
-            "pixPriceCents": 42999,
-            "store": "Terabyte",
-            "sold_by": "store",
-            "seller": null,
-            "observedAt": "2026-12-22T19:20:00Z"
+            "priceId": "ssd-hawking-hkpsa-480-shopee",
+            "priceCents": 41790,
+            "pixPriceCents": null,
+            "store": "Shopee",
+            "sold_by": "partner",
+            "seller": "TNTinfoLoja",
+            "observedAt": "2027-01-02T05:39:04Z"
           },
           {
             "id": "case-squad-vault-sgno100",
@@ -180,13 +180,13 @@
             "type": "psu",
             "name": "Squad Anchor 400 W",
             "pair": false,
-            "priceId": "psu-squad-anchor-sfn400-kabum",
+            "priceId": "psu-squad-anchor-sfn400-shopee",
             "priceCents": 17777,
-            "pixPriceCents": 15999,
-            "store": "KaBuM!",
-            "sold_by": "store",
-            "seller": null,
-            "observedAt": "2026-12-31T16:45:51Z"
+            "pixPriceCents": null,
+            "store": "Shopee",
+            "sold_by": "partner",
+            "seller": "Kabum",
+            "observedAt": "2027-01-02T05:39:04Z"
           }
         ]
       },
@@ -195,7 +195,7 @@
     {
       "budgetCents": 200000,
       "build": {
-        "totalCents": 180211,
+        "totalCents": 194786,
         "requiredWatts": 150,
         "gpuRecommendedPsuWatts": null,
         "psuWatts": 400,
@@ -205,7 +205,7 @@
         "biosUnlisted": true,
         "driverSupport": null,
         "ramGb": 8,
-        "storageGb": 240,
+        "storageGb": 480,
         "kit": null,
         "parts": [
           {
@@ -213,13 +213,13 @@
             "type": "cpu",
             "name": "Ryzen 3 3200G",
             "pair": false,
-            "priceId": "cpu-amd-ryzen-3-3200g-kabum",
-            "priceCents": 46315,
-            "pixPriceCents": 43999,
-            "store": "KaBuM!",
-            "sold_by": "store",
-            "seller": null,
-            "observedAt": "2026-12-31T16:45:48Z"
+            "priceId": "cpu-amd-ryzen-3-3200g-shopee",
+            "priceCents": 42999,
+            "pixPriceCents": null,
+            "store": "Shopee",
+            "sold_by": "partner",
+            "seller": "AtacadoByte_Filial",
+            "observedAt": "2027-01-02T05:39:04Z"
           },
           {
             "id": "mb-pcyes-b450-pcyb450-rz564",
@@ -239,26 +239,26 @@
             "type": "ram",
             "name": "Kingston 8 GB DDR4 3200",
             "pair": false,
-            "priceId": "ram-kingston-kvr32n22s8-8-kabum-cavuca",
-            "priceCents": 45400,
-            "pixPriceCents": 45400,
-            "store": "KaBuM!",
+            "priceId": "ram-kingston-kvr32n22s8-8-shopee",
+            "priceCents": 45000,
+            "pixPriceCents": null,
+            "store": "Shopee",
             "sold_by": "partner",
-            "seller": "Cavuca",
-            "observedAt": "2026-12-31T16:46:01Z"
+            "seller": "GSOMEMORIAS",
+            "observedAt": "2027-01-02T05:39:04Z"
           },
           {
-            "id": "ssd-spectrum-warp-240g",
+            "id": "ssd-hawking-hkpsa-480",
             "type": "storage",
-            "name": "SSD Spectrum Warp 240 GB",
+            "name": "SSD Hawking 480 GB",
             "pair": false,
-            "priceId": "ssd-spectrum-warp-240g-kabum",
-            "priceCents": 23499,
-            "pixPriceCents": 23499,
-            "store": "KaBuM!",
+            "priceId": "ssd-hawking-hkpsa-480-shopee",
+            "priceCents": 41790,
+            "pixPriceCents": null,
+            "store": "Shopee",
             "sold_by": "partner",
-            "seller": "TERABYTE",
-            "observedAt": "2026-12-31T16:45:44Z"
+            "seller": "TNTinfoLoja",
+            "observedAt": "2027-01-02T05:39:04Z"
           },
           {
             "id": "case-squad-vault-sgno100",
@@ -278,27 +278,22 @@
             "type": "psu",
             "name": "Squad Anchor 400 W",
             "pair": false,
-            "priceId": "psu-squad-anchor-sfn400-kabum",
+            "priceId": "psu-squad-anchor-sfn400-shopee",
             "priceCents": 17777,
-            "pixPriceCents": 15999,
-            "store": "KaBuM!",
-            "sold_by": "store",
-            "seller": null,
-            "observedAt": "2026-12-31T16:45:51Z"
+            "pixPriceCents": null,
+            "store": "Shopee",
+            "sold_by": "partner",
+            "seller": "Kabum",
+            "observedAt": "2027-01-02T05:39:04Z"
           }
         ]
       },
-      "tool": {
-        "totalCents": 118495,
-        "cpu": "Core i5-3470",
-        "gpu": null,
-        "riskyKit": true
-      }
+      "tool": null
     },
     {
       "budgetCents": 250000,
       "build": {
-        "totalCents": 243877,
+        "totalCents": 231764,
         "requiredWatts": 150,
         "gpuRecommendedPsuWatts": null,
         "psuWatts": 400,
@@ -316,13 +311,13 @@
             "type": "cpu",
             "name": "Ryzen 3 3200G",
             "pair": false,
-            "priceId": "cpu-amd-ryzen-3-3200g-kabum",
-            "priceCents": 46315,
-            "pixPriceCents": 43999,
-            "store": "KaBuM!",
-            "sold_by": "store",
-            "seller": null,
-            "observedAt": "2026-12-31T16:45:48Z"
+            "priceId": "cpu-amd-ryzen-3-3200g-shopee",
+            "priceCents": 42999,
+            "pixPriceCents": null,
+            "store": "Shopee",
+            "sold_by": "partner",
+            "seller": "AtacadoByte_Filial",
+            "observedAt": "2027-01-02T05:39:04Z"
           },
           {
             "id": "mb-pcyes-b450-pcyb450-rz564",
@@ -355,13 +350,13 @@
             "type": "storage",
             "name": "SSD Hawking 480 GB",
             "pair": false,
-            "priceId": "ssd-hawking-hkpsa-480-terabyte",
-            "priceCents": 50587,
-            "pixPriceCents": 42999,
-            "store": "Terabyte",
-            "sold_by": "store",
-            "seller": null,
-            "observedAt": "2026-12-22T19:20:00Z"
+            "priceId": "ssd-hawking-hkpsa-480-shopee",
+            "priceCents": 41790,
+            "pixPriceCents": null,
+            "store": "Shopee",
+            "sold_by": "partner",
+            "seller": "TNTinfoLoja",
+            "observedAt": "2027-01-02T05:39:04Z"
           },
           {
             "id": "case-squad-vault-sgno100",
@@ -381,22 +376,27 @@
             "type": "psu",
             "name": "Squad Anchor 400 W",
             "pair": false,
-            "priceId": "psu-squad-anchor-sfn400-kabum",
+            "priceId": "psu-squad-anchor-sfn400-shopee",
             "priceCents": 17777,
-            "pixPriceCents": 15999,
-            "store": "KaBuM!",
-            "sold_by": "store",
-            "seller": null,
-            "observedAt": "2026-12-31T16:45:51Z"
+            "pixPriceCents": null,
+            "store": "Shopee",
+            "sold_by": "partner",
+            "seller": "Kabum",
+            "observedAt": "2027-01-02T05:39:04Z"
           }
         ]
       },
-      "tool": null
+      "tool": {
+        "totalCents": 247129,
+        "cpu": "Core i5-3470",
+        "gpu": "Vinik RX 580 2048SP 8 GB",
+        "riskyKit": true
+      }
     },
     {
       "budgetCents": 300000,
       "build": {
-        "totalCents": 278475,
+        "totalCents": 269678,
         "requiredWatts": 143,
         "gpuRecommendedPsuWatts": null,
         "psuWatts": 400,
@@ -453,13 +453,13 @@
             "type": "storage",
             "name": "SSD Hawking 480 GB",
             "pair": false,
-            "priceId": "ssd-hawking-hkpsa-480-terabyte",
-            "priceCents": 50587,
-            "pixPriceCents": 42999,
-            "store": "Terabyte",
-            "sold_by": "store",
-            "seller": null,
-            "observedAt": "2026-12-22T19:20:00Z"
+            "priceId": "ssd-hawking-hkpsa-480-shopee",
+            "priceCents": 41790,
+            "pixPriceCents": null,
+            "store": "Shopee",
+            "sold_by": "partner",
+            "seller": "TNTinfoLoja",
+            "observedAt": "2027-01-02T05:39:04Z"
           },
           {
             "id": "case-squad-vault-sgno100",
@@ -479,27 +479,27 @@
             "type": "psu",
             "name": "Squad Anchor 400 W",
             "pair": false,
-            "priceId": "psu-squad-anchor-sfn400-kabum",
+            "priceId": "psu-squad-anchor-sfn400-shopee",
             "priceCents": 17777,
-            "pixPriceCents": 15999,
-            "store": "KaBuM!",
-            "sold_by": "store",
-            "seller": null,
-            "observedAt": "2026-12-31T16:45:51Z"
+            "pixPriceCents": null,
+            "store": "Shopee",
+            "sold_by": "partner",
+            "seller": "Kabum",
+            "observedAt": "2027-01-02T05:39:04Z"
           }
         ]
       },
       "tool": {
-        "totalCents": 255926,
+        "totalCents": 286168,
         "cpu": "Core i5-3470",
-        "gpu": "Vinik RX 580 2048SP 8 GB",
+        "gpu": "RTX 3050 6 GB",
         "riskyKit": true
       }
     },
     {
       "budgetCents": 400000,
       "build": {
-        "totalCents": 381269,
+        "totalCents": 398873,
         "requiredWatts": 390,
         "gpuRecommendedPsuWatts": 500,
         "psuWatts": 500,
@@ -511,7 +511,7 @@
         "biosUnlisted": true,
         "driverSupport": "legacy",
         "ramGb": 16,
-        "storageGb": 240,
+        "storageGb": 480,
         "kit": null,
         "parts": [
           {
@@ -519,13 +519,13 @@
             "type": "cpu",
             "name": "Ryzen 5 5500",
             "pair": false,
-            "priceId": "cpu-amd-ryzen-5-5500-kabum",
-            "priceCents": 70587,
-            "pixPriceCents": 59999,
-            "store": "KaBuM!",
-            "sold_by": "store",
-            "seller": null,
-            "observedAt": "2026-12-31T16:45:57Z"
+            "priceId": "cpu-amd-ryzen-5-5500-shopee",
+            "priceCents": 69900,
+            "pixPriceCents": null,
+            "store": "Shopee",
+            "sold_by": "partner",
+            "seller": "NegociuN",
+            "observedAt": "2027-01-02T05:39:04Z"
           },
           {
             "id": "mb-pcyes-b450-pcyb450-rz564",
@@ -554,17 +554,17 @@
             "observedAt": "2026-12-31T16:46:07Z"
           },
           {
-            "id": "ssd-spectrum-warp-240g",
+            "id": "ssd-hawking-hkpsa-480",
             "type": "storage",
-            "name": "SSD Spectrum Warp 240 GB",
+            "name": "SSD Hawking 480 GB",
             "pair": false,
-            "priceId": "ssd-spectrum-warp-240g-kabum",
-            "priceCents": 23499,
-            "pixPriceCents": 23499,
-            "store": "KaBuM!",
+            "priceId": "ssd-hawking-hkpsa-480-shopee",
+            "priceCents": 41790,
+            "pixPriceCents": null,
+            "store": "Shopee",
             "sold_by": "partner",
-            "seller": "TERABYTE",
-            "observedAt": "2026-12-31T16:45:44Z"
+            "seller": "TNTinfoLoja",
+            "observedAt": "2027-01-02T05:39:04Z"
           },
           {
             "id": "gpu-vinik-rx580-8gb",
@@ -620,17 +620,12 @@
           }
         ]
       },
-      "tool": {
-        "totalCents": 394196,
-        "cpu": "Xeon E5-2680 v4",
-        "gpu": "Vinik RX 580 2048SP 8 GB",
-        "riskyKit": true
-      }
+      "tool": null
     },
     {
       "budgetCents": 600000,
       "build": {
-        "totalCents": 578875,
+        "totalCents": 596479,
         "requiredWatts": 364,
         "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
@@ -640,7 +635,7 @@
         "biosUnlisted": true,
         "driverSupport": null,
         "ramGb": 16,
-        "storageGb": 240,
+        "storageGb": 480,
         "kit": null,
         "parts": [
           {
@@ -648,13 +643,13 @@
             "type": "cpu",
             "name": "Ryzen 5 5500",
             "pair": false,
-            "priceId": "cpu-amd-ryzen-5-5500-kabum",
-            "priceCents": 70587,
-            "pixPriceCents": 59999,
-            "store": "KaBuM!",
-            "sold_by": "store",
-            "seller": null,
-            "observedAt": "2026-12-31T16:45:57Z"
+            "priceId": "cpu-amd-ryzen-5-5500-shopee",
+            "priceCents": 69900,
+            "pixPriceCents": null,
+            "store": "Shopee",
+            "sold_by": "partner",
+            "seller": "NegociuN",
+            "observedAt": "2027-01-02T05:39:04Z"
           },
           {
             "id": "mb-pcyes-b450-pcyb450-rz564",
@@ -683,17 +678,17 @@
             "observedAt": "2026-12-31T16:46:07Z"
           },
           {
-            "id": "ssd-spectrum-warp-240g",
+            "id": "ssd-hawking-hkpsa-480",
             "type": "storage",
-            "name": "SSD Spectrum Warp 240 GB",
+            "name": "SSD Hawking 480 GB",
             "pair": false,
-            "priceId": "ssd-spectrum-warp-240g-kabum",
-            "priceCents": 23499,
-            "pixPriceCents": 23499,
-            "store": "KaBuM!",
+            "priceId": "ssd-hawking-hkpsa-480-shopee",
+            "priceCents": 41790,
+            "pixPriceCents": null,
+            "store": "Shopee",
             "sold_by": "partner",
-            "seller": "TERABYTE",
-            "observedAt": "2026-12-31T16:45:44Z"
+            "seller": "TNTinfoLoja",
+            "observedAt": "2027-01-02T05:39:04Z"
           },
           {
             "id": "gpu-pcyes-rx7600-8gb-edge",
@@ -749,17 +744,12 @@
           }
         ]
       },
-      "tool": {
-        "totalCents": 591802,
-        "cpu": "Xeon E5-2680 v4",
-        "gpu": "RX 7600 8 GB",
-        "riskyKit": true
-      }
+      "tool": null
     },
     {
       "budgetCents": 800000,
       "build": {
-        "totalCents": 704786,
+        "totalCents": 695302,
         "requiredWatts": 338,
         "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
@@ -777,13 +767,13 @@
             "type": "cpu",
             "name": "Ryzen 5 5500",
             "pair": false,
-            "priceId": "cpu-amd-ryzen-5-5500-kabum",
-            "priceCents": 70587,
-            "pixPriceCents": 59999,
-            "store": "KaBuM!",
-            "sold_by": "store",
-            "seller": null,
-            "observedAt": "2026-12-31T16:45:57Z"
+            "priceId": "cpu-amd-ryzen-5-5500-shopee",
+            "priceCents": 69900,
+            "pixPriceCents": null,
+            "store": "Shopee",
+            "sold_by": "partner",
+            "seller": "NegociuN",
+            "observedAt": "2027-01-02T05:39:04Z"
           },
           {
             "id": "mb-pcyes-b450-pcyb450-rz564",
@@ -816,13 +806,13 @@
             "type": "storage",
             "name": "SSD Hawking 480 GB",
             "pair": false,
-            "priceId": "ssd-hawking-hkpsa-480-terabyte",
-            "priceCents": 50587,
-            "pixPriceCents": 42999,
-            "store": "Terabyte",
-            "sold_by": "store",
-            "seller": null,
-            "observedAt": "2026-12-22T19:20:00Z"
+            "priceId": "ssd-hawking-hkpsa-480-shopee",
+            "priceCents": 41790,
+            "pixPriceCents": null,
+            "store": "Shopee",
+            "sold_by": "partner",
+            "seller": "TNTinfoLoja",
+            "observedAt": "2027-01-02T05:39:04Z"
           },
           {
             "id": "gpu-msi-rtx5060-ventus-2x-oc",
@@ -913,13 +903,13 @@
           "type": "motherboard",
           "name": "MSI A520M-A Pro",
           "pair": false,
-          "priceId": "mb-msi-a520m-a-pro-kabum",
+          "priceId": "mb-msi-a520m-a-pro-shopee",
           "priceCents": 42221,
-          "pixPriceCents": 37999,
-          "store": "KaBuM!",
-          "sold_by": "store",
-          "seller": null,
-          "observedAt": "2026-12-31T16:48:13Z",
+          "pixPriceCents": null,
+          "store": "Shopee",
+          "sold_by": "partner",
+          "seller": "Kabum",
+          "observedAt": "2027-01-02T05:39:04Z",
           "memory": "DDR4",
           "minBios": "7C96v19",
           "biosUnlisted": false,
@@ -932,13 +922,13 @@
           "type": "motherboard",
           "name": "Gigabyte A520M K V2",
           "pair": false,
-          "priceId": "mb-gigabyte-a520m-k-v2-terabyte",
-          "priceCents": 47058,
-          "pixPriceCents": 39999,
-          "store": "Terabyte",
-          "sold_by": "store",
-          "seller": null,
-          "observedAt": "2026-12-22T21:04:00Z",
+          "priceId": "mb-gigabyte-a520m-k-v2-shopee",
+          "priceCents": 43332,
+          "pixPriceCents": null,
+          "store": "Shopee",
+          "sold_by": "partner",
+          "seller": "Kabum",
+          "observedAt": "2027-01-02T05:39:04Z",
           "memory": "DDR4",
           "minBios": null,
           "biosUnlisted": false,
@@ -1057,13 +1047,13 @@
           "type": "motherboard",
           "name": "Gigabyte A520M K V2",
           "pair": false,
-          "priceId": "mb-gigabyte-a520m-k-v2-terabyte",
-          "priceCents": 47058,
-          "pixPriceCents": 39999,
-          "store": "Terabyte",
-          "sold_by": "store",
-          "seller": null,
-          "observedAt": "2026-12-22T21:04:00Z",
+          "priceId": "mb-gigabyte-a520m-k-v2-shopee",
+          "priceCents": 43332,
+          "pixPriceCents": null,
+          "store": "Shopee",
+          "sold_by": "partner",
+          "seller": "Kabum",
+          "observedAt": "2027-01-02T05:39:04Z",
           "memory": "DDR4",
           "minBios": null,
           "biosUnlisted": false,
@@ -1118,13 +1108,13 @@
           "type": "motherboard",
           "name": "Gigabyte H610M K DDR4",
           "pair": false,
-          "priceId": "mb-gigabyte-h610m-k-ddr4-kabum",
-          "priceCents": 55554,
-          "pixPriceCents": 49999,
-          "store": "KaBuM!",
-          "sold_by": "store",
-          "seller": null,
-          "observedAt": "2026-12-31T16:47:50Z",
+          "priceId": "mb-gigabyte-h610m-k-ddr4-shopee",
+          "priceCents": 55290,
+          "pixPriceCents": null,
+          "store": "Shopee",
+          "sold_by": "partner",
+          "seller": "NegociuN",
+          "observedAt": "2027-01-02T05:39:04Z",
           "memory": "DDR4",
           "minBios": null,
           "biosUnlisted": false,
@@ -1161,7 +1151,7 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 614463,
+          "totalCents": 613776,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
           "ram": "SGMAX 16 GB DDR4 2666",
@@ -1193,7 +1183,7 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 578875,
+          "totalCents": 578188,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
           "ram": "SGMAX 16 GB DDR4 2666",
@@ -1227,7 +1217,7 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 677698,
+          "totalCents": 677011,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 5060 8 GB",
           "ram": "SGMAX 16 GB DDR4 2666",
@@ -1259,7 +1249,7 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 614463,
+          "totalCents": 613776,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
           "ram": "SGMAX 16 GB DDR4 2666",
@@ -1293,7 +1283,7 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 677698,
+          "totalCents": 677011,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 5060 8 GB",
           "ram": "SGMAX 16 GB DDR4 2666",
@@ -1325,7 +1315,7 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 578875,
+          "totalCents": 578188,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
           "ram": "SGMAX 16 GB DDR4 2666",
@@ -1359,7 +1349,7 @@
         "tier": 7,
         "basis": "Geração RTX 30, com 170 W e 12 GB. Fica abaixo da RTX 4060 nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 587120,
+          "totalCents": 583804,
           "cpu": "Ryzen 3 3200G",
           "gpu": "INNO3D RTX 3060 12 GB",
           "ram": "SGMAX 16 GB DDR4 2666",
@@ -1391,7 +1381,7 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 614463,
+          "totalCents": 613776,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
           "ram": "SGMAX 16 GB DDR4 2666",
@@ -1425,7 +1415,7 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 578875,
+          "totalCents": 578188,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
           "ram": "SGMAX 16 GB DDR4 2666",
@@ -1457,7 +1447,7 @@
         "tier": 3,
         "basis": "Versão 2048SP da RX 580, de 2018, com 8 GB: menos unidades de processamento que a RX 580 completa (2.304), cerca de 18% menos poder de cálculo segundo a AnandTech: https://www.anandtech.com/show/13480",
         "pc": {
-          "totalCents": 317642,
+          "totalCents": 313926,
           "cpu": "Ryzen 3 3200G",
           "gpu": "Vinik RX 580 2048SP 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1473,13 +1463,13 @@
         "type": "gpu",
         "name": "RTX 3050 6 GB",
         "pair": false,
-        "priceId": "gpu-msi-rtx3050-ventus-2x-6gb-oc-kabum",
-        "priceCents": 209999,
-        "pixPriceCents": 209999,
-        "store": "KaBuM!",
-        "sold_by": "store",
-        "seller": null,
-        "observedAt": "2026-12-31T16:48:53Z",
+        "priceId": "gpu-msi-rtx3050-ventus-2x-6gb-oc-shopee",
+        "priceCents": 194761,
+        "pixPriceCents": null,
+        "store": "Shopee",
+        "sold_by": "partner",
+        "seller": "AtacadoByte_Filial",
+        "observedAt": "2027-01-02T05:39:04Z",
         "specs": {
           "interface": "PCIe 4.0 x8",
           "memory_gb": "6",
@@ -1491,7 +1481,7 @@
         "tier": 5,
         "basis": "Geração RTX 30, com 70 W e 6 GB. Fica acima da RX 580 e abaixo da RTX 3050 de 8 GB nos testes da TechPowerUp: https://www.tomshardware.com/pc-components/gpus/nvidias-new-trimmed-down-entry-level-gaming-gpu-fails-to-outperform-rivals",
         "pc": {
-          "totalCents": 426788,
+          "totalCents": 408234,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RTX 3050 6 GB",
           "ram": "SGMAX 16 GB DDR4 2666",
@@ -1523,7 +1513,7 @@
         "tier": 3,
         "basis": "Versão 2048SP da RX 580, de 2018, com 8 GB: menos unidades de processamento que a RX 580 completa (2.304), cerca de 18% menos poder de cálculo segundo a AnandTech: https://www.anandtech.com/show/13480",
         "pc": {
-          "totalCents": 317642,
+          "totalCents": 313926,
           "cpu": "Ryzen 3 3200G",
           "gpu": "Vinik RX 580 2048SP 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1539,13 +1529,13 @@
         "type": "cpu",
         "name": "Ryzen 3 3200G",
         "pair": false,
-        "priceId": "cpu-amd-ryzen-3-3200g-kabum",
-        "priceCents": 46315,
-        "pixPriceCents": 43999,
-        "store": "KaBuM!",
-        "sold_by": "store",
-        "seller": null,
-        "observedAt": "2026-12-31T16:45:48Z",
+        "priceId": "cpu-amd-ryzen-3-3200g-shopee",
+        "priceCents": 42999,
+        "pixPriceCents": null,
+        "store": "Shopee",
+        "sold_by": "partner",
+        "seller": "AtacadoByte_Filial",
+        "observedAt": "2027-01-02T05:39:04Z",
         "specs": {
           "cores": "4",
           "threads": "4",
@@ -1559,7 +1549,7 @@
         "tier": 3,
         "basis": "4 núcleos Zen+ até 4,0 GHz, com 4 MB de cache L3 e vídeo integrado Radeon Vega 8",
         "pc": {
-          "totalCents": 180211,
+          "totalCents": 176495,
           "cpu": "Ryzen 3 3200G",
           "gpu": null,
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1593,7 +1583,7 @@
         "tier": 5,
         "basis": "4 núcleos e 8 threads de 2022, até 4,3 GHz, com 12 MB de cache e vídeo integrado UHD 730",
         "pc": {
-          "totalCents": 214809,
+          "totalCents": 214409,
           "cpu": "Core i3-12100",
           "gpu": null,
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1609,13 +1599,13 @@
         "type": "cpu",
         "name": "Ryzen 5 5500",
         "pair": false,
-        "priceId": "cpu-amd-ryzen-5-5500-kabum",
-        "priceCents": 70587,
-        "pixPriceCents": 59999,
-        "store": "KaBuM!",
-        "sold_by": "store",
-        "seller": null,
-        "observedAt": "2026-12-31T16:45:57Z",
+        "priceId": "cpu-amd-ryzen-5-5500-shopee",
+        "priceCents": 69900,
+        "pixPriceCents": null,
+        "store": "Shopee",
+        "sold_by": "partner",
+        "seller": "NegociuN",
+        "observedAt": "2027-01-02T05:39:04Z",
         "specs": {
           "cores": "6",
           "threads": "12",
@@ -1629,7 +1619,7 @@
         "tier": 6,
         "basis": "6 núcleos Zen 3 até 4,2 GHz, com 16 MB de cache L3",
         "pc": {
-          "totalCents": 280350,
+          "totalCents": 279263,
           "cpu": "Ryzen 5 5500",
           "gpu": "PCYES RX 550 4 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1643,13 +1633,13 @@
         "type": "cpu",
         "name": "Ryzen 3 3200G",
         "pair": false,
-        "priceId": "cpu-amd-ryzen-3-3200g-kabum",
-        "priceCents": 46315,
-        "pixPriceCents": 43999,
-        "store": "KaBuM!",
-        "sold_by": "store",
-        "seller": null,
-        "observedAt": "2026-12-31T16:45:48Z",
+        "priceId": "cpu-amd-ryzen-3-3200g-shopee",
+        "priceCents": 42999,
+        "pixPriceCents": null,
+        "store": "Shopee",
+        "sold_by": "partner",
+        "seller": "AtacadoByte_Filial",
+        "observedAt": "2027-01-02T05:39:04Z",
         "specs": {
           "cores": "4",
           "threads": "4",
@@ -1663,7 +1653,7 @@
         "tier": 3,
         "basis": "4 núcleos Zen+ até 4,0 GHz, com 4 MB de cache L3 e vídeo integrado Radeon Vega 8",
         "pc": {
-          "totalCents": 180211,
+          "totalCents": 176495,
           "cpu": "Ryzen 3 3200G",
           "gpu": null,
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1679,13 +1669,13 @@
         "type": "cpu",
         "name": "Ryzen 5 5500",
         "pair": false,
-        "priceId": "cpu-amd-ryzen-5-5500-kabum",
-        "priceCents": 70587,
-        "pixPriceCents": 59999,
-        "store": "KaBuM!",
-        "sold_by": "store",
-        "seller": null,
-        "observedAt": "2026-12-31T16:45:57Z",
+        "priceId": "cpu-amd-ryzen-5-5500-shopee",
+        "priceCents": 69900,
+        "pixPriceCents": null,
+        "store": "Shopee",
+        "sold_by": "partner",
+        "seller": "NegociuN",
+        "observedAt": "2027-01-02T05:39:04Z",
         "specs": {
           "cores": "6",
           "threads": "12",
@@ -1699,7 +1689,7 @@
         "tier": 6,
         "basis": "6 núcleos Zen 3 até 4,2 GHz, com 16 MB de cache L3",
         "pc": {
-          "totalCents": 280350,
+          "totalCents": 279263,
           "cpu": "Ryzen 5 5500",
           "gpu": "PCYES RX 550 4 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1733,7 +1723,7 @@
         "tier": 5,
         "basis": "4 núcleos e 8 threads de 2022, até 4,3 GHz, com 12 MB de cache e vídeo integrado UHD 730",
         "pc": {
-          "totalCents": 214809,
+          "totalCents": 214409,
           "cpu": "Core i3-12100",
           "gpu": null,
           "ram": "Kingston 8 GB DDR4 3200",

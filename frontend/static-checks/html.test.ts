@@ -96,7 +96,10 @@ describe('HTML do build', () => {
       const outside = links(main).filter((href) => href.startsWith('https://')).map((href) => new URL(href))
       const amazon = outside.filter((url) => url.hostname === 'www.amazon.com.br').map((url) => [url.searchParams.get('k'), url.searchParams.get('tag')])
       const shopee = outside.filter((url) => url.hostname === 's.shopee.com.br').map((url) => [new URL(url.searchParams.get('origin_link') ?? '').searchParams.get('keyword'), url.searchParams.get('affiliate_id')])
-      expect({ amazon, shopee }, component.id).toEqual(query ? { amazon: [[query, 'montae04-20']], shopee: [[query, '18315201435']] } : { amazon: [], shopee: [] })
+      // Com anúncio conferido na Shopee, o botão vai direto nele, pelo `/r/`.
+      const paid = component.prices.find((price) => price.store === 'Shopee' && price.in_stock)
+      expect({ amazon, shopee }, component.id).toEqual(query ? { amazon: [[query, 'montae04-20']], shopee: paid ? [] : [[query, '18315201435']] } : { amazon: [], shopee: [] })
+      if (paid) expect(links(main).filter((href) => href.endsWith(`/r/${paid.id}`)), component.id).toHaveLength(2)
       expect(links(main).filter((href) => href.startsWith('/catalogo/')).length).toBeGreaterThan(0)
     }
     expect(links(open('/catalogo/cpu-amd-ryzen-5-5500').querySelector('main')!)).toContain('/placa-mae-para-ryzen-5-5500')

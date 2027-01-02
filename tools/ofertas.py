@@ -47,7 +47,21 @@ DISCOUNT_USD = 30
 
 
 class SourceError(Exception):
-    pass
+    """`str()` traz só o resumo; `detail` traz a etapa e o motivo que a loja informou."""
+
+    def __init__(self, summary, reason="", step=""):
+        super().__init__(summary)
+        self.detail = " ".join(part for part in (summary, step and f"em {step}", reason and f"({reason})") if part)
+
+
+def error_reason(error):
+    try:
+        body = json.load(error)
+    except (ValueError, OSError):
+        return ""
+    if not isinstance(body, dict):
+        return ""
+    return " / ".join(str(body[key])[:120] for key in ("code", "error", "message", "blocked_by") if body.get(key))
 
 
 def import_total(base_cents, usd_brl):
@@ -76,7 +90,8 @@ def fetch(url, data=None, headers=None):
         with urllib.request.urlopen(request, timeout=20) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
-        raise SourceError(f"HTTP {error.code}") from None  # sem URL: ela pode levar assinatura
+        # Sem URL nem corpo inteiro: podem levar assinatura. Etapa e código bastam para achar a causa.
+        raise SourceError(f"HTTP {error.code}", error_reason(error), urllib.parse.urlsplit(url).path) from None
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
         raise SourceError(type(error).__name__) from None
 
@@ -128,10 +143,21 @@ def shopee_headers(app_id, secret, payload, timestamp):
 
 
 def search_shopee(query, creds):
+    return shopee_offers(f"keyword:{json.dumps(query)},sortType:1,page:1,limit:50", creds)
+
+
+def shopee_item(url, creds):
+    """O anúncio já aprovado, pelo número dele. `None` quando saiu do ar ou do programa de afiliados."""
+    shop_id, item_id = re.fullmatch(r"https://shopee\.com\.br/product/(\d+)/(\d+)", url).groups()
+    offers = shopee_offers(f"shopId:{shop_id},itemId:{item_id},page:1,limit:1", creds)
+    return next((offer for offer in offers if offer["url"] == url), None)
+
+
+def shopee_offers(arguments, creds):
     app_id, secret = creds
     graphql = (
-        "{productOfferV2(keyword:%s,sortType:1,page:1,limit:50)"
-        "{nodes{productName priceMin productLink offerLink shopName}}}" % json.dumps(query)
+        "{productOfferV2(%s){nodes{productName priceMin priceMax productLink offerLink shopName shopType ratingStar sales"
+        " commissionRate}}}" % arguments
     )
     payload = json.dumps({"query": graphql}, separators=(",", ":"))
     headers = shopee_headers(app_id, secret, payload, int(time.time()))
@@ -145,6 +171,13 @@ def search_shopee(query, creds):
             "url": item["productLink"],
             "affiliate_url": item.get("offerLink"),
             "imported": None,
+            # Anúncio com variações: o preço mínimo pode ser de outra peça.
+            "single_price": item.get("priceMax") is None or to_cents(item["priceMax"]) == to_cents(item["priceMin"]),
+            "shop": item.get("shopName"),
+            "shop_type": item.get("shopType") or [],
+            "rating": float(item.get("ratingStar") or 0),
+            "sales": int(item.get("sales") or 0),
+            "commission": float(item.get("commissionRate") or 0),
         }
         for item in data["data"]["productOfferV2"]["nodes"]
     ]
@@ -169,12 +202,15 @@ def search_mercado_livre(query, creds):
     """Busca no catálogo de produtos: `/sites/MLB/search` responde 403 mesmo com token."""
     headers = {"authorization": f"Bearer {mercado_livre_token(creds)}"}
     args = urllib.parse.urlencode({"site_id": "MLB", "status": "active", "q": query, "limit": 10})
-    found = []
+    found, denied = [], None
     for product in fetch(f"{MERCADO_LIVRE_URL}/products/search?{args}", headers=headers).get("results", []):
         try:
             items = fetch(f"{MERCADO_LIVRE_URL}/products/{product['id']}/items", headers=headers).get("results", [])
         except SourceError as error:
             if str(error) == "HTTP 404":  # produto do catálogo sem anúncio ativo
+                continue
+            if str(error) == "HTTP 403":  # a loja nega os anúncios de alguns produtos
+                denied = error
                 continue
             raise
         items = [item for item in items if item.get("currency_id") == "BRL" and item.get("price")]
@@ -190,16 +226,37 @@ def search_mercado_livre(query, creds):
                 "imported": None,
             }
         )
+    if denied and not found:
+        raise denied
     return found
 
 
 SOURCES = {"AliExpress": search_aliexpress, "Shopee": search_shopee, "Mercado Livre": search_mercado_livre}
 
 
+# Acessório ou peça usada que leva o nome da peça certa no título.
+NOT_THE_PART = (
+    r"\b(espelho|backplate|capa|cover|tampa|defletor|adesivo|suporte|cabo|ventoinha|usad[oa]|recondicionad[oa]|defeito|sucata"
+    r"|somente a? ?caixa|caixa vazia|dissipador|parafusos?|reembalad[oa]|pc gamer|pc completo)\b"
+)
+
+
 def matches(title, search):
     text = title.lower()
+    if re.search(NOT_THE_PART, text):
+        return False
     return all(re.search(p, text, re.I) for p in search["require"]) and not any(
         re.search(p, text, re.I) for p in search.get("reject", [])
+    )
+
+
+def trusted(offer, reference):
+    """Preço de uma variação só, loja bem avaliada e com vendas (ou loja oficial), e valor que não é bom demais."""
+    official = 1 in offer.get("shop_type", [])
+    return (
+        offer.get("single_price", False)
+        and (offer["rating"] >= 4.7 and (official or offer["sales"] >= 3))
+        and (reference is None or offer["price_cents"] >= reference * 0.6)
     )
 
 
@@ -220,7 +277,7 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def save_offer(component_id, store, price_cents, url, affiliate_url, imported, usd_brl, origin, title, observed_at):
+def save_offer(component_id, store, price_cents, url, affiliate_url, imported, usd_brl, origin, title, observed_at, seller=None):
     catalog = load(CATALOG)
     if component_id not in {component["id"] for component in catalog["components"]}:
         sys.exit(f"A peça {component_id} não está em data/catalog.json. Cadastre a ficha dela antes.")
@@ -257,6 +314,8 @@ def save_offer(component_id, store, price_cents, url, affiliate_url, imported, u
         record["affiliate_url"] = affiliate_url
     if note:
         record["note"] = note.strip()
+    if seller:
+        record["seller"] = seller
     prices = catalog["prices"]
     position = next((i for i, price in enumerate(prices) if price["id"] == price_id), None)
     if position is None:
@@ -277,6 +336,24 @@ def current_prices():
     return best
 
 
+def shop_line(offer):
+    if not offer.get("shop"):
+        return ""
+    price = "preço único" if offer["single_price"] else "PREÇO VARIA"
+    return f"     {offer['shop']} · nota {offer['rating']:.1f} · {offer['sales']} vendas · tipo {offer['shop_type']} · {price}\n"
+
+
+def with_retry(search_store, query, creds, pause):
+    """A Shopee responde "System Error" de vez em quando: vale uma segunda e uma terceira tentativa."""
+    for wait in (3, 8, None):
+        try:
+            return search_store(query, creds)
+        except SourceError as error:
+            if wait is None or str(error).startswith("HTTP 4"):
+                raise
+            time.sleep(wait * pause)
+
+
 def command_search(args):
     searches = [s for s in load(SEARCHES)["searches"] if not args.peca or s["component_id"] in args.peca]
     found, ran = [], 0
@@ -286,19 +363,27 @@ def command_search(args):
             print(f"{store}: pulado, falta " + ", ".join(n for n, v in zip(CREDENTIALS[store], creds) if not v))
             continue
         ran += 1
+        failures = 0
         for search in searches:
             try:
-                offers = search_store(search["query"], creds)
+                offers = with_retry(search_store, search["query"], creds, args.pausa)
+                failures = 0
             except (SourceError, KeyError, TypeError, ValueError) as error:
-                detail = str(error) if isinstance(error, SourceError) else "resposta em formato inesperado"
+                detail = error.detail if isinstance(error, SourceError) else "resposta em formato inesperado"
                 print(f"{store}: falhou em {search['component_id']} ({detail})")
-                break
+                failures += 1
+                if failures == 3:
+                    print(f"{store}: três falhas seguidas, parei nela")
+                    break
+                continue
             good = sorted((o for o in offers if matches(o["title"], search)), key=lambda o: o["price_cents"])
-            found += [{"component_id": search["component_id"], "store": store, **o} for o in good[: args.limite]]
+            found += [{"component_id": search["component_id"], "store": store, **o} for o in good[: None if args.confiaveis else args.limite]]
             time.sleep(args.pausa)
     if not ran:
         sys.exit("Nenhuma loja configurada. Veja docs/process/OFERTAS.md.")
     best = current_prices()
+    if args.confiaveis:
+        found = [offer for offer in found if "shop" not in offer or trusted(offer, best.get(offer["component_id"]))]
     if args.mais_baratas:
         found = [offer for offer in found if offer["price_cents"] < best.get(offer["component_id"], float("inf"))]
     observed_at = now_iso()
@@ -306,7 +391,7 @@ def command_search(args):
         offer.update(number=number, observed_at=observed_at)
         print(f"{number:>3}. {brl(offer['price_cents']):>12}  {offer['store']:<14} {offer['component_id']}"
               f" (hoje: {brl(best[offer['component_id']]) if offer['component_id'] in best else 'sem oferta'})\n"
-              f"     {offer['title'][:110]}\n     {offer['url']}")
+              f"     {offer['title'][:110]}\n{shop_line(offer)}     {offer['url']}")
     args.arquivo.write_text(json.dumps(found, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(found)} candidatas. Confira cada link e rode: aprovar NÚMEROS [--importado NÚMEROS]")
 
@@ -319,7 +404,72 @@ def command_approve(args):
     for number in args.numeros:
         offer = offers[number]
         save_offer(offer["component_id"], offer["store"], offer["price_cents"], offer["url"], offer["affiliate_url"],
-                   number in args.importado, args.dolar, "api", offer["title"], offer["observed_at"])
+                   number in args.importado, args.dolar, "api", offer["title"], offer["observed_at"], offer.get("shop"))
+
+
+# Mudança maior que esta não entra sozinha: o anúncio pode ter trocado de produto.
+BIG_CHANGE = 0.30
+
+
+def refresh(price, offer, search, usd_brl, observed_at):
+    """Confere de novo um anúncio aprovado. Devolve o que mudou; levanta ValueError se uma pessoa precisa olhar."""
+    if offer is None:
+        price.update(in_stock=False, observed_at=observed_at)
+        return "saiu do ar"
+    if not matches(offer["title"], search):
+        raise ValueError(f"o título mudou: {offer['title'][:80]}")
+    if not offer["single_price"]:
+        raise ValueError("o anúncio passou a ter preços diferentes por variação")
+    imported = price.get("import_tax_cents") is not None
+    if imported and not usd_brl:
+        raise ValueError("oferta importada precisa da cotação do dólar")
+    total = import_total(offer["price_cents"], usd_brl) if imported else offer["price_cents"]
+    old = price["price_cents"]
+    if abs(total - old) > old * BIG_CHANGE:
+        raise ValueError(f"mudou mais de {BIG_CHANGE:.0%}: {brl(old)} -> {brl(total)}")
+    price.update(price_cents=total, in_stock=True, observed_at=observed_at)
+    if imported:
+        price["import_tax_cents"] = total - offer["price_cents"]
+    if offer.get("affiliate_url"):
+        price["affiliate_url"] = offer["affiliate_url"]
+    return f"{brl(old)} -> {brl(total)}" if total != old else "igual"
+
+
+def dollar():
+    """Cotação de venda do Banco Central no último dia útil, com 2% de folga. `None` se não der para ler."""
+    today = dt.date.today()
+    query = urllib.parse.urlencode({
+        "@i": f"'{today - dt.timedelta(days=10):%m-%d-%Y}'", "@f": f"'{today:%m-%d-%Y}'", "$format": "json",
+    }, safe="@'$")
+    try:
+        rows = fetch("https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/"
+                     f"CotacaoDolarPeriodo(dataInicial=@i,dataFinalCotacao=@f)?{query}")["value"]
+        return round(max(rows, key=lambda row: row["dataHoraCotacao"])["cotacaoVenda"] * 1.02, 4)
+    except (SourceError, KeyError, ValueError):
+        return None
+
+
+def command_refresh(args):
+    creds = [os.environ.get(name, "") for name in CREDENTIALS["Shopee"]]
+    if not all(creds):
+        print("Shopee: pulada, falta a chave.")
+        return
+    catalog = load(CATALOG)
+    searches = {search["component_id"]: search for search in load(SEARCHES)["searches"]}
+    usd_brl = args.dolar or dollar()
+    for price in catalog["prices"]:
+        if price["store"] != "Shopee" or price["origin"] != "api":
+            continue
+        try:
+            offer = with_retry(shopee_item, price["url"], creds, args.pausa)
+            result = refresh(price, offer, searches[price["component_id"]], usd_brl, now_iso())
+            catalog["updated_at"] = max(catalog["updated_at"], price["observed_at"])
+            print(f"{price['id']}: {result}")
+        except (SourceError, KeyError, TypeError, ValueError, AttributeError) as error:
+            # Fica com a data antiga: se ninguém olhar, a oferta vence em 30 dias e sai das recomendações.
+            print(f"{price['id']}: NÃO ATUALIZADO, {error}")
+        time.sleep(args.pausa)
+    CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def command_add(args):
@@ -335,6 +485,7 @@ def main(argv=None):
     search.add_argument("--limite", type=int, default=3, help="ofertas por peça e loja")
     search.add_argument("--pausa", type=float, default=1.0, help="segundos entre consultas")
     search.add_argument("--mais-baratas", action="store_true", help="só o que custa menos que o catálogo, sem contar imposto")
+    search.add_argument("--confiaveis", action="store_true", help="só loja bem avaliada, com vendas e um preço só")
     search.set_defaults(run=command_search)
     approve = commands.add_parser("aprovar", help="grava as escolhidas no catálogo")
     approve.add_argument("numeros", type=int, nargs="+")
@@ -342,6 +493,9 @@ def main(argv=None):
     approve.set_defaults(run=command_approve)
     for command in (search, approve):
         command.add_argument("--arquivo", type=Path, default=CANDIDATES)
+    update = commands.add_parser("atualizar", help="lê de novo, pela API, os anúncios da Shopee já aprovados")
+    update.add_argument("--pausa", type=float, default=1.0, help="segundos entre consultas")
+    update.set_defaults(run=command_refresh)
     add = commands.add_parser("adicionar", help="cadastra uma oferta vista na página da loja")
     add.add_argument("--peca", required=True)
     add.add_argument("--loja", required=True, choices=list(HOSTS))
@@ -351,7 +505,7 @@ def main(argv=None):
     add.add_argument("--titulo", default="")
     add.add_argument("--importado", action="store_true")
     add.set_defaults(run=command_add)
-    for command in (approve, add):
+    for command in (approve, add, update):
         command.add_argument("--dolar", type=float, help="cotação do dólar em reais, para o imposto")
     args = parser.parse_args(argv)
     args.run(args)

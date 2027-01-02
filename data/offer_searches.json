@@ -35,8 +35,9 @@
       "reject": [
         "kit",
         "combo",
-        "xeon",
-        "\\bram\\b"
+        "e5\\s*-?\\s*\\d{4}",
+        "\\bram\\b",
+        "\\+"
       ]
     },
     {
@@ -788,6 +789,64 @@
         "combo",
         "sodimm",
         "notebook"
+      ]
+    },
+    {
+      "component_id": "gpu-kinology-rx580-2048sp-8gb",
+      "query": "kinology rx 580 2048sp",
+      "require": [
+        "kinology",
+        "580",
+        "2048\\s*sp",
+        "8\\s*gb"
+      ],
+      "reject": [
+        "kit",
+        "combo"
+      ]
+    },
+    {
+      "component_id": "gpu-inno3d-rtx5060-twin-x2",
+      "query": "inno3d rtx 5060 twin x2",
+      "require": [
+        "inno3d",
+        "5060(?!\\s*ti)",
+        "twin\\s*x2"
+      ],
+      "reject": [
+        "kit",
+        "combo",
+        "\\boc\\b",
+        "195071x",
+        "08d7x"
+      ]
+    },
+    {
+      "component_id": "ram-kingston-kvr26n19s8-16",
+      "query": "kingston KVR26N19S8/16",
+      "require": [
+        "kvr26n19s8/16"
+      ],
+      "reject": [
+        "kit",
+        "combo",
+        "sodimm",
+        "notebook"
+      ]
+    },
+    {
+      "component_id": "psu-tronos-trs500-80plus",
+      "query": "fonte tronos 500w 80 plus",
+      "require": [
+        "tronos",
+        "500\\s*w",
+        "80\\s*-?plus|80plus"
+      ],
+      "reject": [
+        "kit",
+        "combo",
+        "600",
+        "700"
       ]
     }
   ]

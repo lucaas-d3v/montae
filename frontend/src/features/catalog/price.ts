@@ -126,9 +126,9 @@ export function summarizePrices(response: CatalogResponse, now: Date = new Date(
 }
 
 /** Quem vende a oferta, para a pessoa saber com quem está comprando. */
-export function sellerText(soldBy: SoldBy | null, store: string): string {
+export function sellerText(soldBy: SoldBy | null, store: string, seller: string | null = null): string {
   if (soldBy === 'store') return `Vendido pela própria ${store}`
-  return soldBy === 'partner' ? `Vendido por um parceiro dentro da ${store}` : 'Não deu para saber quem vende'
+  return soldBy === 'partner' ? `Vendido por ${seller ?? 'um parceiro'} dentro da ${store}` : 'Não deu para saber quem vende'
 }
 
 /** "Importado: inclui cerca de R$ 13,20 de imposto", ou nada em oferta nacional. */

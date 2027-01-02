@@ -37,7 +37,7 @@ pub const DEFAULT_MAX_COMBOS: u64 = 50_000;
 
 /// Quantas vezes o limite vale para as montagens confirmadas (as duas primeiras passagens). Elas são o
 /// produto; as por confirmar só preenchem a revisão, e são as primeiras a ficar de fora.
-pub const CONFIRMED_LIMIT_FACTOR: u64 = 4;
+pub const CONFIRMED_LIMIT_FACTOR: u64 = 8;
 
 const REQUIRED_ORDER: [ComponentType; 7] = [
     ComponentType::Cpu,

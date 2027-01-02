@@ -293,7 +293,7 @@
     {
       "budgetCents": 250000,
       "build": {
-        "totalCents": 231764,
+        "totalCents": 224785,
         "requiredWatts": 150,
         "gpuRecommendedPsuWatts": null,
         "psuWatts": 400,
@@ -333,17 +333,17 @@
             "observedAt": "2026-12-22T21:04:00Z"
           },
           {
-            "id": "ram-sgmax-sgm16gl2666cl21d",
+            "id": "ram-kingston-kvr26n19s8-16",
             "type": "ram",
-            "name": "SGMAX 16 GB DDR4 2666",
+            "name": "Kingston 16 GB DDR4 2666",
             "pair": false,
-            "priceId": "ram-sgmax-sgm16gl2666cl21d-kabum",
-            "priceCents": 81978,
-            "pixPriceCents": 69681,
-            "store": "KaBuM!",
+            "priceId": "ram-kingston-kvr26n19s8-16-shopee",
+            "priceCents": 74999,
+            "pixPriceCents": null,
+            "store": "Shopee",
             "sold_by": "partner",
-            "seller": "SGMAX TECNOLOGIA E COMERCIO",
-            "observedAt": "2026-12-31T16:46:07Z"
+            "seller": "Ribeiro_comercial",
+            "observedAt": "2027-01-02T06:42:32Z"
           },
           {
             "id": "ssd-hawking-hkpsa-480",
@@ -387,16 +387,16 @@
         ]
       },
       "tool": {
-        "totalCents": 247129,
+        "totalCents": 220721,
         "cpu": "Core i5-3470",
-        "gpu": "Vinik RX 580 2048SP 8 GB",
+        "gpu": "Kinology RX 580 2048SP 8 GB",
         "riskyKit": true
       }
     },
     {
       "budgetCents": 300000,
       "build": {
-        "totalCents": 269678,
+        "totalCents": 262699,
         "requiredWatts": 143,
         "gpuRecommendedPsuWatts": null,
         "psuWatts": 400,
@@ -436,17 +436,17 @@
             "observedAt": "2026-12-31T16:46:14Z"
           },
           {
-            "id": "ram-sgmax-sgm16gl2666cl21d",
+            "id": "ram-kingston-kvr26n19s8-16",
             "type": "ram",
-            "name": "SGMAX 16 GB DDR4 2666",
+            "name": "Kingston 16 GB DDR4 2666",
             "pair": false,
-            "priceId": "ram-sgmax-sgm16gl2666cl21d-kabum",
-            "priceCents": 81978,
-            "pixPriceCents": 69681,
-            "store": "KaBuM!",
+            "priceId": "ram-kingston-kvr26n19s8-16-shopee",
+            "priceCents": 74999,
+            "pixPriceCents": null,
+            "store": "Shopee",
             "sold_by": "partner",
-            "seller": "SGMAX TECNOLOGIA E COMERCIO",
-            "observedAt": "2026-12-31T16:46:07Z"
+            "seller": "Ribeiro_comercial",
+            "observedAt": "2027-01-02T06:42:32Z"
           },
           {
             "id": "ssd-hawking-hkpsa-480",
@@ -499,7 +499,7 @@
     {
       "budgetCents": 400000,
       "build": {
-        "totalCents": 398873,
+        "totalCents": 365486,
         "requiredWatts": 390,
         "gpuRecommendedPsuWatts": 500,
         "psuWatts": 500,
@@ -541,17 +541,17 @@
             "observedAt": "2026-12-22T21:04:00Z"
           },
           {
-            "id": "ram-sgmax-sgm16gl2666cl21d",
+            "id": "ram-kingston-kvr26n19s8-16",
             "type": "ram",
-            "name": "SGMAX 16 GB DDR4 2666",
+            "name": "Kingston 16 GB DDR4 2666",
             "pair": false,
-            "priceId": "ram-sgmax-sgm16gl2666cl21d-kabum",
-            "priceCents": 81978,
-            "pixPriceCents": 69681,
-            "store": "KaBuM!",
+            "priceId": "ram-kingston-kvr26n19s8-16-shopee",
+            "priceCents": 74999,
+            "pixPriceCents": null,
+            "store": "Shopee",
             "sold_by": "partner",
-            "seller": "SGMAX TECNOLOGIA E COMERCIO",
-            "observedAt": "2026-12-31T16:46:07Z"
+            "seller": "Ribeiro_comercial",
+            "observedAt": "2027-01-02T06:42:32Z"
           },
           {
             "id": "ssd-hawking-hkpsa-480",
@@ -567,17 +567,17 @@
             "observedAt": "2027-01-02T05:39:04Z"
           },
           {
-            "id": "gpu-vinik-rx580-8gb",
+            "id": "gpu-kinology-rx580-2048sp-8gb",
             "type": "gpu",
-            "name": "Vinik RX 580 2048SP 8 GB",
+            "name": "Kinology RX 580 2048SP 8 GB",
             "pair": false,
-            "priceId": "gpu-vinik-rx580-8gb-kabum",
-            "priceCents": 132124,
-            "pixPriceCents": 112305,
-            "store": "KaBuM!",
+            "priceId": "gpu-kinology-rx580-2048sp-8gb-shopee",
+            "priceCents": 109900,
+            "pixPriceCents": null,
+            "store": "Shopee",
             "sold_by": "partner",
-            "seller": "Net Alfa Computadores",
-            "observedAt": "2026-12-31T16:46:24Z"
+            "seller": "SETUP NINJA",
+            "observedAt": "2027-01-02T06:42:32Z"
           },
           {
             "id": "cooler-brazilpc-cl-823",
@@ -606,17 +606,17 @@
             "observedAt": "2026-12-31T16:45:54Z"
           },
           {
-            "id": "psu-duex-dx-500fse-plus",
+            "id": "psu-tronos-trs500-80plus",
             "type": "psu",
-            "name": "Duex 500 W 80 Plus Bronze",
+            "name": "Tronos 500 W Bronze",
             "pair": false,
-            "priceId": "psu-duex-dx-500fse-plus-kabum",
-            "priceCents": 23084,
-            "pixPriceCents": 23084,
-            "store": "KaBuM!",
+            "priceId": "psu-tronos-trs500-80plus-shopee",
+            "priceCents": 18900,
+            "pixPriceCents": null,
+            "store": "Shopee",
             "sold_by": "partner",
-            "seller": "BFTECH",
-            "observedAt": "2026-12-31T16:46:10Z"
+            "seller": "SETUP NINJA",
+            "observedAt": "2027-01-02T06:42:32Z"
           }
         ]
       },
@@ -625,7 +625,7 @@
     {
       "budgetCents": 600000,
       "build": {
-        "totalCents": 596479,
+        "totalCents": 589500,
         "requiredWatts": 364,
         "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
@@ -665,17 +665,17 @@
             "observedAt": "2026-12-22T21:04:00Z"
           },
           {
-            "id": "ram-sgmax-sgm16gl2666cl21d",
+            "id": "ram-kingston-kvr26n19s8-16",
             "type": "ram",
-            "name": "SGMAX 16 GB DDR4 2666",
+            "name": "Kingston 16 GB DDR4 2666",
             "pair": false,
-            "priceId": "ram-sgmax-sgm16gl2666cl21d-kabum",
-            "priceCents": 81978,
-            "pixPriceCents": 69681,
-            "store": "KaBuM!",
+            "priceId": "ram-kingston-kvr26n19s8-16-shopee",
+            "priceCents": 74999,
+            "pixPriceCents": null,
+            "store": "Shopee",
             "sold_by": "partner",
-            "seller": "SGMAX TECNOLOGIA E COMERCIO",
-            "observedAt": "2026-12-31T16:46:07Z"
+            "seller": "Ribeiro_comercial",
+            "observedAt": "2027-01-02T06:42:32Z"
           },
           {
             "id": "ssd-hawking-hkpsa-480",
@@ -749,7 +749,7 @@
     {
       "budgetCents": 800000,
       "build": {
-        "totalCents": 695302,
+        "totalCents": 659989,
         "requiredWatts": 338,
         "gpuRecommendedPsuWatts": 550,
         "psuWatts": 600,
@@ -789,17 +789,17 @@
             "observedAt": "2026-12-22T21:04:00Z"
           },
           {
-            "id": "ram-sgmax-sgm16gl2666cl21d",
+            "id": "ram-kingston-kvr26n19s8-16",
             "type": "ram",
-            "name": "SGMAX 16 GB DDR4 2666",
+            "name": "Kingston 16 GB DDR4 2666",
             "pair": false,
-            "priceId": "ram-sgmax-sgm16gl2666cl21d-kabum",
-            "priceCents": 81978,
-            "pixPriceCents": 69681,
-            "store": "KaBuM!",
+            "priceId": "ram-kingston-kvr26n19s8-16-shopee",
+            "priceCents": 74999,
+            "pixPriceCents": null,
+            "store": "Shopee",
             "sold_by": "partner",
-            "seller": "SGMAX TECNOLOGIA E COMERCIO",
-            "observedAt": "2026-12-31T16:46:07Z"
+            "seller": "Ribeiro_comercial",
+            "observedAt": "2027-01-02T06:42:32Z"
           },
           {
             "id": "ssd-hawking-hkpsa-480",
@@ -815,17 +815,17 @@
             "observedAt": "2027-01-02T05:39:04Z"
           },
           {
-            "id": "gpu-msi-rtx5060-ventus-2x-oc",
+            "id": "gpu-inno3d-rtx5060-twin-x2",
             "type": "gpu",
-            "name": "RTX 5060 8 GB",
+            "name": "INNO3D RTX 5060 8 GB",
             "pair": false,
-            "priceId": "gpu-msi-rtx5060-ventus-2x-oc-terabyte",
-            "priceCents": 428234,
-            "pixPriceCents": 363999,
-            "store": "Terabyte",
-            "sold_by": "store",
-            "seller": null,
-            "observedAt": "2026-12-22T07:36:00Z"
+            "priceId": "gpu-inno3d-rtx5060-twin-x2-shopee",
+            "priceCents": 399900,
+            "pixPriceCents": null,
+            "store": "Shopee",
+            "sold_by": "partner",
+            "seller": "SETUP NINJA",
+            "observedAt": "2027-01-02T06:42:32Z"
           },
           {
             "id": "cooler-brazilpc-cl-823",
@@ -1151,10 +1151,10 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 613776,
+          "totalCents": 606797,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
-          "ram": "SGMAX 16 GB DDR4 2666",
+          "ram": "Kingston 16 GB DDR4 2666",
           "ramGb": 16,
           "storage": "SSD Spectrum Warp 240 GB",
           "storageGb": 240
@@ -1183,10 +1183,10 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 578188,
+          "totalCents": 571209,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
-          "ram": "SGMAX 16 GB DDR4 2666",
+          "ram": "Kingston 16 GB DDR4 2666",
           "ramGb": 16,
           "storage": "SSD Spectrum Warp 240 GB",
           "storageGb": 240
@@ -1217,10 +1217,10 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 677011,
+          "totalCents": 670032,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 5060 8 GB",
-          "ram": "SGMAX 16 GB DDR4 2666",
+          "ram": "Kingston 16 GB DDR4 2666",
           "ramGb": 16,
           "storage": "SSD Spectrum Warp 240 GB",
           "storageGb": 240
@@ -1249,10 +1249,10 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 613776,
+          "totalCents": 606797,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
-          "ram": "SGMAX 16 GB DDR4 2666",
+          "ram": "Kingston 16 GB DDR4 2666",
           "ramGb": 16,
           "storage": "SSD Spectrum Warp 240 GB",
           "storageGb": 240
@@ -1283,10 +1283,10 @@
         "tier": 10,
         "basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
         "pc": {
-          "totalCents": 677011,
+          "totalCents": 670032,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 5060 8 GB",
-          "ram": "SGMAX 16 GB DDR4 2666",
+          "ram": "Kingston 16 GB DDR4 2666",
           "ramGb": 16,
           "storage": "SSD Spectrum Warp 240 GB",
           "storageGb": 240
@@ -1315,10 +1315,10 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 578188,
+          "totalCents": 571209,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
-          "ram": "SGMAX 16 GB DDR4 2666",
+          "ram": "Kingston 16 GB DDR4 2666",
           "ramGb": 16,
           "storage": "SSD Spectrum Warp 240 GB",
           "storageGb": 240
@@ -1349,10 +1349,10 @@
         "tier": 7,
         "basis": "Geração RTX 30, com 170 W e 12 GB. Fica abaixo da RTX 4060 nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 583804,
+          "totalCents": 576825,
           "cpu": "Ryzen 3 3200G",
           "gpu": "INNO3D RTX 3060 12 GB",
-          "ram": "SGMAX 16 GB DDR4 2666",
+          "ram": "Kingston 16 GB DDR4 2666",
           "ramGb": 16,
           "storage": "SSD Spectrum Warp 240 GB",
           "storageGb": 240
@@ -1381,10 +1381,10 @@
         "tier": 9,
         "basis": "Geração RTX 40, com 115 W e 8 GB. Fica acima da RTX 3060 12 GB nos testes da Tom's Hardware: https://www.tomshardware.com/pc-components/gpus/rtx-4060-vs-rtx-3060-12gb-gpu-faceoff",
         "pc": {
-          "totalCents": 613776,
+          "totalCents": 606797,
           "cpu": "Ryzen 5 5500",
           "gpu": "RTX 4060 8 GB",
-          "ram": "SGMAX 16 GB DDR4 2666",
+          "ram": "Kingston 16 GB DDR4 2666",
           "ramGb": 16,
           "storage": "SSD Spectrum Warp 240 GB",
           "storageGb": 240
@@ -1415,10 +1415,10 @@
         "tier": 8,
         "basis": "Geração RX 7000, com 165 W e 8 GB. Fica acima da RTX 3060 na lista de testes da Tom's Hardware: https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
         "pc": {
-          "totalCents": 578188,
+          "totalCents": 571209,
           "cpu": "Ryzen 5 5500",
           "gpu": "RX 7600 8 GB",
-          "ram": "SGMAX 16 GB DDR4 2666",
+          "ram": "Kingston 16 GB DDR4 2666",
           "ramGb": 16,
           "storage": "SSD Spectrum Warp 240 GB",
           "storageGb": 240
@@ -1447,7 +1447,7 @@
         "tier": 3,
         "basis": "Versão 2048SP da RX 580, de 2018, com 8 GB: menos unidades de processamento que a RX 580 completa (2.304), cerca de 18% menos poder de cálculo segundo a AnandTech: https://www.anandtech.com/show/13480",
         "pc": {
-          "totalCents": 313926,
+          "totalCents": 309742,
           "cpu": "Ryzen 3 3200G",
           "gpu": "Vinik RX 580 2048SP 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -1481,10 +1481,10 @@
         "tier": 5,
         "basis": "Geração RTX 30, com 70 W e 6 GB. Fica acima da RX 580 e abaixo da RTX 3050 de 8 GB nos testes da TechPowerUp: https://www.tomshardware.com/pc-components/gpus/nvidias-new-trimmed-down-entry-level-gaming-gpu-fails-to-outperform-rivals",
         "pc": {
-          "totalCents": 408234,
+          "totalCents": 401255,
           "cpu": "Ryzen 3 3200G",
           "gpu": "RTX 3050 6 GB",
-          "ram": "SGMAX 16 GB DDR4 2666",
+          "ram": "Kingston 16 GB DDR4 2666",
           "ramGb": 16,
           "storage": "SSD Spectrum Warp 240 GB",
           "storageGb": 240
@@ -1513,7 +1513,7 @@
         "tier": 3,
         "basis": "Versão 2048SP da RX 580, de 2018, com 8 GB: menos unidades de processamento que a RX 580 completa (2.304), cerca de 18% menos poder de cálculo segundo a AnandTech: https://www.anandtech.com/show/13480",
         "pc": {
-          "totalCents": 313926,
+          "totalCents": 309742,
           "cpu": "Ryzen 3 3200G",
           "gpu": "Vinik RX 580 2048SP 8 GB",
           "ram": "Kingston 8 GB DDR4 3200",
@@ -2358,6 +2358,30 @@
       "type": "cooler",
       "name": "Cooler do kit",
       "fullName": "Cooler universal que vem no kit com Core i5-3470 (marca não informada)"
+    },
+    {
+      "id": "gpu-kinology-rx580-2048sp-8gb",
+      "type": "gpu",
+      "name": "Kinology RX 580 2048SP 8 GB",
+      "fullName": "Placa de Vídeo Kinology Radeon RX 580 2048SP-D5, 8GB, GDDR5, 256 Bits"
+    },
+    {
+      "id": "gpu-inno3d-rtx5060-twin-x2",
+      "type": "gpu",
+      "name": "INNO3D RTX 5060 8 GB",
+      "fullName": "Placa de Vídeo INNO3D GeForce RTX 5060 Twin X2, 8GB, GDDR7, 128 Bits - N50602-08D7-195071N"
+    },
+    {
+      "id": "ram-kingston-kvr26n19s8-16",
+      "type": "ram",
+      "name": "Kingston 16 GB DDR4 2666",
+      "fullName": "Memória Kingston 16GB DDR4 2666MHz CL19 1.2V UDIMM - KVR26N19S8/16"
+    },
+    {
+      "id": "psu-tronos-trs500-80plus",
+      "type": "psu",
+      "name": "Tronos 500 W Bronze",
+      "fullName": "Fonte Tronos TRS/500-80PLUS 500W, 80 Plus Bronze, PFC Ativo, Bivolt"
     }
   ]
 }

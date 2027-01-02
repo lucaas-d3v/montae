@@ -1,6 +1,6 @@
 {
   "format_version": 2,
-  "updated_at": "2027-01-02T05:39:04Z",
+  "updated_at": "2027-01-02T06:42:32Z",
   "components": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",
@@ -1458,6 +1458,80 @@
         "socket": "Intel LGA1155"
       },
       "notes": "O anúncio do kit diz só \"Cooler Universal\", sem marca nem altura. Só à venda em kit. Fonte técnica: https://www.kabum.com.br/produto/616246/kit-upgrade-i5-3470-placa-h61-8gb-ddr3"
+    },
+    {
+      "id": "gpu-kinology-rx580-2048sp-8gb",
+      "component_type": "gpu",
+      "name": "Placa de Vídeo Kinology Radeon RX 580 2048SP-D5, 8GB, GDDR5, 256 Bits",
+      "short_name": "Kinology RX 580 2048SP 8 GB",
+      "brand": "Kinology",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "interface": "PCIe 3.0 x16",
+        "memory_gb": "8",
+        "memory_type": "GDDR5",
+        "power_draw_watts": "185",
+        "recommended_psu_watts": "500",
+        "driver_support": "legacy"
+      },
+      "notes": "Interface PCI Express 3.0 x16, 8 GB GDDR5 de 256 bits, 2048 unidades de processamento e um conector de 8 pinos conforme as fichas do vendedor e da KaBuM!: https://www.setupninja.com.br/placa-de-video-kinology-radeon-rx-580-2048sp-d5-8gb-gddr5-256-bit-2048sp-d5 https://www.kabum.com.br/produto/1051733/placa-de-video-kinology-8gb-rx580-ddr5-256bits Os dois falam em 150 W; usamos 185 W, o valor da AMD para a RX 580, por segurança. A fonte recomendada diverge (600 W em um, 450 W na outra): vale a da AMD, 500 W: https://amd.com/en/support/graphics/radeon-500-series/radeon-rx-500-series/radeon-rx-580 Comprimento não informado. Driver em linha separada, só com correções e sem suporte dedicado a jogos novos, visto em 2026-12-22: https://www.pcgameshardware.de/Grafikkarten-Grafikkarte-97980/News/AMD-Radeon-Adrenalin-Edition-26-5-2-Polaris-Vega-Treiber-1536146/",
+      "performance_tier": 3,
+      "performance_basis": "Versão 2048SP da RX 580, de 2018, com 8 GB: menos unidades de processamento que a RX 580 completa (2.304), cerca de 18% menos poder de cálculo segundo a AnandTech: https://www.anandtech.com/show/13480"
+    },
+    {
+      "id": "gpu-inno3d-rtx5060-twin-x2",
+      "component_type": "gpu",
+      "name": "Placa de Vídeo INNO3D GeForce RTX 5060 Twin X2, 8GB, GDDR7, 128 Bits - N50602-08D7-195071N",
+      "short_name": "INNO3D RTX 5060 8 GB",
+      "brand": "INNO3D",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "interface": "PCIe 5.0 x8",
+        "memory_gb": "8",
+        "memory_type": "GDDR7",
+        "power_draw_watts": "145",
+        "recommended_psu_watts": "550",
+        "length_mm": "225"
+      },
+      "notes": "PCI Express 5.0 com 8 linhas, 8 GB GDDR7, 145 W, fonte recomendada de 550 W, um conector de 8 pinos e 225 x 116 x 41 mm para o código N50602-08D7-195071N: https://www.cclonline.com/n50602-08d7-195071n-inno3d-geforce-rtx-5060-twin-x2-8gb-gddr7-graphics-card-498286 https://www.gpu-monkey.com/en/gpu-inno3d_geforce_rtx_5060_twin_x2 A versão OC, de outro código, mede 250 mm.",
+      "performance_tier": 10,
+      "performance_basis": "Geração RTX 50, com 145 W e 8 GB. Fica acima da RTX 4060 nos testes da Gamers Nexus: https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks"
+    },
+    {
+      "id": "ram-kingston-kvr26n19s8-16",
+      "component_type": "ram",
+      "name": "Memória Kingston 16GB DDR4 2666MHz CL19 1.2V UDIMM - KVR26N19S8/16",
+      "short_name": "Kingston 16 GB DDR4 2666",
+      "brand": "Kingston",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "ram_type": "DDR4",
+        "capacity_gb": "16",
+        "speed_mhz": "2666",
+        "cas_latency": "19",
+        "voltage": "1.2",
+        "form_factor": "UDIMM",
+        "ecc_type": "non_ecc"
+      },
+      "notes": "16 GB em um pente (1Rx8, 64 bits, sem ECC), DDR4-2666, CL19, 1,2 V e 288 pinos conforme a ficha da Kingston: https://www.kingston.com/dataSheets/KVR26N19S8_16.pdf"
+    },
+    {
+      "id": "psu-tronos-trs500-80plus",
+      "component_type": "psu",
+      "name": "Fonte Tronos TRS/500-80PLUS 500W, 80 Plus Bronze, PFC Ativo, Bivolt",
+      "short_name": "Tronos 500 W Bronze",
+      "brand": "Tronos",
+      "platform": "unknown",
+      "socket": null,
+      "specs": {
+        "wattage": "500",
+        "efficiency": "80 Plus Bronze",
+        "standard": "ATX"
+      },
+      "notes": "500 W, 80 Plus Bronze declarado, PFC ativo, um conector de processador de 4+4 pinos, dois de 6+2 pinos para placa de vídeo e ao menos 5 SATA conforme o fabricante e o vendedor: https://www.tronostech.com.br/fonte-atx-tronos-500w-80-plus-bronze-semi-modular-24-pinos-trs500-80plus-preto-box https://www.setupninja.com.br/fonte-tronos-trs500-80plus-500w-pfc-ativo-80-plus-bronze-preto-atx-ft500wtrs80plus Não achamos teste independente desta fonte."
     }
   ],
   "kits": [
@@ -3107,6 +3181,86 @@
       "affiliate_url": "https://s.shopee.com.br/60UPiw9lgL",
       "note": "Anúncio: YZX XEON E5-2650V4 E5 2650 V4 2650V4 Processador CPU 12 Núcleo 2,20ghz 30MB L3 CACHE LGA2011-3 TPD 105W SR2N3. Preço na loja: R$ 52,81. Total com imposto estimado a US$ 1 = R$ 5,73 e ICMS de 20%; o valor final aparece no pagamento.",
       "seller": "Guyoung Computer accessories"
+    },
+    {
+      "id": "mb-machinist-pr9-x99-shopee",
+      "component_id": "mb-machinist-pr9-x99",
+      "store": "Shopee",
+      "price_cents": 46999,
+      "currency": "BRL",
+      "url": "https://shopee.com.br/product/280441300/22299281630",
+      "in_stock": true,
+      "observed_at": "2027-01-02T06:42:32Z",
+      "origin": "api",
+      "sold_by": "partner",
+      "source": "Shopee - API oficial de afiliados",
+      "affiliate_url": "https://s.shopee.com.br/6L7GCA7MZC",
+      "note": "Anúncio: Placa Mae Machinist Pr9 X99 Micro Atx Black Green Xeon.",
+      "seller": "gustavoherik"
+    },
+    {
+      "id": "gpu-kinology-rx580-2048sp-8gb-shopee",
+      "component_id": "gpu-kinology-rx580-2048sp-8gb",
+      "store": "Shopee",
+      "price_cents": 109900,
+      "currency": "BRL",
+      "url": "https://shopee.com.br/product/1001075556/42784770829",
+      "in_stock": true,
+      "observed_at": "2027-01-02T06:42:32Z",
+      "origin": "api",
+      "sold_by": "partner",
+      "source": "Shopee - API oficial de afiliados",
+      "affiliate_url": "https://s.shopee.com.br/4Vfc0Okv8Y",
+      "note": "Anúncio: Placa de Video Kinology Radeon RX 580 2048SP-D5, 8GB, GDDR5, 256-bit, 2048SP-D5.",
+      "seller": "SETUP NINJA"
+    },
+    {
+      "id": "gpu-inno3d-rtx5060-twin-x2-shopee",
+      "component_id": "gpu-inno3d-rtx5060-twin-x2",
+      "store": "Shopee",
+      "price_cents": 399900,
+      "currency": "BRL",
+      "url": "https://shopee.com.br/product/1001075556/52068699806",
+      "in_stock": true,
+      "observed_at": "2027-01-02T06:42:32Z",
+      "origin": "api",
+      "sold_by": "partner",
+      "source": "Shopee - API oficial de afiliados",
+      "affiliate_url": "https://s.shopee.com.br/W9TDphuVB",
+      "note": "Anúncio: Placa de Vídeo INNO3D GeForce RTX 5060 TWIN X2, 8GB, GDDR7, 128-bit, N50602-08D7-195071N.",
+      "seller": "SETUP NINJA"
+    },
+    {
+      "id": "ram-kingston-kvr26n19s8-16-shopee",
+      "component_id": "ram-kingston-kvr26n19s8-16",
+      "store": "Shopee",
+      "price_cents": 74999,
+      "currency": "BRL",
+      "url": "https://shopee.com.br/product/672077558/58213588483",
+      "in_stock": true,
+      "observed_at": "2027-01-02T06:42:32Z",
+      "origin": "api",
+      "sold_by": "partner",
+      "source": "Shopee - API oficial de afiliados",
+      "affiliate_url": "https://s.shopee.com.br/3BAEQEeBjE",
+      "note": "Anúncio: Memória Ram Desktop Pc 16gb Ddr4 2666 Mhz Kingston KVR26N19S8/16.",
+      "seller": "Ribeiro_comercial"
+    },
+    {
+      "id": "psu-tronos-trs500-80plus-shopee",
+      "component_id": "psu-tronos-trs500-80plus",
+      "store": "Shopee",
+      "price_cents": 18900,
+      "currency": "BRL",
+      "url": "https://shopee.com.br/product/1001075556/48415463534",
+      "in_stock": true,
+      "observed_at": "2027-01-02T06:42:32Z",
+      "origin": "api",
+      "sold_by": "partner",
+      "source": "Shopee - API oficial de afiliados",
+      "affiliate_url": "https://s.shopee.com.br/9V4HxwEbEM",
+      "note": "Anúncio: Fonte Tronos TRS/500-80PLUS, 500W, PFC Ativo, 80 Plus Bronze, Preto, ATX, FT500WTRS80PLUS.",
+      "seller": "SETUP NINJA"
     }
   ]
 }

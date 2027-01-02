@@ -39,7 +39,8 @@ jobs:
       - name: Buscar
         if: steps.chaves.outputs.tem == 'sim'
         run: |
-          python3 tools/ofertas.py buscar --mais-baratas > resumo.txt
+          python3 tools/sonda_ml.py || true
+          python3 tools/ofertas.py buscar --confiaveis > resumo.txt
           cat resumo.txt
           {
             echo "Confira modelo, variação, estoque e origem antes de aprovar. O preço não inclui o imposto de importação."

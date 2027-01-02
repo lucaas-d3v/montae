@@ -223,10 +223,29 @@ def search_mercado_livre(query, creds):
 SOURCES = {"AliExpress": search_aliexpress, "Shopee": search_shopee, "Mercado Livre": search_mercado_livre}
 
 
+# Acessório ou peça usada que leva o nome da peça certa no título.
+NOT_THE_PART = (
+    r"\b(espelho|backplate|capa|cover|tampa|defletor|adesivo|suporte|cabo|ventoinha|usad[oa]|recondicionad[oa]|defeito|sucata"
+    r"|somente a? ?caixa|caixa vazia|dissipador|parafusos?)\b"
+)
+
+
 def matches(title, search):
     text = title.lower()
+    if re.search(NOT_THE_PART, text):
+        return False
     return all(re.search(p, text, re.I) for p in search["require"]) and not any(
         re.search(p, text, re.I) for p in search.get("reject", [])
+    )
+
+
+def trusted(offer, reference):
+    """Preço de uma variação só, loja bem avaliada e com vendas (ou loja oficial), e valor que não é bom demais."""
+    official = 1 in offer.get("shop_type", [])
+    return (
+        offer.get("single_price", False)
+        and (offer["rating"] >= 4.7 and (official or offer["sales"] >= 3))
+        and (reference is None or offer["price_cents"] >= reference * 0.6)
     )
 
 
@@ -345,11 +364,13 @@ def command_search(args):
                     break
                 continue
             good = sorted((o for o in offers if matches(o["title"], search)), key=lambda o: o["price_cents"])
-            found += [{"component_id": search["component_id"], "store": store, **o} for o in good[: args.limite]]
+            found += [{"component_id": search["component_id"], "store": store, **o} for o in good[: None if args.confiaveis else args.limite]]
             time.sleep(args.pausa)
     if not ran:
         sys.exit("Nenhuma loja configurada. Veja docs/process/OFERTAS.md.")
     best = current_prices()
+    if args.confiaveis:
+        found = [offer for offer in found if "shop" not in offer or trusted(offer, best.get(offer["component_id"]))]
     if args.mais_baratas:
         found = [offer for offer in found if offer["price_cents"] < best.get(offer["component_id"], float("inf"))]
     observed_at = now_iso()
@@ -386,6 +407,7 @@ def main(argv=None):
     search.add_argument("--limite", type=int, default=3, help="ofertas por peça e loja")
     search.add_argument("--pausa", type=float, default=1.0, help="segundos entre consultas")
     search.add_argument("--mais-baratas", action="store_true", help="só o que custa menos que o catálogo, sem contar imposto")
+    search.add_argument("--confiaveis", action="store_true", help="só loja bem avaliada, com vendas e um preço só")
     search.set_defaults(run=command_search)
     approve = commands.add_parser("aprovar", help="grava as escolhidas no catálogo")
     approve.add_argument("numeros", type=int, nargs="+")

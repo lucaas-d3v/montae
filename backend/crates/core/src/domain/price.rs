@@ -69,7 +69,7 @@ pub struct PriceRecord {
     pub origin: Option<OfferOrigin>,
     /// Quem vende; `None` quando a página não deixa claro, sem presumir.
     pub sold_by: Option<SoldBy>,
-    /// Nome do vendedor parceiro, como a loja mostra. Separa as compras: cada vendedor envia a sua.
+    /// Nome do vendedor de dentro da loja, oficial ou parceiro, como ela mostra. Separa as compras: cada vendedor envia a sua.
     pub seller: Option<String>,
     /// Instante de observação em UTC, calculado na construção. `None` significa não avaliável.
     observed_utc_micros: Option<i64>,
@@ -111,9 +111,10 @@ impl PriceRecord {
         }
     }
 
-    /// Vendida pela própria loja, no Brasil. Vendedor desconhecido não conta como garantido.
-    pub fn from_the_store(&self) -> bool {
-        self.sold_by == Some(SoldBy::Store) && self.import_tax_cents.is_none()
+    /// Vendida no Brasil pela própria loja ou por loja oficial. Vendedor desconhecido não conta como garantido.
+    pub fn from_a_safe_seller(&self) -> bool {
+        matches!(self.sold_by, Some(SoldBy::Store | SoldBy::Official))
+            && self.import_tax_cents.is_none()
     }
 
     /// Quanto se paga por esta oferta. No PIX, vale o preço com desconto quando a loja o informa.
@@ -168,9 +169,14 @@ impl PriceRecord {
             if is_blank(seller) {
                 return Err("price seller must be a non-empty string".to_owned());
             }
-            if self.sold_by != Some(SoldBy::Partner) {
-                return Err("price seller is only for offers sold by a partner".to_owned());
+            if !matches!(self.sold_by, Some(SoldBy::Partner | SoldBy::Official)) {
+                return Err(
+                    "price seller is only for offers sold by a partner or an official store"
+                        .to_owned(),
+                );
             }
+        } else if self.sold_by == Some(SoldBy::Official) {
+            return Err("an official store offer must name its seller".to_owned());
         }
         if is_amazon(&self.store, self.url.as_deref()) && self.origin != Some(OfferOrigin::Api) {
             return Err(

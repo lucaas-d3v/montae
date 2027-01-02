@@ -1,4 +1,4 @@
-//! Modo seguro: só ofertas vendidas pela própria loja, no Brasil.
+//! Modo seguro: só ofertas vendidas no Brasil pela própria loja ou por loja oficial.
 
 mod common;
 
@@ -68,6 +68,28 @@ fn only_the_store_itself_counts_as_safe() {
     assert_eq!(store(true), "loja");
 }
 
+/// Loja com selo de oficial dentro do marketplace vale como a própria loja, menos quando envia de fora.
+#[test]
+fn an_official_store_inside_a_marketplace_counts_as_safe() {
+    let (components, _) = Standard::default().parts();
+    let mut official = offer("cpu1", "oficial", 70_000, Some(SoldBy::Official));
+    official.seller = Some("Loja Oficial".to_owned());
+    let mut abroad = official.clone();
+    abroad.id = "cpu1-oficial-de-fora".to_owned();
+    abroad.price_cents = 30_000;
+    abroad.import_tax_cents = Some(6_000);
+    let own = offer("cpu1", "loja", 90_000, Some(SoldBy::Store));
+    let partner = offer("cpu1", "parceiro", 50_000, Some(SoldBy::Partner));
+    let catalog = make_catalog(components, vec![own, partner, abroad, official]);
+    let now = parse_utc_micros(&catalog.prices[0].last_updated_iso8601).unwrap();
+    let buying = Buying {
+        store_sold_only: true,
+        ..Buying::default()
+    };
+    let found = catalog.offer_for("cpu1", Currency::Brl, buying, now);
+    assert_eq!(found.unwrap().id, "cpu1-oficial");
+}
+
 #[test]
 fn the_total_and_the_details_use_the_store_offer() {
     let catalog = catalog(true);
@@ -134,4 +156,8 @@ fn every_kabum_partner_offer_names_the_seller() {
     let mut own = offer("x", "loja", 100, Some(SoldBy::Store));
     own.seller = Some("Parceiro".to_owned());
     assert!(own.validate().unwrap_err().contains("seller"));
+    let mut official = offer("x", "marketplace", 100, Some(SoldBy::Official));
+    assert!(official.validate().unwrap_err().contains("seller"));
+    official.seller = Some("Loja Oficial".to_owned());
+    assert!(official.validate().is_ok());
 }

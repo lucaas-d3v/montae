@@ -266,7 +266,7 @@ impl Catalog {
         self.offer_for(component_id, currency, Buying::default(), now_utc_micros)
     }
 
-    /// `price_for` com o jeito de comprar: no PIX, ou só com ofertas da própria loja, a mais barata pode
+    /// `price_for` com o jeito de comprar: no PIX, ou só com vendedor garantido, a mais barata pode
     /// ser outra ou não existir.
     pub fn offer_for(
         &self,
@@ -277,7 +277,8 @@ impl Catalog {
     ) -> Option<&PriceRecord> {
         self.prices_of(component_id)
             .filter(|price| {
-                price.currency == currency && (!buying.store_sold_only || price.from_the_store())
+                price.currency == currency
+                    && (!buying.store_sold_only || price.from_a_safe_seller())
             })
             .min_by_key(|price| {
                 (

@@ -13,7 +13,7 @@ const USES = [
 
 const MODES = [
   { safe: false, title: 'Econômico', hint: 'Menor preço: aceita parceiros das lojas e kits com risco, sempre avisados.' },
-  { safe: true, title: 'Seguro', hint: 'Só o que a própria loja vende. Sai mais caro.' },
+  { safe: true, title: 'Seguro', hint: 'Só a própria loja ou loja oficial dentro da Shopee. Sai mais caro.' },
 ] as const
 
 /** Valores do público: a maioria monta o PC com R$ 1.000 a R$ 3.000. */

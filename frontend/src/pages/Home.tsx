@@ -54,7 +54,7 @@ function Sample() {
         </button>
       ) : null}
       <p className={styles.sampleNote}>
-        Exemplo real de {wholeReais(SAMPLE_BUDGET)} no modo Seguro: só peças vendidas pela própria loja{seenAt ? `, com preços vistos em ${formatDateBR(seenAt)}` : ''}.{best.config.gpu ? '' : ' Sem placa de vídeo: dá para pôr uma depois.'} O modo Econômico pode sair mais barato e avisa quando há risco.
+        Exemplo real de {wholeReais(SAMPLE_BUDGET)} no modo Seguro: só peças da própria loja ou de loja oficial{seenAt ? `, com preços vistos em ${formatDateBR(seenAt)}` : ''}.{best.config.gpu ? '' : ' Sem placa de vídeo: dá para pôr uma depois.'} O modo Econômico pode sair mais barato e avisa quando há risco.
       </p>
       <Link to={recommendPath(SAMPLE_BUDGET, [], [], SAMPLE_BUYING)} className={styles.sampleLink}>
         Abrir este PC com os links das lojas

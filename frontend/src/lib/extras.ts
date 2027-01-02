@@ -1,9 +1,10 @@
+import type { SoldBy } from '../api/dto.ts'
 import { SMALL_STORAGE_GB } from './notices.ts'
 
 /** De quem é uma compra: `null` quando a página não deixa claro quem vende. */
 export interface Purchase {
   store: string
-  sold_by: 'store' | 'partner' | null
+  sold_by: SoldBy | null
   seller: string | null
 }
 
@@ -14,7 +15,7 @@ const LIST = new Intl.ListFormat('pt-BR', { type: 'conjunction' })
 
 /** Quantos vendedores diferentes, e se há algum que a página não identifica. */
 export function countSellers(purchases: readonly Purchase[]): { count: number; exact: boolean } {
-  const known = purchases.filter(({ sold_by, seller }) => sold_by === 'store' || (sold_by === 'partner' && seller !== null))
+  const known = purchases.filter(({ sold_by, seller }) => sold_by === 'store' || (sold_by !== null && seller !== null))
   return { count: new Set(known.map(({ store, sold_by, seller }) => `${store}|${sold_by === 'store' ? '' : seller}`)).size, exact: known.length === purchases.length }
 }
 
@@ -26,7 +27,7 @@ export function shippingText(purchases: readonly Purchase[] | null): string {
   const { count: total, exact } = countSellers(purchases)
   for (const { store, sold_by, seller } of purchases) {
     if (sold_by === 'store') stores.add(store)
-    else if (sold_by === 'partner' && seller) partners.set(store, (partners.get(store) ?? new Set()).add(seller))
+    else if (sold_by && seller) partners.set(store, (partners.get(store) ?? new Set()).add(seller))
   }
   const inside = [...partners].map(([store, sellers]) => `dentro da ${store}, ${LIST.format(sellers)}`)
   if (total === 0) return 'cada vendedor cobra o seu.'

@@ -64,9 +64,11 @@ string_enum!(
 );
 
 string_enum!(
-    /// Quem vende. `Store`: a própria loja do site. `Partner`: um vendedor parceiro dentro dela.
+    /// Quem vende. `Store`: a própria loja do site. `Official`: uma loja com selo de oficial dentro de um
+    /// marketplace. `Partner`: qualquer outro vendedor dentro dela.
     SoldBy {
         Store => "store",
+        Official => "official",
         Partner => "partner",
     }
 );

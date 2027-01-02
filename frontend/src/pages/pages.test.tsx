@@ -942,7 +942,7 @@ describe('Início e Como funciona', () => {
     const { router } = renderRoute(<HomePage />, { extraRoutes: [{ path: '/montar/orcamento', element: <BudgetPage /> }] })
     await userEvent.click(screen.getByRole('radio', { name: 'Estudo e trabalho' }))
     await userEvent.click(screen.getByRole('radio', { name: 'Seguro' }))
-    expect(document.getElementById(screen.getByRole('group', { name: 'Como prefere comprar?' }).getAttribute('aria-describedby') ?? '')?.textContent).toContain('Só o que a própria loja vende')
+    expect(document.getElementById(screen.getByRole('group', { name: 'Como prefere comprar?' }).getAttribute('aria-describedby') ?? '')?.textContent).toContain('Só a própria loja ou loja oficial dentro da Shopee')
     await userEvent.type(screen.getByLabelText('Quanto você pretende gastar?'), '2000')
     await userEvent.click(screen.getByRole('button', { name: 'Montar meu PC' }))
     await waitFor(() => expect(router.state.location.pathname + router.state.location.search).toBe('/montar/orcamento?orcamento=200000&modo=seguro&uso=trabalho'))

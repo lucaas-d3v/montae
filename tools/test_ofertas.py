@@ -101,6 +101,12 @@ class Ofertas(unittest.TestCase):
         now = price()
         ofertas.refresh(now, good, search, None, "agora")
         self.assertEqual((now["price_cents"], now["observed_at"], now["affiliate_url"]), (10500, "agora", "https://s.shopee.com.br/novo"))
+        badge = price(sold_by="partner")
+        official = {**good, "price_cents": 10000, "shop": "Kabum", "shop_type": [1]}
+        self.assertEqual(ofertas.refresh(badge, official, search, None, "agora"), "virou loja oficial")
+        self.assertEqual((badge["sold_by"], badge["seller"]), ("official", "Kabum"))
+        self.assertEqual(ofertas.refresh(badge, {**official, "shop_type": []}, search, None, "agora"), "deixou de ser loja oficial")
+        self.assertEqual(badge["sold_by"], "partner")
         gone = price()
         ofertas.refresh(gone, None, search, None, "agora")
         self.assertFalse(gone["in_stock"])
@@ -121,13 +127,14 @@ class Ofertas(unittest.TestCase):
         self.assertTrue(ofertas.trusted(offer, 10000))
         for bad in ({"single_price": False}, {"rating": 4.2}, {"sales": 0}, {"price_cents": 3000}):
             self.assertFalse(ofertas.trusted({**offer, **bad}, 10000))
-        self.assertTrue(ofertas.trusted({**offer, "sales": 0, "shop_type": [1]}, 10000))
+        self.assertTrue(ofertas.trusted({**offer, "sales": 0, "shop": "Kabum", "shop_type": [1]}, 10000))
 
     def test_every_shopee_offer_in_the_catalog_pays(self):
         for price in ofertas.load(ofertas.CATALOG)["prices"]:
             if price["store"] == "Shopee":
                 self.assertTrue(price["affiliate_url"].startswith("https://s.shopee.com.br/"), price["id"])
-                self.assertEqual(price["sold_by"], "partner")
+                self.assertIn(price["sold_by"], ("official", "partner"))
+                self.assertTrue(price["seller"], price["id"])
 
     def test_add_replaces_and_rejects_bad_input(self):
         base = ["adicionar", "--peca", XEON, "--loja", "Shopee", "--link", "https://shopee.com.br/x-i.1.2"]

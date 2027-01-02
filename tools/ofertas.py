@@ -250,9 +250,14 @@ def matches(title, search):
     )
 
 
+def sold_by(offer):
+    """Selo de loja oficial da Shopee (tipo 1), que o modo Seguro aceita. O resto é parceiro."""
+    return "official" if 1 in offer.get("shop_type", []) and offer.get("shop") else "partner"
+
+
 def trusted(offer, reference):
     """Preço de uma variação só, loja bem avaliada e com vendas (ou loja oficial), e valor que não é bom demais."""
-    official = 1 in offer.get("shop_type", [])
+    official = sold_by(offer) == "official"
     return (
         offer.get("single_price", False)
         and (offer["rating"] >= 4.7 and (official or offer["sales"] >= 3))
@@ -277,7 +282,7 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def save_offer(component_id, store, price_cents, url, affiliate_url, imported, usd_brl, origin, title, observed_at, seller=None):
+def save_offer(component_id, store, price_cents, url, affiliate_url, imported, usd_brl, origin, title, observed_at, seller=None, who="partner"):
     catalog = load(CATALOG)
     if component_id not in {component["id"] for component in catalog["components"]}:
         sys.exit(f"A peça {component_id} não está em data/catalog.json. Cadastre a ficha dela antes.")
@@ -304,8 +309,8 @@ def save_offer(component_id, store, price_cents, url, affiliate_url, imported, u
         "in_stock": True,
         "observed_at": observed_at,
         "origin": origin,
-        # Nestas três lojas quem vende é sempre um lojista de dentro do site.
-        "sold_by": "partner",
+        # Nestas três lojas quem vende é sempre um lojista de dentro do site, com selo de oficial ou sem.
+        "sold_by": who,
         "source": f"{store} - " + ("API oficial de afiliados" if origin == "api" else "página do produto"),
     }
     if imported:
@@ -404,7 +409,7 @@ def command_approve(args):
     for number in args.numeros:
         offer = offers[number]
         save_offer(offer["component_id"], offer["store"], offer["price_cents"], offer["url"], offer["affiliate_url"],
-                   number in args.importado, args.dolar, "api", offer["title"], offer["observed_at"], offer.get("shop"))
+                   number in args.importado, args.dolar, "api", offer["title"], offer["observed_at"], offer.get("shop"), sold_by(offer))
 
 
 # Mudança maior que esta não entra sozinha: o anúncio pode ter trocado de produto.
@@ -432,7 +437,14 @@ def refresh(price, offer, search, usd_brl, observed_at):
         price["import_tax_cents"] = total - offer["price_cents"]
     if offer.get("affiliate_url"):
         price["affiliate_url"] = offer["affiliate_url"]
-    return f"{brl(old)} -> {brl(total)}" if total != old else "igual"
+    changes = [f"{brl(old)} -> {brl(total)}"] if total != old else []
+    # A loja pode ganhar ou perder o selo de oficial, e com ele a entrada no modo Seguro.
+    if offer.get("shop"):
+        price["seller"] = offer["shop"]
+        if sold_by(offer) != price["sold_by"]:
+            price["sold_by"] = sold_by(offer)
+            changes.append("virou loja oficial" if price["sold_by"] == "official" else "deixou de ser loja oficial")
+    return ", ".join(changes) or "igual"
 
 
 def dollar():

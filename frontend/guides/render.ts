@@ -1,5 +1,5 @@
 /** Páginas estáticas de busca, geradas no build a partir de guides.json (capturado do motor). */
-import type { CatalogResponse, ComponentOut, ComponentType } from '../src/api/dto.ts'
+import type { CatalogResponse, ComponentOut, ComponentType, SoldBy } from '../src/api/dto.ts'
 import { accessoriesPage } from './accessories.ts'
 import { assemblyPage } from './assembly.ts'
 import { comparisonPages, searchName } from './comparison.ts'
@@ -26,7 +26,7 @@ export interface GuidePart {
   priceCents: number
   pixPriceCents: number | null
   store: string
-  sold_by: 'store' | 'partner' | null
+  sold_by: SoldBy | null
   seller: string | null
   observedAt: string
   /** O anúncio conferido na loja que paga comissão, mais barato ou não que o da lista. */
@@ -43,7 +43,7 @@ export interface GuideKit {
   priceCents: number
   pixPriceCents: number | null
   store: string
-  sold_by: 'store' | 'partner' | null
+  sold_by: SoldBy | null
   seller: string | null
   observedAt: string
 }
@@ -135,7 +135,7 @@ export interface ReadyMade {
   storage: string
   psu: string
   parts: {
-    /** Só com ofertas da própria loja. Sem uma assim, a do modo Econômico, com o risco dela. */
+    /** Só com ofertas da própria loja ou de loja oficial. Sem uma assim, a do modo Econômico, com o risco dela. */
     safe: boolean
     ids: string[]
     pix_cents: number

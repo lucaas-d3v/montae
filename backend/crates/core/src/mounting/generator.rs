@@ -532,7 +532,7 @@ impl<'a> Space<'a> {
             .collect();
         let parts = |component_type| {
             let mut parts = parts_of(catalog, component_type, currency, now, owned_ids, buying);
-            // Só com a própria loja, peça que ela não vende nem entra na busca. A fixada fica, sem preço.
+            // Só com vendedor garantido, peça que ele não vende nem entra na busca. A fixada fica, sem preço.
             parts.retain_mut(|part| {
                 let id = &part.component.id;
                 if !part.price_missing || pins.iter().any(|pin| pin.id == *id) {

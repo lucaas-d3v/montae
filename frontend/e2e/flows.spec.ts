@@ -201,13 +201,13 @@ test.describe('Montagem por orçamento', () => {
     await expect(page.getByRole('article', { name: 'Lista de compras' }).getByText('Total no PIX')).toBeVisible()
   })
 
-  test('no modo seguro, só entra o que a própria loja vende, e a lista guarda a escolha', async ({ page, request }) => {
+  test('no modo seguro, só entra a própria loja ou loja oficial, e a lista guarda a escolha', async ({ page, request }) => {
     await page.goto('/montar/orcamento?orcamento=300000&opcao=cheapest')
     await expect(sheet(page).getByText(/por (um parceiro|parceiros) dentro da loja/)).toBeVisible()
     await page.getByRole('radio', { name: /^Seguro/ }).check()
     await expect(page).toHaveURL(/modo=seguro/)
     await page.getByRole('tab', { name: /Mais em conta/ }).click()
-    await expect(sheet(page).getByText('Todas as peças são vendidas pela própria loja.')).toBeVisible()
+    await expect(sheet(page).getByText(/^Todas as peças são vendidas (pela própria loja|por lojas oficiais)/)).toBeVisible()
 
     const response = await request.post('/api/v1/mount/recommend', { data: { budget_cents: 300_000, store_sold_only: true } })
     const { picks } = (await response.json()) as { picks: { config: { total_price_cents: number } }[] }
@@ -215,13 +215,13 @@ test.describe('Montagem por orçamento', () => {
     const { components } = await realCatalog(request)
     const offers = new Map(components.flatMap((component) => component.prices.map((price) => [price.id, price])))
     for (const link of await sheet(page).getByRole('link', { name: /visto na / }).all()) {
-      expect(offers.get((await link.getAttribute('href'))?.replace('/r/', '') ?? '')?.sold_by).toBe('store')
+      expect(offers.get((await link.getAttribute('href'))?.replace('/r/', '') ?? '')?.sold_by).toMatch(/^(store|official)$/)
     }
     // A troca e a lista de compras continuam no modo seguro.
     await sheet(page).getByRole('button', { name: 'Trocar gabinete' }).click()
     await sheet(page).getByRole('button', { name: /a mais/ }).first().click()
     await expect(page).toHaveURL(/\/montar\/lista\?.*modo=seguro/)
-    await expect(page.getByText('Todas as peças são vendidas pela própria loja.')).toBeVisible()
+    await expect(page.getByText(/^Todas as peças são vendidas (pela própria loja|por lojas oficiais)/)).toBeVisible()
   })
 
   test('para estudo e trabalho, o melhor PC não gasta com placa de vídeo, e o endereço guarda a escolha', async ({ page, request }) => {

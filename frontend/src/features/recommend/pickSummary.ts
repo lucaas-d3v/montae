@@ -151,7 +151,12 @@ export function sellersText(rows: readonly SheetRow[]): string | null {
   // O kit conta uma vez: é um anúncio com várias peças.
   const things = rows.some((row) => row.kit) ? 'anúncios' : 'peças'
   const all = things === 'peças' ? 'Todas as peças são vendidas' : 'Todos os anúncios são vendidos'
-  if (partners + unknown === 0) return total === 1 ? 'Tudo é vendido pela própria loja.' : `${all} pela própria loja.`
+  if (partners + unknown === 0) {
+    const official = offers.filter((offer) => offer.sold_by === 'official')
+    const inside = `lojas oficiais dentro da ${[...new Set(official.map((offer) => offer.store))].join(' e da ')}`
+    const who = official.length === 0 ? 'pela própria loja' : official.length === total ? `por ${inside}` : `pela própria loja ou por ${inside}`
+    return `${total === 1 ? 'Tudo é vendido' : all} ${who}.`
+  }
   return [
     partners > 0 ? `${partners} de ${total} ${things} ${partners === 1 ? (things === 'peças' ? 'é vendida por um parceiro' : 'é vendido por um parceiro') : `${things === 'peças' ? 'são vendidas' : 'são vendidos'} por parceiros`} dentro da loja: olhe a avaliação do vendedor antes de pagar.` : null,
     unknown > 0 ? `Em ${unknown} de ${total}, não deu para saber quem vende.` : null,

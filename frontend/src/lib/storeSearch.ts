@@ -84,7 +84,7 @@ function importNote(stores: readonly SearchStore[]): string {
 
 /** Fica junto dos botões: o preço ao lado deles é de outra loja. */
 export function buttonsNote(stores: readonly SearchStore[]): string {
-  return `“Comprar” abre o anúncio que conferimos, e “Buscar” abre a busca da peça na ${storeNames(stores, 'disjunction')}. São links de afiliado. O preço da lista é o da loja escrita embaixo dele.${importNote(stores)}`
+  return `“Comprar”, ou o botão com preço, abre o anúncio que conferimos. “Buscar” abre a busca da peça na ${storeNames(stores, 'disjunction')}. São links de afiliado. O preço da lista é o da loja escrita embaixo dele.${importNote(stores)}`
 }
 
 /** O que falta para usar o PC e a lista não soma. */

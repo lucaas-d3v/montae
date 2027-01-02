@@ -39,6 +39,9 @@ function specValue(part: ComparedPart, key: string, unit: string): string {
   return `${value.replace('.', ',')}${unit}`
 }
 
+/** Até isto a mais, a peça mais rápida é a resposta. É uma escolha nossa. */
+const SMALL_GAP_PERCENT = 10
+
 /** A frase que responde à busca. Desempenho é a nossa classificação, nunca um número de teste. */
 export function verdict([left, right]: Pair): string {
   const [faster, slower] = left.tier >= right.tier ? [left, right] : [right, left]
@@ -49,6 +52,8 @@ export function verdict([left, right]: Pair): string {
   // Sem vídeo integrado, o processador mais barato pode dar no PC mais caro: a resposta depende da placa.
   if (left.type === 'cpu' && faster.pc.gpu !== null && slower.pc.gpu === null) return `Vai ter placa de vídeo? ${capital(the(faster))} é ${more} na nossa classificação${faster === cheaper ? ` e custa ${gap} a menos` : `, por ${gap} a mais`}. Sem placa, escolha ${the(slower)}, que tem vídeo integrado.`
   if (faster === cheaper) return `Compre ${the(faster)}: na nossa classificação, é ${more} do que ${the(slower)} e ainda custa ${gap} a menos.`
+  // Diferença pequena não justifica a peça mais lenta: a página precisa dizer qual comprar.
+  if ((dearer.priceCents - cheaper.priceCents) * 100 <= slower.priceCents * SMALL_GAP_PERCENT) return `Compre ${the(faster)}: na nossa classificação, é ${more}, e custa só ${gap} a mais que ${the(slower)}.`
   return `${capital(the(faster))} é ${more} na nossa classificação, e ${the(slower)} custa ${gap} a menos.`
 }
 

@@ -22,6 +22,8 @@ const ranking = new Map(JSON.parse(readFileSync(`${source}/catalog.json`, 'utf8'
 
 function part(id, component = byId.get(id)) {
   const offer = component.prices.find((price) => price.id === component.price_id)
+  // O anúncio conferido na loja que paga comissão, mesmo quando o preço da lista é de outra: o botão vai direto nele.
+  const paid = component.prices.filter((price) => price.store === 'Shopee' && price.in_stock === true && price.freshness !== 'stale').sort((left, right) => left.price_cents - right.price_cents)[0]
   return {
     id,
     type: component.component_type,
@@ -34,6 +36,7 @@ function part(id, component = byId.get(id)) {
     sold_by: offer.sold_by,
     seller: offer.seller,
     observedAt: offer.last_updated_iso8601,
+    paid: paid ? { store: paid.store, priceId: paid.id, priceCents: paid.price_cents } : null,
   }
 }
 
@@ -200,6 +203,9 @@ const sellable = async (test) => (await Promise.all(components.filter(test).map(
 const cards = await sellable(({ component_type }) => component_type === 'gpu')
 const integrated = (await sellable(({ component_type, specs }) => component_type === 'cpu' && specs.integrated_graphics === 'yes')).filter(({ pc }) => pc.gpu === null)
 
+// Fontes que dá para comprar, da mais barata à mais cara.
+const psus = components.filter(({ component_type: type, price_in_stock: stock, price_currency: currency }) => type === 'psu' && stock === true && currency === 'BRL').map(({ id, specs }) => ({ ...part(id), watts: Number(specs.wattage), efficiency: specs.efficiency ?? null })).sort(byPrice)
+
 // O kit Xeon que todo mundo vê em anúncio, contra um processador atual com a mesma memória. A placa X99 é fixa: a descrição
 // dela cita os Xeon v4. Sem uma das peças em estoque, a página não sai.
 const inStock = (id) => byId.get(id)?.price_in_stock === true && byId.get(id).price_currency === 'BRL'
@@ -266,5 +272,5 @@ for (const { match, ...build } of ready.builds) {
 }
 
 const parts = components.map(({ id, component_type, name, short_name }) => ({ id, type: component_type, name: short_name, fullName: name }))
-writeFileSync(output, `${JSON.stringify({ budgets, cpus, comparisons, cards, integrated, xeon, work, readyMade, parts }, null, 2)}\n`)
+writeFileSync(output, `${JSON.stringify({ budgets, cpus, comparisons, cards, integrated, psus, xeon, work, readyMade, parts }, null, 2)}\n`)
 console.log(budgets.map((guide) => `${guide.budgetCents}: ${guide.build.totalCents}${guide.build.kit ? ' com kit' : ''}`).join(', '), cpus.map((cpu) => `${cpu.name}: ${cpu.boards.length} placas`).join(', '))

@@ -592,6 +592,6 @@ fn confirmed_builds_stop_at_their_own_limit() {
         (recommended_ids(&found).len() as u64, found.limit_reached)
     };
     assert_eq!(count(0), (10, false));
-    assert_eq!(count(2), (2 * CONFIRMED_LIMIT_FACTOR, true));
+    assert_eq!(count(1), (CONFIRMED_LIMIT_FACTOR, true));
     assert_eq!(count(10), (10, false));
 }

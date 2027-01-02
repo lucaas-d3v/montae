@@ -1,6 +1,6 @@
 {
   "format_version": 2,
-  "updated_at": "2027-01-02T05:39:04Z",
+  "updated_at": "2027-01-02T06:42:32Z",
   "components": [
     {
       "id": "cpu-intel-xeon-e5-2650-v4",
@@ -3181,6 +3181,86 @@
       "affiliate_url": "https://s.shopee.com.br/60UPiw9lgL",
       "note": "Anúncio: YZX XEON E5-2650V4 E5 2650 V4 2650V4 Processador CPU 12 Núcleo 2,20ghz 30MB L3 CACHE LGA2011-3 TPD 105W SR2N3. Preço na loja: R$ 52,81. Total com imposto estimado a US$ 1 = R$ 5,73 e ICMS de 20%; o valor final aparece no pagamento.",
       "seller": "Guyoung Computer accessories"
+    },
+    {
+      "id": "mb-machinist-pr9-x99-shopee",
+      "component_id": "mb-machinist-pr9-x99",
+      "store": "Shopee",
+      "price_cents": 46999,
+      "currency": "BRL",
+      "url": "https://shopee.com.br/product/280441300/22299281630",
+      "in_stock": true,
+      "observed_at": "2027-01-02T06:42:32Z",
+      "origin": "api",
+      "sold_by": "partner",
+      "source": "Shopee - API oficial de afiliados",
+      "affiliate_url": "https://s.shopee.com.br/6L7GCA7MZC",
+      "note": "Anúncio: Placa Mae Machinist Pr9 X99 Micro Atx Black Green Xeon.",
+      "seller": "gustavoherik"
+    },
+    {
+      "id": "gpu-kinology-rx580-2048sp-8gb-shopee",
+      "component_id": "gpu-kinology-rx580-2048sp-8gb",
+      "store": "Shopee",
+      "price_cents": 109900,
+      "currency": "BRL",
+      "url": "https://shopee.com.br/product/1001075556/42784770829",
+      "in_stock": true,
+      "observed_at": "2027-01-02T06:42:32Z",
+      "origin": "api",
+      "sold_by": "partner",
+      "source": "Shopee - API oficial de afiliados",
+      "affiliate_url": "https://s.shopee.com.br/4Vfc0Okv8Y",
+      "note": "Anúncio: Placa de Video Kinology Radeon RX 580 2048SP-D5, 8GB, GDDR5, 256-bit, 2048SP-D5.",
+      "seller": "SETUP NINJA"
+    },
+    {
+      "id": "gpu-inno3d-rtx5060-twin-x2-shopee",
+      "component_id": "gpu-inno3d-rtx5060-twin-x2",
+      "store": "Shopee",
+      "price_cents": 399900,
+      "currency": "BRL",
+      "url": "https://shopee.com.br/product/1001075556/52068699806",
+      "in_stock": true,
+      "observed_at": "2027-01-02T06:42:32Z",
+      "origin": "api",
+      "sold_by": "partner",
+      "source": "Shopee - API oficial de afiliados",
+      "affiliate_url": "https://s.shopee.com.br/W9TDphuVB",
+      "note": "Anúncio: Placa de Vídeo INNO3D GeForce RTX 5060 TWIN X2, 8GB, GDDR7, 128-bit, N50602-08D7-195071N.",
+      "seller": "SETUP NINJA"
+    },
+    {
+      "id": "ram-kingston-kvr26n19s8-16-shopee",
+      "component_id": "ram-kingston-kvr26n19s8-16",
+      "store": "Shopee",
+      "price_cents": 74999,
+      "currency": "BRL",
+      "url": "https://shopee.com.br/product/672077558/58213588483",
+      "in_stock": true,
+      "observed_at": "2027-01-02T06:42:32Z",
+      "origin": "api",
+      "sold_by": "partner",
+      "source": "Shopee - API oficial de afiliados",
+      "affiliate_url": "https://s.shopee.com.br/3BAEQEeBjE",
+      "note": "Anúncio: Memória Ram Desktop Pc 16gb Ddr4 2666 Mhz Kingston KVR26N19S8/16.",
+      "seller": "Ribeiro_comercial"
+    },
+    {
+      "id": "psu-tronos-trs500-80plus-shopee",
+      "component_id": "psu-tronos-trs500-80plus",
+      "store": "Shopee",
+      "price_cents": 18900,
+      "currency": "BRL",
+      "url": "https://shopee.com.br/product/1001075556/48415463534",
+      "in_stock": true,
+      "observed_at": "2027-01-02T06:42:32Z",
+      "origin": "api",
+      "sold_by": "partner",
+      "source": "Shopee - API oficial de afiliados",
+      "affiliate_url": "https://s.shopee.com.br/9V4HxwEbEM",
+      "note": "Anúncio: Fonte Tronos TRS/500-80PLUS, 500W, PFC Ativo, 80 Plus Bronze, Preto, ATX, FT500WTRS80PLUS.",
+      "seller": "SETUP NINJA"
     }
   ]
 }
